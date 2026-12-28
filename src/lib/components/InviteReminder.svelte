@@ -45,7 +45,7 @@
 				<ShareLink {group} class="way"><Icon name="link" />Enlace</ShareLink>
 				<ShowQr {group} class="way"><Icon name="qr" />QR</ShowQr>
 			{/if}
-			<a class="button way" {href}><Icon name="mail" />Email</a>
+			<a class="button way" {href}><Icon name="mail" />{linksEnabled ? 'Email' : 'Invitar por email'}</a>
 		</div>
 	{/if}
 	{@render close()}
