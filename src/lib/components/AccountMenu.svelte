@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { db, syncEnabled } from '#lib/data.ts';
+	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import Icon from './Icon.svelte';
 
 	const user = db.cloud.currentUser;
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
-	const installed =
-		matchMedia('(display-mode: standalone)').matches ||
-		('standalone' in navigator && navigator.standalone === true);
 
 	let open = $state(false);
 
@@ -37,8 +35,21 @@
 			</div>
 		</fieldset>
 
-		{#if !installed}
-			<p class="small muted">Añade la app a la pantalla de inicio para usarla sin conexión y que el navegador no borre los datos.</p>
+		{#if !installed && !unsupported}
+			<section>
+				<h3>Instalar la app</h3>
+				<p class="small muted">Como una app más, también sin conexión.</p>
+				{#if install.available}
+					<button class="primary wide" onclick={() => install.ask()}>Instalar app</button>
+				{:else if isIos}
+					<ol class="small">
+						<li>Toca <strong>Compartir</strong>.</li>
+						<li>Elige <strong>Añadir a pantalla de inicio</strong>.</li>
+					</ol>
+				{:else}
+					<p class="small">En el menú del navegador, elige <strong>Instalar</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
+				{/if}
+			</section>
 		{/if}
 
 		{#if email}
@@ -122,6 +133,17 @@
 	.themes label:has(:focus-visible) {
 		outline: 3px solid var(--brand);
 		outline-offset: 2px;
+	}
+	section {
+		margin-top: 1.2rem;
+	}
+	h3 {
+		margin: 0;
+		font-size: 1rem;
+	}
+	ol {
+		margin: 0;
+		padding-left: 1.2rem;
 	}
 	.email {
 		margin-top: 1.2rem;

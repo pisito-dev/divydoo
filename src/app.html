@@ -21,6 +21,11 @@
 				window.applyTheme(chosen);
 				system.addEventListener('change', () => window.applyTheme(chosen));
 			})();
+			// El aviso de instalación puede llegar antes de que cargue la app.
+			addEventListener('beforeinstallprompt', (event) => {
+				event.preventDefault();
+				window.installPrompt = event;
+			});
 		</script>
 		<meta name="robots" content="noindex" />
 		<link rel="manifest" href="/manifest.webmanifest" />

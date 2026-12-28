@@ -23,16 +23,29 @@ cp .env.example .env            # y pega la URL que hay en dexie-cloud.json
 
 `dexie-cloud.key` es secreta y está en `.gitignore`. No la subas.
 
+Se entra sin contraseña, con un código que llega por correo.
+
 ## Publicar en Vercel
 
 - El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`: sin ella, la compilación en Vercel falla.
-- Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`.
+- Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`, sin barra al final.
 
-El modo offline solo funciona con la versión compilada y con HTTPS (o en localhost).
+Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
+
+## Instalar en el móvil
+
+Desde la versión publicada:
+
+- **iPhone:** en Safari, Compartir → Añadir a pantalla de inicio. Inicia sesión dentro de la app instalada: no suele compartirla con Safari.
+- **Android:** en Chrome, menú → Instalar aplicación.
+
+La ventana de Ajustes ofrece un botón **Instalar app** donde el navegador lo permite, y si no, los pasos.
+
+El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en localhost).
 
 ## Comandos
 
-- `npm test`: reparto, saldos, importes y datos.
+- `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`.
 - `npm run check`: tipos.
 - `npm run backup`: exporta la base de datos a `backups/`. Guarda la copia en otro sitio.
 
@@ -45,13 +58,15 @@ El modo offline solo funciona con la versión compilada y con HTTPS (o en localh
 - **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas.
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo.
-- `src/lib/data.ts` es el único sitio que habla con la base de datos.
+- **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.
+- **Ajustes** (tema, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos.
+- `src/lib/data.ts` es el único sitio que habla con la base de datos; las pantallas solo usan `db.cloud` para la sesión y las invitaciones.
 
 ## Prueba antes de usarla en serio
 
 Con dos móviles, uno de ellos iPhone, y la app instalada en ambos:
 
-1. Entrad en el mismo grupo.
+1. Invitad al otro y entrad en el mismo grupo.
 2. Modo avión, y un gasto en cada uno.
 3. Cerrad la app, abridla sin conexión y comprobad que siguen ahí.
 4. Recuperad la conexión: los dos gastos deben aparecer en ambos.

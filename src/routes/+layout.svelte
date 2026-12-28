@@ -1,5 +1,7 @@
 <script lang="ts">
 	import '../app.css';
+	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
+	import '#lib/install.svelte.ts';
 	import { onMount } from 'svelte';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
