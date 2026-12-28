@@ -1,8 +1,10 @@
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
 	import { resolve } from '$app/paths';
+	import { addPayment, deletePayment, today } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import Avatar from './Avatar.svelte';
 
 	interface Props {
@@ -21,6 +23,20 @@
 		resolve('/g/[id]/pago', { id: group.id }) +
 		(debt ? `?de=${debt.from}&a=${debt.to}&importe=${debt.amount}` : '');
 	const money = (amount: number) => formatMoney(amount, group.currency);
+
+	let saving = $state(false);
+
+	/** Un toque y queda pagado. Si ha sido sin querer, se deshace desde el aviso. */
+	async function settle(debt: Paid) {
+		if (saving) return; // un doble toque no apunta dos pagos
+		saving = true;
+		try {
+			const id = await addPayment(group, { ...debt, date: today() });
+			toast.show('Pago apuntado', () => deletePayment(id));
+		} finally {
+			saving = false;
+		}
+	}
 </script>
 
 <h2>Para quedar en paz</h2>
@@ -35,11 +51,15 @@
 					{debt.from === me?.id ? 'pagas' : 'paga'} a
 					<strong>{debt.to === me?.id ? 'ti' : nameOf(debt.to)}</strong>
 					<br /><span class="num">{money(debt.amount)}</span>
+					<a
+						class="partial small"
+						href={payUrl(debt)}
+						aria-label="Apuntar otro importe de {nameOf(debt.from)} a {nameOf(debt.to)}">Otro importe</a
+					>
 				</span>
-				<a
-					class="button"
-					href={payUrl(debt)}
-					aria-label="Apuntar el pago de {nameOf(debt.from)} a {nameOf(debt.to)}">Pagado</a
+				<button
+					aria-label="Marcar como pagado: {nameOf(debt.from)} a {nameOf(debt.to)}, {money(debt.amount)}"
+					onclick={() => settle(debt)}>Pagado</button
 				>
 			</li>
 		{/each}
@@ -67,6 +87,12 @@
 </ul>
 
 <style>
+	.partial {
+		display: block;
+		width: fit-content;
+		padding: 0.35rem 0;
+		white-space: nowrap;
+	}
 	.other {
 		margin-top: 0.75rem;
 	}
