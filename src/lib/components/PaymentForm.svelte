@@ -41,14 +41,18 @@
 		return '';
 	});
 
-	const toError = $derived(tried && from === to ? 'Elige a otra persona: no puede pagarse a sí misma.' : '');
+	/** Nadie se paga a sí mismo: si pasa a pagar quien recibía, se intercambian. */
+	function setFrom(id: string) {
+		if (id === to) to = from;
+		from = id;
+	}
+
 	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		failure = '';
 		tried = true;
-		if (toError) return focusField('to');
 		if (!amount) return focusField('amount');
 		saving = true;
 		try {
@@ -64,33 +68,46 @@
 	<div class="pair">
 		<div class="field">
 			<label for="from">Paga</label>
-			<select id="from" bind:value={from}>
+			<select id="from" bind:value={() => from, setFrom}>
 				{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 			</select>
 		</div>
 		<div class="field">
 			<label for="to">Recibe</label>
-			<select id="to" aria-invalid={Boolean(toError)} aria-describedby="to-error" bind:value={to}>
-				{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
+			<select id="to" bind:value={to}>
+				{#each people.filter((p) => p.id !== from) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 			</select>
-			<FieldError id="to-error" text={toError} />
 		</div>
 	</div>
 	<div class="field">
 		<label for="amount">Importe ({currency})</label>
 		<input id="amount" class="amount num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={Boolean(amountError)} aria-describedby="amount-error hint" bind:value={amountText} />
 		<FieldError id="amount-error" text={amountError} />
-		<p id="hint" class="small muted" aria-live="polite">{hint}</p>
+		<p class="small muted">
+			<span id="hint" aria-live="polite">{hint}</span>
+			{#if debt && amount !== debt.amount}
+				<button type="button" class="link all" onclick={() => (amountText = toInput(debt.amount, currency))}>Pagar todo</button>
+			{/if}
+		</p>
 	</div>
 	<div class="field">
 		<label for="date">Fecha</label>
 		<input id="date" type="date" required bind:value={date} />
 	</div>
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-	<button class="primary wide" disabled={saving}>Guardar pago</button>
+	{#if people.length < 2}<p class="small muted">Para apuntar un pago hace falta otra persona en el grupo.</p>{/if}
+	<button class="primary wide" disabled={saving || !to}>Guardar pago</button>
 </form>
 
 <style>
+	/* Se puede tocar con holgura sin agrandar la línea, para que nada salte al quitarse. */
+	.all {
+		min-height: 0;
+		margin-block: -0.7rem;
+		padding-block: 0.7rem;
+		font-size: inherit;
+		line-height: inherit;
+	}
 	.pair {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
