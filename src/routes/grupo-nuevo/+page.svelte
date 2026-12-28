@@ -26,7 +26,7 @@
 		if (!others.length && !invited.length) return (error = 'Escribe al menos a otra persona.');
 		const id = await createGroup(name.trim(), currency, me, others, invited);
 		localStorage.setItem('my-name', me);
-		await goto(resolve('/g/[id]', { id }), { replaceState: true });
+		await goto(resolve('/g/[id]', { id }), { replace: true });
 	}
 </script>
 

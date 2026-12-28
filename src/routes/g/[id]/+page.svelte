@@ -46,7 +46,7 @@
 		if (!yes) return;
 		try {
 			await deleteGroup(id);
-			await goto(resolve('/'), { replaceState: true });
+			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
 			message = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}`;
 		}
@@ -95,7 +95,7 @@
 					href="{resolve('/g/[id]', { id })}?ver={key}"
 					aria-current={tab === key ? 'page' : undefined}
 					data-sveltekit-replacestate
-					data-sveltekit-noscroll>{label}</a
+					data-sveltekit-reset="false">{label}</a
 				>
 			{/each}
 		</nav>

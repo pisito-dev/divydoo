@@ -29,7 +29,7 @@
 			learned={learn($data.expenses)}
 			onsave={async (input) => {
 				await addExpense(group, expenseId, input);
-				await goto(resolve('/g/[id]', { id }), { replaceState: true });
+				await goto(resolve('/g/[id]', { id }), { replace: true });
 			}}
 		/>
 	{/if}

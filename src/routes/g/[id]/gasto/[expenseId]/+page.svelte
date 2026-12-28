@@ -11,7 +11,7 @@
 	const expenseId = $derived(page.params.expenseId ?? '');
 	const data = $derived(watchGroup(id));
 	const expense = $derived($data?.expenses.find((e) => e.id === expenseId));
-	const back = () => goto(resolve('/g/[id]', { id }), { replaceState: true });
+	const back = () => goto(resolve('/g/[id]', { id }), { replace: true });
 </script>
 
 <main>

@@ -20,7 +20,7 @@
 			: undefined
 	);
 	const back = $derived(`${resolve('/g/[id]', { id })}${editing ? '' : '?ver=saldos'}`);
-	const leave = () => goto(back, { replaceState: true });
+	const leave = () => goto(back, { replace: true });
 </script>
 
 <main>
