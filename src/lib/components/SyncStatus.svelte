@@ -4,13 +4,24 @@
 	const pending = watchPending();
 	const sync = db.cloud.syncState;
 	let online = $state(navigator.onLine);
+	// Con conexión se envía en un momento: solo avisa si tarda, para no parpadear en cada gasto.
+	let slow = $state(false);
+	const waiting = $derived(($pending ?? 0) > 0);
+	$effect(() => {
+		if (!waiting) return;
+		const timer = setTimeout(() => (slow = true), 4000);
+		return () => {
+			clearTimeout(timer);
+			slow = false;
+		};
+	});
 
 	const text = $derived.by(() => {
 		if (!syncEnabled) return 'Modo local: los datos solo están en este dispositivo';
 		if ($sync.license && $sync.license !== 'ok')
 			return 'Tu usuario no tiene plaza activa: nada se sincroniza. Avisa a quien administra la app';
 		const n = $pending ?? 0;
-		if (n > 0) {
+		if (n > 0 && (slow || !online)) {
 			const what = n === 1 ? '1 cambio sin enviar' : `${n} cambios sin enviar`;
 			return online ? `${what}. Enviando…` : `${what}. Se enviarán al volver la conexión`;
 		}
