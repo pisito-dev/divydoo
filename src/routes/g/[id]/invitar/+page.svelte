@@ -6,8 +6,10 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BackToGroup from '#lib/components/BackToGroup.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
+	import ShareLink from '#lib/components/ShareLink.svelte';
 	import { db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { emailErrors, notInvited } from '#lib/people.ts';
 	import { closeReminder } from '#lib/reminder.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -67,6 +69,11 @@
 	{:else if $data?.group && !missing.length}
 		<p>Ya has invitado a todo el grupo.</p>
 	{:else if $data?.group}
+		{#if linksEnabled}
+			<p class="muted">Con el enlace, cada uno elige su nombre y entra.</p>
+			<div class="link-button"><ShareLink group={$data.group} class="primary wide">Compartir enlace</ShareLink></div>
+			<h2>O por email</h2>
+		{/if}
 		<p class="muted">Les llegará un email para entrar. Si alguien no va a usar la app, déjalo vacío.</p>
 		<form novalidate onsubmit={send}>
 			<ul class="list">
@@ -101,6 +108,9 @@
 <style>
 	h1 {
 		margin-top: 0.3rem;
+	}
+	.link-button {
+		margin-top: 0.8rem;
 	}
 	.person {
 		display: flex;

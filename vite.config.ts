@@ -1,5 +1,6 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // Solo lo que se usa de Node, para no añadir @types/node.
@@ -10,22 +11,46 @@ if (process.env.VERCEL && !process.env.VITE_DEXIE_CLOUD_URL) {
 	throw new Error('Falta VITE_DEXIE_CLOUD_URL en las variables de entorno de Vercel');
 }
 
-export default defineConfig({
-	plugins: [
-		sveltekit({
-			compilerOptions: {
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
-			},
-			// SPA: todas las rutas las sirve index.html
-			adapter: adapter({ fallback: 'index.html' }),
-			// Rutas absolutas: el mismo index.html cacheado tiene que abrir en /g/... sin conexión
-			paths: { relative: false }
-		})
-	],
-	test: {
-		include: ['src/**/*.test.ts'],
-		// Los tests van sin servidor, aunque haya una URL en .env
-		env: { VITE_DEXIE_CLOUD_URL: '' }
+/** En Vercel, api/ corre aparte. Esto hace lo mismo con `npm run dev`. */
+const localApi = (env: Record<string, string>): Plugin => ({
+	name: 'local-api',
+	configureServer(server) {
+		server.middlewares.use('/api/invite', async (req, res) => {
+			const chunks: Uint8Array[] = [];
+			for await (const chunk of req) chunks.push(chunk as Uint8Array);
+			const { respond } = await server.ssrLoadModule('/api/invite.js');
+			const headers = { authorization: req.headers.authorization ?? '', origin: req.headers.origin ?? '' };
+			const body = new Blob(chunks as BlobPart[]);
+			const request = new Request('http://localhost/api/invite', { method: 'POST', headers, body });
+			const response: Response = await respond(request, env);
+			res.writeHead(response.status, { 'Content-Type': 'application/json' }).end(await response.text());
+		});
 	}
+});
+
+export default defineConfig(({ mode }) => {
+	const env = { ...loadEnv(mode, '.', ''), ...process.env } as Record<string, string>;
+	// La clave se queda en el servidor. A la app solo le llega si existe, para enseñar el enlace.
+	const inviteLink = Boolean(env.DEXIE_CLOUD_CLIENT_ID && env.DEXIE_CLOUD_CLIENT_SECRET);
+	return {
+		define: { __INVITE_LINK__: JSON.stringify(inviteLink) },
+		plugins: [
+			localApi(env),
+			sveltekit({
+				compilerOptions: {
+					runes: ({ filename }) =>
+						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+				},
+				// SPA: todas las rutas las sirve index.html
+				adapter: adapter({ fallback: 'index.html' }),
+				// Rutas absolutas: el mismo index.html cacheado tiene que abrir en /g/... sin conexión
+				paths: { relative: false }
+			})
+		],
+		test: {
+			include: ['src/**/*.test.ts'],
+			// Los tests van sin servidor, aunque haya una URL en .env
+			env: { VITE_DEXIE_CLOUD_URL: '' }
+		}
+	};
 });

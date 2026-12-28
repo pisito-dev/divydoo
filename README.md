@@ -30,6 +30,8 @@ Se entra sin contraseña, con un código que llega por correo.
 - El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`: sin ella, la compilación en Vercel falla.
 - Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`, sin barra al final.
 
+Para **invitar con un enlace** hacen falta dos variables más, `DEXIE_CLOUD_CLIENT_ID` y `DEXIE_CLOUD_CLIENT_SECRET`, que están en `dexie-cloud.key`. Dan acceso a toda la base de datos: solo las usa `api/invite.js`, en el servidor. Sin ellas, la app funciona igual y solo se invita por email.
+
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
 ## Instalar en el móvil
@@ -57,6 +59,7 @@ El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en 
 - **Compartir**: la primera invitación mueve el grupo a un realm propio. Solo quien creó el grupo añade personas, invita, archiva y elimina. Un grupo archivado es de solo lectura. El resto solo puede apuntar gastos, marcar pagos y salir del grupo.
 - **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas.
 - **Fotos**: si el email de alguien tiene Gravatar, se usa esa foto en vez de sus iniciales (`src/lib/gravatar.ts`). A Gravatar le llega la huella del email.
+- **Enlace de invitación**: `/unirse#grupo.código`. Quien lo abre elige su nombre, entra con su email y `api/invite.js` le da acceso. Se anula desde Ajustes, y también al quitar el acceso a alguien.
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
 - **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.

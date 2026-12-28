@@ -2,6 +2,7 @@
 	import {
 		addContact,
 		addPerson,
+		cancelInviteCode,
 		db,
 		invite,
 		isMe,
@@ -17,11 +18,13 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { emailErrors, hasHistory } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
+	import ShareLink from './ShareLink.svelte';
 
 	interface Props {
 		group: Group;
@@ -108,6 +111,18 @@
 		}
 	}
 
+	/** Si no, quien sale podría volver a entrar con el enlace. */
+	const linkNote = $derived(group.inviteCode ? ' El enlace de invitación dejará de valer.' : '');
+
+	async function cancelLink() {
+		const yes = await confirmAction({
+			title: '¿Anular el enlace?',
+			text: 'Nadie más podrá entrar con él. Quien ya está dentro se queda. Al compartirlo otra vez se crea uno nuevo.',
+			action: 'Anular enlace'
+		});
+		if (yes) await cancelInviteCode(group.id);
+	}
+
 	function toggle(person: Person) {
 		editing = editing === person.id ? '' : person.id;
 		newName = person.name;
@@ -138,9 +153,10 @@
 		const used = hasHistory(person.id, expenses, payments);
 		const yes = await confirmAction({
 			title: `¿Eliminar a ${person.name} del grupo?`,
-			text: used
-				? 'Sus gastos se quedan, pero no saldrá en los nuevos. Puedes recuperarle cuando quieras.'
-				: 'No tiene gastos ni pagos.',
+			text:
+				(used
+					? 'Sus gastos se quedan, pero no saldrá en los nuevos. Puedes recuperarle cuando quieras.'
+					: 'No tiene gastos ni pagos.') + (person.email ? linkNote : ''),
 			action: 'Eliminar'
 		});
 		if (!yes) return;
@@ -155,7 +171,7 @@
 	async function removeAccess(person: Person) {
 		const yes = await confirmAction({
 			title: `¿Quitar el acceso a ${person.name}?`,
-			text: 'Dejará de ver el grupo. Su nombre y sus gastos se quedan. Para que vuelva, tendrás que invitarle otra vez.',
+			text: `Dejará de ver el grupo. Su nombre y sus gastos se quedan. Para que vuelva, tendrás que invitarle otra vez.${linkNote}`,
 			action: 'Quitar acceso'
 		});
 		if (yes) await revoke(group, person);
@@ -284,16 +300,34 @@
 </ul>
 {#if message}<p class="error" role="alert">{message}</p>{/if}
 
-{#if inviteUrl && admin}
+{#if admin && (inviteUrl || (linksEnabled && group.inviteCode))}
 	<h2>Invitar</h2>
 	<ul class="list">
-		<li>
-			<a class="row" href={inviteUrl}>
-				<span class="tile"><Icon name="mail" /></span>
-				<span class="grow">Invitar por email</span>
-				<span class="muted"><Icon name="chevron-right" /></span>
-			</a>
-		</li>
+		{#if inviteUrl && linksEnabled}
+			<li>
+				<ShareLink {group} class="row">
+					<span class="tile"><Icon name="share" /></span>
+					<span class="grow">Compartir enlace</span>
+				</ShareLink>
+			</li>
+		{/if}
+		{#if inviteUrl}
+			<li>
+				<a class="row" href={inviteUrl}>
+					<span class="tile"><Icon name="mail" /></span>
+					<span class="grow">Invitar por email</span>
+					<span class="muted"><Icon name="chevron-right" /></span>
+				</a>
+			</li>
+		{/if}
+		{#if linksEnabled && group.inviteCode}
+			<li>
+				<button class="row" onclick={cancelLink}>
+					<span class="tile"><Icon name="ban" /></span>
+					<span class="grow">Anular enlace</span>
+				</button>
+			</li>
+		{/if}
 	</ul>
 {/if}
 

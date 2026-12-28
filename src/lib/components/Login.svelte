@@ -6,12 +6,15 @@
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
 	import { createCatalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
+	import { joining } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import GroupHero from './GroupHero.svelte';
 	import Movements from './Movements.svelte';
 	import Logo from './Logo.svelte';
 
 	const interaction = db.cloud.userInteraction;
+	/** Quien llega con un enlace ve antes de quién es la invitación y elige su nombre. */
+	const waiting = $derived(joining.active && !joining.name);
 	let values = $state<Record<string, string>>({});
 	/** Si se ha pulsado el botón de la portada. Los pasos siguientes abren la ventana solos. */
 	let started = $state(false);
@@ -66,6 +69,11 @@
 			void count.set(owed, { delay: 1100 });
 		});
 
+	function close() {
+		started = false;
+		joining.name = '';
+	}
+
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
 		const current = $interaction;
@@ -76,10 +84,10 @@
 	}
 </script>
 
-{#if $interaction}
+{#if $interaction && !waiting}
 	{const type = $derived($interaction?.type)}
 	{const text = $derived(copy[$interaction?.type ?? ''])}
-	{#if type === 'email' || type === 'otp'}
+	{#if (type === 'email' || type === 'otp') && !joining.active}
 		<div class="cover">
 			<main>
 				<header>
@@ -110,20 +118,20 @@
 		</div>
 	{/if}
 
-	{#if started || type !== 'email'}
+	{#if started || joining.name || type !== 'email'}
 		<dialog
 			aria-labelledby="login-title"
 			{@attach (dialog: HTMLDialogElement) => dialog.showModal()}
 			oncancel={(event) => {
 				// Escape solo cierra el primer paso: en los demás hay que responder.
 				event.preventDefault();
-				if (type === 'email') started = false;
+				if (type === 'email') close();
 			}}
 		>
 			<div class="top">
-				<h2 id="login-title">{text?.title ?? $interaction.title}</h2>
+				<h2 id="login-title">{joining.name && type === 'email' ? `Hola, ${joining.name}` : (text?.title ?? $interaction.title)}</h2>
 				{#if type === 'email'}
-					<button type="button" class="link" aria-label="Cerrar" onclick={() => (started = false)}>
+					<button type="button" class="link" aria-label="Cerrar" onclick={close}>
 						<span class="close" aria-hidden="true">×</span>
 					</button>
 				{/if}
@@ -161,7 +169,7 @@
 				</div>
 			</form>
 			{#if type === 'email'}
-				<p class="small muted note">Te llegará un código.</p>
+				<p class="small muted note">{joining.name ? 'Entra con tu email. Te llegará un código.' : 'Te llegará un código.'}</p>
 			{/if}
 		</dialog>
 	{/if}

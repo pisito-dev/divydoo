@@ -3,7 +3,7 @@
 	"framework": null,
 	"buildCommand": "npm run build",
 	"outputDirectory": "build",
-	"rewrites": [{ "source": "/((?!_app/).*)", "destination": "/index.html" }],
+	"rewrites": [{ "source": "/((?!_app/|api/).*)", "destination": "/index.html" }],
 	"headers": [
 		{
 			"source": "/_app/immutable/(.*)",

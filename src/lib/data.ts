@@ -301,7 +301,7 @@ export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 export const isAdmin = (group: Group, userId?: string) => !group.owner || group.owner === userId;
 
 /** Todo sobre gastos, pagos y categorías, aunque sean de otros. El grupo y las personas, solo el admin. */
-const guestPermissions = { manage: ['expenses', 'payments', 'categories'] };
+export const guestPermissions = { manage: ['expenses', 'payments', 'categories'] };
 
 /** Varias invitaciones a la vez: o salen todas, o ninguna. */
 export const inviteAll = (group: Group, invitations: { person: Person; email: string }[]) =>
@@ -309,10 +309,44 @@ export const inviteAll = (group: Group, invitations: { person: Person; email: st
 		for (const { person, email } of invitations) await invite(group, person, email);
 	});
 
-/**
- * Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es.
- * La primera invitación mueve el grupo de tu espacio privado a un realm compartido.
- */
+/** Mueve el grupo de tu espacio privado a un realm compartido, si no lo está ya. */
+async function share(group: Group) {
+	const groupId = group.id;
+	const realmId = getTiedRealmId(groupId);
+	const me = db.cloud.currentUser.value;
+	const current = await db.groups.get(groupId);
+	if (current?.realmId === realmId) return;
+	await db.realms.put({ realmId, name: group.name, represents: 'un grupo de gastos' });
+	await db.members.add({
+		realmId,
+		userId: me.userId,
+		email: me.email,
+		name: me.name,
+		permissions: { manage: '*' }
+	});
+	await db.groups.update(groupId, { realmId });
+	await db.people.where({ groupId }).modify({ realmId });
+	await db.expenses.where({ groupId }).modify({ realmId });
+	await db.payments.where({ groupId }).modify({ realmId });
+	await db.categories.where({ groupId }).modify({ realmId });
+}
+
+/** El código del enlace de invitación. Se crea la primera vez que se comparte. */
+export const createInviteCode = (group: Group) =>
+	db.transaction('rw', sharedTables(), async () => {
+		await share(group);
+		const existing = (await db.groups.get(group.id))?.inviteCode;
+		if (existing) return existing;
+		const bytes = crypto.getRandomValues(new Uint8Array(16));
+		const code = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+		await db.groups.update(group.id, { inviteCode: code });
+		return code;
+	});
+
+/** Quien ya ha entrado se queda. */
+export const cancelInviteCode = (groupId: string) => db.groups.update(groupId, { inviteCode: '' });
+
+/** Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es. */
 export async function invite(group: Group, person: Person, address: string) {
 	const email = normalize(address);
 	const realmId = getTiedRealmId(group.id);
@@ -327,22 +361,7 @@ export async function invite(group: Group, person: Person, address: string) {
 			await db.people.update(person.id, { email });
 			if (email === normalize(me.email)) return; // eres tú: ya tienes acceso
 
-			const current = await db.groups.get(groupId);
-			if (current?.realmId !== realmId) {
-				await db.realms.put({ realmId, name: group.name, represents: 'un grupo de gastos' });
-				await db.members.add({
-					realmId,
-					userId: me.userId,
-					email: me.email,
-					name: me.name,
-					permissions: { manage: '*' }
-				});
-				await db.groups.update(groupId, { realmId });
-				await db.people.where({ groupId }).modify({ realmId });
-				await db.expenses.where({ groupId }).modify({ realmId });
-				await db.payments.where({ groupId }).modify({ realmId });
-				await db.categories.where({ groupId }).modify({ realmId });
-			}
+			await share(group);
 			await db.members.add({
 				realmId,
 				email,
@@ -354,9 +373,13 @@ export async function invite(group: Group, person: Person, address: string) {
 	);
 }
 
-/** Quita el acceso, pero la persona sigue en la lista con sus gastos. */
+/**
+ * Quita el acceso, pero la persona sigue en la lista con sus gastos. Anula también el enlace
+ * de invitación: si no, podría volver a entrar con él.
+ */
 export const revoke = (group: Group, person: Person) =>
-	db.transaction('rw', db.people, db.members, async () => {
+	db.transaction('rw', db.groups, db.people, db.members, async () => {
+		if ((await db.groups.get(group.id))?.inviteCode) await cancelInviteCode(group.id);
 		const email = normalize(person.email);
 		await db.members
 			.where({ realmId: getTiedRealmId(group.id) })

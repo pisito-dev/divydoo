@@ -1,0 +1,152 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { permissions, respond } from '../../api/invite.js';
+import { guestPermissions } from './data';
+
+type Row = Record<string, unknown>;
+const env = { VITE_DEXIE_CLOUD_URL: 'https://x.dexie.cloud/', DEXIE_CLOUD_CLIENT_ID: 'id', DEXIE_CLOUD_CLIENT_SECRET: 'secreto' };
+const code = 'c'.repeat(22);
+let tables: Record<string, Row[]>;
+let writes: string[];
+
+/** Dexie Cloud de mentira: las rutas que usa la función y poco más. */
+beforeEach(() => {
+	const realmId = 'rlm~g1';
+	const person = (id: string, more: Row = {}) => ({ id, name: id, groupId: 'g1', realmId, createdAt: 1, email: '', ...more });
+	writes = [];
+	tables = {
+		groups: [{ id: 'g1', realmId, owner: 'ana@x.com', name: 'Cenas', icon: 'food', inviteCode: code }],
+		people: [
+			person('Ana', { email: 'ana@x.com', createdAt: 0 }),
+			person('Bea'),
+			person('Carla', { email: 'carla@x.com' }),
+			person('Dora', { email: 'dora@x.com' }),
+			person('Eva', { leftAt: 5 }),
+			person('Fran', { email: 'fran@x.com' }) // salió por su cuenta: ya no es miembro
+		],
+		members: [
+			{ id: 'mmb1', realmId, userId: 'ana@x.com', email: 'ana@x.com' },
+			{ id: 'mmb2', realmId, userId: 'carla@x.com', email: 'carla@x.com', accepted: 'x' },
+			{ id: 'mmb3', realmId, email: 'dora@x.com', invite: true }
+		]
+	};
+	vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+		const { pathname, searchParams } = new URL(url);
+		const headers = new Headers(init.headers);
+		const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+		if (pathname === '/token') return json({ accessToken: 'servidor' });
+		if (pathname === '/token/validate') {
+			const who = headers.get('authorization')?.replace('Bearer ', '') ?? '';
+			return who.endsWith('@x.com') ? json({ valid: true, claims: { sub: who, email: who } }) : json({}, 401);
+		}
+		expect(headers.get('authorization')).toBe('Bearer servidor');
+		const [, , table, id] = pathname.split('/').map(decodeURIComponent);
+		if (init.method === 'GET' && id) {
+			const row = tables[table].find((r) => r.id === id);
+			return row ? json(row) : json({}, 404);
+		}
+		if (init.method === 'GET') return json(tables[table].filter((r) => r.realmId === searchParams.get('realmId')));
+		writes.push(`${init.method} ${table}`);
+		if (init.method === 'DELETE') tables[table] = tables[table].filter((r) => r.id !== id);
+		for (const row of init.method === 'POST' ? (JSON.parse(String(init.body)) as Row[]) : [])
+			tables[table] = [...tables[table].filter((r) => r.id !== row.id), row];
+		return json({});
+	});
+});
+afterEach(() => vi.unstubAllGlobals());
+
+async function call(body: unknown, token = '') {
+	const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+	const response = await respond(new Request('https://d/api/invite', { method: 'POST', headers, body: JSON.stringify(body) }), env);
+	return { status: response.status, body: await response.json() };
+}
+const link = { groupId: 'g1', code };
+const emailOf = (id: string) => tables.people.find((p) => p.id === id)!.email;
+
+it('enseña los nombres, y nada de emails', async () => {
+	const { status, body } = await call(link);
+	expect(status).toBe(200);
+	expect(body).toEqual({
+		group: { name: 'Cenas', icon: 'food' },
+		inviter: 'Ana',
+		people: [
+			{ id: 'Ana', name: 'Ana', taken: true },
+			{ id: 'Bea', name: 'Bea', taken: false },
+			{ id: 'Carla', name: 'Carla', taken: true },
+			{ id: 'Dora', name: 'Dora', taken: false }
+		]
+	});
+	expect(JSON.stringify(body)).not.toContain('@');
+	expect(writes).toEqual([]);
+});
+
+it.each([
+	['otro código', { ...link, code: 'd'.repeat(22) }],
+	['sin código', { groupId: 'g1' }],
+	['código vacío', { ...link, code: '' }],
+	['grupo que no existe', { ...link, groupId: 'nada' }],
+	['ruta rara', { ...link, groupId: '../members' }],
+	['tipos raros', { groupId: { $ne: 1 }, code: [code] }],
+	['nada', null]
+])('no abre con %s', async (_, body) => {
+	expect(await call(body, 'zoe@x.com')).toEqual({ status: 404, body: { error: 'link' } });
+	expect(writes).toEqual([]);
+});
+
+it.each([
+	['anulado', { inviteCode: '' }],
+	['archivado', { archivedAt: 5 }],
+	['sin compartir', { realmId: 'ana@x.com' }]
+])('no abre un grupo %s', async (_, change) => {
+	Object.assign(tables.groups[0], change);
+	expect((await call({ ...link, personId: 'Bea' }, 'zoe@x.com')).status).toBe(404);
+	expect(writes).toEqual([]);
+});
+
+it.each([['sin sesión', ''], ['con una sesión falsa', 'inventada']])('no da acceso %s', async (_, token) => {
+	expect(await call({ ...link, personId: 'Bea' }, token)).toEqual({ status: 401, body: { error: 'login' } });
+	expect(writes).toEqual([]);
+});
+
+it('da acceso con los permisos de invitado y liga su email', async () => {
+	expect(await call({ ...link, personId: 'Bea' }, 'zoe@x.com')).toEqual({ status: 200, body: { joined: 'Bea' } });
+	expect(tables.members.at(-1)).toMatchObject({ realmId: 'rlm~g1', owner: 'ana@x.com', userId: 'zoe@x.com', invite: false, permissions });
+	expect(tables.people.find((p) => p.id === 'Bea')).toMatchObject({ email: 'zoe@x.com', name: 'Bea', groupId: 'g1' });
+	expect(permissions).toEqual(guestPermissions);
+	// Otra vez no duplica nada.
+	const before = tables.members.length;
+	expect((await call({ ...link, personId: 'Dora' }, 'zoe@x.com')).body).toEqual({ joined: 'Bea' });
+	expect(tables.members).toHaveLength(before);
+	expect(emailOf('Dora')).toBe('dora@x.com');
+});
+
+it.each(['Ana', 'Carla'])('no deja ocupar el sitio de %s', async (personId) => {
+	expect((await call({ ...link, personId }, 'zoe@x.com')).status).toBe(409);
+	expect(writes).toEqual([]);
+});
+
+it.each(['Eva', 'Fran', 'nadie'])('no deja entrar como %s', async (personId) => {
+	expect((await call({ ...link, personId }, 'zoe@x.com')).status).toBe(404);
+	expect(writes).toEqual([]);
+});
+
+it('quien tenía una invitación por email puede entrar con otro', async () => {
+	await call({ ...link, personId: 'Dora' }, 'otra@x.com');
+	expect(emailOf('Dora')).toBe('otra@x.com');
+	expect(tables.members.map((m) => m.email)).toEqual(['ana@x.com', 'carla@x.com', 'otra@x.com']);
+});
+
+it('si algo quedó a medias, al repetir se arregla', async () => {
+	tables.members.push({ id: 'mmb4', realmId: 'rlm~g1', userId: 'zoe@x.com', email: 'zoe@x.com', accepted: 'x' });
+	await call({ ...link, personId: 'Bea' }, 'zoe@x.com');
+	expect(emailOf('Bea')).toBe('zoe@x.com');
+	expect(tables.members.filter((m) => m.email === 'zoe@x.com')).toHaveLength(1);
+});
+
+it('sin la clave no hace nada, y si Dexie falla no cuenta por qué', async () => {
+	expect((await respond(new Request('https://d', { method: 'POST' }), {})).status).toBe(503);
+	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+	vi.stubGlobal('fetch', async () => new Response('secreto', { status: 500 }));
+	expect(await call(link)).toEqual({ status: 502, body: { error: 'server' } });
+	expect(JSON.stringify(log.mock.calls)).not.toContain('secreto');
+	log.mockRestore();
+});

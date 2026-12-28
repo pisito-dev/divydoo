@@ -14,6 +14,8 @@ import {
 	deleteExpense,
 	deleteGroup,
 	deletePayments,
+	cancelInviteCode,
+	createInviteCode,
 	invite,
 	removePerson,
 	restorePerson,
@@ -260,4 +262,23 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 
 	db.cloud.currentUser.next(original);
 	vi.unstubAllGlobals();
+});
+
+it('el enlace se conserva al compartirlo otra vez, y se anula al quitar el acceso a alguien', async () => {
+	const id = await createGroup('Enlace', 'EUR', 'Ana', ['Bea']);
+	const read = async () => (await db.groups.get(id))!;
+	const code = await createInviteCode(await read());
+	expect(code).toMatch(/^[0-9a-f]{32}$/);
+	expect((await read()).realmId).toBe(`rlm~${id}`);
+	expect(await createInviteCode(await read())).toBe(code);
+
+	const bea = (await db.people.where({ groupId: id }).toArray()).find((p) => p.name === 'Bea')!;
+	await invite(await read(), bea, 'bea@example.com');
+	expect((await read()).inviteCode).toBe(code);
+	await revoke(await read(), (await db.people.get(bea.id))!);
+	expect((await read()).inviteCode).toBe('');
+
+	expect(await createInviteCode(await read())).not.toBe(code);
+	await cancelInviteCode(id);
+	expect((await read()).inviteCode).toBe('');
 });

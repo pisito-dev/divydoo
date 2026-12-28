@@ -16,6 +16,8 @@ export interface Group extends Synced {
 	icon?: Category['icon'];
 	color?: Category['color'];
 	createdAt: number;
+	/** Código del enlace para entrar. Vacío: no hay enlace o se ha anulado. */
+	inviteCode?: string;
 	archivedAt?: number; // 0 o vacío: activo
 }
 export interface Person extends Synced {

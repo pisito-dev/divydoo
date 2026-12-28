@@ -3,6 +3,7 @@
 	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
 	import '#lib/install.svelte.ts';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -28,7 +29,8 @@
 
 <svelte:head><title>Divydoo</title></svelte:head>
 <SyncStatus />
-{#if ready}{@render children()}{/if}
+<!-- La del enlace se ve sin sesión: solo pregunta al servidor. -->
+{#if ready || page.route.id === '/unirse'}{@render children()}{/if}
 <Toast />
 <ConfirmDialog />
 <Login />
