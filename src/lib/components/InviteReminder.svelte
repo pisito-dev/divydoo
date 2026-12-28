@@ -3,7 +3,9 @@
 	import type { Group, Person } from '#lib/db.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import Avatar from './Avatar.svelte';
+	import Icon from './Icon.svelte';
 	import ShareLink from './ShareLink.svelte';
+	import ShowQr from './ShowQr.svelte';
 
 	interface Props {
 		group: Group;
@@ -38,12 +40,13 @@
 		{@render faces()}
 		<h2>Invita a tu gente</h2>
 		<p class="muted">Para que vean los gastos y apunten los suyos.</p>
-		{#if linksEnabled}
-			<ShareLink {group} class="primary">Compartir enlace</ShareLink>
-			<a class="email" {href}>Invitar por email</a>
-		{:else}
-			<a class="button primary" {href}>Invitar por email</a>
-		{/if}
+		<div class="ways">
+			{#if linksEnabled}
+				<ShareLink {group} class="way"><Icon name="link" />Enlace</ShareLink>
+				<ShowQr {group} class="way"><Icon name="qr" />QR</ShowQr>
+			{/if}
+			<a class="button way" {href}><Icon name="mail" />Email</a>
+		</div>
 	{/if}
 	{@render close()}
 </section>
@@ -91,12 +94,18 @@
 		padding: 0.6rem 0.2rem;
 		text-decoration: none;
 	}
-	.email {
-		display: grid;
-		place-items: center;
-		min-height: 2.6rem;
-		margin-bottom: -0.5rem;
-		text-decoration: none;
+	/* Tres formas de invitar, ninguna por delante de las otras. */
+	.ways {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.ways :global(.way) {
+		flex: 1;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-height: 4.4rem;
+		padding-inline: 0.3rem;
+		color: var(--ink);
 	}
 	.close {
 		min-width: 2.75rem;

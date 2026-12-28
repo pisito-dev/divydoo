@@ -73,7 +73,7 @@
 		{#if linksEnabled}
 			<p class="muted">Con el enlace, cada uno elige su nombre y entra.</p>
 			<div class="link-button">
-				<ShareLink group={$data.group} class="primary wide">Compartir enlace</ShareLink>
+				<ShareLink group={$data.group} class="wide">Invitar con enlace</ShareLink>
 				<ShowQr group={$data.group} class="wide">Invitar con QR</ShowQr>
 			</div>
 			<h2>O por email</h2>
@@ -101,10 +101,7 @@
 				{/each}
 			</ul>
 			{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-			<div class="actions end">
-				<a class="button" href={back}>Ahora no</a>
-				<button class="primary" disabled={sending}>{filled.length > 1 ? `Enviar ${filled.length} invitaciones` : 'Enviar invitación'}</button>
-			</div>
+			<button class="primary wide" disabled={sending}>{filled.length > 1 ? `Enviar ${filled.length} invitaciones` : 'Enviar invitación'}</button>
 		</form>
 	{/if}
 </main>

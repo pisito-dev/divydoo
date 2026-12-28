@@ -360,8 +360,8 @@
 		{#if inviteUrl && linksEnabled}
 			<li>
 				<ShareLink {group} class="row">
-					<span class="tile"><Icon name="share" /></span>
-					<span class="grow">Compartir enlace</span>
+					<span class="tile"><Icon name="link" /></span>
+					<span class="grow">Invitar con enlace</span>
 				</ShareLink>
 			</li>
 			<li>
