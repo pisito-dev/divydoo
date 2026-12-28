@@ -1,8 +1,10 @@
 <script lang="ts">
 	import type { Catalog } from '#lib/category.ts';
+	import { colorStyle } from '#lib/colors.ts';
 	import type { Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		group: Group;
@@ -42,14 +44,14 @@
 			<legend class="hidden">Categoría</legend>
 			<div class="grid">
 				{#each catalog.all as category (category.id)}
-					<label>
+					<label style={colorStyle(category.color)}>
 						<input
 							type="radio"
 							name="category"
 							checked={current.id === category.id}
 							onclick={() => choose(category.id)}
 						/>
-						<CategoryTile {category} />
+						<Icon name={category.icon} />
 						{category.name}
 					</label>
 				{/each}
@@ -106,7 +108,7 @@
 		display: grid;
 		align-content: center;
 		gap: 0.1rem;
-		min-height: 5rem;
+		min-height: 3.7rem;
 		padding: 0.4rem 0.2rem;
 		border: 1.5px dashed var(--line);
 		border-radius: 12px;
@@ -115,36 +117,42 @@
 		font-size: 0.82rem;
 	}
 	.new span {
-		font-size: 1.5rem;
-		line-height: 1.1;
+		font-size: 1.4rem;
+		line-height: 1.05;
 		font-weight: 400;
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
-		gap: 0.4rem;
+		grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr));
+		gap: 0.2rem;
 	}
 	label {
 		position: relative;
 		display: grid;
 		justify-items: center;
 		align-content: center;
-		gap: 0.25rem;
-		min-height: 5rem;
+		gap: 0.15rem;
+		min-height: 3.7rem;
 		padding: 0.4rem 0.2rem;
 		border-radius: 12px;
 		font-size: 0.82rem;
 		font-weight: 550;
 		text-align: center;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
 		cursor: pointer;
 	}
 	label:hover {
 		background: var(--tint);
 	}
+	label :global(svg) {
+		color: var(--cat-ink);
+	}
 	label:has(:checked) {
-		background: var(--tint);
-		box-shadow: inset 0 0 0 2px var(--brand);
+		background: var(--brand);
+		color: var(--on-brand);
+	}
+	label:has(:checked) :global(svg) {
+		color: inherit;
 	}
 	label:has(:focus-visible) {
 		outline: 3px solid var(--brand);
