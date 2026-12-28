@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
-	import BackToGroup from '#lib/components/BackToGroup.svelte';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
 	import ShowQr from '#lib/components/ShowQr.svelte';
@@ -61,7 +61,7 @@
 </script>
 
 <main>
-	<BackToGroup href={back} group={$data?.group} />
+	<BackLink href={back} group={$data?.group} />
 	<h1>Invita a tu gente</h1>
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} members={$data.members} />

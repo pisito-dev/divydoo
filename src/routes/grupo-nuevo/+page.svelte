@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -55,7 +56,7 @@
 </script>
 
 <main>
-	<a href={resolve('/')}>Grupos</a>
+	<BackLink href={resolve('/')} label="Grupos" />
 	<h1>Grupo nuevo</h1>
 	<form onsubmit={create}>
 		<div class="field">

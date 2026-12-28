@@ -1,19 +1,22 @@
-<!-- Arriba en las pantallas de dentro de un grupo: dice en cuál estás y te devuelve a él. -->
+<!-- Arriba en cada pantalla: la flecha de volver, con el nombre de adonde lleva. -->
 <script lang="ts">
 	import { colorStyle } from '#lib/colors.ts';
 	import type { Group } from '#lib/db.ts';
 	import { groupLook } from '#lib/look.ts';
 	import Icon from './Icon.svelte';
 
-	let { href, group }: { href: string; group?: Group } = $props();
+	// Con `group` vuelve a ese grupo; con `label`, a donde diga.
+	let { href, group, label }: { href: string; group?: Group; label?: string } = $props();
 	const look = $derived(groupLook(group ?? { name: '' }));
 </script>
 
-<a {href} style={colorStyle(look.color)} aria-label={group ? `Volver a ${group.name}` : 'Volver al grupo'}>
+<a {href} style={label ? '--cat-ink: var(--brand)' : colorStyle(look.color)} aria-label={`Volver a ${label ?? group?.name ?? 'el grupo'}`}>
 	<Icon name="chevron-left" />
 	{#if group}
 		<span class="mini"><Icon name={look.icon} /></span>
 		<span class="name">{group.name}</span>
+	{:else if label}
+		<span>{label}</span>
 	{/if}
 </a>
 

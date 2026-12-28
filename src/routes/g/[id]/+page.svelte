@@ -5,6 +5,7 @@
 	import { createCatalog } from '#lib/category.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import Balances from '#lib/components/Balances.svelte';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CustomCategories from '#lib/components/CustomCategories.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
@@ -51,14 +52,12 @@
 </script>
 
 <main>
-	<a href={resolve('/')}>Grupos</a>
+	<BackLink href={resolve('/')} label="Grupos" />
 	{#if $data && !group}
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group}
-		<h1>
-			<a href={resolve('/')} title="Ir a tus grupos"><CategoryTile category={look} /><span>{group.name}</span></a>
-		</h1>
+		<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
 		{#if group.archivedAt}<ArchivedNotice {group} members={$data?.members} />{/if}
 
 		<nav aria-label="Secciones del grupo">
@@ -112,17 +111,12 @@
 	h1 {
 		margin-top: 0.6rem;
 	}
-	h1 a {
+	.title {
 		display: flex;
 		align-items: center;
 		gap: 0.7rem;
-		width: fit-content;
-		border-radius: 12px;
-		color: inherit;
-		font-weight: inherit;
-		text-decoration: none;
 	}
-	h1 a > span:last-child {
+	.title > span:last-child {
 		min-width: 0;
 	}
 	nav {

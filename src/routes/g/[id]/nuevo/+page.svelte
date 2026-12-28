@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
-	import BackToGroup from '#lib/components/BackToGroup.svelte';
+	import BackLink from '#lib/components/BackLink.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { addExpense, watchGroup } from '#lib/data.ts';
 	import { present } from '#lib/people.ts';
@@ -20,7 +20,7 @@
 </script>
 
 <main>
-	<BackToGroup href={resolve('/g/[id]', { id })} group={$data?.group} />
+	<BackLink href={resolve('/g/[id]', { id })} group={$data?.group} />
 	<h1>Nuevo gasto</h1>
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} members={$data.members} />
