@@ -19,8 +19,20 @@
 	const copy: Record<string, { title: string; label: string; submit: string }> = {
 		email: { title: 'Entra con tu email', label: 'Tu email', submit: 'Continuar' },
 		otp: { title: 'Mira tu correo', label: 'Código que te hemos enviado', submit: 'Entrar' },
-		'logout-confirmation': { title: '¿Cerrar sesión?', label: '', submit: 'Cerrar sesión' }
+		'logout-confirmation': { title: '¿Cerrar sesión?', label: '', submit: 'Cerrar sesión' },
+		'message-alert': { title: 'Aviso', label: '', submit: 'Aceptar' }
 	};
+
+	/** Dexie Cloud escribe en inglés. Un mensaje que no esté aquí se enseña tal cual. */
+	const messages: Record<string, string> = {
+		OTP_SENT: 'Enviado a {email}',
+		INVALID_EMAIL: 'Ese email no es válido',
+		INVALID_OTP: 'Ese código no es correcto. Prueba otra vez',
+		LOGOUT_CONFIRMATION: 'Se perderán los cambios sin enviar ({numUnsyncedChanges})',
+		GENERIC_ERROR: 'No se ha podido conectar. Comprueba tu conexión y prueba otra vez'
+	};
+	const translate = (alert: Parameters<typeof resolveText>[0]) =>
+		resolveText({ ...alert, message: messages[alert.messageCode] ?? alert.message });
 
 	// Grupo de ejemplo de la portada. Se pinta con los mismos componentes que uno de verdad,
 	// así que se ve como la app y sigue pareciéndose cuando cambie.
@@ -117,12 +129,14 @@
 				{/if}
 			</div>
 			{#each $interaction.alerts.filter((a) => a.type !== 'error') as alert}
-				<p class="muted" role="status">{resolveText(alert)}</p>
+				<p class="muted" role="status">{translate(alert)}</p>
 			{/each}
 			<form onsubmit={submit}>
 				{#each Object.keys($interaction.fields) as name (name)}
 					<div class="field">
 						<label class={{ hidden: name === 'email' }} for="login-{name}">{text?.label || name}</label>
+						<!-- La ventana se abre para escribir aquí. -->
+						<!-- svelte-ignore a11y_autofocus -->
 						<input
 							id="login-{name}"
 							class={{ code: name === 'otp' }}
@@ -131,18 +145,19 @@
 							autocapitalize="off"
 							placeholder={name === 'email' ? 'tu@email.com' : undefined}
 							required
+							autofocus
 							bind:value={values[name]}
 						/>
 					</div>
 				{/each}
 				{#each $interaction.alerts.filter((a) => a.type === 'error') as alert}
-					<p class="error small under" role="alert">{resolveText(alert)}</p>
+					<p class="error small under" role="alert">{translate(alert)}</p>
 				{/each}
 				<div class="actions">
-					<button class="primary grow">{text?.submit ?? 'Aceptar'}</button>
 					{#if $interaction.cancelLabel && type !== 'email'}
 						<button type="button" onclick={() => $interaction?.onCancel()}>Cancelar</button>
 					{/if}
+					<button class="primary grow">{text?.submit ?? 'Aceptar'}</button>
 				</div>
 			</form>
 			{#if type === 'email'}
