@@ -9,10 +9,10 @@
 	const look = $derived(groupLook(group ?? { name: '' }));
 </script>
 
-<a {href} aria-label={group ? `Volver a ${group.name}` : 'Volver al grupo'}>
+<a {href} style={colorStyle(look.color)} aria-label={group ? `Volver a ${group.name}` : 'Volver al grupo'}>
 	<Icon name="chevron-left" />
 	{#if group}
-		<span class="mini" style={colorStyle(look.color)}><Icon name={look.icon} /></span>
+		<span class="mini"><Icon name={look.icon} /></span>
 		<span class="name">{group.name}</span>
 	{/if}
 </a>
@@ -26,6 +26,7 @@
 		max-width: 100%;
 		min-height: 2.75rem;
 		margin: -0.5rem 0 0 -0.4rem;
+		color: var(--cat-ink);
 		text-decoration: none;
 	}
 	a > :global(svg) {
@@ -39,7 +40,6 @@
 		height: 1.9rem;
 		border-radius: 9px;
 		background: var(--cat-bg);
-		color: var(--cat-ink);
 	}
 	.mini :global(svg) {
 		width: 1.1rem;
