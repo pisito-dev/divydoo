@@ -8,6 +8,8 @@
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import CategoryPicker from './CategoryPicker.svelte';
 
+	const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
+
 	interface Props {
 		group: Group;
 		people: Person[];
@@ -65,23 +67,23 @@
 		if (!initial) amountInput?.focus();
 	});
 
-	const summary = $derived.by(() => {
-		const payer = people.find((p) => p.id === paidBy);
-		const day = dayLabel(date || today());
+	const payerText = $derived(
+		paidBy === me ? 'Pagas tú' : `Paga ${people.find((p) => p.id === paidBy)?.name ?? '¿?'}`
+	);
+	const splitText = $derived.by(() => {
+		if (mode === 'exact') return 'Cada uno lo suyo';
+		if (mode === 'shares') return 'Por partes';
 		const inside = people.filter((p) => included[p.id]);
-		const names = new Intl.ListFormat('es').format(inside.map((p) => (p.id === me ? 'tú' : p.name)));
-		return [
-			paidBy === me ? 'Pagas tú' : `Paga ${payer?.name ?? '¿?'}`,
-			day === 'Hoy' || day === 'Ayer' ? day.toLowerCase() : day,
-			mode === 'exact'
-				? 'con importes exactos'
-				: mode === 'shares'
-					? 'por partes'
-					: inside.length === people.length
-						? 'a partes iguales entre todos'
-						: `a partes iguales: ${names || 'nadie'}`
-		].join(', ');
+		if (!inside.length) return 'Falta elegir entre quién';
+		if (inside.length === 1) return inside[0].id === me ? 'Solo para ti' : `Solo para ${inside[0].name}`;
+		if (inside.length === people.length) return people.length === 2 ? 'A medias' : `Entre los ${people.length}`;
+		if (inside.length > 3) return `Entre ${inside.length} de ${people.length}`;
+		return `Entre ${new Intl.ListFormat('es').format(inside.map((p) => (p.id === me ? 'tú' : p.name)))}`;
 	});
+	// La fecha solo se dice si no es hoy.
+	const detailText = $derived(
+		date && date !== today() ? `${capitalize(dayLabel(date))} · ${splitText}` : splitText
+	);
 
 	const amount = $derived(parseMoney(amountText, currency));
 	const parts = $derived(
@@ -145,7 +147,7 @@
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<details bind:open>
 		<summary>
-			<span class="grow">{summary}</span>
+			<span class="grow"><strong>{payerText}</strong><br /><span class="small muted">{detailText}</span></span>
 			<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
 		</summary>
 		<div class="more">
@@ -257,6 +259,7 @@
 		gap: 0.75rem;
 		padding: 0.7rem 0.9rem;
 		color: var(--ink);
+		line-height: 1.3;
 		list-style: none;
 	}
 	summary::-webkit-details-marker {
