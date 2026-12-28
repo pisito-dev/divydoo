@@ -1,9 +1,12 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { splitEvenly, totalOf } from '#lib/balances.ts';
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
+	import { categoryOf } from '#lib/category.ts';
+	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		group: Group;
@@ -39,6 +42,30 @@
 	);
 	let error = $state('');
 	let saving = $state(false);
+	// Lo habitual va plegado: pagas tú, hoy y a partes iguales entre todos.
+	let open = $state(
+		untrack(() => Boolean(initial && (initial.splitMode === 'exact' || Object.keys(initial.splits).length < people.length)))
+	);
+	let amountInput: HTMLInputElement | undefined;
+	onMount(() => {
+		if (!initial) amountInput?.focus();
+	});
+
+	const summary = $derived.by(() => {
+		const payer = people.find((p) => p.id === paidBy);
+		const day = dayLabel(date || today());
+		const inside = people.filter((p) => included[p.id]);
+		const names = new Intl.ListFormat('es').format(inside.map((p) => (p.id === me ? 'tú' : p.name)));
+		return [
+			paidBy === me ? 'Pagas tú' : `Paga ${payer?.name ?? '¿?'}`,
+			day === 'Hoy' || day === 'Ayer' ? day.toLowerCase() : day,
+			mode === 'exact'
+				? 'con importes exactos'
+				: inside.length === people.length
+					? 'a partes iguales entre todos'
+					: `a partes iguales: ${names || 'nadie'}`
+		].join(', ');
+	});
 
 	const amount = $derived(parseMoney(amountText, currency));
 	const parts = $derived(
@@ -56,9 +83,13 @@
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		error = '';
-		if (!amount) return (error = 'Escribe un importe, por ejemplo 12,50.');
+		if (!amount) {
+			amountInput?.focus();
+			return (error = 'Escribe un importe, por ejemplo 12,50.');
+		}
 		let splits = equalSplits;
 		if (mode === 'exact') {
+			open = open || remaining !== 0;
 			if (Object.values(parts).some((part) => part === null))
 				return (error = 'Hay una parte con un importe que no se entiende.');
 			if (remaining !== 0) return (error = 'Las partes tienen que sumar el total.');
@@ -66,7 +97,10 @@
 				Object.entries(parts).filter((entry): entry is [string, number] => Boolean(entry[1]))
 			);
 		}
-		if (Object.keys(splits).length === 0) return (error = 'Elige al menos a una persona.');
+		if (Object.keys(splits).length === 0) {
+			open = true;
+			return (error = 'Elige al menos a una persona.');
+		}
 		saving = true;
 		try {
 			localStorage.setItem(`payer:${group.id}`, paidBy);
@@ -85,56 +119,67 @@
 <form onsubmit={submit} novalidate>
 	<div class="field">
 		<label for="amount">Importe ({currency})</label>
-		<input id="amount" class="amount num" inputmode="decimal" autocomplete="off" placeholder="0,00" bind:value={amountText} />
+		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder="0,00" bind:value={amountText} />
 	</div>
 	<div class="field">
 		<label for="title">Concepto</label>
-		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
-	</div>
-	<div class="pair">
-		<div class="field">
-			<label for="payer">Lo pagó</label>
-			<select id="payer" bind:value={paidBy}>
-				{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
-			</select>
-		</div>
-		<div class="field">
-			<label for="date">Fecha</label>
-			<input id="date" type="date" required bind:value={date} />
+		<div class="titled">
+			<span class="icon"><Icon name={categoryOf(title)} /></span>
+			<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
 		</div>
 	</div>
-
-	<fieldset>
-		<legend>Reparto</legend>
-		<div class="modes">
-			<label><input type="radio" value="equal" bind:group={mode} /> A partes iguales</label>
-			<label><input type="radio" value="exact" bind:group={mode} /> Importes exactos</label>
+	<details bind:open>
+		<summary>
+			<span class="grow">{summary}</span>
+			<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
+		</summary>
+		<div class="more">
+			<div class="pair">
+				<div class="field">
+					<label for="payer">Lo pagó</label>
+					<select id="payer" bind:value={paidBy}>
+						{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
+					</select>
+				</div>
+				<div class="field">
+					<label for="date">Fecha</label>
+					<input id="date" type="date" required bind:value={date} />
+				</div>
+			</div>
+		
+			<fieldset>
+				<legend>Reparto</legend>
+				<div class="modes">
+					<label><input type="radio" value="equal" bind:group={mode} /> A partes iguales</label>
+					<label><input type="radio" value="exact" bind:group={mode} /> Importes exactos</label>
+				</div>
+				<ul class="list">
+					{#each people as person (person.id)}
+						<li>
+							{#if mode === 'equal'}
+								<label class="row">
+									<input type="checkbox" bind:checked={included[person.id]} />
+									<span class="grow">{person.name}</span>
+									<span class="num muted">{formatMoney(equalSplits[person.id] ?? 0, currency)}</span>
+								</label>
+							{:else}
+								<div class="row">
+									<label class="grow" for="part-{person.id}">{person.name}</label>
+									<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" bind:value={exact[person.id]} />
+								</div>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+				{#if mode === 'exact' && amount && remaining !== 0}
+					<p class="small muted">
+						{remaining > 0 ? 'Faltan' : 'Sobran'}
+						{formatMoney(Math.abs(remaining), currency)}
+					</p>
+				{/if}
+			</fieldset>
 		</div>
-		<ul class="list">
-			{#each people as person (person.id)}
-				<li>
-					{#if mode === 'equal'}
-						<label class="row">
-							<input type="checkbox" bind:checked={included[person.id]} />
-							<span class="grow">{person.name}</span>
-							<span class="num muted">{formatMoney(equalSplits[person.id] ?? 0, currency)}</span>
-						</label>
-					{:else}
-						<div class="row">
-							<label class="grow" for="part-{person.id}">{person.name}</label>
-							<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" bind:value={exact[person.id]} />
-						</div>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-		{#if mode === 'exact' && amount && remaining !== 0}
-			<p class="small muted">
-				{remaining > 0 ? 'Faltan' : 'Sobran'}
-				{formatMoney(Math.abs(remaining), currency)}
-			</p>
-		{/if}
-	</fieldset>
+	</details>
 
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 	<button class="primary wide" disabled={saving}>Guardar gasto</button>
@@ -144,6 +189,42 @@
 	.amount {
 		font-size: 1.8rem;
 		font-weight: 700;
+	}
+	.titled {
+		position: relative;
+	}
+	.titled input {
+		padding-left: 3rem;
+	}
+	.icon {
+		position: absolute;
+		inset: 0 auto 0 0.9rem;
+		display: grid;
+		place-items: center;
+		color: var(--brand);
+	}
+	details {
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--surface);
+	}
+	summary {
+		gap: 0.75rem;
+		padding: 0.7rem 0.9rem;
+		color: var(--ink);
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	.change {
+		color: var(--brand);
+		font-weight: 650;
+	}
+	.more {
+		display: grid;
+		gap: 1.2rem;
+		padding: 0.4rem 0.9rem 1rem;
 	}
 	.pair {
 		display: grid;
