@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
-import { totalOf } from './balances';
+import { computeBalances, simplifyDebts, totalOf } from './balances';
 import {
 	addContact,
 	addExpense,
+	addPayment,
 	addPerson,
 	createGroup,
 	db,
@@ -12,7 +13,8 @@ import {
 	isMe,
 	revoke,
 	setDeleted,
-	updateExpense
+	updateExpense,
+	updatePayment
 } from './data';
 
 it('crea, edita, borra y recupera gastos sin servidor', async () => {
@@ -88,4 +90,19 @@ it('los contactos se añaden ya invitados, sin duplicar nombres', async () => {
 	expect(invited.map((m) => m.email).sort()).toEqual(['bea@example.com', 'carla@example.com', 'dora@example.com']);
 	await expect(addContact(group, bea)).rejects.toThrow('Bea');
 	expect(await db.people.where({ groupId: id }).count()).toBe(4);
+});
+
+it('un pago parcial deja el resto de la deuda, y se puede corregir', async () => {
+	const id = await createGroup('Pagos', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	const spent = [{ paidBy: ana.id, splits: { [bea.id]: 1112 } }];
+	const debts = async () =>
+		simplifyDebts(computeBalances([ana.id, bea.id], spent, await db.payments.where({ groupId: id }).toArray()));
+	const input = { from: bea.id, to: ana.id, amount: 500, date: '2027-01-01' };
+	const paymentId = await addPayment(group, input);
+	expect(await debts()).toEqual([{ from: bea.id, to: ana.id, amount: 612 }]);
+	// Si paga de más, la deuda se da la vuelta.
+	await updatePayment(paymentId, { ...input, amount: 2000 });
+	expect(await debts()).toEqual([{ from: ana.id, to: bea.id, amount: 888 }]);
 });

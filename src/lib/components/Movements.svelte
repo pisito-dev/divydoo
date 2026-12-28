@@ -39,8 +39,13 @@
 				createdAt: p.createdAt,
 				deleted: Boolean(p.deletedAt),
 				icon: 'payment' as const,
-				title: `${nameOf(p.from)} pagó a ${nameOf(p.to)}`,
-				detail: 'Deuda saldada',
+				title:
+					p.from === me?.id
+						? `Pagaste a ${nameOf(p.to)}`
+						: p.to === me?.id
+							? `${nameOf(p.from)} te pagó`
+							: `${nameOf(p.from)} pagó a ${nameOf(p.to)}`,
+				detail: 'Pago',
 				amount: p.amount,
 				share: undefined
 			}))
@@ -74,15 +79,11 @@
 						</span>
 					</a>
 				{:else}
-					<div class="row">
+					<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">
 						<span class="tile paid"><Icon name={entry.icon} /></span>
-						<span class="grow">
-							<strong>{entry.title}</strong><br />
-							<span class="small muted">{entry.detail}</span>
-							<button class="link small" onclick={() => setDeleted('payments', entry.id, true)}>Borrar</button>
-						</span>
+						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail}</span></span>
 						<strong class="num">{money(entry.amount)}</strong>
-					</div>
+					</a>
 				{/if}
 			</li>
 		{/each}
@@ -133,9 +134,6 @@
 	}
 	.end {
 		text-align: right;
-	}
-	button.small {
-		min-height: 2rem;
 	}
 	details {
 		margin-top: 1.2rem;

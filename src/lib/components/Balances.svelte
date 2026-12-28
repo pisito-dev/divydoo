@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
-	import { addPayment } from '#lib/data.ts';
+	import { resolve } from '$app/paths';
 	import type { Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import Avatar from './Avatar.svelte';
@@ -17,6 +17,9 @@
 	const byId = $derived(new Map(people.map((p) => [p.id, p])));
 	const max = $derived(Math.max(1, ...[...balances.values()].map(Math.abs)));
 	const nameOf = (id: string) => (id === me?.id ? 'Tú' : (byId.get(id)?.name ?? '¿?'));
+	const payUrl = (debt?: Paid) =>
+		resolve('/g/[id]/pago', { id: group.id }) +
+		(debt ? `?de=${debt.from}&a=${debt.to}&importe=${debt.amount}` : '');
 	const money = (amount: number) => formatMoney(amount, group.currency);
 </script>
 
@@ -33,13 +36,18 @@
 					<strong>{debt.to === me?.id ? 'ti' : nameOf(debt.to)}</strong>
 					<br /><span class="num">{money(debt.amount)}</span>
 				</span>
-				<button onclick={() => addPayment(group, debt.from, debt.to, debt.amount)}>Pagado</button>
+				<a
+					class="button"
+					href={payUrl(debt)}
+					aria-label="Apuntar el pago de {nameOf(debt.from)} a {nameOf(debt.to)}">Pagado</a
+				>
 			</li>
 		{/each}
 	</ul>
 {:else}
 	<p class="muted">Nadie debe nada.</p>
 {/if}
+<a class="button other" href={payUrl()}>Apuntar otro pago</a>
 
 <h2>Saldo de cada persona</h2>
 <ul class="list">
@@ -59,6 +67,9 @@
 </ul>
 
 <style>
+	.other {
+		margin-top: 0.75rem;
+	}
 	.line {
 		display: grid;
 		grid-template-columns: auto 1fr auto;

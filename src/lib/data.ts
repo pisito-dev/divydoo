@@ -4,7 +4,7 @@
  */
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
-import { DivydooDB, type Expense, type Group, type Person } from './db';
+import { DivydooDB, type Expense, type Group, type Payment, type Person } from './db';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -150,17 +150,18 @@ export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
 
 export const updateExpense = (id: string, input: ExpenseInput) => db.expenses.update(id, { ...input });
 
-export const addPayment = (group: Group, from: string, to: string, amount: number) =>
+export type PaymentInput = Pick<Payment, 'from' | 'to' | 'amount' | 'date'>;
+
+export const addPayment = (group: Group, input: PaymentInput) =>
 	db.payments.add({
 		...base(),
 		...inherit(group),
+		...input,
 		groupId: group.id,
-		from,
-		to,
-		amount,
-		currency: group.currency,
-		date: today()
+		currency: group.currency
 	});
+
+export const updatePayment = (id: string, input: PaymentInput) => db.payments.update(id, { ...input });
 
 /**
  * Borra el grupo para todos, sin vuelta atrás. Al borrar el realm, el servidor quita
