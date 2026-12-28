@@ -1,3 +1,11 @@
+/* Incluida en la app para que funcione sin conexión. Licencia en lib/fonts/OFL.txt */
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	src: url('./lib/fonts/bricolage-grotesque.woff2') format('woff2');
+	font-weight: 200 800;
+	font-display: swap;
+}
+
 :root {
 	color-scheme: light dark;
 	--bg: light-dark(#f6f4fd, #140e2b);
@@ -13,7 +21,8 @@
 	--mint: #7ce8bd; /* solo decoración y logo, nunca importes */
 	--notice: #ffcf33;
 	--radius: 14px;
-	font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+	font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+	font-optical-sizing: auto; /* la forma de las letras se adapta al tamaño */
 	font-size: 17px;
 	line-height: 1.4;
 }
@@ -43,8 +52,10 @@ main {
 	padding: max(1rem, env(safe-area-inset-top)) 1rem calc(6rem + env(safe-area-inset-bottom));
 }
 h1 {
-	font-size: 1.7rem;
-	line-height: 1.15;
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.015em;
 	margin: 0;
 	overflow-wrap: anywhere;
 }
@@ -62,7 +73,8 @@ a {
 	color: var(--muted);
 }
 .small {
-	font-size: 0.85rem;
+	font-size: 0.88rem;
+	letter-spacing: 0.012em;
 }
 .error {
 	color: var(--minus);
