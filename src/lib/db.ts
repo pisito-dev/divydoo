@@ -37,7 +37,6 @@ export interface Expense extends Synced {
 	shares?: Record<string, number>;
 	date: string; // AAAA-MM-DD
 	createdAt: number;
-	deletedAt?: number; // 0 o vacío: no borrado
 }
 export interface Payment extends Synced {
 	groupId: string;
@@ -47,7 +46,6 @@ export interface Payment extends Synced {
 	currency: string;
 	date: string;
 	createdAt: number;
-	deletedAt?: number; // 0 o vacío: no borrado
 }
 
 export class DivydooDB extends Dexie {

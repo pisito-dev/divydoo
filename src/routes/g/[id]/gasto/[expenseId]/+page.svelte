@@ -3,9 +3,9 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { learn } from '#lib/category.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
-	import { setDeleted, updateExpense, watchGroup } from '#lib/data.ts';
-	import { toast } from '#lib/toast.svelte.ts';
+	import { deleteExpense, updateExpense, watchGroup } from '#lib/data.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const expenseId = $derived(page.params.expenseId ?? '');
@@ -32,9 +32,13 @@
 		<button
 			class="link error wide"
 			onclick={async () => {
-				const deletedId = expenseId;
-				await setDeleted('expenses', deletedId, true);
-				toast.show('Gasto borrado', () => setDeleted('expenses', deletedId, false));
+				const yes = await confirmAction({
+					title: `¿Borrar ${expense.title || 'este gasto'}?`,
+					text: 'Se borrará para todo el grupo y cambiarán los saldos. No se puede deshacer.',
+					action: 'Borrar gasto'
+				});
+				if (!yes) return;
+				await deleteExpense(expenseId);
 				await back();
 			}}>Borrar gasto</button
 		>

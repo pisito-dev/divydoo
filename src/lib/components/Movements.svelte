@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
 	import { categoryOf, learn } from '#lib/category.ts';
-	import { setDeleted } from '#lib/data.ts';
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -26,7 +25,6 @@
 				id: e.id,
 				date: e.date,
 				createdAt: e.createdAt,
-				deleted: Boolean(e.deletedAt),
 				icon: categoryOf(e, learned),
 				title: e.title || 'Gasto',
 				note: e.note,
@@ -39,7 +37,6 @@
 				id: p.id,
 				date: p.date,
 				createdAt: p.createdAt,
-				deleted: Boolean(p.deletedAt),
 				icon: 'payment' as const,
 				title:
 					p.from === me?.id
@@ -56,11 +53,10 @@
 	const days = $derived.by(() => {
 		const byDate = new Map<string, typeof all>();
 		for (const entry of all) {
-			if (!entry.deleted) byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]);
+			byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]);
 		}
 		return [...byDate];
 	});
-	const deleted = $derived(all.filter((e) => e.deleted));
 	const money = (amount: number) => formatMoney(amount, group.currency);
 </script>
 
@@ -100,21 +96,6 @@
 	</div>
 {/each}
 
-{#if deleted.length}
-	<details>
-		<summary>Borrados ({deleted.length})</summary>
-		<ul class="list">
-			{#each deleted as entry (entry.id)}
-				<li class="row">
-					<span class="grow">{entry.title}</span>
-					<span class="num">{money(entry.amount)}</span>
-					<button class="link" onclick={() => setDeleted(entry.kind, entry.id, false)}>Recuperar</button>
-				</li>
-			{/each}
-		</ul>
-	</details>
-{/if}
-
 <style>
 	h2 {
 		margin: 1.4rem 0 0.5rem;
@@ -146,8 +127,5 @@
 	}
 	.end {
 		text-align: right;
-	}
-	details {
-		margin-top: 1.2rem;
 	}
 </style>

@@ -14,7 +14,7 @@
 	let month = $state('');
 
 	const people = $derived($data?.people ?? []);
-	const expenses = $derived(($data?.expenses ?? []).filter((e) => !e.deletedAt));
+	const expenses = $derived($data?.expenses ?? []);
 	const months = $derived([...new Set(expenses.map((e) => e.date.slice(0, 7)))].sort().reverse());
 	const summary = $derived(
 		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(month)), learn(expenses))

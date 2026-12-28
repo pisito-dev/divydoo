@@ -41,8 +41,8 @@ export const watchGroups = () =>
 			.map((group) => ({
 				group,
 				people: people.filter((p) => p.groupId === group.id),
-				expenses: expenses.filter((e) => e.groupId === group.id && !e.deletedAt),
-				payments: payments.filter((p) => p.groupId === group.id && !p.deletedAt)
+				expenses: expenses.filter((e) => e.groupId === group.id),
+				payments: payments.filter((p) => p.groupId === group.id)
 			}));
 	});
 
@@ -179,16 +179,16 @@ export const deleteGroup = (groupId: string) =>
 		await db.realms.delete(getTiedRealmId(groupId));
 	});
 
-/** Gastos y pagos no se borran de verdad: se marcan y se pueden recuperar. */
-export const setDeleted = (kind: 'expenses' | 'payments', id: string, deleted: boolean) =>
-	kind === 'expenses'
-		? db.expenses.update(id, { deletedAt: deleted ? Date.now() : 0 })
-		: db.payments.update(id, { deletedAt: deleted ? Date.now() : 0 });
+export const deleteExpense = (id: string) => db.expenses.delete(id);
+export const deletePayment = (id: string) => db.payments.delete(id);
 
 // Compartir ------------------------------------------------------------------
 
 /** Admin: quien creó el grupo. Es quien añade personas e invita. */
 export const isAdmin = (group: Group, userId?: string) => !group.owner || group.owner === userId;
+
+/** Todo sobre gastos y pagos, aunque sean de otros. El grupo y las personas, solo el admin. */
+const guestPermissions = { manage: ['expenses', 'payments'] };
 
 /**
  * Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es.
@@ -228,11 +228,7 @@ export async function invite(group: Group, person: Person, address: string) {
 				email,
 				name: person.name,
 				invite: true,
-				permissions: {
-					// El grupo y la lista de personas solo los toca el admin.
-					add: ['expenses', 'payments'],
-					update: { expenses: '*', payments: '*' }
-				}
+				permissions: guestPermissions
 			});
 		}
 	);
@@ -251,3 +247,22 @@ export const revoke = (group: Group, person: Person) =>
 
 export const watchMembers = (groupId: string) =>
 	liveQuery(() => db.members.where({ realmId: getTiedRealmId(groupId) }).toArray());
+
+/**
+ * Pone al día datos de antes de la primera versión publicada: borra lo que solo estaba
+ * marcado como borrado y da a los invitados permiso para borrar. Se puede quitar cuando
+ * todos los móviles hayan abierto la app una vez.
+ */
+export async function upgradeOldData() {
+	const flagged = (row: object) => Boolean((row as { deletedAt?: number }).deletedAt);
+	await db.expenses.filter(flagged).delete();
+	await db.payments.filter(flagged).delete();
+	const mine = new Set(
+		(await db.groups.toArray())
+			.filter((group) => group.realmId && isAdmin(group, db.cloud.currentUserId))
+			.map((group) => group.realmId)
+	);
+	await db.members
+		.filter((m) => Boolean(m.invite && m.permissions?.add) && mine.has(m.realmId))
+		.modify({ permissions: guestPermissions });
+}

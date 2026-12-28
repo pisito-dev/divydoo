@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { computeBalances, totalOf } from '#lib/balances.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
@@ -41,7 +42,16 @@
 			<p><strong>{invite.invitedBy?.name ?? 'Alguien'}</strong> te invita a <strong>{invite.realm?.name ?? 'un grupo'}</strong></p>
 			<div class="actions">
 				<button class="primary" onclick={() => invite.accept()}>Unirme</button>
-				<button onclick={() => invite.reject()}>Rechazar</button>
+				<button
+					onclick={async () => {
+						const yes = await confirmAction({
+							title: `¿Rechazar la invitación a ${invite.realm?.name ?? 'este grupo'}?`,
+							text: 'Para entrar más adelante, tendrán que invitarte otra vez.',
+							action: 'Rechazar'
+						});
+						if (yes) await invite.reject();
+					}}>Rechazar</button
+				>
 			</div>
 		</section>
 	{/each}

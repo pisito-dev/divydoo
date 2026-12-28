@@ -2,8 +2,9 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
-	import { addPayment, db, isMe, setDeleted, updatePayment, watchGroup } from '#lib/data.ts';
+	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	// ?de=&a=&importe= propone una deuda. ?editar= abre un pago ya apuntado.
@@ -37,7 +38,7 @@
 				if (payment) await updatePayment(payment.id, input);
 				else {
 					const paymentId = await addPayment(group, input);
-					toast.show('Pago apuntado', () => setDeleted('payments', paymentId, true));
+					toast.show('Pago apuntado', () => deletePayment(paymentId));
 				}
 				await leave();
 			}}
@@ -46,9 +47,13 @@
 			<button
 				class="link error wide"
 				onclick={async () => {
-					const paymentId = payment.id;
-					await setDeleted('payments', paymentId, true);
-					toast.show('Pago borrado', () => setDeleted('payments', paymentId, false));
+					const yes = await confirmAction({
+						title: '¿Borrar este pago?',
+						text: 'Se borrará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
+						action: 'Borrar pago'
+					});
+					if (!yes) return;
+					await deletePayment(payment.id);
 					await leave();
 				}}>Borrar pago</button
 			>

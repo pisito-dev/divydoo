@@ -40,7 +40,7 @@ El modo offline solo funciona con la versión compilada y con HTTPS (o en localh
 
 - **Dinero en enteros** (céntimos). El total de un gasto es la suma de sus partes, así que dos ediciones simultáneas no pueden descuadrarlo.
 - **Saldos calculados**, nunca guardados.
-- **Gastos y pagos no se borran**: se marcan con `deletedAt` y se pueden recuperar. Eliminar un grupo sí es definitivo, y solo puede hacerlo su admin.
+- **Borrar es definitivo**, así que todo lo destructivo pide confirmación con `confirmAction`. Para recuperar algo, hay que ir a la copia de `npm run backup`.
 - **Compartir**: la primera invitación mueve el grupo a un realm propio. Solo quien creó el grupo añade personas, invita, archiva y elimina. El resto solo puede apuntar gastos y marcar pagos.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo.
 - `src/lib/data.ts` es el único sitio que habla con la base de datos.

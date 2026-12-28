@@ -10,7 +10,7 @@
 	const data = $derived(watchGroup(id));
 	const lastShares = $derived(
 		$data?.expenses
-			.filter((e) => e.splitMode === 'shares' && !e.deletedAt)
+			.filter((e) => e.splitMode === 'shares')
 			.sort((a, b) => b.createdAt - a.createdAt)[0]?.shares
 	);
 	const expenseId = crypto.randomUUID();

@@ -8,16 +8,17 @@ import {
 	addPerson,
 	createGroup,
 	db,
+	deleteExpense,
 	deleteGroup,
 	invite,
 	isMe,
 	revoke,
-	setDeleted,
 	updateExpense,
+	upgradeOldData,
 	updatePayment
 } from './data';
 
-it('crea, edita, borra y recupera gastos sin servidor', async () => {
+it('crea, edita y borra gastos sin servidor', async () => {
 	const id = await createGroup('Piso', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = await db.people.where({ groupId: id }).toArray();
@@ -31,10 +32,8 @@ it('crea, edita, borra y recupera gastos sin servidor', async () => {
 	await addExpense(group, 'e1', input);
 	await updateExpense('e1', { ...input, splits: { [bea.id]: 700 } });
 	expect(totalOf((await db.expenses.get('e1'))!.splits)).toBe(700);
-	await setDeleted('expenses', 'e1', true);
-	expect((await db.expenses.get('e1'))!.deletedAt).toBeGreaterThan(0);
-	await setDeleted('expenses', 'e1', false);
-	expect((await db.expenses.get('e1'))!.deletedAt).toBe(0);
+	await deleteExpense('e1');
+	expect(await db.expenses.get('e1')).toBeUndefined();
 });
 
 it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
@@ -53,10 +52,7 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	expect(await db.realms.count()).toBe(1);
 	// Quien entra invitado no puede meter gente en la lista.
 	const guest = (await db.members.toArray()).find((m) => m.email === 'carla@example.com')!;
-	expect(guest.permissions?.manage).toBeUndefined();
-	expect(guest.permissions?.add).not.toContain('people');
-	expect(guest.permissions?.update).not.toHaveProperty('people');
-	expect(guest.permissions?.update).not.toHaveProperty('groups');
+	expect(guest.permissions).toEqual({ manage: ['expenses', 'payments'] });
 	await revoke(group, (await db.people.get(carlaId))!);
 	expect(await db.members.where({ realmId: group.realmId! }).count()).toBe(2);
 	expect((await db.people.get(carlaId))!.name).toBe('Carla');
@@ -106,4 +102,21 @@ it('un pago parcial deja el resto de la deuda, y se puede corregir', async () =>
 	// Si paga de más, la deuda se da la vuelta.
 	await updatePayment(paymentId, { ...input, amount: 2000 });
 	expect(await debts()).toEqual([{ from: ana.id, to: bea.id, amount: 888 }]);
+});
+
+it('pone al día los datos antiguos sin tocar el resto', async () => {
+	const id = await createGroup('Antiguo', 'EUR', 'Ana', ['Bea']);
+	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	const group = (await db.groups.get(id))!;
+	const input = { title: '', splitMode: 'equal' as const, date: '2027-01-01', paidBy: ana.id, splits: { [bea.id]: 5 } };
+	await addExpense(group, 'vivo', input);
+	await addExpense(group, 'marcado', input);
+	await db.table('expenses').update('marcado', { deletedAt: 1 });
+	await db.members.where({ email: 'bea@example.com', realmId: group.realmId! }).modify({ permissions: { add: ['expenses'] } });
+	await upgradeOldData();
+	expect(await db.expenses.get('marcado')).toBeUndefined();
+	expect(await db.expenses.get('vivo')).toBeDefined();
+	const members = await db.members.where({ realmId: group.realmId! }).toArray();
+	expect(members.map((m) => m.permissions?.manage)).toEqual(expect.arrayContaining(['*', ['expenses', 'payments']]));
 });

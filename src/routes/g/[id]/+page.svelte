@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Balances from '#lib/components/Balances.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
 	import Movements from '#lib/components/Movements.svelte';
@@ -25,8 +26,8 @@
 	const admin = $derived(group ? isAdmin(group, $user.userId) : false);
 	const people = $derived($data?.people ?? []);
 	const me = $derived(people.find((p) => isMe(p, $user.email)));
-	const expenses = $derived(($data?.expenses ?? []).filter((e) => !e.deletedAt));
-	const payments = $derived(($data?.payments ?? []).filter((p) => !p.deletedAt));
+	const expenses = $derived($data?.expenses ?? []);
+	const payments = $derived($data?.payments ?? []);
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));
 	const debts = $derived(simplifyDebts(balances));
 	const spent = $derived(expenses.reduce((sum, e) => sum + totalOf(e.splits), 0));
@@ -35,9 +36,14 @@
 	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
 
 	let message = $state('');
-	let confirming = $state(false);
 
 	async function remove() {
+		const yes = await confirmAction({
+			title: `¿Eliminar ${group?.name}?`,
+			text: `Se borrará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.${debts.length ? ' Todavía hay deudas sin saldar.' : ''}`,
+			action: 'Eliminar grupo'
+		});
+		if (!yes) return;
 		try {
 			await deleteGroup(id);
 			await goto(resolve('/'), { replaceState: true });
@@ -98,7 +104,7 @@
 			{#if spent}
 				<GroupHero summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 			{/if}
-			<Movements {group} expenses={$data?.expenses ?? []} payments={$data?.payments ?? []} {me} {nameOf} />
+			<Movements {group} {expenses} {payments} {me} {nameOf} />
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} />
 		{:else}
@@ -110,23 +116,10 @@
 				{#if admin}
 					<button onclick={() => setArchived(group, !group.archivedAt)}>{group.archivedAt ? 'Desarchivar' : 'Archivar'}</button>
 				{/if}
-				{#if admin && !confirming}
-					<button class="error" onclick={() => (confirming = true)}>Eliminar grupo</button>
+				{#if admin}
+					<button class="error" onclick={remove}>Eliminar grupo</button>
 				{/if}
 			</div>
-			{#if confirming}
-				<section class="confirm" aria-labelledby="confirm">
-					<h2 id="confirm">¿Eliminar {group.name}?</h2>
-					<p>
-						Se borrará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.
-						{debts.length ? 'Todavía hay deudas sin saldar.' : ''}
-					</p>
-					<div class="actions">
-						<button class="error" onclick={remove}>Eliminar para siempre</button>
-						<button onclick={() => (confirming = false)}>Cancelar</button>
-					</div>
-				</section>
-			{/if}
 			<p role="status">{message}</p>
 		{/if}
 
@@ -160,15 +153,5 @@
 	nav a[aria-current] {
 		background: light-dark(#ffffff, #5a49b5);
 		color: light-dark(#5b36d6, #ffffff);
-	}
-	.confirm {
-		margin-top: 1rem;
-		padding: 1rem;
-		background: var(--surface);
-		border: 2px solid var(--minus);
-		border-radius: var(--radius);
-	}
-	.confirm h2 {
-		margin: 0;
 	}
 </style>

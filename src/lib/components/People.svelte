@@ -11,6 +11,7 @@
 		watchMembers,
 		type Contact
 	} from '#lib/data.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import Avatar from './Avatar.svelte';
 
@@ -58,6 +59,15 @@
 		}
 	}
 
+	async function removeAccess(person: Person) {
+		const yes = await confirmAction({
+			title: `¿Quitar el acceso a ${person.name}?`,
+			text: 'Dejará de ver el grupo. Su nombre y sus gastos se quedan. Para que vuelva, tendrás que invitarle otra vez.',
+			action: 'Quitar acceso'
+		});
+		if (yes) await revoke(group, person);
+	}
+
 	async function send(event: SubmitEvent, person: Person) {
 		event.preventDefault();
 		if (!email.trim()) return;
@@ -82,7 +92,7 @@
 				</span>
 				{#if syncEnabled && admin && !isMe(person, $user.email)}
 					{#if person.email}
-						<button class="link small" onclick={() => revoke(group, person)}>Quitar acceso</button>
+						<button class="link small" onclick={() => removeAccess(person)}>Quitar acceso</button>
 					{:else if inviting !== person.id}
 						<button
 							class="link"
