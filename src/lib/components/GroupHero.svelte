@@ -4,6 +4,7 @@
 	import { formatMoney } from '#lib/money.ts';
 
 	interface Props {
+		summaryUrl: string;
 		me?: Person;
 		balance: number;
 		debts: Paid[];
@@ -11,7 +12,7 @@
 		currency: string;
 		nameOf: (id: string) => string;
 	}
-	let { me, balance, debts, spent, currency, nameOf }: Props = $props();
+	let { summaryUrl, me, balance, debts, spent, currency, nameOf }: Props = $props();
 
 	const mine = $derived(debts.filter((d) => d.from === me?.id || d.to === me?.id));
 	const heading = $derived.by(() => {
@@ -33,6 +34,7 @@
 	{#if me}
 		<p class="line quiet">El grupo ha gastado {formatMoney(spent, currency)}</p>
 	{/if}
+	<a href={summaryUrl}>Ver en qué</a>
 </section>
 
 <style>
@@ -83,6 +85,13 @@
 	}
 	.line {
 		max-width: calc(100% - 7.5rem);
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		margin-bottom: -0.7rem;
+		color: #fff;
 	}
 	.quiet {
 		margin-top: 0.35rem;

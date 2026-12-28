@@ -2,6 +2,19 @@
 export type Category =
 	| 'food' | 'drinks' | 'groceries' | 'transport' | 'home' | 'bed' | 'gift' | 'ticket' | 'screen' | 'other';
 
+export const categoryNames: Record<Category, string> = {
+	food: 'Comidas',
+	drinks: 'Bebidas',
+	groceries: 'Compra',
+	transport: 'Transporte',
+	home: 'Casa',
+	bed: 'Alojamiento',
+	gift: 'Regalos',
+	ticket: 'Entradas',
+	screen: 'Suscripciones',
+	other: 'Otros'
+};
+
 const words: [Category, string][] = [
 	['food', 'cena comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar'],
 	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca'],

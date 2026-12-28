@@ -96,7 +96,7 @@
 
 		{#if tab === 'gastos'}
 			{#if spent}
-				<GroupHero {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
+				<GroupHero summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 			{/if}
 			<Movements {group} expenses={$data?.expenses ?? []} payments={$data?.payments ?? []} {me} {nameOf} />
 		{:else if tab === 'saldos'}
