@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
 	import { categoryOf } from '#lib/category.ts';
@@ -29,6 +29,8 @@
 
 	let title = $state(initial?.title ?? '');
 	let amountText = $state(initial ? toInput(totalOf(initial.splits), currency) : '');
+	let note = $state(initial?.note ?? '');
+	let showNote = $state(Boolean(initial?.note));
 	let date = $state(initial?.date ?? today());
 	let paidBy = $state(
 		untrack(() => initial?.paidBy ?? me ?? people.find((p) => p.id === lastPayer)?.id ?? people[0]?.id ?? '')
@@ -121,7 +123,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
+			await onsave({ title: title.trim(), note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
 		} catch (cause) {
 			error = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -220,6 +222,23 @@
 		</div>
 	</details>
 
+	{#if showNote}
+		<div class="field">
+			<label for="note">Nota</label>
+			<textarea id="note" rows="2" maxlength="500" bind:value={note}></textarea>
+		</div>
+	{:else}
+		<button
+			type="button"
+			class="link note"
+			onclick={async () => {
+				showNote = true;
+				await tick();
+				document.getElementById('note')?.focus();
+			}}>Añadir una nota</button
+		>
+	{/if}
+
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
 	<button class="primary wide" disabled={saving}>Guardar gasto</button>
 </form>
@@ -288,6 +307,10 @@
 	}
 	.row {
 		font-weight: 500;
+	}
+	.note {
+		justify-self: start;
+		margin: -0.6rem 0;
 	}
 	.stepper {
 		display: flex;

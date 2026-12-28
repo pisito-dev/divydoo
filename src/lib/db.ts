@@ -24,6 +24,7 @@ export interface Person extends Synced {
 export interface Expense extends Synced {
 	groupId: string;
 	title: string;
+	note?: string;
 	currency: string;
 	paidBy: string;
 	/** Cuánto le toca a cada persona. El total es la suma. */

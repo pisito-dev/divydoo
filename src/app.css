@@ -171,7 +171,8 @@ form {
 	gap: 0.35rem;
 }
 input:not([type='checkbox'], [type='radio']),
-select {
+select,
+textarea {
 	font: inherit;
 	width: 100%;
 	min-height: 2.9rem;

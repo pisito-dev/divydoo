@@ -138,7 +138,7 @@ export const setArchived = (group: Group, archived: boolean) =>
 
 export type ExpenseInput = Pick<
 	Expense,
-	'title' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date'
+	'title' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date'
 >;
 
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>

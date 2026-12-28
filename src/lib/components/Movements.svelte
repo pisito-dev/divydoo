@@ -28,6 +28,7 @@
 				deleted: Boolean(e.deletedAt),
 				icon: categoryOf(e.title),
 				title: e.title || 'Gasto',
+				note: e.note,
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
 				amount: totalOf(e.splits),
 				share: me ? (e.splits[me.id] ?? 0) : undefined
@@ -70,7 +71,9 @@
 				{#if entry.kind === 'expenses'}
 					<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 						<span class="tile"><Icon name={entry.icon} /></span>
-						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail}</span></span>
+						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail}</span>
+							{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
+						>
 						<span class="end num">
 							<strong>{money(entry.amount)}</strong>
 							{#if entry.share !== undefined}
@@ -131,6 +134,14 @@
 	}
 	.tile.paid {
 		color: var(--plus);
+	}
+	.note {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+		font-style: italic;
 	}
 	.end {
 		text-align: right;
