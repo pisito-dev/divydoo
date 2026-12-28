@@ -12,6 +12,7 @@
 		type Contact
 	} from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
+	import Avatar from './Avatar.svelte';
 
 	let { group, people, admin }: { group: Group; people: Person[]; admin: boolean } = $props();
 
@@ -74,6 +75,7 @@
 	{#each people as person (person.id)}
 		<li>
 			<div class="row">
+				<Avatar {person} {people} />
 				<span class="grow">
 					{person.name}{isMe(person, $user.email) ? ' (tú)' : ''}
 					{#if syncEnabled}<br /><span class="small muted">{status(person)}</span>{/if}
