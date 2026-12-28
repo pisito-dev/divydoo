@@ -3,6 +3,7 @@
 	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import Icon from './Icon.svelte';
+	import Photo from './Photo.svelte';
 
 	const user = db.cloud.currentUser;
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
@@ -16,7 +17,7 @@
 </script>
 
 <button class="account" aria-label="Tu cuenta y ajustes" aria-haspopup="dialog" onclick={() => (open = true)}>
-	{#if email}<span aria-hidden="true">{email[0].toUpperCase()}</span>{:else}<Icon name="user" />{/if}
+	{#if email}<span aria-hidden="true">{email[0].toUpperCase()}</span><Photo {email} />{:else}<Icon name="user" />{/if}
 </button>
 
 {#if open}
@@ -61,6 +62,8 @@
 
 <style>
 	.account {
+		position: relative;
+		overflow: hidden;
 		flex: none;
 		width: 2.75rem;
 		min-height: 2.75rem;

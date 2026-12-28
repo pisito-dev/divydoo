@@ -56,6 +56,7 @@ El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en 
 - **Borrar es definitivo**, así que todo lo destructivo pide confirmación con `confirmAction`. Para recuperar algo, hay que ir a la copia de `npm run backup`.
 - **Compartir**: la primera invitación mueve el grupo a un realm propio. Solo quien creó el grupo añade personas, invita, archiva y elimina. Un grupo archivado es de solo lectura. El resto solo puede apuntar gastos, marcar pagos y salir del grupo.
 - **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas.
+- **Fotos**: si el email de alguien tiene Gravatar, se usa esa foto en vez de sus iniciales (`src/lib/gravatar.ts`). A Gravatar le llega la huella del email.
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
 - **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.

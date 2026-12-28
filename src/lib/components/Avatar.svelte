@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
+	import Photo from './Photo.svelte';
 
 	/** El color depende del puesto en el grupo: así no se repite hasta la novena persona. */
 	let { person, people, small = false }: { person: Person; people: Person[]; small?: boolean } = $props();
@@ -13,10 +14,15 @@
 	});
 </script>
 
-<span class={{ small }} style:background={color} aria-hidden="true">{initials}</span>
+<span class={{ small }} style:background={color} aria-hidden="true">
+	{initials}
+	<Photo email={person.email} />
+</span>
 
 <style>
 	span {
+		position: relative;
+		overflow: hidden;
 		flex: none;
 		display: inline-grid;
 		place-items: center;
