@@ -12,6 +12,9 @@ interface Synced {
 export interface Group extends Synced {
 	name: string;
 	currency: string;
+	/** Solo si se eligen a mano. Vacíos, la app los deduce del nombre. */
+	icon?: Category['icon'];
+	color?: Category['color'];
 	createdAt: number;
 	archivedAt?: number; // 0 o vacío: activo
 }

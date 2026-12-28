@@ -5,6 +5,7 @@
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
+import type { Look } from './look';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -140,6 +141,8 @@ export const renameGroup = (group: Group, name: string) =>
 		await db.groups.update(group.id, { name });
 		await db.realms.update(getTiedRealmId(group.id), { name });
 	});
+
+export const setGroupLook = (group: Group, { icon, color }: Look) => db.groups.update(group.id, { icon, color });
 
 export const setArchived = (groupId: string, archived: boolean) =>
 	db.groups.update(groupId, { archivedAt: archived ? Date.now() : 0 });

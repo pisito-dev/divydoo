@@ -1,10 +1,12 @@
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
+	import { colorStyle, type ColorName } from '#lib/colors.ts';
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 
 	interface Props {
 		summaryUrl: string;
+		color: ColorName;
 		me?: Person;
 		balance: number;
 		debts: Paid[];
@@ -12,7 +14,7 @@
 		currency: string;
 		nameOf: (id: string) => string;
 	}
-	let { summaryUrl, me, balance, debts, spent, currency, nameOf }: Props = $props();
+	let { summaryUrl, color, me, balance, debts, spent, currency, nameOf }: Props = $props();
 
 	const mine = $derived(debts.filter((d) => d.from === me?.id || d.to === me?.id));
 	const heading = $derived.by(() => {
@@ -22,11 +24,11 @@
 	const amount = $derived(!me ? spent : Math.abs(balance));
 </script>
 
-<section aria-label="Resumen">
+<section aria-label="Resumen" style={colorStyle(color)}>
 	<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina. -->
 	<svg viewBox="8 6 184 188" aria-hidden="true">
 		<g transform="rotate(12 100 100)">
-			<path d="M96 13a78 78 0 0 0 0 156z" fill="#7453e4" />
+			<path d="M96 13a78 78 0 0 0 0 156z" fill="#fff" opacity="0.16" />
 			<path d="M104 31a78 78 0 0 1 0 156z" fill="var(--mint)" />
 		</g>
 	</svg>
@@ -52,7 +54,7 @@
 		margin: 1rem 0;
 		padding: 1.2rem 1.25rem 1.3rem;
 		border-radius: 22px;
-		background: #5b36d6;
+		background: var(--cat-card);
 		color: #fff;
 	}
 	svg {
@@ -89,6 +91,6 @@
 	.quiet {
 		margin-top: 0.35rem;
 		font-size: 0.85rem;
-		color: #e9e2ff;
+		color: rgb(255 255 255 / 0.9);
 	}
 </style>

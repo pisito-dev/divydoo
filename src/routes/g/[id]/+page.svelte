@@ -4,12 +4,14 @@
 	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
 	import { createCatalog } from '#lib/category.ts';
 	import Balances from '#lib/components/Balances.svelte';
+	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CustomCategories from '#lib/components/CustomCategories.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
 	import GroupSettings from '#lib/components/GroupSettings.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
 	import { db, isAdmin, isMe, watchGroup } from '#lib/data.ts';
+	import { groupLook } from '#lib/look.ts';
 
 	const tabs = [
 		['gastos', 'Gastos'],
@@ -23,6 +25,7 @@
 	const tab = $derived(tabs.find(([key]) => key === page.url.searchParams.get('ver'))?.[0] ?? 'gastos');
 
 	const group = $derived($data?.group);
+	const look = $derived(groupLook(group ?? { name: '' }));
 	const admin = $derived(group ? isAdmin(group, $user.userId) : false);
 	const people = $derived($data?.people ?? []);
 	const me = $derived(people.find((p) => isMe(p, $user.email)));
@@ -43,7 +46,10 @@
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group}
-		<h1>{group.name}</h1>
+		<div class="title">
+			<CategoryTile category={look} />
+			<h1>{group.name}</h1>
+		</div>
 		{#if group.archivedAt}<p class="muted">Archivado</p>{/if}
 
 		<nav aria-label="Secciones del grupo">
@@ -59,7 +65,7 @@
 
 		{#if tab === 'gastos'}
 			{#if spent}
-				<GroupHero summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
+				<GroupHero color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 			{/if}
 			<Movements {catalog} {group} {expenses} {payments} {me} {nameOf} />
 		{:else if tab === 'saldos'}
@@ -79,8 +85,14 @@
 </main>
 
 <style>
-	h1 {
+	.title {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
 		margin-top: 0.6rem;
+	}
+	h1 {
+		min-width: 0;
 	}
 	nav {
 		display: grid;

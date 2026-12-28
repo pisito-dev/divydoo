@@ -3,9 +3,11 @@
 	import { computeBalances, totalOf } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
+	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 
@@ -61,6 +63,7 @@
 	{#if $groups}
 		{#each active as { group, people, balance, status } (group.id)}
 			<a class="card" href={resolve('/g/[id]', { id: group.id })}>
+				<span class="mark-tile"><CategoryTile category={groupLook(group)} /></span>
 				<strong class="name">{group.name}</strong>
 				<span class={['num', { plus: balance > 0, minus: balance < 0, muted: balance === 0 }]}>{status}</span>
 				<span class="faces">
@@ -90,7 +93,7 @@
 				</summary>
 				<ul>
 					{#each archived as { group } (group.id)}
-						<li><a class="row" href={resolve('/g/[id]', { id: group.id })}>{group.name}</a></li>
+						<li><a class="row" href={resolve('/g/[id]', { id: group.id })}><CategoryTile category={groupLook(group)} />{group.name}</a></li>
 					{/each}
 				</ul>
 			</details>
@@ -156,14 +159,22 @@
 	}
 	.card {
 		display: grid;
-		gap: 0.15rem;
+		grid-template-columns: auto 1fr;
+		gap: 0.15rem 0.8rem;
 		margin-bottom: 0.75rem;
-		padding: 1rem 1.1rem;
+		padding: 1rem;
 		background: var(--surface);
 		border: 1px solid var(--line);
 		border-radius: 18px;
 		color: inherit;
 		text-decoration: none;
+	}
+	.card > * {
+		grid-column: 2;
+	}
+	.card > .mark-tile {
+		grid-area: 1 / 1 / 3 / 2;
+		align-self: center;
 	}
 	.name {
 		font-size: 1.2rem;

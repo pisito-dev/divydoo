@@ -3,13 +3,16 @@
 	import { resolve } from '$app/paths';
 	import { totalOf, type Paid } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { deleteGroup, renameGroup, setArchived } from '#lib/data.ts';
+	import { deleteGroup, renameGroup, setArchived, setGroupLook } from '#lib/data.ts';
 	import type { Expense, Group, Payment } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import CategoryTile from './CategoryTile.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
+	import LookPicker from './LookPicker.svelte';
 
 	interface Props {
 		group: Group;
@@ -23,6 +26,8 @@
 
 	let renaming = $state(false);
 	let name = $state('');
+	/** Lo que se está eligiendo. Vacío, el selector está cerrado. */
+	let look = $state<ReturnType<typeof groupLook>>();
 	let message = $state('');
 
 	async function remove() {
@@ -84,6 +89,18 @@
 		}
 	}
 
+	async function saveLook(event: SubmitEvent) {
+		event.preventDefault();
+		if (!look) return;
+		message = '';
+		try {
+			await setGroupLook(group, look);
+			look = undefined;
+		} catch (cause) {
+			message = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+		}
+	}
+
 	async function archive() {
 		const { id, archivedAt } = group;
 		await setArchived(id, !archivedAt);
@@ -111,6 +128,23 @@
 				<button class="row" onclick={openRename}>
 					<span class="tile"><Icon name="pencil" /></span>
 					<span class="grow">Cambiar nombre<span class="sub">{group.name}</span></span>
+					<span class="muted"><Icon name="chevron-right" /></span>
+				</button>
+			{/if}
+		</li>
+		<li>
+			{#if look}
+				<form class="panel" aria-label="Icono y color" onsubmit={saveLook}>
+					<LookPicker bind:icon={look.icon} bind:color={look.color} />
+					<div class="actions">
+						<button class="primary">Guardar</button>
+						<button type="button" onclick={() => (look = undefined)}>Cancelar</button>
+					</div>
+				</form>
+			{:else}
+				<button class="row" onclick={() => (look = { ...groupLook(group) })}>
+					<CategoryTile category={groupLook(group)} />
+					<span class="grow">Icono y color<span class="sub">Los ve todo el grupo</span></span>
 					<span class="muted"><Icon name="chevron-right" /></span>
 				</button>
 			{/if}
