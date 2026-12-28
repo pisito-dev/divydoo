@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Sin configurar nada funciona en **modo local**: sin login ni sincronización.
+Sin configurar nada funciona en **modo local**, sin login ni sincronización. Es solo para desarrollar y probar: los datos se quedan en ese navegador y `npm run backup` no los copia.
 
 ## Activar la sincronización
 
@@ -25,7 +25,7 @@ cp .env.example .env            # y pega la URL que hay en dexie-cloud.json
 
 ## Publicar en Vercel
 
-- El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`.
+- El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`: sin ella, la compilación en Vercel falla.
 - Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`.
 
 El modo offline solo funciona con la versión compilada y con HTTPS (o en localhost).

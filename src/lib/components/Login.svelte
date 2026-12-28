@@ -1,15 +1,58 @@
 <script lang="ts">
 	import { resolveText } from 'dexie-cloud-addon';
-	import { db } from '#lib/data.ts';
+	import { untrack } from 'svelte';
+	import { prefersReducedMotion, Tween } from 'svelte/motion';
+	import { db, today } from '#lib/data.ts';
+	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
+	import { createCatalog } from '#lib/category.ts';
+	import type { Expense, Group, Person } from '#lib/db.ts';
+	import { groupLook } from '#lib/look.ts';
+	import GroupHero from './GroupHero.svelte';
+	import Movements from './Movements.svelte';
+	import Logo from './Logo.svelte';
 
 	const interaction = db.cloud.userInteraction;
 	let values = $state<Record<string, string>>({});
+	/** Si se ha pulsado el botón de la portada. Los pasos siguientes abren la ventana solos. */
+	let started = $state(false);
 
 	const copy: Record<string, { title: string; label: string; submit: string }> = {
-		email: { title: 'Entra con tu email', label: 'Tu email', submit: 'Enviarme un código' },
+		email: { title: 'Entra con tu email', label: 'Tu email', submit: 'Continuar' },
 		otp: { title: 'Mira tu correo', label: 'Código que te hemos enviado', submit: 'Entrar' },
 		'logout-confirmation': { title: '¿Cerrar sesión?', label: '', submit: 'Cerrar sesión' }
 	};
+
+	// Grupo de ejemplo de la portada. Se pinta con los mismos componentes que uno de verdad,
+	// así que se ve como la app y sigue pareciéndose cuando cambie.
+	const group: Group = { id: 'demo', name: 'Finde en la playa', currency: 'EUR', icon: 'travel', color: 'teal', createdAt: 0 };
+	const [me, other]: Person[] = [
+		{ id: '1', name: 'Lucía', groupId: group.id, createdAt: 0 },
+		{ id: '2', name: 'Marcos', groupId: group.id, createdAt: 1 }
+	];
+	const expense = (id: string, title: string, paidBy: string, each: number, createdAt: number): Expense => ({
+		id,
+		title,
+		paidBy,
+		createdAt,
+		groupId: group.id,
+		currency: group.currency,
+		splits: { [me.id]: each, [other.id]: each },
+		splitMode: 'equal',
+		date: today()
+	});
+	const expenses = [expense('a', 'Cena en la playa', me.id, 3200, 2), expense('b', 'Gasolina', other.id, 1200, 1)];
+	const balances = computeBalances([me.id, other.id], expenses, []);
+	const nameOf = (id: string) => (id === me.id ? me.name : other.name);
+
+	// Lo que Marcos debe sube hasta su valor cuando aparece la tarjeta, después de los gastos.
+	const owed = balances.get(me.id) ?? 0;
+	const count = new Tween(owed, { duration: 900 });
+	const countUp = () =>
+		untrack(() => {
+			if (prefersReducedMotion.current) return;
+			void count.set(100, { duration: 0 });
+			void count.set(owed, { delay: 1100 });
+		});
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -22,25 +65,71 @@
 </script>
 
 {#if $interaction}
+	{const type = $derived($interaction?.type)}
 	{const text = $derived(copy[$interaction?.type ?? ''])}
-	<div class="cover">
-		<main>
-			<h1>{text?.title ?? $interaction.title}</h1>
-			{#if $interaction.type === 'email'}
-				<p class="muted">Necesitas conexión para entrar. Después podrás usar la app también sin ella.</p>
-			{/if}
+	{#if type === 'email' || type === 'otp'}
+		<div class="cover">
+			<main>
+				<header>
+					<div class="brand">
+						<span class="logo"><Logo /></span>
+						<h1>Divydoo</h1>
+					</div>
+					<p class="claim">Gastos a medias,<br />cuentas claras.</p>
+				</header>
+
+				<!-- Solo para mirar: ni se toca ni lo leen los lectores de pantalla. -->
+				<div class="screen" inert aria-hidden="true" {@attach countUp}>
+					<GroupHero
+						color={groupLook(group).color}
+						summaryUrl=""
+						{me}
+						balance={Math.round(count.current)}
+						debts={simplifyDebts(balances)}
+						spent={8800}
+						currency={group.currency}
+						{nameOf}
+					/>
+					<Movements {group} {expenses} payments={[]} {me} {nameOf} catalog={createCatalog([], expenses)} />
+				</div>
+
+				<button class="primary cta" onclick={() => (started = true)}>Empezar</button>
+			</main>
+		</div>
+	{/if}
+
+	{#if started || type !== 'email'}
+		<dialog
+			aria-labelledby="login-title"
+			{@attach (dialog: HTMLDialogElement) => dialog.showModal()}
+			oncancel={(event) => {
+				// Escape solo cierra el primer paso: en los demás hay que responder.
+				event.preventDefault();
+				if (type === 'email') started = false;
+			}}
+		>
+			<div class="top">
+				<h2 id="login-title">{text?.title ?? $interaction.title}</h2>
+				{#if type === 'email'}
+					<button type="button" class="link" aria-label="Cerrar" onclick={() => (started = false)}>
+						<span class="close" aria-hidden="true">×</span>
+					</button>
+				{/if}
+			</div>
 			{#each $interaction.alerts.filter((a) => a.type !== 'error') as alert}
 				<p class="muted" role="status">{resolveText(alert)}</p>
 			{/each}
 			<form onsubmit={submit}>
 				{#each Object.keys($interaction.fields) as name (name)}
 					<div class="field">
-						<label for="login-{name}">{text?.label || name}</label>
+						<label class={{ hidden: name === 'email' }} for="login-{name}">{text?.label || name}</label>
 						<input
 							id="login-{name}"
+							class={{ code: name === 'otp' }}
 							type={name === 'email' ? 'email' : 'text'}
 							autocomplete={name === 'email' ? 'email' : name === 'otp' ? 'one-time-code' : 'off'}
 							autocapitalize="off"
+							placeholder={name === 'email' ? 'tu@email.com' : undefined}
 							required
 							bind:value={values[name]}
 						/>
@@ -50,14 +139,17 @@
 					<p class="error small under" role="alert">{resolveText(alert)}</p>
 				{/each}
 				<div class="actions">
-					<button class="primary">{text?.submit ?? 'Aceptar'}</button>
-					{#if $interaction.cancelLabel && $interaction.type !== 'email'}
+					<button class="primary grow">{text?.submit ?? 'Aceptar'}</button>
+					{#if $interaction.cancelLabel && type !== 'email'}
 						<button type="button" onclick={() => $interaction?.onCancel()}>Cancelar</button>
 					{/if}
 				</div>
 			</form>
-		</main>
-	</div>
+			{#if type === 'email'}
+				<p class="small muted note">Te llegará un código.</p>
+			{/if}
+		</dialog>
+	{/if}
 {/if}
 
 <style>
@@ -66,12 +158,183 @@
 		inset: 0;
 		z-index: 10;
 		overflow: auto;
-		background: var(--bg);
+		background:
+			radial-gradient(28rem 20rem at 50% 0, var(--tint), transparent 100%),
+			var(--bg);
 	}
 	main {
-		padding-top: 18vh;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 2.25rem;
+		min-height: 100%;
+		padding-block: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom));
+	}
+	header {
+		text-align: center;
+	}
+	.brand {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.logo {
+		width: 4.5rem;
+		animation: arrive 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+	}
+	h1 {
+		font-size: 3.4rem;
+	}
+	.claim {
+		font-size: 1.2rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: var(--muted);
+	}
+	/* La pantalla de un grupo, desmontada en piezas sueltas. Un poco reducida para que quepa. */
+	.screen {
+		zoom: 0.94;
+	}
+	.screen :global(h2) {
+		display: none;
+	}
+	.screen :global(section),
+	.screen :global(li) {
+		box-shadow: 0 16px 30px -20px #231653aa;
+		animation: rise 0.5s ease-out both;
+	}
+	.screen :global(section) {
+		animation-delay: 1.1s;
+		rotate: -2deg;
+		margin-block: 1rem 1.4rem;
+	}
+	.screen :global(ul) {
+		display: grid;
+		gap: 0.8rem;
+		overflow: visible;
+		background: none;
+		border: 0;
+	}
+	.screen :global(li) {
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 18px;
+		rotate: 1.8deg;
+		animation-delay: 0.2s;
+	}
+	.screen :global(li:nth-child(2)) {
+		rotate: -1.4deg;
+		animation-delay: 0.6s;
+	}
+	/* Del ancho de su texto, no de la pantalla. */
+	.cta {
+		align-self: center;
+		padding-inline: 2.4rem;
+	}
+	dialog {
+		width: min(22rem, calc(100vw - 2rem));
+		padding: 1rem 1.1rem 1.1rem;
+		color: var(--ink);
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 22px;
+	}
+	dialog[open] {
+		animation: rise 0.2s ease-out;
+	}
+	dialog::backdrop {
+		background: #140e2b99;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+	.top button {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		margin: -0.6rem -0.6rem -0.6rem 0;
+	}
+	.close {
+		font-size: 1.6rem;
+		line-height: 1;
+	}
+	form {
+		gap: 0.6rem;
+		margin-top: 0.8rem;
+	}
+	input {
+		background: var(--bg);
+	}
+	.hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.code {
+		text-align: center;
+		font-size: 1.4rem;
+		letter-spacing: 0.25em;
 	}
 	.under {
-		margin: -0.85rem 0 0;
+		margin: -0.25rem 0 0;
+	}
+	.note {
+		margin: 0.8rem 0 0;
+		text-align: center;
+		text-wrap: balance;
+	}
+	/* En móviles bajos, que el formulario y la nota quepan sin desplazar. */
+	@media (max-height: 900px) {
+		main {
+			gap: 1.8rem;
+		}
+		.claim {
+			margin-bottom: 0;
+			font-size: 1.05rem;
+		}
+	}
+	@media (max-height: 760px) {
+		main {
+			gap: 1.2rem;
+		}
+		.logo {
+			width: 3.2rem;
+		}
+		h1 {
+			font-size: 2.6rem;
+		}
+		.screen {
+			zoom: 0.8;
+		}
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: scale(0.5) rotate(-40deg);
+		}
+	}
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(1rem);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.logo,
+		.screen :global(section),
+		.screen :global(li),
+		dialog[open] {
+			animation: none;
+		}
 	}
 </style>
