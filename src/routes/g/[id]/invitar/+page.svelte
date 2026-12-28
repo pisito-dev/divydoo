@@ -63,9 +63,9 @@
 	<BackToGroup href={back} group={$data?.group} />
 	<h1>Invita a tu gente</h1>
 	{#if $data?.group?.archivedAt}
-		<ArchivedNotice group={$data.group} />
-	{:else if $data?.group && !isAdmin($data.group, $user.userId)}
-		<p>Solo puede invitar quien creó el grupo.</p>
+		<ArchivedNotice group={$data.group} members={$data.members} />
+	{:else if $data?.group && !isAdmin($data.group, $user.userId, $data.members)}
+		<p>Solo puede invitar un admin del grupo.</p>
 	{:else if $data?.group && !missing.length}
 		<p>Ya has invitado a todo el grupo.</p>
 	{:else if $data?.group}

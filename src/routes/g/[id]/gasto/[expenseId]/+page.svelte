@@ -23,7 +23,7 @@
 	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
 	{#if $data?.group?.archivedAt && expense}
 		<ExpenseDetail {expense} people={$data.people} category={createCatalog($data.categories, $data.expenses).of(expense)} />
-		<ArchivedNotice group={$data.group} />
+		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && expense}
 		<ExpenseForm
 			group={$data.group}

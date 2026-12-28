@@ -23,7 +23,7 @@
 	<BackToGroup href={resolve('/g/[id]', { id })} group={$data?.group} />
 	<h1>Nuevo gasto</h1>
 	{#if $data?.group?.archivedAt}
-		<ArchivedNotice group={$data.group} />
+		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group}
 		{const group = $derived($data.group)}
 		<ExpenseForm

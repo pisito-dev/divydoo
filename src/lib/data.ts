@@ -122,7 +122,7 @@ export const watchGroup = (groupId: string) =>
 		const members = group ? await membersOf(group) : [];
 		if (group && leaving(group, members)) return { people: [], expenses: [], payments: [], categories: [] };
 		people.sort(byArrival);
-		return { group, people: withLeavers(people, members), expenses, payments, categories };
+		return { group, people: withLeavers(people, members), expenses, payments, categories, members };
 	});
 
 /** Cambios guardados en este móvil que el servidor todavía no ha confirmado. */
@@ -297,8 +297,34 @@ export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 
 // Compartir ------------------------------------------------------------------
 
-/** Admin: quien creó el grupo. Es quien añade personas e invita. */
-export const isAdmin = (group: Group, userId?: string) => !group.owner || group.owner === userId;
+/** Quien creó el grupo. Solo esa persona lo elimina y nombra admins, y nadie puede sacarla. */
+export const isOwner = (group: Group, userId?: string) => !group.owner || group.owner === userId;
+
+/**
+ * Lo que puede un admin nombrado: gestionar personas, accesos y el aspecto del grupo. No
+ * lleva permiso para eliminarlo, así que el servidor tampoco le deja.
+ */
+export const adminPermissions = {
+	manage: ['expenses', 'payments', 'categories', 'people', 'members'],
+	update: { groups: ['name', 'icon', 'color', 'archivedAt', 'inviteCode'], realms: ['name'] }
+};
+
+type Access = { userId?: string; permissions?: { manage?: string | string[] } };
+
+/** Si a ese miembro se le ha nombrado admin. Quien creó el grupo tiene `*` y no cuenta aquí. */
+export const isNamedAdmin = ({ permissions }: Access) =>
+	Array.isArray(permissions?.manage) && permissions.manage.includes('members');
+
+/** Quien creó el grupo, o a quien haya nombrado. Son quienes añaden personas e invitan. */
+export const isAdmin = (group: Group, userId?: string, members: Access[] = []) =>
+	isOwner(group, userId) || members.some((m) => m.userId === userId && isNamedAdmin(m));
+
+/** Nombra o quita un admin, entre quienes ya tienen invitación o están dentro. */
+export const setAdmin = (group: Group, person: Person, admin: boolean) =>
+	db.members
+		.where({ realmId: getTiedRealmId(group.id) })
+		.filter((member) => normalize(member.email) === normalize(person.email))
+		.modify({ permissions: admin ? adminPermissions : guestPermissions });
 
 /** Todo sobre gastos, pagos y categorías, aunque sean de otros. El grupo y las personas, solo el admin. */
 export const guestPermissions = { manage: ['expenses', 'payments', 'categories'] };
@@ -411,11 +437,11 @@ export const restorePerson = (personId: string) =>
 
 /**
  * Salir por tu cuenta: borras tu acceso y el servidor quita el grupo de tus dispositivos.
- * El admin no puede, porque nadie podría gestionarlo.
+ * Quien creó el grupo no puede, porque nadie podría eliminarlo ni nombrar admins.
  */
 export const leaveGroup = (group: Group, me?: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
-		if (isAdmin(group, db.cloud.currentUserId)) throw new Error('el grupo es tuyo');
+		if (isOwner(group, db.cloud.currentUserId)) throw new Error('el grupo es tuyo');
 		if (me) {
 			const expenses = await db.expenses.where({ groupId: group.id }).toArray();
 			const payments = await db.payments.where({ groupId: group.id }).toArray();
@@ -439,7 +465,7 @@ export async function upgradeOldData() {
 	await db.payments.filter(flagged).delete();
 	const mine = new Set(
 		(await db.groups.toArray())
-			.filter((group) => group.realmId && isAdmin(group, db.cloud.currentUserId))
+			.filter((group) => group.realmId && isOwner(group, db.cloud.currentUserId))
 			.map((group) => group.realmId)
 	);
 	await db.members

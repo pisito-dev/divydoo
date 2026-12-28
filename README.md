@@ -56,7 +56,7 @@ El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en 
 - **Dinero en enteros** (céntimos). El total de un gasto es la suma de sus partes, así que dos ediciones simultáneas no pueden descuadrarlo.
 - **Saldos calculados**, nunca guardados.
 - **Borrar es definitivo**, así que todo lo destructivo pide confirmación con `confirmAction`. Para recuperar algo, hay que ir a la copia de `npm run backup`.
-- **Compartir**: la primera invitación mueve el grupo a un realm propio. Solo quien creó el grupo añade personas, invita, archiva y elimina. Un grupo archivado es de solo lectura. El resto solo puede apuntar gastos, marcar pagos y salir del grupo.
+- **Compartir**: la primera invitación mueve el grupo a un realm propio. Quien creó el grupo puede nombrar admins. Los admins añaden y quitan gente, invitan y archivan; solo quien lo creó lo elimina. Un grupo archivado es de solo lectura. El resto solo puede apuntar gastos, marcar pagos y salir del grupo.
 - **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas.
 - **Fotos**: si el email de alguien tiene Gravatar, se usa esa foto en vez de sus iniciales (`src/lib/gravatar.ts`). A Gravatar le llega la huella del email.
 - **Enlace de invitación**: `/unirse#grupo.código`. Quien lo abre elige su nombre, entra con su email y `api/invite.js` le da acceso. Se anula desde Ajustes, y también al quitar el acceso a alguien.

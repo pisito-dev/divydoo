@@ -12,7 +12,7 @@
 	import InviteReminder from '#lib/components/InviteReminder.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
-	import { db, isAdmin, isMe, syncEnabled, watchGroup } from '#lib/data.ts';
+	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
@@ -30,7 +30,8 @@
 
 	const group = $derived($data?.group);
 	const look = $derived(groupLook(group ?? { name: '' }));
-	const admin = $derived(group ? isAdmin(group, $user.userId) : false);
+	const owner = $derived(group ? isOwner(group, $user.userId) : false);
+	const admin = $derived(group ? isAdmin(group, $user.userId, $data?.members) : false);
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(syncEnabled && admin && !group?.archivedAt ? notInvited(people) : []);
 	const missingIds = $derived(missing.map((p) => p.id));
@@ -58,7 +59,7 @@
 		<h1>
 			<a href={resolve('/')} title="Ir a tus grupos"><CategoryTile category={look} /><span>{group.name}</span></a>
 		</h1>
-		{#if group.archivedAt}<ArchivedNotice {group} />{/if}
+		{#if group.archivedAt}<ArchivedNotice {group} members={$data?.members} />{/if}
 
 		<nav aria-label="Secciones del grupo">
 			{#each tabs as [key, label] (key)}
@@ -92,13 +93,13 @@
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
-			<People {group} {people} inviteUrl={missing.length ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
+			<People {group} {people} {owner} inviteUrl={missing.length ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
 
 			{#if !group.archivedAt}
 				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 			{/if}
 
-			<GroupSettings {group} {admin} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {expenses} {payments} {debts} {nameOf} />
+			<GroupSettings {group} {admin} {owner} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {expenses} {payments} {debts} {nameOf} />
 		{/if}
 
 		{#if tab !== 'ajustes' && !group.archivedAt}

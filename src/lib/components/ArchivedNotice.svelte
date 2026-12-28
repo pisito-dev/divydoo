@@ -2,9 +2,9 @@
 	import { db, isAdmin, setArchived } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
 
-	let { group }: { group: Group } = $props();
+	let { group, members }: { group: Group; members: Parameters<typeof isAdmin>[2] } = $props();
 	const user = db.cloud.currentUser;
-	const admin = $derived(isAdmin(group, $user.userId));
+	const admin = $derived(isAdmin(group, $user.userId, members));
 </script>
 
 <div class="notice">

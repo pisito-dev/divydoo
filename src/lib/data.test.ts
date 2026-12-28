@@ -21,6 +21,8 @@ import {
 	restorePerson,
 	isMe,
 	leaveGroup,
+	isAdmin,
+	setAdmin,
 	watchGroup,
 	watchGroups,
 	renameGroup,
@@ -281,4 +283,22 @@ it('el enlace se conserva al compartirlo otra vez, y se anula al quitar el acces
 	expect(await createInviteCode(await read())).not.toBe(code);
 	await cancelInviteCode(id);
 	expect((await read()).inviteCode).toBe('');
+});
+
+it('nombra y quita admins sin dar permiso para eliminar el grupo', async () => {
+	const id = await createGroup('Admins', 'EUR', 'Ana', ['Bea']);
+	const [, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	const group = (await db.groups.get(id))!;
+	const person = (await db.people.get(bea.id))!;
+	const members = () => db.members.where({ realmId: group.realmId! }).toArray();
+	const asBea = async () =>
+		isAdmin({ ...group, owner: 'ana' }, 'bea', (await members()).map((m) => (m.email === person.email ? { ...m, userId: 'bea' } : m)));
+
+	expect(await asBea()).toBe(false);
+	await setAdmin(group, person, true);
+	expect(await asBea()).toBe(true);
+	expect((await members()).find((m) => m.email === person.email)?.permissions?.manage).not.toContain('groups');
+	await setAdmin(group, person, false);
+	expect(await asBea()).toBe(false);
 });

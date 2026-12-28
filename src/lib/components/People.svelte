@@ -6,10 +6,12 @@
 		db,
 		invite,
 		isMe,
+		isNamedAdmin,
 		removePerson,
 		renamePerson,
 		restorePerson,
 		revoke,
+		setAdmin,
 		syncEnabled,
 		watchContacts,
 		watchMembers,
@@ -30,13 +32,15 @@
 		group: Group;
 		people: Person[];
 		admin: boolean;
+		/** Quien creó el grupo, que es quien nombra admins. */
+		owner: boolean;
 		/** Vacío si no falta nadie por invitar. */
 		inviteUrl: string;
 		balances: Map<string, number>;
 		expenses: Expense[];
 		payments: Payment[];
 	}
-	let { group, people, admin, inviteUrl, balances, expenses, payments }: Props = $props();
+	let { group, people, admin, owner, inviteUrl, balances, expenses, payments }: Props = $props();
 
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
@@ -76,9 +80,26 @@
 		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
 		return !member?.rejected && !(member?.invite && !member.accepted);
 	};
+	const memberOf = (person: Person) => $members?.find((m) => m.email?.toLowerCase() === person.email);
+	const named = (person: Person) => Boolean(person.email) && isNamedAdmin(memberOf(person) ?? {});
+	const created = (person: Person) => Boolean(person.email) && memberOf(person)?.permissions?.manage === '*';
+	/** A quien creó el grupo no se le puede sacar, y a un admin solo le saca quien lo creó. */
+	const removable = (person: Person) => !created(person) && (owner || !named(person));
+
+	async function toggleAdmin(person: Person) {
+		if (named(person)) return setAdmin(group, person, false);
+		const yes = await confirmAction({
+			title: `¿Hacer admin a ${person.name}?`,
+			text: 'Podrá añadir, invitar y quitar gente, cambiar el grupo y archivarlo. No podrá eliminarlo ni nombrar admins.',
+			action: 'Hacer admin',
+			danger: false
+		});
+		if (yes) await setAdmin(group, person, true);
+	}
+
 	function status(person: Person) {
 		if (!person.email) return 'Aún no ha entrado';
-		if (entered(person)) return person.email;
+		if (entered(person)) return named(person) ? `Admin · ${person.email}` : person.email;
 		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
 		return member?.rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
 	}
@@ -168,11 +189,12 @@
 		}
 	}
 
-	async function removeAccess(person: Person) {
+	/** Para corregir un email mal escrito. Quien ya ha entrado solo sale eliminándole. */
+	async function cancelInvitation(person: Person) {
 		const yes = await confirmAction({
-			title: `¿Quitar el acceso a ${person.name}?`,
-			text: `Dejará de ver el grupo. Su nombre y sus gastos se quedan. Para que vuelva, tendrás que invitarle otra vez.${linkNote}`,
-			action: 'Quitar acceso'
+			title: `¿Cancelar la invitación a ${person.name}?`,
+			text: `${person.email} ya no podrá entrar. Después puedes invitarle con otro email.${linkNote}`,
+			action: 'Cancelar invitación'
 		});
 		if (yes) await revoke(group, person);
 	}
@@ -234,28 +256,59 @@
 					</div>
 				</form>
 			{/if}
-			{#if editable && editing === person.id && !isMe(person, $user.email)}
-				<form class="invite" novalidate onsubmit={(event) => send(event, person)}>
-					{#if syncEnabled && !person.email}
-						<div class="field">
-							<label for="email">Email de {person.name}</label>
-							<input id="email" type="email" autocomplete="off" aria-invalid={Boolean(emailError)} aria-describedby="email-error" bind:value={email} />
-							<FieldError id="email-error" text={emailError} />
-						</div>
+			{#if editable && editing === person.id && !isMe(person, $user.email) && removable(person)}
+				{#if syncEnabled && (!person.email || !entered(person))}
+					<form class="invite" novalidate onsubmit={(event) => send(event, person)}>
+						{#if syncEnabled && !person.email}
+							<div class="field">
+								<label for="email">Email de {person.name}</label>
+								<div class="inline">
+									<input id="email" type="email" autocomplete="off" aria-invalid={Boolean(emailError)} aria-describedby="email-error" bind:value={email} />
+									<button class="primary">Invitar</button>
+								</div>
+								<FieldError id="email-error" text={emailError} />
+							</div>
+						{/if}
+						{#if syncEnabled && person.email && !entered(person)}
+							<p class="small muted sent">Le invitaste con {person.email}</p>
+						{/if}
+					</form>
+				{/if}
+				<ul class="options">
+					{#if syncEnabled && owner && person.email && memberOf(person)}
+						<li>
+							<label class="row admin">
+								<Icon name="shield" />
+								<span class="grow">Admin<span class="sub">Gestiona el grupo</span></span>
+								<!-- Se marca cuando cambian los permisos, no al pulsar: antes se pregunta. -->
+								<input
+									type="checkbox"
+									role="switch"
+									checked={named(person)}
+									onclick={(event) => {
+										event.preventDefault();
+										void toggleAdmin(person);
+									}}
+								/>
+							</label>
+						</li>
 					{/if}
 					{#if syncEnabled && person.email && !entered(person)}
-						<p class="small muted sent">Le invitaste con {person.email}</p>
+						<li>
+							<button class="row" onclick={() => cancelInvitation(person)}>
+								<Icon name="ban" />
+								<span class="grow">Cancelar invitación</span>
+							</button>
+						</li>
 					{/if}
-					<div class="actions end">
-						<button type="button" class="link error" onclick={() => remove(person)}>Eliminar del grupo</button>
-						{#if syncEnabled && person.email}
-							<button type="button" onclick={() => removeAccess(person)}>Quitar acceso</button>
-						{:else if syncEnabled}
-							<button class="primary">Invitar</button>
-						{/if}
-					</div>
-					{#if removeError}<p class="error small" role="alert">{removeError}</p>{/if}
-				</form>
+					<li>
+						<button class="row danger" onclick={() => remove(person)}>
+							<Icon name="trash" />
+							<span class="grow">Eliminar del grupo</span>
+						</button>
+					</li>
+				</ul>
+				{#if removeError}<p class="error small removal" role="alert">{removeError}</p>{/if}
 			{/if}
 		</li>
 	{/each}
@@ -341,8 +394,60 @@
 		display: flex;
 		gap: 0.6rem;
 	}
-	.invite p.error {
+	/* En su propio recuadro, para que se vea que son de esta persona y no de la lista. */
+	.options {
+		margin: 0 0.82rem 0.82rem;
+		padding: 0;
+		list-style: none;
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.options li + li {
+		border-top: 1px solid var(--line);
+	}
+	.options .row {
+		min-height: 3rem;
+		padding: 0.55rem 0.8rem;
+	}
+	.options .row:focus-visible {
+		outline-offset: -3px; /* el recuadro recorta lo que sobresale */
+	}
+	.danger {
+		color: var(--minus);
+	}
+	.removal {
 		margin: 0;
+		padding: 0 0.82rem 0.8rem;
+	}
+	.admin {
+		font-weight: 400; /* es una etiqueta, pero va como las demás filas */
+		cursor: pointer;
+	}
+	.admin .sub {
+		font-weight: 400;
+	}
+	.admin input {
+		appearance: none;
+		flex: none;
+		width: 3rem;
+		height: 1.75rem;
+		margin: 0;
+		border-radius: 999px;
+		/* La bolita es el propio fondo: así no hace falta otro elemento. */
+		background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.75rem 100% no-repeat var(--muted);
+		cursor: pointer;
+		transition: background-position 0.2s;
+	}
+	.admin input:checked {
+		background-position: right;
+		background-color: var(--brand);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.admin input {
+			transition: none;
+		}
 	}
 	.sent {
 		margin: 0;

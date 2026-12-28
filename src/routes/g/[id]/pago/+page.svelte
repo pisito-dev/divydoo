@@ -30,7 +30,7 @@
 	<BackToGroup href={back} group={$data?.group} />
 	<h1>{editing ? 'Editar pago' : 'Apuntar un pago'}</h1>
 	{#if $data?.group?.archivedAt}
-		<ArchivedNotice group={$data.group} />
+		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && (!editing || payment)}
 		{const group = $derived($data.group)}
 		<PaymentForm

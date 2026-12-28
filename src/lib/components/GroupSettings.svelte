@@ -17,6 +17,8 @@
 	interface Props {
 		group: Group;
 		admin: boolean;
+		/** Quien creó el grupo. */
+		owner: boolean;
 		me?: Person;
 		/** Tu saldo en el grupo. */
 		balance: number;
@@ -25,7 +27,7 @@
 		debts: Paid[];
 		nameOf: (personId: string) => string;
 	}
-	let { group, admin, me, balance, expenses, payments, debts, nameOf }: Props = $props();
+	let { group, admin, owner, me, balance, expenses, payments, debts, nameOf }: Props = $props();
 
 	let renaming = $state(false);
 	let name = $state('');
@@ -200,7 +202,7 @@
 	{/if}
 </ul>
 <p role="status">{message}</p>
-{#if admin}
+{#if owner}
 	<button class="link error delete" onclick={remove}>Eliminar grupo</button>
 {:else}
 	<button class="link error delete" onclick={leave}>Salir del grupo</button>
