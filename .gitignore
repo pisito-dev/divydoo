@@ -27,3 +27,6 @@ vite.config.ts.timestamp-*
 dexie-cloud.json
 dexie-cloud.key
 /backups
+
+# Temporales de vim: el de dexie-cloud.key o .env llevaría la clave
+*.sw?
