@@ -23,6 +23,13 @@
 </script>
 
 <section aria-label="Resumen">
+	<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina. -->
+	<svg viewBox="8 6 184 188" aria-hidden="true">
+		<g transform="rotate(12 100 100)">
+			<path d="M96 13a78 78 0 0 0 0 156z" fill="#7453e4" />
+			<path d="M104 31a78 78 0 0 1 0 156z" fill="var(--mint)" />
+		</g>
+	</svg>
 	<p class="heading">{heading}</p>
 	{#if amount}<p class="amount num">{formatMoney(amount, currency)}</p>{/if}
 	{#each mine as debt (debt.from + debt.to)}
@@ -38,7 +45,6 @@
 </section>
 
 <style>
-	/* Los dos semicírculos del icono, asomando por la esquina. */
 	section {
 		position: relative;
 		isolation: isolate;
@@ -49,25 +55,12 @@
 		background: #5b36d6;
 		color: #fff;
 	}
-	section::before,
-	section::after {
-		content: '';
+	svg {
 		position: absolute;
 		z-index: -1;
-		width: 4.4rem;
-		height: 8.8rem;
-	}
-	section::before {
-		right: 3.2rem;
-		bottom: -4.6rem;
-		border-radius: 8.8rem 0 0 8.8rem;
-		background: #7453e4;
-	}
-	section::after {
-		right: -1.6rem;
-		bottom: -3.6rem;
-		border-radius: 0 8.8rem 8.8rem 0;
-		background: var(--mint);
+		right: -2.4rem;
+		bottom: -5.2rem; /* por debajo del importe, para que siempre se lea */
+		width: 10.5rem;
 	}
 	p {
 		margin: 0;
