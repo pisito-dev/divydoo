@@ -24,48 +24,54 @@
 	}
 </script>
 
-<details bind:open>
-	<summary>
-		<CategoryTile category={current} />
-		<span class="grow name">
-			{current.name}<br />
-			<span class="small muted">{chosen ? 'Elegida a mano' : 'Categoría automática'}</span>
-		</span>
-		<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
-	</summary>
-	{#if creating}
-		<div class="creating">
-			<CategoryEditor {group} {catalog} ondone={(id) => (id ? choose(id) : (creating = false))} />
-		</div>
-	{:else}
-		<fieldset>
-			<legend class="hidden">Categoría</legend>
-			<div class="grid">
-				{#each catalog.all as category (category.id)}
-					<label>
-						<input
-							type="radio"
-							name="category"
-							checked={current.id === category.id}
-							onclick={() => choose(category.id)}
-						/>
-						<CategoryTile {category} />
-						<span class="text">{category.name}</span>
-					</label>
-				{/each}
-				<button type="button" class="new" onclick={() => (creating = true)}>
-					<span class="cross" aria-hidden="true">+</span>
-					Nueva
-				</button>
+<div class="field" role="group" aria-labelledby="category-caption">
+	<span id="category-caption" class="caption">Categoría</span>
+	<details bind:open>
+		<summary>
+			<CategoryTile category={current} />
+			<span class="grow name">
+				{current.name}<br />
+				<span class="small muted">{chosen ? 'Elegida a mano' : 'Automática'}</span>
+			</span>
+			<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
+		</summary>
+		{#if creating}
+			<div class="creating">
+				<CategoryEditor {group} {catalog} ondone={(id) => (id ? choose(id) : (creating = false))} />
 			</div>
-			{#if chosen}
-				<button type="button" class="link" onclick={() => choose('')}>Volver a la automática</button>
-			{/if}
-		</fieldset>
-	{/if}
-</details>
+		{:else}
+			<fieldset>
+				<legend class="hidden">Categoría</legend>
+				<div class="grid">
+					{#each catalog.all as category (category.id)}
+						<label>
+							<input
+								type="radio"
+								name="category"
+								checked={current.id === category.id}
+								onclick={() => choose(category.id)}
+							/>
+							<CategoryTile {category} />
+							<span class="text">{category.name}</span>
+						</label>
+					{/each}
+					<button type="button" class="new" onclick={() => (creating = true)}>
+						<span class="cross" aria-hidden="true">+</span>
+						Nueva
+					</button>
+				</div>
+				{#if chosen}
+					<button type="button" class="link" onclick={() => choose('')}>Volver a la automática</button>
+				{/if}
+			</fieldset>
+		{/if}
+	</details>
+</div>
 
 <style>
+	.caption {
+		font-weight: 650;
+	}
 	details {
 		border: 1px solid var(--line);
 		border-radius: var(--radius);

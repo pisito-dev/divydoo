@@ -159,92 +159,98 @@
 		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
 	</div>
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
-	<details bind:open>
-		<summary>
-			<span class="grow"><strong>{payerText}</strong><br /><span class="small muted">{detailText}</span></span>
-			<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
-		</summary>
-		<div class="more">
-			<div class="pair">
-				<div class="field">
-					<label for="payer">Lo pagó</label>
-					<select id="payer" bind:value={paidBy}>
-						{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
-					</select>
+	<div class="field" role="group" aria-labelledby="split-caption">
+		<span id="split-caption" class="caption">Pago y reparto</span>
+		<details bind:open>
+			<summary>
+				<!-- Desplegado, el resumen repetiría lo que se está viendo debajo. -->
+				<span class="grow">
+					{#if !open}{payerText}<br /><span class="small muted">{detailText}</span>{/if}
+				</span>
+				<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
+			</summary>
+			<div class="more">
+				<div class="pair">
+					<div class="field">
+						<label for="payer">Paga</label>
+						<select id="payer" bind:value={paidBy}>
+							{#each people as person (person.id)}<option value={person.id}>{person.name}{person.id === me ? ' (tú)' : ''}</option>{/each}
+						</select>
+					</div>
+					<div class="field">
+						<label for="date">Fecha</label>
+						<input id="date" type="date" required bind:value={date} />
+					</div>
 				</div>
-				<div class="field">
-					<label for="date">Fecha</label>
-					<input id="date" type="date" required bind:value={date} />
-				</div>
-			</div>
 
-			<fieldset>
-				<legend>Reparto</legend>
-				<div class="modes">
-					<label><input type="radio" value="equal" bind:group={mode} /> A partes iguales</label>
-					<label><input type="radio" value="shares" bind:group={mode} /> Por partes</label>
-					<label><input type="radio" value="exact" bind:group={mode} /> Importes exactos</label>
-				</div>
-				<ul class="list">
-					{#each people as person (person.id)}
-						<li>
-							{#if mode === 'equal'}
-								<label class="row">
-									<input id="split-{person.id}" type="checkbox" aria-describedby="split-error" bind:checked={included[person.id]} />
-									<span class="grow">{person.name}</span>
-									<span class="num muted">{formatMoney(equalSplits[person.id] ?? 0, currency)}</span>
-								</label>
-							{:else if mode === 'shares'}
-								<div class="row">
-									<span class="grow">
-										{person.name}<br />
-										<span class="num small muted">{formatMoney(shareSplits[person.id] ?? 0, currency)}</span>
-									</span>
-									<div class="stepper" role="group" aria-label="Partes de {person.name}">
-										<button
-											type="button"
-											aria-label="Quitar una parte a {person.name}"
-											disabled={!shares[person.id]}
-											onclick={() => (shares[person.id] -= 1)}>−</button
-										>
-										<output class="num">{shares[person.id]}</output>
-										<button
-											type="button"
-											id="split-{person.id}"
-											aria-describedby="split-error"
-											aria-label="Sumar una parte a {person.name}"
-											disabled={shares[person.id] >= 99}
-											onclick={() => (shares[person.id] += 1)}>+</button
-										>
+				<fieldset>
+					<legend>Se reparte</legend>
+					<div class="modes">
+						<label><input type="radio" value="equal" bind:group={mode} />Iguales</label>
+						<label><input type="radio" value="shares" bind:group={mode} />Por partes</label>
+						<label><input type="radio" value="exact" bind:group={mode} />Exacto</label>
+					</div>
+					<ul class="list">
+						{#each people as person (person.id)}
+							<li>
+								{#if mode === 'equal'}
+									<label class="row">
+										<input id="split-{person.id}" type="checkbox" aria-describedby="split-error" bind:checked={included[person.id]} />
+										<span class="grow">{person.name}</span>
+										{#if amount}<span class="num muted">{formatMoney(equalSplits[person.id] ?? 0, currency)}</span>{/if}
+									</label>
+								{:else if mode === 'shares'}
+									<div class="row">
+										<span class="grow">
+											{person.name}{#if amount}<br />
+											<span class="num small muted">{formatMoney(shareSplits[person.id] ?? 0, currency)}</span>{/if}
+										</span>
+										<div class="stepper" role="group" aria-label="Partes de {person.name}">
+											<button
+												type="button"
+												aria-label="Quitar una parte a {person.name}"
+												disabled={!shares[person.id]}
+												onclick={() => (shares[person.id] -= 1)}>−</button
+											>
+											<output class="num">{shares[person.id]}</output>
+											<button
+												type="button"
+												id="split-{person.id}"
+												aria-describedby="split-error"
+												aria-label="Sumar una parte a {person.name}"
+												disabled={shares[person.id] >= 99}
+												onclick={() => (shares[person.id] += 1)}>+</button
+											>
+										</div>
 									</div>
-								</div>
-							{:else}
-								<div class="row">
-									<label class="grow" for="part-{person.id}">{person.name}</label>
-									<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" bind:value={exact[person.id]} />
-								</div>
-								{#if tried && badPart === person.id}
-									<div class="part-error">
-										<FieldError id="part-{person.id}-error" text="Este importe no se entiende. Prueba con 12,50." />
+								{:else}
+									<div class="row">
+										<label class="grow" for="part-{person.id}">{person.name}</label>
+										<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" bind:value={exact[person.id]} />
 									</div>
+									{#if tried && badPart === person.id}
+										<div class="part-error">
+											<FieldError id="part-{person.id}-error" text="Este importe no se entiende. Prueba con 12,50." />
+										</div>
+									{/if}
 								{/if}
-							{/if}
-						</li>
-					{/each}
-				</ul>
-				{#if mode === 'shares'}
-					<p class="small muted">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
-				{/if}
-				{#if mode === 'exact' && amount && remaining !== 0 && !splitError}
-					<p class="small muted">
-						{remaining > 0 ? 'Faltan' : 'Sobran'}
-						{formatMoney(Math.abs(remaining), currency)}
-					</p>
-				{/if}
-				<div class="split-error"><FieldError id="split-error" text={splitError} /></div>
-			</fieldset>
-		</div>
-	</details>
+							</li>
+						{/each}
+					</ul>
+					{#if mode === 'shares'}
+						<p class="small muted">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
+					{/if}
+					{#if mode === 'exact' && amount && remaining !== 0 && !splitError}
+						<p class="small muted">
+							{remaining > 0 ? 'Faltan' : 'Sobran'}
+							{formatMoney(Math.abs(remaining), currency)}
+						</p>
+					{/if}
+					<div class="split-error"><FieldError id="split-error" text={splitError} /></div>
+				</fieldset>
+			</div>
+		</details>
+	</div>
 
 	{#if showNote}
 		<div class="field">
@@ -268,6 +274,9 @@
 </form>
 
 <style>
+	.caption {
+		font-weight: 650;
+	}
 	.amount {
 		font-size: 1.8rem;
 		font-weight: 700;
@@ -287,6 +296,11 @@
 	summary::-webkit-details-marker {
 		display: none;
 	}
+	/* Abierto solo queda «Plegar»: que no ocupe como si hubiera resumen. */
+	details[open] > summary {
+		min-height: 2.75rem;
+		padding-block: 0;
+	}
 	.change {
 		color: var(--brand);
 		font-weight: 650;
@@ -296,7 +310,10 @@
 		gap: 1.2rem;
 		padding: 0.4rem 0.9rem 1rem;
 	}
+	/* La línea separa quién paga y cuándo de cómo se reparte. */
 	.pair {
+		padding-bottom: 1.2rem;
+		border-bottom: 1px solid var(--line);
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 0.75rem;
@@ -304,18 +321,42 @@
 	.pair > * {
 		min-width: 0;
 	}
+	/* Las tres formas, en una fila, como el selector de tema. */
 	.modes {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
-		margin: 0.3rem 0 0.6rem;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.25rem;
+		margin: 0.4rem 0 0.8rem;
+		padding: 0.25rem;
+		border-radius: var(--radius);
+		background: var(--tint);
 	}
 	.modes label {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
+		position: relative;
+		display: grid;
+		place-items: center;
 		min-height: 2.75rem;
-		font-weight: 500;
+		border-radius: 11px;
+		font-size: 0.9rem;
+		text-align: center;
+		cursor: pointer;
+	}
+	.modes input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.modes label:has(:checked) {
+		background: light-dark(#ffffff, #5a49b5);
+		color: light-dark(#5b36d6, #ffffff);
+	}
+	.modes label:has(:focus-visible) {
+		outline: 3px solid var(--brand);
+		outline-offset: 2px;
 	}
 	.row {
 		font-weight: 500;
