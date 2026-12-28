@@ -7,6 +7,7 @@
 	import BackToGroup from '#lib/components/BackToGroup.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
+	import ShowQr from '#lib/components/ShowQr.svelte';
 	import { db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
@@ -71,7 +72,10 @@
 	{:else if $data?.group}
 		{#if linksEnabled}
 			<p class="muted">Con el enlace, cada uno elige su nombre y entra.</p>
-			<div class="link-button"><ShareLink group={$data.group} class="primary wide">Compartir enlace</ShareLink></div>
+			<div class="link-button">
+				<ShareLink group={$data.group} class="primary wide">Compartir enlace</ShareLink>
+				<ShowQr group={$data.group} class="wide">Invitar con QR</ShowQr>
+			</div>
 			<h2>O por email</h2>
 		{/if}
 		<p class="muted">Les llegará un email para entrar. Si alguien no va a usar la app, déjalo vacío.</p>
@@ -110,6 +114,8 @@
 		margin-top: 0.3rem;
 	}
 	.link-button {
+		display: grid;
+		gap: 0.6rem;
 		margin-top: 0.8rem;
 	}
 	.person {

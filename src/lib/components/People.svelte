@@ -27,6 +27,7 @@
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 	import ShareLink from './ShareLink.svelte';
+	import ShowQr from './ShowQr.svelte';
 
 	interface Props {
 		group: Group;
@@ -362,6 +363,12 @@
 					<span class="tile"><Icon name="share" /></span>
 					<span class="grow">Compartir enlace</span>
 				</ShareLink>
+			</li>
+			<li>
+				<ShowQr {group} class="row">
+					<span class="tile"><Icon name="qr" /></span>
+					<span class="grow">Invitar con QR</span>
+				</ShowQr>
 			</li>
 		{/if}
 		{#if inviteUrl}
