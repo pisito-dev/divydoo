@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import LookPicker from '#lib/components/LookPicker.svelte';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
+	import { groupLook, type Look } from '#lib/look.ts';
 
 	const known = watchContacts();
 	const user = db.cloud.currentUser;
@@ -11,6 +15,9 @@
 
 	let name = $state('');
 	let currency = $state('EUR');
+	/** Solo lo elegido a mano: el resto va cambiando con el nombre. */
+	let picked = $state<Partial<Look>>({});
+	const look = $derived(groupLook({ name, ...picked }));
 	let myName = $state(localStorage.getItem('my-name') ?? '');
 	let names = $state('');
 	let chosen = $state<string[]>([]);
@@ -38,7 +45,7 @@
 		if (namesError) return focusField('names');
 		const me = myName.trim();
 		try {
-			const id = await createGroup(name.trim(), currency, me, others, invited);
+			const id = await createGroup(name.trim(), currency, me, others, invited, { ...picked });
 			localStorage.setItem('my-name', me);
 			await goto(resolve('/g/[id]', { id }), { replace: true });
 		} catch (cause) {
@@ -56,6 +63,22 @@
 			<input id="name" autocomplete="off" placeholder="Cenas de los jueves" aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
 			<FieldError id="name-error" text={nameError} />
 		</div>
+		<details class="list">
+			<summary class="row">
+				<CategoryTile category={look} />
+				<span class="grow">
+					Icono y color
+					<span class="sub">{picked.icon || picked.color ? 'Elegidos a mano' : 'Según el nombre'}</span>
+				</span>
+				<span class="arrow muted"><Icon name="chevron-right" /></span>
+			</summary>
+			<div class="panel look">
+				<LookPicker
+					bind:icon={() => look.icon, (icon) => (picked.icon = icon)}
+					bind:color={() => look.color, (color) => (picked.color = color)}
+				/>
+			</div>
+		</details>
 		<div class="field">
 			<label for="my-name">Tu nombre</label>
 			<input id="my-name" autocomplete="given-name" aria-invalid={Boolean(myNameError)} aria-describedby="my-name-error" bind:value={myName} />
@@ -99,6 +122,11 @@
 <style>
 	h1 {
 		margin-top: 0.6rem;
+	}
+	.look {
+		display: grid;
+		gap: 1rem;
+		border-top: 1px solid var(--line);
 	}
 	.email {
 		font-weight: 400;

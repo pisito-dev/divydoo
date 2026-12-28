@@ -103,10 +103,11 @@ export async function createGroup(
 	currency: string,
 	myName: string,
 	others: string[],
-	contacts: Contact[] = []
+	contacts: Contact[] = [],
+	look: Partial<Look> = {}
 ) {
 	const me = db.cloud.currentUser.value;
-	const group: Group = { ...base(), name, currency };
+	const group: Group = { ...base(), name, currency, ...look };
 	await db.transaction('rw', sharedTables(), async () => {
 		await db.groups.add(group);
 		await db.people.bulkAdd(

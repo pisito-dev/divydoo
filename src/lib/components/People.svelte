@@ -262,12 +262,6 @@
 	.invite p.error {
 		margin: 0;
 	}
-	.arrow {
-		transform: rotate(90deg);
-	}
-	.arrow.open {
-		transform: rotate(-90deg);
-	}
 	.add {
 		margin: 0;
 		gap: 0.8rem;

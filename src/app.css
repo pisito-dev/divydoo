@@ -259,3 +259,19 @@ summary {
 	align-items: center;
 	color: var(--muted);
 }
+/* Una fila que se despliega. */
+details.list > summary {
+	color: var(--ink);
+	list-style: none;
+}
+details.list > summary::-webkit-details-marker {
+	display: none;
+}
+/* Apunta hacia abajo cuando hay algo que abrir y hacia arriba cuando ya lo está. */
+.arrow {
+	transform: rotate(90deg);
+}
+[open] > summary > .arrow,
+.arrow.open {
+	transform: rotate(-90deg);
+}

@@ -127,13 +127,6 @@
 	.archived {
 		margin-top: 1.2rem;
 	}
-	.archived summary {
-		color: var(--ink);
-		list-style: none;
-	}
-	.archived summary::-webkit-details-marker {
-		display: none;
-	}
 	.archived ul {
 		margin: 0;
 		padding: 0;
@@ -141,13 +134,6 @@
 	}
 	.archived li {
 		border-top: 1px solid var(--line);
-	}
-	/* Apunta hacia abajo cuando hay algo que abrir y hacia arriba cuando ya lo está. */
-	.arrow {
-		transform: rotate(90deg);
-	}
-	[open] .arrow {
-		transform: rotate(-90deg);
 	}
 	header {
 		display: flex;
