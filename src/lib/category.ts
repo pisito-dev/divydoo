@@ -1,5 +1,5 @@
 export type Category =
-	| 'food' | 'drinks' | 'groceries' | 'transport' | 'home' | 'bed' | 'gift' | 'ticket' | 'screen' | 'shopping' | 'health' | 'pets' | 'other';
+	| 'food' | 'drinks' | 'groceries' | 'transport' | 'home' | 'bed' | 'travel' | 'gift' | 'ticket' | 'screen' | 'shopping' | 'health' | 'pets' | 'other';
 
 export const categoryNames: Record<Category, string> = {
 	food: 'Comidas',
@@ -8,6 +8,7 @@ export const categoryNames: Record<Category, string> = {
 	transport: 'Transporte',
 	home: 'Casa',
 	bed: 'Alojamiento',
+	travel: 'Viajes',
 	gift: 'Regalos',
 	ticket: 'Ocio',
 	screen: 'Suscripciones',
@@ -23,8 +24,9 @@ const words: [Category, string][] = [
 	['food', 'cena comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar'],
 	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca'],
 	['groceries', 'super supermercado mercadona lidl aldi consum carrefour bonpreu caprabo compra fruta pan mercado carne pescado'],
-	['transport', 'taxi uber cabify gasolina benzina diesel parking aparcamiento peaje tren metro bus autobus vuelo avion coche billete ferry bici moto renfe ave'],
+	['transport', 'taxi uber cabify gasolina benzina diesel parking aparcamiento peaje tren metro bus autobus coche billete ferry bici moto renfe ave'],
 	['bed', 'hotel hostal airbnb apartamento camping alojamiento albergue'],
+	['travel', 'viaje vuelo avion aeropuerto maleta crucero vueling ryanair viatge vol'],
 	['home', 'alquiler luz agua gas internet wifi piso casa limpieza mueble ikea lloguer llum aigua fibra comunidad'],
 	['gift', 'regalo cumple cumpleanos flor regal boda'],
 	['ticket', 'entrada cine concierto teatro museo partido escape karting festival bolera excursion parque ocio'],

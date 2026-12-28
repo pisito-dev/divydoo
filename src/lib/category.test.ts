@@ -10,6 +10,7 @@ it.each([
 	['Entradas cine', 'ticket'],
 	['Regalos de cumpleaños', 'gift'],
 	['Flores', 'gift'],
+	['Vuelos a Roma', 'travel'],
 	['Barcelona', 'other'],
 	['', 'other']
 ])('%s', (title, category) => expect(guessCategory(title)).toBe(category));
