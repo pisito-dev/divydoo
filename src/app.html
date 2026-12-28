@@ -3,8 +3,25 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="theme-color" content="#f6f4fd" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#140e2b" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f6f4fd" />
+		<script>
+			// Antes de pintar: tema elegido en este dispositivo o, si no, el del sistema.
+			(() => {
+				const system = matchMedia('(prefers-color-scheme: dark)');
+				let chosen = 'auto';
+				try {
+					chosen = localStorage.getItem('theme') || 'auto';
+				} catch {}
+				window.applyTheme = (theme) => {
+					chosen = theme;
+					const dark = theme === 'dark' || (theme !== 'light' && system.matches);
+					document.documentElement.style.colorScheme = theme === 'dark' || theme === 'light' ? theme : '';
+					document.querySelector('meta[name="theme-color"]').content = dark ? '#140e2b' : '#f6f4fd';
+				};
+				window.applyTheme(chosen);
+				system.addEventListener('change', () => window.applyTheme(chosen));
+			})();
+		</script>
 		<meta name="robots" content="noindex" />
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />

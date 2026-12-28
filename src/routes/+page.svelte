@@ -6,6 +6,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { theme, themes } from '#lib/theme.svelte.ts';
 
 	const groups = watchGroups();
 	const invites = db.cloud.invites;
@@ -87,6 +88,14 @@
 	{/if}
 
 	<footer class="small muted">
+		<fieldset>
+			<legend>Tema</legend>
+			<div class="themes">
+				{#each themes as [value, label] (value)}
+					<label><input type="radio" name="theme" {value} bind:group={theme.current} />{label}</label>
+				{/each}
+			</div>
+		</fieldset>
 		{#if !installed}
 			<p>Añádela a la pantalla de inicio para usarla sin conexión y que el navegador no limpie los datos.</p>
 		{/if}
@@ -142,6 +151,41 @@
 		border-radius: var(--radius);
 	}
 	footer {
-		margin-top: 2rem;
+		margin-top: 2.5rem;
+	}
+	.themes {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.25rem;
+		margin: 0.4rem 0 1rem;
+		padding: 0.25rem;
+		border-radius: var(--radius);
+		background: var(--tint);
+	}
+	.themes label {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: 2.75rem;
+		border-radius: 11px;
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.themes input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.themes label:has(:checked) {
+		background: light-dark(#ffffff, #5a49b5);
+		color: light-dark(#5b36d6, #ffffff);
+	}
+	.themes label:has(:focus-visible) {
+		outline: 3px solid var(--brand);
+		outline-offset: 2px;
 	}
 </style>
