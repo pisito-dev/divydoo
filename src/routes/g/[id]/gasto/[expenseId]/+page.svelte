@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { setDeleted, updateExpense, watchGroup } from '#lib/data.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const expenseId = $derived(page.params.expenseId ?? '');
@@ -29,7 +30,9 @@
 		<button
 			class="link error wide"
 			onclick={async () => {
-				await setDeleted('expenses', expenseId, true);
+				const deletedId = expenseId;
+				await setDeleted('expenses', deletedId, true);
+				toast.show('Gasto borrado', () => setDeleted('expenses', deletedId, false));
 				await back();
 			}}>Borrar gasto</button
 		>

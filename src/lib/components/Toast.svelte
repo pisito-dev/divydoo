@@ -1,0 +1,39 @@
+<script lang="ts">
+	import { toast } from '#lib/toast.svelte.ts';
+</script>
+
+<div class="region" role="status">
+	{#if toast.current}
+		<div class="toast">
+			<span class="grow">{toast.current.text}</span>
+			<button onclick={toast.undo}>Deshacer</button>
+		</div>
+	{/if}
+</div>
+
+<style>
+	.region {
+		position: fixed;
+		z-index: 5;
+		inset: auto 1rem calc(5.2rem + env(safe-area-inset-bottom));
+		pointer-events: none;
+	}
+	.toast {
+		pointer-events: auto;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: 32rem;
+		margin: 0 auto;
+		padding: 0.4rem 0.5rem 0.4rem 1rem;
+		border-radius: var(--radius);
+		background: var(--ink);
+		color: var(--bg);
+		box-shadow: 0 6px 24px rgb(20 14 43 / 0.3);
+	}
+	button {
+		background: none;
+		border: 0;
+		color: light-dark(#7ce8bd, #5b36d6);
+	}
+</style>

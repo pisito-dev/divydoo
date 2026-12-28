@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, isMe, setDeleted, updatePayment, watchGroup } from '#lib/data.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 
 	// ?de=&a=&importe= propone una deuda. ?editar= abre un pago ya apuntado.
 	const id = $derived(page.params.id ?? '');
@@ -34,7 +35,10 @@
 			me={$data.people.find((p) => isMe(p, $user.email))}
 			onsave={async (input) => {
 				if (payment) await updatePayment(payment.id, input);
-				else await addPayment(group, input);
+				else {
+					const paymentId = await addPayment(group, input);
+					toast.show('Pago apuntado', () => setDeleted('payments', paymentId, true));
+				}
 				await leave();
 			}}
 		/>
@@ -42,7 +46,9 @@
 			<button
 				class="link error wide"
 				onclick={async () => {
-					await setDeleted('payments', payment.id, true);
+					const paymentId = payment.id;
+					await setDeleted('payments', paymentId, true);
+					toast.show('Pago borrado', () => setDeleted('payments', paymentId, false));
 					await leave();
 				}}>Borrar pago</button
 			>
