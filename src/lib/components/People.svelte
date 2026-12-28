@@ -13,7 +13,9 @@
 	} from '#lib/data.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import type { Group, Person } from '#lib/db.ts';
+	import { focusField } from '#lib/focus.ts';
 	import Avatar from './Avatar.svelte';
+	import FieldError from './FieldError.svelte';
 
 	let { group, people, admin }: { group: Group; people: Person[]; admin: boolean } = $props();
 
@@ -29,6 +31,22 @@
 	let email = $state('');
 	let inviting = $state('');
 	let message = $state('');
+	let triedName = $state(false);
+	let triedEmail = $state(false);
+
+	const nameError = $derived.by(() => {
+		const key = name.trim().toLowerCase();
+		if (!triedName) return '';
+		if (!key) return 'Escribe un nombre.';
+		return people.some((p) => p.name.toLowerCase() === key) ? 'Ya hay alguien con ese nombre.' : '';
+	});
+	const emailError = $derived.by(() => {
+		const key = email.trim().toLowerCase();
+		if (!triedEmail) return '';
+		if (!/^\S+@\S+\.\S+$/.test(key)) return 'Escribe un email válido, por ejemplo ana@ejemplo.com.';
+		const taken = people.find((p) => p.email === key && p.id !== inviting);
+		return taken ? `Ese email ya es de ${taken.name}.` : '';
+	});
 
 	function status(person: Person) {
 		if (!person.email) return 'Sin acceso a la app';
@@ -40,14 +58,13 @@
 
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
+		message = '';
+		triedName = true;
+		if (nameError) return focusField('person');
 		const trimmed = name.trim();
-		if (!trimmed) return;
-		if (people.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) {
-			message = 'Ya hay alguien con ese nombre.';
-			return;
-		}
+		name = '';
+		triedName = false;
 		await addPerson(group, trimmed);
-		name = message = '';
 	}
 
 	async function addKnown(contact: Contact) {
@@ -70,10 +87,13 @@
 
 	async function send(event: SubmitEvent, person: Person) {
 		event.preventDefault();
-		if (!email.trim()) return;
+		message = '';
+		triedEmail = true;
+		if (emailError) return focusField('email');
 		try {
 			await invite(group, person, email);
-			email = inviting = message = '';
+			email = inviting = '';
+			triedEmail = false;
 		} catch (cause) {
 			message = `No se ha podido invitar: ${cause instanceof Error ? cause.message : cause}.`;
 		}
@@ -100,16 +120,18 @@
 							onclick={() => {
 								inviting = person.id;
 								email = message = '';
+								triedEmail = false;
 							}}>Invitar</button
 						>
 					{/if}
 				{/if}
 			</div>
 			{#if inviting === person.id && !person.email}
-				<form class="invite" onsubmit={(event) => send(event, person)}>
+				<form class="invite" novalidate onsubmit={(event) => send(event, person)}>
 					<div class="field">
 						<label for="email">Email de {person.name}</label>
-						<input id="email" type="email" required autocomplete="off" bind:value={email} />
+						<input id="email" type="email" autocomplete="off" aria-invalid={Boolean(emailError)} aria-describedby="email-error" bind:value={email} />
+						<FieldError id="email-error" text={emailError} />
 					</div>
 					<div class="actions">
 						<button class="primary">Enviar invitación</button>
@@ -141,9 +163,10 @@
 	<form class="add" onsubmit={add}>
 		<div class="field">
 			<label for="person">Añadir persona</label>
-			<input id="person" autocomplete="off" placeholder="Nombre" bind:value={name} />
+			<input id="person" autocomplete="off" placeholder="Nombre" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
 		</div>
 		<button>Añadir</button>
+		<div class="below"><FieldError id="person-error" text={nameError} /></div>
 	</form>
 {/if}
 {#if message}<p class="error" role="alert">{message}</p>{/if}
@@ -153,6 +176,10 @@
 		margin: 0;
 		gap: 0.7rem;
 		padding: 0 1rem 1rem;
+	}
+	.below {
+		grid-column: 1 / -1;
+		margin-top: -0.25rem;
 	}
 	.add {
 		grid-template-columns: 1fr auto;

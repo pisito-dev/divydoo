@@ -29,8 +29,8 @@
 			{#if $interaction.type === 'email'}
 				<p class="muted">Necesitas conexión para entrar. Después podrás usar la app también sin ella.</p>
 			{/if}
-			{#each $interaction.alerts as alert}
-				<p class={alert.type === 'error' ? 'error' : 'muted'} role="alert">{resolveText(alert)}</p>
+			{#each $interaction.alerts.filter((a) => a.type !== 'error') as alert}
+				<p class="muted" role="status">{resolveText(alert)}</p>
 			{/each}
 			<form onsubmit={submit}>
 				{#each Object.keys($interaction.fields) as name (name)}
@@ -45,6 +45,9 @@
 							bind:value={values[name]}
 						/>
 					</div>
+				{/each}
+				{#each $interaction.alerts.filter((a) => a.type === 'error') as alert}
+					<p class="error small under" role="alert">{resolveText(alert)}</p>
 				{/each}
 				<div class="actions">
 					<button class="primary">{text?.submit ?? 'Aceptar'}</button>
@@ -67,5 +70,8 @@
 	}
 	main {
 		padding-top: 18vh;
+	}
+	.under {
+		margin: -0.85rem 0 0;
 	}
 </style>

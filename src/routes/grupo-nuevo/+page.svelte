@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import FieldError from '#lib/components/FieldError.svelte';
+	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
 
 	const known = watchContacts();
@@ -12,21 +14,36 @@
 	let myName = $state(localStorage.getItem('my-name') ?? '');
 	let names = $state('');
 	let chosen = $state<string[]>([]);
-	let error = $state('');
+	let tried = $state(false);
+	let failure = $state('');
+
+	const invited = $derived(contacts.filter((c) => chosen.includes(c.email)));
+	const others = $derived.by(() => {
+		const taken = [myName.trim(), ...invited.map((c) => c.name)].map((n) => n.toLowerCase());
+		const people = [...new Set(names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))];
+		return people.filter((n) => !taken.includes(n.toLowerCase()));
+	});
+	const nameError = $derived(tried && !name.trim() ? 'Ponle un nombre al grupo.' : '');
+	const myNameError = $derived(tried && !myName.trim() ? 'Escribe tu nombre.' : '');
+	const namesError = $derived(
+		tried && !others.length && !invited.length ? 'Añade al menos a otra persona.' : ''
+	);
 
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
-		const people = [...new Set(names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))];
-		if (!name.trim()) return (error = 'Ponle un nombre al grupo.');
+		failure = '';
+		tried = true;
+		if (nameError) return focusField('name');
+		if (myNameError) return focusField('my-name');
+		if (namesError) return focusField('names');
 		const me = myName.trim();
-		if (!me) return (error = 'Escribe tu nombre.');
-		const invited = contacts.filter((c) => chosen.includes(c.email));
-		const taken = [me, ...invited.map((c) => c.name)].map((n) => n.toLowerCase());
-		const others = people.filter((n) => !taken.includes(n.toLowerCase()));
-		if (!others.length && !invited.length) return (error = 'Escribe al menos a otra persona.');
-		const id = await createGroup(name.trim(), currency, me, others, invited);
-		localStorage.setItem('my-name', me);
-		await goto(resolve('/g/[id]', { id }), { replace: true });
+		try {
+			const id = await createGroup(name.trim(), currency, me, others, invited);
+			localStorage.setItem('my-name', me);
+			await goto(resolve('/g/[id]', { id }), { replace: true });
+		} catch (cause) {
+			failure = `No se ha podido crear: ${cause instanceof Error ? cause.message : cause}`;
+		}
 	}
 </script>
 
@@ -36,11 +53,13 @@
 	<form onsubmit={create}>
 		<div class="field">
 			<label for="name">Nombre del grupo</label>
-			<input id="name" autocomplete="off" placeholder="Cenas de los jueves" bind:value={name} />
+			<input id="name" autocomplete="off" placeholder="Cenas de los jueves" aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
+			<FieldError id="name-error" text={nameError} />
 		</div>
 		<div class="field">
 			<label for="my-name">Tu nombre</label>
-			<input id="my-name" autocomplete="given-name" bind:value={myName} />
+			<input id="my-name" autocomplete="given-name" aria-invalid={Boolean(myNameError)} aria-describedby="my-name-error" bind:value={myName} />
+			<FieldError id="my-name-error" text={myNameError} />
 		</div>
 		{#if contacts.length}
 			<fieldset>
@@ -60,7 +79,8 @@
 		{/if}
 		<div class="field">
 			<label for="names">{contacts.length ? 'Alguien más, separado por comas' : 'Otras personas, separadas por comas'}</label>
-			<input id="names" autocomplete="off" placeholder="Bea, Carla" bind:value={names} />
+			<input id="names" autocomplete="off" placeholder="Bea, Carla" aria-invalid={Boolean(namesError)} aria-describedby="names-error" bind:value={names} />
+			<FieldError id="names-error" text={namesError} />
 		</div>
 		<div class="field">
 			<label for="currency">Moneda</label>
@@ -68,7 +88,7 @@
 				{#each ['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'EGP', 'MAD'] as code}<option>{code}</option>{/each}
 			</select>
 		</div>
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 		<div class="actions">
 			<button class="primary">Crear grupo</button>
 			<a class="button" href={resolve('/')}>Cancelar</a>

@@ -6,6 +6,8 @@
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { focusField } from '#lib/focus.ts';
+	import FieldError from './FieldError.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
 
 	const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
@@ -56,7 +58,8 @@
 			? Object.fromEntries(Object.entries(initial.splits).map(([k, v]) => [k, toInput(v, currency)]))
 			: {}
 	);
-	let error = $state('');
+	let tried = $state(false);
+	let failure = $state('');
 	let saving = $state(false);
 	// Lo habitual va plegado: pagas tú, hoy y a partes iguales entre todos.
 	let open = $state(
@@ -99,26 +102,36 @@
 		(amount ?? 0) - Object.values(parts).reduce<number>((sum, part) => sum + (part ?? 0), 0)
 	);
 
+	const splits = $derived(
+		mode === 'equal'
+			? equalSplits
+			: mode === 'shares'
+				? shareSplits
+				: Object.fromEntries(
+						Object.entries(parts).filter((entry): entry is [string, number] => Boolean(entry[1]))
+					)
+	);
+	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
+	const badPart = $derived(mode === 'exact' ? people.find((p) => parts[p.id] === null)?.id : undefined);
+	const splitError = $derived.by(() => {
+		if (!tried || badPart) return '';
+		if (mode !== 'exact') return Object.keys(splits).length ? '' : 'Elige al menos a una persona.';
+		if (!amount || remaining === 0) return '';
+		const difference = formatMoney(Math.abs(remaining), currency);
+		return `${remaining > 0 ? 'Faltan' : 'Sobran'} ${difference}: las partes tienen que sumar el total.`;
+	});
+
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
-		error = '';
-		if (!amount) {
-			amountInput?.focus();
-			return (error = 'Escribe un importe, por ejemplo 12,50.');
-		}
-		let splits = mode === 'shares' ? shareSplits : equalSplits;
-		if (mode === 'exact') {
-			open = open || remaining !== 0;
-			if (Object.values(parts).some((part) => part === null))
-				return (error = 'Hay una parte con un importe que no se entiende.');
-			if (remaining !== 0) return (error = 'Las partes tienen que sumar el total.');
-			splits = Object.fromEntries(
-				Object.entries(parts).filter((entry): entry is [string, number] => Boolean(entry[1]))
-			);
-		}
-		if (Object.keys(splits).length === 0) {
+		failure = '';
+		tried = true;
+		if (!amount) return focusField('amount');
+		if (badPart || splitError) {
 			open = true;
-			return (error = 'Elige al menos a una persona.');
+			const first = people[0]?.id;
+			return focusField(
+				mode === 'exact' ? `part-${badPart ?? people.find((p) => !parts[p.id])?.id ?? first}` : `split-${first}`
+			);
 		}
 		saving = true;
 		try {
@@ -129,7 +142,7 @@
 		try {
 			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
 		} catch (cause) {
-			error = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
 		}
 	}
@@ -138,7 +151,8 @@
 <form onsubmit={submit} novalidate>
 	<div class="field">
 		<label for="amount">Importe ({currency})</label>
-		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder="0,00" bind:value={amountText} />
+		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={Boolean(amountError)} aria-describedby="amount-error" bind:value={amountText} />
+		<FieldError id="amount-error" text={amountError} />
 	</div>
 	<div class="field">
 		<label for="title">Concepto</label>
@@ -176,7 +190,7 @@
 						<li>
 							{#if mode === 'equal'}
 								<label class="row">
-									<input type="checkbox" bind:checked={included[person.id]} />
+									<input id="split-{person.id}" type="checkbox" aria-describedby="split-error" bind:checked={included[person.id]} />
 									<span class="grow">{person.name}</span>
 									<span class="num muted">{formatMoney(equalSplits[person.id] ?? 0, currency)}</span>
 								</label>
@@ -196,6 +210,8 @@
 										<output class="num">{shares[person.id]}</output>
 										<button
 											type="button"
+											id="split-{person.id}"
+											aria-describedby="split-error"
 											aria-label="Sumar una parte a {person.name}"
 											disabled={shares[person.id] >= 99}
 											onclick={() => (shares[person.id] += 1)}>+</button
@@ -205,8 +221,13 @@
 							{:else}
 								<div class="row">
 									<label class="grow" for="part-{person.id}">{person.name}</label>
-									<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" bind:value={exact[person.id]} />
+									<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" bind:value={exact[person.id]} />
 								</div>
+								{#if tried && badPart === person.id}
+									<div class="part-error">
+										<FieldError id="part-{person.id}-error" text="Este importe no se entiende. Prueba con 12,50." />
+									</div>
+								{/if}
 							{/if}
 						</li>
 					{/each}
@@ -214,12 +235,13 @@
 				{#if mode === 'shares'}
 					<p class="small muted">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
 				{/if}
-				{#if mode === 'exact' && amount && remaining !== 0}
+				{#if mode === 'exact' && amount && remaining !== 0 && !splitError}
 					<p class="small muted">
 						{remaining > 0 ? 'Faltan' : 'Sobran'}
 						{formatMoney(Math.abs(remaining), currency)}
 					</p>
 				{/if}
+				<div class="split-error"><FieldError id="split-error" text={splitError} /></div>
 			</fieldset>
 		</div>
 	</details>
@@ -241,7 +263,7 @@
 		>
 	{/if}
 
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<button class="primary wide" disabled={saving}>Guardar gasto</button>
 </form>
 
@@ -301,6 +323,13 @@
 	.note {
 		justify-self: start;
 		margin: -0.6rem 0;
+	}
+	.split-error {
+		margin-top: 0.5rem;
+	}
+	.part-error {
+		padding: 0 1rem 0.7rem;
+		text-align: right;
 	}
 	.stepper {
 		display: flex;

@@ -4,6 +4,8 @@
 	import { addCategory, updateCategory } from '#lib/data.ts';
 	import type { CustomCategory, Group } from '#lib/db.ts';
 	import { pickableIcons, type IconName } from '#lib/icons.ts';
+	import { focusField } from '#lib/focus.ts';
+	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -23,23 +25,31 @@
 	let icon = $state<IconName>(category?.icon ?? 'heart');
 	// svelte-ignore state_referenced_locally
 	let color = $state<ColorName>(category?.color ?? 'violet');
-	let error = $state('');
+	let tried = $state(false);
+	let failure = $state('');
+	const nameError = $derived.by(() => {
+		if (!tried) return '';
+		if (!name.trim()) return 'Ponle un nombre.';
+		const same = catalog.named(name);
+		return same && same.id !== category?.id ? `Ya existe «${same.name}».` : '';
+	});
 	let saving = false;
 
 	async function save() {
 		const trimmed = name.trim();
-		if (!trimmed) return (error = 'Ponle un nombre.');
-		const same = catalog.named(trimmed);
-		if (same && same.id !== category?.id) return (error = `Ya existe «${same.name}».`);
+		failure = '';
+		tried = true;
+		if (nameError) return focusField(`${uid}-name`);
 		if (saving) return;
 		saving = true;
+		tried = false; // al guardarse, su propio nombre ya existe
 		try {
 			if (category) {
 				await updateCategory(category.id, { name: trimmed, icon, color });
 				ondone(category.id);
 			} else ondone(await addCategory(group, { name: trimmed, icon, color }));
 		} catch (cause) {
-			error = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
 		}
 	}
@@ -55,7 +65,8 @@
 			maxlength="24"
 			placeholder="Crossfit, niños, obras…"
 			bind:value={name}
-			oninput={() => (error = '')}
+			aria-invalid={Boolean(nameError)}
+			aria-describedby="{uid}-name-error"
 			{@attach (input) => input.focus()}
 			onkeydown={(event) => {
 				if (event.key !== 'Enter' || event.isComposing) return;
@@ -63,6 +74,7 @@
 				save();
 			}}
 		/>
+		<FieldError id="{uid}-name-error" text={nameError} />
 	</div>
 	<fieldset>
 		<legend>Color</legend>
@@ -85,7 +97,7 @@
 			{/each}
 		</div>
 	</fieldset>
-	{#if error}<p class="error" role="alert">{error}</p>{/if}
+	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<div class="actions">
 		<button type="button" class="primary" onclick={save}>{category ? 'Guardar' : 'Crear categoría'}</button>
 		<button type="button" onclick={() => ondone()}>Cancelar</button>

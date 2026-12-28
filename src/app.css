@@ -185,6 +185,9 @@ textarea {
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 }
+[aria-invalid='true']:not([type='checkbox'], [type='radio']) {
+	border-color: var(--minus) !important;
+}
 input[type='checkbox'],
 input[type='radio'] {
 	width: 1.3rem;
