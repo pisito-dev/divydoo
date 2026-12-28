@@ -71,8 +71,13 @@
 		{:else}
 			<div class="empty">
 				<div class="mark"><Logo /></div>
-				<p><strong>Crea tu primer grupo</strong></p>
-				<p class="muted">Apuntad quién paga qué y olvidaos de hacer cuentas.</p>
+				{#if archived.length}
+					<p><strong>No tienes grupos activos</strong></p>
+					<p class="muted">Crea uno nuevo o recupera uno de los archivados.</p>
+				{:else}
+					<p><strong>Crea tu primer grupo</strong></p>
+					<p class="muted">Apuntad quién paga qué y olvidaos de hacer cuentas.</p>
+				{/if}
 			</div>
 		{/each}
 
