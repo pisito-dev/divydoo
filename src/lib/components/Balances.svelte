@@ -7,6 +7,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import Avatar from './Avatar.svelte';
+	import Logo from './Logo.svelte';
 
 	interface Props {
 		group: Group;
@@ -14,8 +15,10 @@
 		balances: Map<string, number>;
 		debts: Paid[];
 		me?: Person;
+		/** Si ya hay algún gasto o pago. */
+		started: boolean;
 	}
-	let { group, people, balances, debts, me }: Props = $props();
+	let { group, people, balances, debts, me, started }: Props = $props();
 
 	const byId = $derived(new Map(people.map((p) => [p.id, p])));
 	const max = $derived(Math.max(1, ...[...balances.values()].map(Math.abs)));
@@ -60,8 +63,8 @@
 	}
 </script>
 
-<h2>Para quedar en paz</h2>
 {#if debts.length}
+	<h2>Para quedar en paz</h2>
 	<ul class="list">
 		{#each debts as debt (debt.from + debt.to)}
 			{const from = $derived(byId.get(debt.from))}
@@ -80,30 +83,41 @@
 			</li>
 		{/each}
 	</ul>
-{:else}
-	<p class="muted">Nadie debe nada.</p>
-{/if}
-<div class="actions other">
-	{#if debts.length > 1}<button onclick={settleAll}>Saldar todas</button>{/if}
-	<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
-</div>
+	<div class="actions other">
+		{#if debts.length > 1}<button onclick={settleAll}>Saldar todas</button>{/if}
+		<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
+	</div>
 
-<h2>Saldo de cada persona</h2>
-<ul class="list">
-	{#each people as person (person.id)}
-		{const value = $derived(balances.get(person.id) ?? 0)}
-		<li class="line">
-			<Avatar {person} {people} />
-			<span class="grow">{person.name}{person.id === me?.id ? ' (tú)' : ''}</span>
-			<strong class={['num', { plus: value > 0, minus: value < 0 }]}>
-				{value > 0 ? '+' : ''}{money(value)}
-			</strong>
-			<span class="axis" aria-hidden="true">
-				<span class={['bar', { owes: value < 0 }]} style:width="{(Math.abs(value) / max) * 50}%"></span>
-			</span>
-		</li>
-	{/each}
-</ul>
+	<h2>Saldo de cada persona</h2>
+	<ul class="list">
+		{#each people as person (person.id)}
+			{const value = $derived(balances.get(person.id) ?? 0)}
+			<li class="line">
+				<Avatar {person} {people} />
+				<span class="grow">{person.name}{person.id === me?.id ? ' (tú)' : ''}</span>
+				<strong class={['num', { plus: value > 0, minus: value < 0 }]}>
+					{value > 0 ? '+' : ''}{money(value)}
+				</strong>
+				{#if value}
+					<span class="axis" aria-hidden="true">
+						<span class={['bar', { owes: value < 0 }]} style:width="{(Math.abs(value) / max) * 50}%"></span>
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<div class="empty">
+		<div class="mark"><Logo /></div>
+		<p><strong>{started ? 'Estáis en paz' : 'Aún no hay cuentas que hacer'}</strong></p>
+		<p class="muted">
+			{started ? 'Nadie debe nada a nadie.' : 'Cuando apuntes gastos, aquí verás quién paga a quién.'}
+		</p>
+		{#if started}
+			<a class="button other" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar un pago</a>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	.other {

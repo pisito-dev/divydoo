@@ -109,7 +109,7 @@
 			{/if}
 			<Movements {catalog} {group} {expenses} {payments} {me} {nameOf} />
 		{:else if tab === 'saldos'}
-			<Balances {group} {people} {balances} {debts} {me} />
+			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
 			<People {group} {people} {admin} />
 
