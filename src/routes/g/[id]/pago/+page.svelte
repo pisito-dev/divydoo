@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { hasHistory, present } from '#lib/people.ts';
@@ -27,7 +28,9 @@
 <main>
 	<a href={back}>Volver al grupo</a>
 	<h1>{editing ? 'Editar pago' : 'Apuntar un pago'}</h1>
-	{#if $data?.group && (!editing || payment)}
+	{#if $data?.group?.archivedAt}
+		<ArchivedNotice group={$data.group} />
+	{:else if $data?.group && (!editing || payment)}
 		{const group = $derived($data.group)}
 		<PaymentForm
 			{group}

@@ -61,6 +61,12 @@
 	const money = (amount: number) => formatMoney(amount, group.currency);
 </script>
 
+{#snippet payment(entry: (typeof all)[number])}
+	<span class="tile"><Icon name="payment" /></span>
+	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span></span>
+	<strong class="num">{money(entry.amount)}</strong>
+{/snippet}
+
 {#each months as [month, entries] (month)}
 	<h2>{monthLabel(month)}</h2>
 	<ul class="list">
@@ -80,11 +86,11 @@
 						</span>
 					</a>
 				{:else}
-					<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">
-						<span class="tile"><Icon name="payment" /></span>
-						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span></span>
-						<strong class="num">{money(entry.amount)}</strong>
-					</a>
+					{#if group.archivedAt}
+						<div class="row">{@render payment(entry)}</div>
+					{:else}
+						<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">{@render payment(entry)}</a>
+					{/if}
 				{/if}
 			</li>
 		{/each}
@@ -92,8 +98,12 @@
 {:else}
 	<div class="empty">
 		<div class="mark"><Logo /></div>
-		<p><strong>Apunta el primer gasto</strong></p>
-		<p class="muted">Di quién ha pagado y Divydoo hace las cuentas.</p>
+		{#if group.archivedAt}
+			<p><strong>No tiene gastos</strong></p>
+		{:else}
+			<p><strong>Apunta el primer gasto</strong></p>
+			<p class="muted">Di quién ha pagado y Divydoo hace las cuentas.</p>
+		{/if}
 	</div>
 {/each}
 

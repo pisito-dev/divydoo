@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
+	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { deleteExpense, updateExpense, watchGroup } from '#lib/data.ts';
 	import { hasHistory, present } from '#lib/people.ts';
@@ -17,8 +19,11 @@
 
 <main>
 	<a href={resolve('/g/[id]', { id })}>Volver al grupo</a>
-	<h1>Editar gasto</h1>
-	{#if $data?.group && expense}
+	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
+	{#if $data?.group?.archivedAt && expense}
+		<ExpenseDetail {expense} people={$data.people} category={createCatalog($data.categories, $data.expenses).of(expense)} />
+		<ArchivedNotice group={$data.group} />
+	{:else if $data?.group && expense}
 		<ExpenseForm
 			group={$data.group}
 			people={present($data.people, (id) => hasHistory(id, [expense], []))}

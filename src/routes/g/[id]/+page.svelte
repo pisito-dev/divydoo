@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
 	import { createCatalog } from '#lib/category.ts';
+	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import Balances from '#lib/components/Balances.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CustomCategories from '#lib/components/CustomCategories.svelte';
@@ -50,7 +51,7 @@
 			<CategoryTile category={look} />
 			<h1>{group.name}</h1>
 		</div>
-		{#if group.archivedAt}<p class="muted">Archivado</p>{/if}
+		{#if group.archivedAt}<ArchivedNotice {group} />{/if}
 
 		<nav aria-label="Secciones del grupo">
 			{#each tabs as [key, label] (key)}
@@ -71,14 +72,16 @@
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
-			<People {group} {people} {admin} {balances} {expenses} {payments} />
+			<People {group} {people} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
 
-			<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
+			{#if !group.archivedAt}
+				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
+			{/if}
 
 			<GroupSettings {group} {admin} {expenses} {payments} {debts} {nameOf} />
 		{/if}
 
-		{#if tab !== 'ajustes'}
+		{#if tab !== 'ajustes' && !group.archivedAt}
 			<div class="dock"><a class="button primary" href={resolve('/g/[id]/nuevo', { id })}>Añadir gasto</a></div>
 		{/if}
 	{/if}

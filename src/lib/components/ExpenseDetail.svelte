@@ -1,0 +1,49 @@
+<!-- Un gasto que solo se puede mirar: el de un grupo archivado. -->
+<script lang="ts">
+	import { totalOf } from '#lib/balances.ts';
+	import type { Category } from '#lib/category.ts';
+	import { dayLabel } from '#lib/dates.ts';
+	import type { Expense, Person } from '#lib/db.ts';
+	import { formatMoney } from '#lib/money.ts';
+	import Avatar from './Avatar.svelte';
+	import CategoryTile from './CategoryTile.svelte';
+
+	let { expense, people, category }: { expense: Expense; people: Person[]; category: Category } = $props();
+	const money = (amount: number) => formatMoney(amount, expense.currency);
+	const payer = $derived(people.find((p) => p.id === expense.paidBy)?.name ?? '¿?');
+</script>
+
+<p class="total num">{money(totalOf(expense.splits))}</p>
+<ul class="list">
+	<li class="row">
+		<CategoryTile {category} />
+		<span class="grow">Pagó {payer}<span class="sub">{category.name} · {dayLabel(expense.date)}</span></span>
+	</li>
+</ul>
+{#if expense.note}<p class="note">{expense.note}</p>{/if}
+
+<h2>Reparto</h2>
+<ul class="list">
+	{#each people.filter((p) => expense.splits[p.id]) as person (person.id)}
+		<li class="row">
+			<Avatar {person} {people} />
+			<span class="grow">{person.name}</span>
+			<strong class="num">{money(expense.splits[person.id])}</strong>
+		</li>
+	{/each}
+</ul>
+
+<style>
+	.total {
+		margin: 0.8rem 0;
+		font-size: 2.6rem;
+		line-height: 1.1;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+	.note {
+		margin-top: 1rem;
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+	}
+</style>

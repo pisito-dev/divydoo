@@ -77,17 +77,21 @@
 					<strong>{debt.to === me?.id ? 'ti' : nameOf(debt.to)}</strong>
 					<br /><span class="num">{money(debt.amount)}</span>
 				</span>
-				<button
-					aria-label="Marcar como pagado: {nameOf(debt.from)} a {nameOf(debt.to)}, {money(debt.amount)}"
-					onclick={() => settle(debt)}>Pagado</button
-				>
+				{#if !group.archivedAt}
+					<button
+						aria-label="Marcar como pagado: {nameOf(debt.from)} a {nameOf(debt.to)}, {money(debt.amount)}"
+						onclick={() => settle(debt)}>Pagado</button
+					>
+				{/if}
 			</li>
 		{/each}
 	</ul>
-	<div class="actions other">
-		{#if debts.length > 1}<button onclick={settleAll}>Saldar todas</button>{/if}
-		<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
-	</div>
+	{#if !group.archivedAt}
+		<div class="actions other">
+			{#if debts.length > 1}<button onclick={settleAll}>Saldar todas</button>{/if}
+			<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
+		</div>
+	{/if}
 
 	<h2>Saldo de cada persona</h2>
 	<ul class="list">
@@ -112,9 +116,9 @@
 		<div class="mark"><Logo /></div>
 		<p><strong>{started ? 'Estáis en paz' : 'Aún no hay cuentas que hacer'}</strong></p>
 		<p class="muted">
-			{started ? 'Nadie debe nada a nadie.' : 'Cuando apuntes gastos, aquí verás quién paga a quién.'}
+			{started ? 'Nadie debe nada a nadie.' : group.archivedAt ? 'Este grupo no llegó a tener gastos.' : 'Cuando apuntes gastos, aquí verás quién paga a quién.'}
 		</p>
-		{#if started}
+		{#if started && !group.archivedAt}
 			<a class="button other" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar un pago</a>
 		{/if}
 	</div>

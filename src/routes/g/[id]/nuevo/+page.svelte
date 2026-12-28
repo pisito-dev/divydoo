@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
+	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { addExpense, watchGroup } from '#lib/data.ts';
 	import { present } from '#lib/people.ts';
@@ -20,7 +21,9 @@
 <main>
 	<a href={resolve('/g/[id]', { id })}>Volver al grupo</a>
 	<h1>Nuevo gasto</h1>
-	{#if $data?.group}
+	{#if $data?.group?.archivedAt}
+		<ArchivedNotice group={$data.group} />
+	{:else if $data?.group}
 		{const group = $derived($data.group)}
 		<ExpenseForm
 			{group}

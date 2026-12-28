@@ -102,15 +102,25 @@
 	}
 
 	async function archive() {
-		const { id, archivedAt } = group;
-		await setArchived(id, !archivedAt);
-		toast.show(archivedAt ? 'Grupo recuperado' : 'Grupo archivado', () => setArchived(id, Boolean(archivedAt)));
+		const { id } = group;
+		if (debts.length) {
+			const yes = await confirmAction({
+				title: '¿Archivar con deudas pendientes?',
+				text: 'Nadie podrá marcarlas como pagadas mientras esté archivado:',
+				lines: debts.map((d) => `${nameOf(d.from)} debe ${formatMoney(d.amount, group.currency)} a ${nameOf(d.to)}`),
+				action: 'Archivar',
+				danger: false
+			});
+			if (!yes) return;
+		}
+		await setArchived(id, true);
+		toast.show('Grupo archivado', () => setArchived(id, false));
 	}
 </script>
 
 <h2>Grupo</h2>
 <ul class="list">
-	{#if admin}
+	{#if admin && !group.archivedAt}
 		<li>
 			{#if renaming}
 				<form class="panel" novalidate onsubmit={rename}>
@@ -156,14 +166,11 @@
 			<span class="grow">Compartir resumen<span class="sub">Texto para el chat</span></span>
 		</button>
 	</li>
-	{#if admin}
+	{#if admin && !group.archivedAt}
 		<li>
 			<button class="row" onclick={archive}>
 				<span class="tile"><Icon name="archive" /></span>
-				<span class="grow">
-					{group.archivedAt ? 'Desarchivar' : 'Archivar'}
-					<span class="sub">{group.archivedAt ? 'Vuelve a tus grupos' : 'Lo aparta sin borrar nada'}</span>
-				</span>
+				<span class="grow">Archivar<span class="sub">Lo aparta en solo lectura</span></span>
 			</button>
 		</li>
 	{/if}
