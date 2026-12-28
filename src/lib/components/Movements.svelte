@@ -15,9 +15,11 @@
 		payments: Payment[];
 		me?: Person;
 		catalog: Catalog;
+		/** Encima ya sale la tarjeta de invitar: aquí basta con el texto. */
+		waiting?: boolean;
 		nameOf: (id: string) => string;
 	}
-	let { group, expenses, payments, me, catalog, nameOf }: Props = $props();
+	let { group, expenses, payments, me, catalog, waiting = false, nameOf }: Props = $props();
 
 	const all = $derived(
 		[
@@ -97,12 +99,12 @@
 	</ul>
 {:else}
 	<div class="empty">
-		<div class="mark"><Logo /></div>
+		{#if !waiting}<div class="mark"><Logo /></div>{/if}
 		{#if group.archivedAt}
 			<p><strong>No tiene gastos</strong></p>
 		{:else}
 			<p><strong>Apunta el primer gasto</strong></p>
-			<p class="muted">Di quién ha pagado y Divydoo hace las cuentas.</p>
+			<p class="muted">{waiting ? 'No hace falta esperar a que entren.' : 'Di quién ha pagado y Divydoo hace las cuentas.'}</p>
 		{/if}
 	</div>
 {/each}

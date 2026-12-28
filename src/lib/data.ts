@@ -303,6 +303,12 @@ export const isAdmin = (group: Group, userId?: string) => !group.owner || group.
 /** Todo sobre gastos, pagos y categorías, aunque sean de otros. El grupo y las personas, solo el admin. */
 const guestPermissions = { manage: ['expenses', 'payments', 'categories'] };
 
+/** Varias invitaciones a la vez: o salen todas, o ninguna. */
+export const inviteAll = (group: Group, invitations: { person: Person; email: string }[]) =>
+	db.transaction('rw', sharedTables(), async () => {
+		for (const { person, email } of invitations) await invite(group, person, email);
+	});
+
 /**
  * Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es.
  * La primera invitación mueve el grupo de tu espacio privado a un realm compartido.

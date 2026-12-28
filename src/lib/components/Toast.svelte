@@ -6,7 +6,7 @@
 	{#if toast.current}
 		<div class="toast">
 			<span class="grow">{toast.current.text}</span>
-			<button onclick={toast.undo}>Deshacer</button>
+			{#if toast.current.undo}<button onclick={toast.undo}>Deshacer</button>{/if}
 		</div>
 	{/if}
 </div>
@@ -25,6 +25,7 @@
 		gap: 0.75rem;
 		max-width: 32rem;
 		margin: 0 auto;
+		min-height: 3.4rem;
 		padding: 0.4rem 0.5rem 0.4rem 1rem;
 		border-radius: var(--radius);
 		background: var(--ink);

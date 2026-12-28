@@ -1,0 +1,120 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import BackToGroup from '#lib/components/BackToGroup.svelte';
+	import FieldError from '#lib/components/FieldError.svelte';
+	import { db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
+	import { focusField } from '#lib/focus.ts';
+	import { emailErrors, notInvited } from '#lib/people.ts';
+	import { closeReminder } from '#lib/reminder.ts';
+	import { toast } from '#lib/toast.svelte.ts';
+
+	const id = $derived(page.params.id ?? '');
+	const data = $derived(watchGroup(id));
+	const user = db.cloud.currentUser;
+	const back = $derived(resolve('/g/[id]', { id }));
+	const people = $derived($data?.people ?? []);
+	const missing = $derived(notInvited(people));
+
+	/** Por id de persona. */
+	let emails = $state<Record<string, string>>({});
+	let tried = $state(false);
+	let sending = $state(false);
+	let failure = $state('');
+
+	const filled = $derived(missing.filter((p) => emails[p.id]?.trim()));
+	const errors = $derived(tried ? emailErrors(emails, people) : {});
+
+	async function send(event: SubmitEvent) {
+		event.preventDefault();
+		const group = $data?.group;
+		if (!group || sending) return;
+		failure = '';
+		tried = true;
+		if (!filled.length) {
+			failure = 'Escribe al menos un email.';
+			return focusField(`email-${missing[0].id}`);
+		}
+		const wrong = filled.find((p) => errors[p.id]);
+		if (wrong) return focusField(`email-${wrong.id}`);
+		sending = true;
+		const count = filled.length;
+		const rest = missing.filter((p) => !filled.includes(p)).map((p) => p.id);
+		try {
+			await inviteAll(group, filled.map((person) => ({ person, email: emails[person.id] })));
+			// A quien se ha dejado vacío no hay que recordarlo.
+			closeReminder(id, rest);
+			await goto(back, { replace: true });
+			toast.show(count === 1 ? 'Invitación enviada' : `${count} invitaciones enviadas`);
+		} catch (cause) {
+			failure = `No se ha podido invitar: ${cause instanceof Error ? cause.message : cause}.`;
+		} finally {
+			sending = false;
+		}
+	}
+</script>
+
+<main>
+	<BackToGroup href={back} group={$data?.group} />
+	<h1>Invita a tu gente</h1>
+	{#if $data?.group?.archivedAt}
+		<ArchivedNotice group={$data.group} />
+	{:else if $data?.group && !isAdmin($data.group, $user.userId)}
+		<p>Solo puede invitar quien creó el grupo.</p>
+	{:else if $data?.group && !missing.length}
+		<p>Ya has invitado a todo el grupo.</p>
+	{:else if $data?.group}
+		<p class="muted">Les llegará un email para entrar. Si alguien no va a usar la app, déjalo vacío.</p>
+		<form novalidate onsubmit={send}>
+			<ul class="list">
+				{#each missing as person (person.id)}
+					<li class="person">
+						<Avatar {person} {people} />
+						<div class="field">
+							<label for="email-{person.id}">{person.name}</label>
+							<input
+								id="email-{person.id}"
+								type="email"
+								autocomplete="off"
+								placeholder="Email"
+								aria-invalid={Boolean(errors[person.id])}
+								aria-describedby="email-{person.id}-error"
+								bind:value={() => emails[person.id] ?? '', (value) => { emails[person.id] = value; failure = ''; }}
+							/>
+							<FieldError id="email-{person.id}-error" text={errors[person.id] ?? ''} />
+						</div>
+					</li>
+				{/each}
+			</ul>
+			{#if failure}<p class="error" role="alert">{failure}</p>{/if}
+			<div class="actions end">
+				<a class="button" href={back}>Ahora no</a>
+				<button class="primary" disabled={sending}>{filled.length > 1 ? `Enviar ${filled.length} invitaciones` : 'Enviar invitación'}</button>
+			</div>
+		</form>
+	{/if}
+</main>
+
+<style>
+	h1 {
+		margin-top: 0.3rem;
+	}
+	.person {
+		display: flex;
+		gap: 0.75rem;
+		padding: 0.7rem 0.82rem;
+	}
+	.person .field {
+		flex: 1;
+		min-width: 0;
+	}
+	.person :global(.field input) {
+		width: 100%;
+	}
+	.error {
+		margin: 0;
+	}
+</style>

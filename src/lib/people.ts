@@ -20,3 +20,26 @@ export function hasLeft(person: Pick<Person, 'email'>, memberEmails: string[]): 
 	const email = person.email?.trim().toLowerCase();
 	return Boolean(email) && memberEmails.length > 0 && !memberEmails.includes(email!);
 }
+
+/** Quienes siguen en el grupo y no tienen acceso ni invitación. */
+export const notInvited = (people: Person[]) => people.filter((p) => !p.email && !p.leftAt);
+
+const isEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email);
+
+/**
+ * Qué falla en el email de cada persona. `emails` va por id de persona, y los vacíos no
+ * cuentan: a esa persona no se la invita.
+ */
+export function emailErrors(emails: Record<string, string>, people: Person[]): Record<string, string> {
+	const errors: Record<string, string> = {};
+	const owner = new Map(people.filter((p) => p.email).map((p) => [p.email!.trim().toLowerCase(), p]));
+	for (const person of people) {
+		const email = emails[person.id]?.trim().toLowerCase();
+		if (!email) continue;
+		const other = owner.get(email);
+		if (!isEmail(email)) errors[person.id] = 'Escribe un email válido, por ejemplo ana@ejemplo.com.';
+		else if (other && other.id !== person.id) errors[person.id] = `Ese email ya es de ${other.name}.`;
+		else owner.set(email, person);
+	}
+	return errors;
+}

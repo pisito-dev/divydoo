@@ -18,7 +18,7 @@
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { hasHistory } from '#lib/people.ts';
+	import { emailErrors, hasHistory } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -27,11 +27,13 @@
 		group: Group;
 		people: Person[];
 		admin: boolean;
+		/** Vacío si no falta nadie por invitar. */
+		inviteUrl: string;
 		balances: Map<string, number>;
 		expenses: Expense[];
 		payments: Payment[];
 	}
-	let { group, people, admin, balances, expenses, payments }: Props = $props();
+	let { group, people, admin, inviteUrl, balances, expenses, payments }: Props = $props();
 
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
@@ -63,19 +65,19 @@
 	const nameError = $derived(triedName ? checkName(name) : '');
 	const newNameError = $derived(editing ? checkName(newName, editing) : '');
 	const emailError = $derived.by(() => {
-		const key = email.trim().toLowerCase();
 		if (!triedEmail) return '';
-		if (!/^\S+@\S+\.\S+$/.test(key)) return 'Escribe un email válido, por ejemplo ana@ejemplo.com.';
-		const taken = people.find((p) => p.email === key && p.id !== editing);
-		return taken ? `Ese email ya es de ${taken.name}.` : '';
+		return email.trim() ? (emailErrors({ [editing]: email }, people)[editing] ?? '') : 'Escribe su email.';
 	});
 
-	function status(person: Person) {
-		if (!person.email) return admin ? 'Toca para invitar' : 'Sin acceso';
+	const entered = (person: Person) => {
 		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
-		if (member?.rejected) return `Rechazada · ${person.email}`;
-		if (member?.invite && !member.accepted) return `Pendiente · ${person.email}`;
-		return person.email;
+		return !member?.rejected && !(member?.invite && !member.accepted);
+	};
+	function status(person: Person) {
+		if (!person.email) return 'Aún no ha entrado';
+		if (entered(person)) return person.email;
+		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
+		return member?.rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
 	}
 
 	function openAdd() {
@@ -225,6 +227,9 @@
 							<FieldError id="email-error" text={emailError} />
 						</div>
 					{/if}
+					{#if syncEnabled && person.email && !entered(person)}
+						<p class="small muted sent">Le invitaste con {person.email}</p>
+					{/if}
 					<div class="actions end">
 						<button type="button" class="link error" onclick={() => remove(person)}>Eliminar del grupo</button>
 						{#if syncEnabled && person.email}
@@ -279,6 +284,19 @@
 </ul>
 {#if message}<p class="error" role="alert">{message}</p>{/if}
 
+{#if inviteUrl && admin}
+	<h2>Invitar</h2>
+	<ul class="list">
+		<li>
+			<a class="row" href={inviteUrl}>
+				<span class="tile"><Icon name="mail" /></span>
+				<span class="grow">Invitar por email</span>
+				<span class="muted"><Icon name="chevron-right" /></span>
+			</a>
+		</li>
+	</ul>
+{/if}
+
 <style>
 	.invite {
 		margin: 0;
@@ -291,6 +309,10 @@
 	}
 	.invite p.error {
 		margin: 0;
+	}
+	.sent {
+		margin: 0;
+		overflow-wrap: anywhere;
 	}
 	.add {
 		margin: 0;

@@ -9,10 +9,13 @@
 	import CustomCategories from '#lib/components/CustomCategories.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
 	import GroupSettings from '#lib/components/GroupSettings.svelte';
+	import InviteReminder from '#lib/components/InviteReminder.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
-	import { db, isAdmin, isMe, watchGroup } from '#lib/data.ts';
+	import { db, isAdmin, isMe, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { groupLook } from '#lib/look.ts';
+	import { notInvited } from '#lib/people.ts';
+	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
 
 	const tabs = [
 		['gastos', 'Gastos'],
@@ -29,6 +32,11 @@
 	const look = $derived(groupLook(group ?? { name: '' }));
 	const admin = $derived(group ? isAdmin(group, $user.userId) : false);
 	const people = $derived($data?.people ?? []);
+	const missing = $derived(syncEnabled && admin && !group?.archivedAt ? notInvited(people) : []);
+	const missingIds = $derived(missing.map((p) => p.id));
+	/** Cambia al cerrarlo, para volver a mirar lo guardado. */
+	let closed = $state(0);
+	const remind = $derived(missing.length > 0 && closed >= 0 && !isReminderClosed(id, missingIds));
 	const me = $derived(people.find((p) => isMe(p, $user.email)));
 	const expenses = $derived($data?.expenses ?? []);
 	const payments = $derived($data?.payments ?? []);
@@ -67,11 +75,24 @@
 			{#if spent}
 				<GroupHero color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 			{/if}
-			<Movements {catalog} {group} {expenses} {payments} {me} {nameOf} />
+			{#if remind && group}
+				<InviteReminder
+					{group}
+					{people}
+					{missing}
+					href={resolve('/g/[id]/invitar', { id })}
+					compact={expenses.length + payments.length > 0}
+					onclose={() => {
+						closeReminder(id, missingIds);
+						closed += 1;
+					}}
+				/>
+			{/if}
+			<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} />
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
-			<People {group} {people} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
+			<People {group} {people} inviteUrl={missing.length ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
 
 			{#if !group.archivedAt}
 				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
