@@ -1,0 +1,130 @@
+<script lang="ts">
+	import { db, syncEnabled } from '#lib/data.ts';
+	import { theme, themes } from '#lib/theme.svelte.ts';
+	import Icon from './Icon.svelte';
+
+	const user = db.cloud.currentUser;
+	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
+	const installed =
+		matchMedia('(display-mode: standalone)').matches ||
+		('standalone' in navigator && navigator.standalone === true);
+
+	let open = $state(false);
+
+	function logout() {
+		open = false;
+		void db.cloud.logout();
+	}
+</script>
+
+<button class="account" aria-label="Tu cuenta y ajustes" aria-haspopup="dialog" onclick={() => (open = true)}>
+	{#if email}<span aria-hidden="true">{email[0].toUpperCase()}</span>{:else}<Icon name="user" />{/if}
+</button>
+
+{#if open}
+	<dialog aria-labelledby="account-title" {@attach (dialog) => dialog.showModal()} onclose={() => (open = false)}>
+		<div class="top">
+			<h2 id="account-title">Ajustes</h2>
+			<button class="link close" aria-label="Cerrar" onclick={() => (open = false)}>×</button>
+		</div>
+
+		<fieldset>
+			<legend>Tema</legend>
+			<div class="themes">
+				{#each themes as [value, label] (value)}
+					<label><input type="radio" name="theme" {value} bind:group={theme.current} />{label}</label>
+				{/each}
+			</div>
+		</fieldset>
+
+		{#if !installed}
+			<p class="small muted">Añade la app a la pantalla de inicio para usarla sin conexión y que el navegador no borre los datos.</p>
+		{/if}
+
+		{#if email}
+			<p class="email small muted">{email}</p>
+			<button class="wide" onclick={logout}>Cerrar sesión</button>
+		{/if}
+	</dialog>
+{/if}
+
+<style>
+	.account {
+		flex: none;
+		width: 2.75rem;
+		min-height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--tint);
+		color: var(--brand);
+		font-weight: 800;
+	}
+	dialog {
+		width: min(22rem, calc(100vw - 2rem));
+		padding: 1rem 1.1rem 1.1rem;
+		border: 1px solid var(--line);
+		border-radius: 22px;
+		background: var(--surface);
+		color: var(--ink);
+	}
+	dialog::backdrop {
+		background: rgb(20 14 43 / 0.55);
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+	.close {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		margin: -0.6rem -0.6rem -0.6rem 0;
+		font-size: 1.6rem;
+	}
+	.themes {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.25rem;
+		margin-top: 0.4rem;
+		padding: 0.25rem;
+		border-radius: var(--radius);
+		background: var(--tint);
+	}
+	.themes label {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: 2.75rem;
+		border-radius: 11px;
+		font-size: 0.9rem;
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.themes input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.themes label:has(:checked) {
+		background: light-dark(#ffffff, #5a49b5);
+		color: light-dark(#5b36d6, #ffffff);
+	}
+	.themes label:has(:focus-visible) {
+		outline: 3px solid var(--brand);
+		outline-offset: 2px;
+	}
+	.email {
+		margin-top: 1.2rem;
+		overflow-wrap: anywhere;
+	}
+</style>

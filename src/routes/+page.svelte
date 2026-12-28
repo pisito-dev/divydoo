@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { computeBalances, totalOf } from '#lib/balances.ts';
+	import AccountMenu from '#lib/components/AccountMenu.svelte';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
-	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
+	import { db, isMe, watchGroups } from '#lib/data.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
-	import { theme, themes } from '#lib/theme.svelte.ts';
 
 	const groups = watchGroups();
 	const invites = db.cloud.invites;
@@ -33,15 +33,12 @@
 	);
 	const active = $derived(cards.filter((c) => !c.group.archivedAt));
 	const archived = $derived(cards.filter((c) => c.group.archivedAt));
-
-	const installed =
-		matchMedia('(display-mode: standalone)').matches ||
-		('standalone' in navigator && navigator.standalone === true);
 </script>
 
 <main>
 	<header>
 		<a href={resolve('/')}><span class="logo"><Logo /></span><h1>Divydoo</h1></a>
+		<AccountMenu />
 	</header>
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
@@ -103,25 +100,6 @@
 		{/if}
 	{/if}
 
-	<footer class="small muted">
-		<fieldset>
-			<legend>Tema</legend>
-			<div class="themes">
-				{#each themes as [value, label] (value)}
-					<label><input type="radio" name="theme" {value} bind:group={theme.current} />{label}</label>
-				{/each}
-			</div>
-		</fieldset>
-		{#if !installed}
-			<p>Añádela a la pantalla de inicio para usarla sin conexión y que el navegador no limpie los datos.</p>
-		{/if}
-		{#if syncEnabled && $user?.isLoggedIn}
-			<p>
-				{$user.email}
-				<button class="link small" onclick={() => db.cloud.logout()}>Cerrar sesión</button>
-			</p>
-		{/if}
-	</footer>
 	<div class="dock"><a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a></div>
 </main>
 
@@ -138,6 +116,10 @@
 		border-top: 1px solid var(--line);
 	}
 	header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
 		margin: 0.5rem 0 1.2rem;
 	}
 	header a {
@@ -190,43 +172,5 @@
 		background: var(--surface);
 		border: 2px solid var(--brand);
 		border-radius: var(--radius);
-	}
-	footer {
-		margin-top: 2.5rem;
-	}
-	.themes {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.25rem;
-		margin: 0.4rem 0 1rem;
-		padding: 0.25rem;
-		border-radius: var(--radius);
-		background: var(--tint);
-	}
-	.themes label {
-		position: relative;
-		display: grid;
-		place-items: center;
-		min-height: 2.75rem;
-		border-radius: 11px;
-		color: var(--ink);
-		cursor: pointer;
-	}
-	.themes input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.themes label:has(:checked) {
-		background: light-dark(#ffffff, #5a49b5);
-		color: light-dark(#5b36d6, #ffffff);
-	}
-	.themes label:has(:focus-visible) {
-		outline: 3px solid var(--brand);
-		outline-offset: 2px;
 	}
 </style>

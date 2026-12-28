@@ -3,6 +3,8 @@
  * Solo están copiados los que se usan. Para añadir uno, pega el interior de su SVG.
  */
 export const icons = {
+	// user
+	user: '<circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>',
 	// utensils
 	food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>',
 	// beer
