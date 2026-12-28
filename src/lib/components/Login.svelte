@@ -7,11 +7,14 @@
 	import { createCatalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { joining } from '#lib/invite-link.svelte.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import GroupHero from './GroupHero.svelte';
 	import Movements from './Movements.svelte';
 	import Logo from './Logo.svelte';
 
+	/** No hay sesión: aunque Dexie no esté preguntando nada, se enseña la portada. */
+	let { stranded = false }: { stranded?: boolean } = $props();
 	const interaction = db.cloud.userInteraction;
 	type Interaction = NonNullable<typeof $interaction>;
 	/**
@@ -19,12 +22,12 @@
 	 * la vista lo que había, para que no se quede la pantalla en blanco.
 	 */
 	let held = $state.raw<Interaction>();
-	const current = $derived($interaction ?? held);
 	const busy = $derived(!$interaction && Boolean(held));
 	/** Para que la espera de un intento cancelado no suelte lo que sujeta el siguiente. */
 	let attempt = 0;
 	/** La portada sin ventana, mientras Dexie vuelve a preguntar por el email. */
 	const home = { type: 'email', title: '', alerts: [], fields: {} } as unknown as Interaction;
+	const current = $derived($interaction ?? held ?? (stranded ? home : undefined));
 	/** Quien llega con un enlace ve antes de quién es la invitación y elige su nombre. */
 	const waiting = $derived(joining.active && !joining.name);
 	let values = $state<Record<string, string>>({});
@@ -86,6 +89,18 @@
 		joining.name = '';
 	}
 
+	/** Dexie solo pide el email al abrir la base: para que lo pida otra vez, se cierra y se abre. */
+	async function reopen() {
+		db.close({ disableAutoOpen: false });
+		await db.open();
+	}
+
+	function start() {
+		started = true;
+		if ($interaction || held) return;
+		void reopen().catch(() => toast.show('No se ha podido conectar. Comprueba tu conexión'));
+	}
+
 	async function cancel() {
 		const asking = $interaction;
 		if (!asking) return;
@@ -96,8 +111,7 @@
 		asking.onCancel();
 		// Cancelar deja la base sin abrir: se abre otra vez para volver a pedir el email.
 		await db.open().catch(() => {});
-		db.close({ disableAutoOpen: false });
-		await db.open().catch(() => {});
+		await reopen().catch(() => {});
 		held = undefined;
 	}
 
@@ -148,12 +162,12 @@
 					<Movements {group} {expenses} payments={[]} {me} {nameOf} catalog={createCatalog([], expenses)} />
 				</div>
 
-				<button class="primary cta" onclick={() => (started = true)}>Empezar</button>
+				<button class="primary cta" onclick={start}>Empezar</button>
 			</main>
 		</div>
 	{/if}
 
-	{#if started || joining.name || type !== 'email'}
+	{#if current !== home && (started || joining.name || type !== 'email')}
 		<dialog
 			aria-labelledby="login-title"
 			{@attach (dialog: HTMLDialogElement) => dialog.showModal()}

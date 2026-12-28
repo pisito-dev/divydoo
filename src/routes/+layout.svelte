@@ -20,7 +20,6 @@
 	let ready = $state(false);
 	// Abrir también «termina» si se cancela o falla el login: para ver la app hace falta sesión.
 	const user = db.cloud.currentUser;
-	const interaction = db.cloud.userInteraction;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
 	onMount(() => {
@@ -40,12 +39,8 @@
 <!-- La del enlace se ve sin sesión: solo pregunta al servidor. -->
 {#if page.route.id === '/unirse' || (ready && allowed)}
 	{@render children()}
-{:else if ready && !$interaction}
-	<main>
-		<p>No has iniciado sesión.</p>
-		<button class="primary" onclick={() => location.reload()}>Volver a intentarlo</button>
-	</main>
 {/if}
 <Toast />
 <ConfirmDialog />
-<Login />
+<!-- Sin sesión y sin nada que preguntar (al cerrarla, por ejemplo), se vuelve a la portada. -->
+<Login stranded={ready && !allowed && page.route.id !== '/unirse'} />
