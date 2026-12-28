@@ -5,9 +5,9 @@ it('suma por tipo y por persona, y todo cuadra con el total', () => {
 	const { total, categories, people } = summarize(
 		['ana', 'bea', 'carla'],
 		[
-			{ title: 'Cena', paidBy: 'ana', splits: { ana: 1000, bea: 1000 } },
-			{ title: 'Taxi', paidBy: 'bea', splits: { ana: 300, bea: 300, carla: 300 } },
-			{ title: 'Pizza', paidBy: 'ana', splits: { carla: 1200 } }
+			{ createdAt: 1, title: 'Cena', paidBy: 'ana', splits: { ana: 1000, bea: 1000 } },
+			{ createdAt: 2, title: 'Taxi', paidBy: 'bea', splits: { ana: 300, bea: 300, carla: 300 } },
+			{ createdAt: 3, title: 'Can Culleretes', category: 'food', paidBy: 'ana', splits: { carla: 1200 } }
 		]
 	);
 	expect(total).toBe(4100);

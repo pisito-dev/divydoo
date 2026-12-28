@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { categoryNames } from '#lib/category.ts';
+	import { categoryNames, learn } from '#lib/category.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
@@ -17,7 +17,7 @@
 	const expenses = $derived(($data?.expenses ?? []).filter((e) => !e.deletedAt));
 	const months = $derived([...new Set(expenses.map((e) => e.date.slice(0, 7)))].sort().reverse());
 	const summary = $derived(
-		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(month)))
+		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(month)), learn(expenses))
 	);
 	const money = (amount: number) => formatMoney(amount, $data?.group?.currency ?? 'EUR');
 	const percent = (amount: number) =>

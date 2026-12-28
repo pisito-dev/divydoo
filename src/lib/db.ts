@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import dexieCloud from 'dexie-cloud-addon';
 import type { Splits } from './balances';
+import type { Category } from './category';
 
 /** `realmId` y `owner` los rellena Dexie Cloud: el realm es lo que se comparte. */
 interface Synced {
@@ -25,6 +26,8 @@ export interface Expense extends Synced {
 	groupId: string;
 	title: string;
 	note?: string;
+	/** Solo si se elige a mano. Vacía, la app la deduce del concepto. */
+	category?: Category | '';
 	currency: string;
 	paidBy: string;
 	/** Cuánto le toca a cada persona. El total es la suma. */

@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { learn } from '#lib/category.ts';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { addExpense, watchGroup } from '#lib/data.ts';
 
@@ -25,6 +26,7 @@
 			people={$data.people}
 			id={expenseId}
 			{lastShares}
+			learned={learn($data.expenses)}
 			onsave={async (input) => {
 				await addExpense(group, expenseId, input);
 				await goto(resolve('/g/[id]', { id }), { replaceState: true });

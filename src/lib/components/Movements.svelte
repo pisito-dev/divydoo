@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
-	import { categoryOf } from '#lib/category.ts';
+	import { categoryOf, learn } from '#lib/category.ts';
 	import { setDeleted } from '#lib/data.ts';
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
@@ -18,6 +18,7 @@
 	}
 	let { group, expenses, payments, me, nameOf }: Props = $props();
 
+	const learned = $derived(learn(expenses));
 	const all = $derived(
 		[
 			...expenses.map((e) => ({
@@ -26,7 +27,7 @@
 				date: e.date,
 				createdAt: e.createdAt,
 				deleted: Boolean(e.deletedAt),
-				icon: categoryOf(e.title),
+				icon: categoryOf(e, learned),
 				title: e.title || 'Gasto',
 				note: e.note,
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,

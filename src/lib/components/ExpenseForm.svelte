@@ -2,11 +2,11 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
-	import { categoryOf } from '#lib/category.ts';
+	import { guessCategory, type Learned } from '#lib/category.ts';
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
-	import Icon from './Icon.svelte';
+	import CategoryPicker from './CategoryPicker.svelte';
 
 	interface Props {
 		group: Group;
@@ -16,9 +16,11 @@
 		expense?: Expense;
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
 		lastShares?: Record<string, number>;
+		/** Categorías elegidas a mano en otros gastos del grupo. */
+		learned?: Learned;
 		onsave: (input: ExpenseInput) => Promise<unknown>;
 	}
-	let { group, people, id, expense, lastShares, onsave }: Props = $props();
+	let { group, people, id, expense, lastShares, learned, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
 	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
@@ -29,6 +31,7 @@
 
 	let title = $state(initial?.title ?? '');
 	let amountText = $state(initial ? toInput(totalOf(initial.splits), currency) : '');
+	let category = $state(initial?.category ?? '');
 	let note = $state(initial?.note ?? '');
 	let showNote = $state(Boolean(initial?.note));
 	let date = $state(initial?.date ?? today());
@@ -123,7 +126,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
+			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
 		} catch (cause) {
 			error = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -138,11 +141,9 @@
 	</div>
 	<div class="field">
 		<label for="title">Concepto</label>
-		<div class="titled">
-			<span class="icon"><Icon name={categoryOf(title)} /></span>
-			<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
-		</div>
+		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
 	</div>
+	<CategoryPicker bind:value={category} guess={guessCategory(title, learned)} />
 	<details bind:open>
 		<summary>
 			<span class="grow">{summary}</span>
@@ -247,19 +248,6 @@
 	.amount {
 		font-size: 1.8rem;
 		font-weight: 700;
-	}
-	.titled {
-		position: relative;
-	}
-	.titled input {
-		padding-left: 3rem;
-	}
-	.icon {
-		position: absolute;
-		inset: 0 auto 0 0.9rem;
-		display: grid;
-		place-items: center;
-		color: var(--brand);
 	}
 	details {
 		border: 1px solid var(--line);
