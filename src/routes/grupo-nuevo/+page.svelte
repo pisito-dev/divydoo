@@ -9,6 +9,7 @@
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
+	import { getMyName, setMyName } from '#lib/my-name.ts';
 
 	const known = watchContacts();
 	const user = db.cloud.currentUser;
@@ -19,7 +20,7 @@
 	/** Solo lo elegido a mano: el resto va cambiando con el nombre. */
 	let picked = $state<Partial<Look>>({});
 	const look = $derived(groupLook({ name, ...picked }));
-	let myName = $state(localStorage.getItem('my-name') ?? '');
+	let myName = $state(getMyName());
 	let names = $state('');
 	let chosen = $state<string[]>([]);
 	let tried = $state(false);
@@ -47,7 +48,8 @@
 		const me = myName.trim();
 		try {
 			const id = await createGroup(name.trim(), currency, me, others, invited, { ...picked });
-			localStorage.setItem('my-name', me);
+			// El primero que escribes queda por defecto; el de un grupo concreto no lo cambia.
+			if (!getMyName()) setMyName(me);
 			await goto(resolve('/g/[id]', { id }), { replace: true });
 		} catch (cause) {
 			failure = `No se ha podido crear: ${cause instanceof Error ? cause.message : cause}`;

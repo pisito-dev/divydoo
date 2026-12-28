@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
+	import { getMyName, setMyName } from '#lib/my-name.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
@@ -9,6 +10,13 @@
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
 
 	let open = $state(false);
+	let name = $state(getMyName());
+	const initial = $derived((name.trim() || email)[0]?.toUpperCase());
+
+	function show() {
+		name = getMyName(); // puede haberse guardado al crear un grupo
+		open = true;
+	}
 
 	function logout() {
 		open = false;
@@ -16,8 +24,8 @@
 	}
 </script>
 
-<button class="account" aria-label="Tu cuenta" aria-haspopup="dialog" onclick={() => (open = true)}>
-	{#if email}<span aria-hidden="true">{email[0].toUpperCase()}</span><Photo {email} />{:else}<Icon name="user" />{/if}
+<button class="account" aria-label="Tu cuenta" aria-haspopup="dialog" onclick={show}>
+	{#if initial}<span aria-hidden="true">{initial}</span><Photo {email} />{:else}<Icon name="user" />{/if}
 </button>
 
 {#if open}
@@ -25,6 +33,18 @@
 		<div class="top">
 			<h2 id="account-title">Tu cuenta</h2>
 			<button class="link close" aria-label="Cerrar" onclick={() => (open = false)}>×</button>
+		</div>
+
+		<div class="me">
+			<span class="face" aria-hidden="true">
+				{#if initial}{initial}<Photo {email} />{:else}<Icon name="user" />{/if}
+			</span>
+			{#if email}<p class="email small muted">{email}</p>{/if}
+		</div>
+
+		<div class="field name">
+			<label for="default-name">Tu nombre</label>
+			<input id="default-name" autocomplete="given-name" bind:value={name} oninput={() => setMyName(name)} />
 		</div>
 
 		<fieldset>
@@ -54,8 +74,7 @@
 		{/if}
 
 		{#if email}
-			<p class="email small muted">{email}</p>
-			<button class="wide" onclick={logout}>Cerrar sesión</button>
+			<button class="link logout" onclick={logout}>Cerrar sesión</button>
 		{/if}
 	</dialog>
 {/if}
@@ -148,8 +167,35 @@
 		margin: 0;
 		padding-left: 1.2rem;
 	}
+	.me {
+		display: grid;
+		justify-items: center;
+		gap: 0.3rem;
+		margin-bottom: 0.8rem;
+	}
+	.face {
+		position: relative;
+		overflow: hidden;
+		display: grid;
+		place-items: center;
+		width: 4.5rem;
+		height: 4.5rem;
+		border-radius: 50%;
+		background: var(--tint);
+		color: var(--brand);
+		font-size: 1.6rem;
+		font-weight: 800;
+	}
 	.email {
-		margin-top: 1.2rem;
+		margin: 0;
 		overflow-wrap: anywhere;
+		text-align: center;
+	}
+	.name {
+		margin-bottom: 1rem;
+	}
+	.logout {
+		display: flex;
+		margin: 1rem auto -0.4rem;
 	}
 </style>
