@@ -22,10 +22,29 @@ export function today(): string {
 	return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 }
 
+const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
+
 // Lecturas en vivo -----------------------------------------------------------
 
+/** Todos los grupos con lo necesario para enseñar el saldo de cada uno en la portada. */
 export const watchGroups = () =>
-	liveQuery(async () => (await db.groups.toArray()).sort((a, b) => b.createdAt - a.createdAt));
+	liveQuery(async () => {
+		const [groups, people, expenses, payments] = await Promise.all([
+			db.groups.toArray(),
+			db.people.toArray(),
+			db.expenses.toArray(),
+			db.payments.toArray()
+		]);
+		people.sort(byArrival);
+		return groups
+			.sort((a, b) => b.createdAt - a.createdAt)
+			.map((group) => ({
+				group,
+				people: people.filter((p) => p.groupId === group.id),
+				expenses: expenses.filter((e) => e.groupId === group.id && !e.deletedAt),
+				payments: payments.filter((p) => p.groupId === group.id && !p.deletedAt)
+			}));
+	});
 
 export const watchGroup = (groupId: string) =>
 	liveQuery(async () => {
@@ -35,7 +54,7 @@ export const watchGroup = (groupId: string) =>
 			db.expenses.where({ groupId }).toArray(),
 			db.payments.where({ groupId }).toArray()
 		]);
-		people.sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
+		people.sort(byArrival);
 		return { group, people, expenses, payments };
 	});
 

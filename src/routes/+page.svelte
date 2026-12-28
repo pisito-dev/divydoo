@@ -1,52 +1,40 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { createGroup, db, syncEnabled, watchContacts, watchGroups } from '#lib/data.ts';
+	import { computeBalances, totalOf } from '#lib/balances.ts';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import Logo from '#lib/components/Logo.svelte';
+	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
+	import { formatMoney } from '#lib/money.ts';
 
 	const groups = watchGroups();
-	const known = watchContacts();
 	const invites = db.cloud.invites;
 	const user = db.cloud.currentUser;
-	const contacts = $derived(($known ?? []).filter((c) => c.email !== $user.email?.toLowerCase()));
-	const active = $derived(($groups ?? []).filter((g) => !g.archivedAt));
-	const archived = $derived(($groups ?? []).filter((g) => g.archivedAt));
+
+	const cards = $derived(
+		($groups ?? []).map(({ group, people, expenses, payments }) => {
+			const me = people.find((p) => isMe(p, $user.email));
+			const balance = me
+				? (computeBalances(people.map((p) => p.id), expenses, payments).get(me.id) ?? 0)
+				: 0;
+			const spent = expenses.reduce((sum, e) => sum + totalOf(e.splits), 0);
+			const money = (n: number) => formatMoney(n, group.currency);
+			let status = 'Sin gastos todavía';
+			if (balance > 0) status = `Te deben ${money(balance)}`;
+			else if (balance < 0) status = `Debes ${money(-balance)}`;
+			else if (spent) status = me ? 'Estás en paz' : `${money(spent)} gastados`;
+			return { group, people, balance, status };
+		})
+	);
+	const active = $derived(cards.filter((c) => !c.group.archivedAt));
+	const archived = $derived(cards.filter((c) => c.group.archivedAt));
 
 	const installed =
 		matchMedia('(display-mode: standalone)').matches ||
 		('standalone' in navigator && navigator.standalone === true);
-
-	let creating = $state(false);
-	let name = $state('');
-	let currency = $state('EUR');
-	let myName = $state(localStorage.getItem('my-name') ?? '');
-	let names = $state('');
-	let chosen = $state<string[]>([]);
-	let error = $state('');
-
-	async function create(event: SubmitEvent) {
-		event.preventDefault();
-		const people = [...new Set(names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))];
-		if (!name.trim()) return (error = 'Ponle un nombre al grupo.');
-		const me = myName.trim();
-		if (!me) return (error = 'Escribe tu nombre.');
-		const invited = contacts.filter((c) => chosen.includes(c.email));
-		const taken = [me, ...invited.map((c) => c.name)].map((n) => n.toLowerCase());
-		const others = people.filter((n) => !taken.includes(n.toLowerCase()));
-		if (!others.length && !invited.length) return (error = 'Escribe al menos a otra persona.');
-		const id = await createGroup(name.trim(), currency, me, others, invited);
-		localStorage.setItem('my-name', me);
-		await goto(resolve('/g/[id]', { id }));
-	}
 </script>
 
 <main>
-	<h1>Divydoo</h1>
-
-	{#if !installed}
-		<p class="small muted">
-			Añádela a la pantalla de inicio para usarla sin conexión y que el navegador no limpie los datos.
-		</p>
-	{/if}
+	<header><span class="logo"><Logo /></span><h1>Divydoo</h1></header>
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
 		<section class="invite">
@@ -59,69 +47,28 @@
 	{/each}
 
 	{#if $groups}
-		{#if active.length}
-			<h2>Grupos</h2>
-			<ul class="list">
-				{#each active as group (group.id)}
-					<li><a class="row" href={resolve('/g/[id]', { id: group.id })}><strong class="grow">{group.name}</strong><span class="muted">{group.currency}</span></a></li>
-				{/each}
-			</ul>
-		{:else if !creating}
-			<p>Crea un grupo y ve apuntando quién paga qué.</p>
-		{/if}
-
-		{#if creating}
-			<h2>Grupo nuevo</h2>
-			<form onsubmit={create}>
-				<div class="field">
-					<label for="name">Nombre del grupo</label>
-					<input id="name" autocomplete="off" placeholder="Cenas de los jueves" bind:value={name} />
-				</div>
-				<div class="field">
-					<label for="my-name">Tu nombre</label>
-					<input id="my-name" autocomplete="given-name" bind:value={myName} />
-				</div>
-				{#if contacts.length}
-					<fieldset>
-						<legend>Gente de tus grupos</legend>
-						<p class="small muted">Se les envía una invitación al crear el grupo.</p>
-						<ul class="list">
-							{#each contacts as contact (contact.email)}
-								<li>
-									<label class="row">
-										<input type="checkbox" value={contact.email} bind:group={chosen} />
-										<span class="grow">{contact.name}<br /><span class="small muted email">{contact.email}</span></span>
-									</label>
-								</li>
-							{/each}
-						</ul>
-					</fieldset>
-				{/if}
-				<div class="field">
-					<label for="names">{contacts.length ? 'Alguien más, separado por comas' : 'Otras personas, separadas por comas'}</label>
-					<input id="names" autocomplete="off" placeholder="Bea, Carla" bind:value={names} />
-				</div>
-				<div class="field">
-					<label for="currency">Moneda</label>
-					<select id="currency" bind:value={currency}>
-						{#each ['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'EGP', 'MAD'] as code}<option>{code}</option>{/each}
-					</select>
-				</div>
-				{#if error}<p class="error" role="alert">{error}</p>{/if}
-				<div class="actions">
-					<button class="primary">Crear grupo</button>
-					<button type="button" onclick={() => (creating = false)}>Cancelar</button>
-				</div>
-			</form>
+		{#each active as { group, people, balance, status } (group.id)}
+			<a class="card" href={resolve('/g/[id]', { id: group.id })}>
+				<strong class="name">{group.name}</strong>
+				<span class={['num', { plus: balance > 0, minus: balance < 0, muted: balance === 0 }]}>{status}</span>
+				<span class="faces">
+					{#each people.slice(0, 6) as person (person.id)}<Avatar {person} {people} small />{/each}
+					{#if people.length > 6}<span class="small muted">y {people.length - 6} más</span>{/if}
+				</span>
+			</a>
 		{:else}
-			<div class="dock"><button class="primary" onclick={() => (creating = true)}>Crear grupo</button></div>
-		{/if}
+			<div class="empty">
+				<div class="mark"><Logo /></div>
+				<p><strong>Crea tu primer grupo</strong></p>
+				<p class="muted">Apuntad quién paga qué y olvidaos de hacer cuentas.</p>
+			</div>
+		{/each}
 
 		{#if archived.length}
 			<details>
 				<summary>Archivados ({archived.length})</summary>
 				<ul class="list">
-					{#each archived as group (group.id)}
+					{#each archived as { group } (group.id)}
 						<li><a class="row" href={resolve('/g/[id]', { id: group.id })}>{group.name}</a></li>
 					{/each}
 				</ul>
@@ -129,26 +76,62 @@
 		{/if}
 	{/if}
 
-	{#if syncEnabled && $user?.isLoggedIn}
-		<p class="small muted">
-			{$user.email}
-			<button class="link small" onclick={() => db.cloud.logout()}>Cerrar sesión</button>
-		</p>
-	{/if}
+	<footer class="small muted">
+		{#if !installed}
+			<p>Añádela a la pantalla de inicio para usarla sin conexión y que el navegador no limpie los datos.</p>
+		{/if}
+		{#if syncEnabled && $user?.isLoggedIn}
+			<p>
+				{$user.email}
+				<button class="link small" onclick={() => db.cloud.logout()}>Cerrar sesión</button>
+			</p>
+		{/if}
+	</footer>
+	<div class="dock"><a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a></div>
 </main>
 
 <style>
+	header {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0.5rem 0 1.2rem;
+	}
+	.logo {
+		width: 1.9rem;
+	}
+	.card {
+		display: grid;
+		gap: 0.15rem;
+		margin-bottom: 0.75rem;
+		padding: 1rem 1.1rem;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 18px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.name {
+		font-size: 1.2rem;
+		overflow-wrap: anywhere;
+	}
+	.card .num {
+		font-weight: 650;
+	}
+	.faces {
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		margin-top: 0.5rem;
+	}
 	.invite {
-		margin: 1rem 0;
+		margin: 0 0 1rem;
 		padding: 0.6rem 1rem 1rem;
 		background: var(--surface);
 		border: 2px solid var(--brand);
 		border-radius: var(--radius);
 	}
-	.email {
-		font-weight: 400;
-	}
-	details {
-		margin-top: 1.5rem;
+	footer {
+		margin-top: 2rem;
 	}
 </style>
