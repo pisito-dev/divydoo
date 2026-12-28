@@ -134,6 +134,13 @@ export const addContact = (group: Group, contact: Contact) =>
 		await invite(group, (await db.people.get(id))!, contact.email);
 	});
 
+/** También el del realm, que es el que sale en los emails de invitación. */
+export const renameGroup = (group: Group, name: string) =>
+	db.transaction('rw', db.groups, db.realms, async () => {
+		await db.groups.update(group.id, { name });
+		await db.realms.update(getTiedRealmId(group.id), { name });
+	});
+
 export const setArchived = (group: Group, archived: boolean) =>
 	db.groups.update(group.id, { archivedAt: archived ? Date.now() : 0 });
 

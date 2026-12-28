@@ -16,6 +16,7 @@ import {
 	deletePayments,
 	invite,
 	isMe,
+	renameGroup,
 	revoke,
 	updateExpense,
 	upgradeOldData,
@@ -158,4 +159,15 @@ it('al borrar una categoría, sus gastos pasan a otra o se quedan como estaban',
 	await deleteCategory(padel);
 	expect(await db.expenses.get('c2')).toMatchObject(input);
 	expect(await db.categories.where({ groupId: id }).count()).toBe(0);
+});
+
+it('cambia el nombre del grupo, compartido o no', async () => {
+	const id = await createGroup('Antes', 'EUR', 'Ana', ['Bea']);
+	await renameGroup((await db.groups.get(id))!, 'Durante');
+	expect((await db.groups.get(id))!.name).toBe('Durante');
+	const bea = (await db.people.where({ groupId: id }).toArray()).find((p) => p.name === 'Bea')!;
+	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	await renameGroup((await db.groups.get(id))!, 'Después');
+	expect((await db.groups.get(id))!.name).toBe('Después');
+	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');
 });
