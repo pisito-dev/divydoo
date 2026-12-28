@@ -27,7 +27,7 @@ export interface Expense extends Synced {
 	title: string;
 	note?: string;
 	/** Solo si se elige a mano. Vacía, la app la deduce del concepto. */
-	category?: Category | '';
+	category?: string;
 	currency: string;
 	paidBy: string;
 	/** Cuánto le toca a cada persona. El total es la suma. */
@@ -48,11 +48,18 @@ export interface Payment extends Synced {
 	createdAt: number;
 }
 
+/** Categoría creada por el grupo. */
+export interface CustomCategory extends Synced, Category {
+	groupId: string;
+	createdAt: number;
+}
+
 export class DivydooDB extends Dexie {
 	groups!: EntityTable<Group, 'id'>;
 	people!: EntityTable<Person, 'id'>;
 	expenses!: EntityTable<Expense, 'id'>;
 	payments!: EntityTable<Payment, 'id'>;
+	categories!: EntityTable<CustomCategory, 'id'>;
 
 	constructor(databaseUrl?: string) {
 		super('divydoo', { addons: [dexieCloud] });
@@ -63,6 +70,7 @@ export class DivydooDB extends Dexie {
 			expenses: 'id, groupId',
 			payments: 'id, groupId'
 		});
+		this.version(2).stores({ categories: 'id, groupId' });
 		if (databaseUrl) {
 			this.cloud.configure({
 				databaseUrl,

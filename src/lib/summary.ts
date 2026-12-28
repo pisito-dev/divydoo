@@ -1,5 +1,5 @@
 import { totalOf, type Spent } from './balances';
-import { categoryOf, learn, type Category } from './category';
+import type { Catalog, Category } from './category';
 
 export interface Summary {
 	total: number;
@@ -11,8 +11,8 @@ export interface Summary {
 
 export function summarize(
 	personIds: string[],
-	expenses: (Spent & Parameters<typeof learn>[0][number])[],
-	learned = learn(expenses)
+	expenses: (Spent & { title: string; category?: string })[],
+	catalog: Catalog
 ): Summary {
 	const categories = new Map<Category, number>();
 	const people = new Map(personIds.map((id) => [id, { paid: 0, share: 0 }]));
@@ -24,7 +24,7 @@ export function summarize(
 	let total = 0;
 	for (const expense of expenses) {
 		const amount = totalOf(expense.splits);
-		const category = categoryOf(expense, learned);
+		const category = catalog.of(expense);
 		total += amount;
 		categories.set(category, (categories.get(category) ?? 0) + amount);
 		row(expense.paidBy).paid += amount;

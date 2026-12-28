@@ -1,7 +1,13 @@
-export type Category =
-	| 'food' | 'drinks' | 'groceries' | 'transport' | 'home' | 'bed' | 'travel' | 'gift' | 'ticket' | 'screen' | 'shopping' | 'health' | 'pets' | 'other';
+import type { IconName } from './icons';
 
-export const categoryNames: Record<Category, string> = {
+export interface Category {
+	id: string;
+	name: string;
+	icon: IconName;
+}
+
+/** Las que vienen de serie. Su id coincide con el de su icono. */
+const builtIn = {
 	food: 'Comidas',
 	drinks: 'Bebidas',
 	groceries: 'Súper',
@@ -16,11 +22,10 @@ export const categoryNames: Record<Category, string> = {
 	health: 'Salud',
 	pets: 'Mascotas',
 	other: 'Otros'
-};
+} satisfies Partial<Record<IconName, string>>;
+type BuiltIn = keyof typeof builtIn;
 
-export const categories = Object.keys(categoryNames) as Category[];
-
-const words: [Category, string][] = [
+const words: [BuiltIn, string][] = [
 	['food', 'cena comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar'],
 	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca'],
 	['groceries', 'super supermercado mercadona lidl aldi consum carrefour bonpreu caprabo compra fruta pan mercado carne pescado'],
@@ -45,40 +50,65 @@ const normalize = (title: string) =>
 		.split(/[^a-z0-9]+/)
 		.filter(Boolean);
 
-/** Lo que se ha elegido a mano para cada concepto. */
-export type Learned = Map<string, Category>;
-
 interface Categorized {
 	title: string;
-	/** Vacío si nadie la ha elegido a mano. */
-	category?: Category | '';
+	/** Id de la elegida a mano. Vacío, se deduce del concepto. */
+	category?: string;
 	createdAt: number;
 }
 
-/** Si alguien puso «Can Paixano» en Bebidas, los demás gastos con ese nombre también lo son. */
-export function learn(expenses: Categorized[]): Learned {
-	const learned: Learned = new Map();
+/**
+ * Categorías de un grupo: las de serie más las suyas. También aprende de lo elegido a mano:
+ * si alguien puso «Can Paixano» en Bebidas, los demás gastos con ese nombre también lo son.
+ */
+export function createCatalog(custom: Category[] = [], expenses: Categorized[] = []) {
+	const other: Category = { id: 'other', name: builtIn.other, icon: 'other' };
+	const all: Category[] = [
+		...(Object.keys(builtIn) as BuiltIn[])
+			.filter((id) => id !== 'other')
+			.map((id) => ({ id, name: builtIn[id], icon: id })),
+		...custom.map(({ id, name, icon }) => ({ id, name, icon })),
+		other
+	];
+	const byId = new Map(all.map((category) => [category.id, category]));
+
+	const learned = new Map<string, Category>();
 	for (const { title, category } of [...expenses].sort((a, b) => a.createdAt - b.createdAt)) {
 		const key = normalize(title).join(' ');
-		if (key && category && category in categoryNames) learned.set(key, category);
+		const chosen = byId.get(category ?? '');
+		if (key && chosen) learned.set(key, chosen);
 	}
-	return learned;
+
+	/** La mejor suposición: lo aprendido, el nombre de una categoría del grupo y las palabras. */
+	function guess(title: string): Category {
+		const tokens = normalize(title);
+		const known = learned.get(tokens.join(' '));
+		if (known) return known;
+		const named = custom.find((category) => {
+			const parts = normalize(category.name);
+			return parts.length > 0 && parts.every((part) => tokens.includes(part));
+		});
+		if (named) return byId.get(named.id) ?? other;
+		for (const token of tokens) {
+			const found = lookup.get(token) ?? lookup.get(token.replace(/s$/, '')) ?? lookup.get(token.replace(/es$/, ''));
+			if (found) return byId.get(found) ?? other;
+		}
+		return other;
+	}
+
+	return {
+		all,
+		guess,
+		get: (id: string) => byId.get(id),
+		/** La elegida a mano manda. Si era una que se ha borrado, se vuelve a deducir. */
+		of: (expense: Pick<Categorized, 'title' | 'category'>) =>
+			byId.get(expense.category ?? '') ?? guess(expense.title),
+		/** Para no repetir nombres, sin contar mayúsculas ni acentos. */
+		named: (name: string) => {
+			const key = normalize(name).join(' ');
+			return all.find((category) => normalize(category.name).join(' ') === key);
+		}
+	};
 }
 
-/** La mejor suposición a partir del concepto: primero lo aprendido, después las palabras. */
-export function guessCategory(title: string, learned: Learned = new Map()): Category {
-	const tokens = normalize(title);
-	const known = learned.get(tokens.join(' '));
-	if (known) return known;
-	for (const token of tokens) {
-		const found = lookup.get(token) ?? lookup.get(token.replace(/s$/, '')) ?? lookup.get(token.replace(/es$/, ''));
-		if (found) return found;
-	}
-	return 'other';
-}
-
-/** La elegida a mano manda siempre. */
-export const categoryOf = (expense: Pick<Categorized, 'title' | 'category'>, learned?: Learned): Category =>
-	expense.category && expense.category in categoryNames
-		? expense.category
-		: guessCategory(expense.title, learned);
+export type Catalog = ReturnType<typeof createCatalog>;

@@ -4,14 +4,14 @@
  */
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
-import { DivydooDB, type Expense, type Group, type Payment, type Person } from './db';
+import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
 export const db = new DivydooDB(databaseUrl);
 
 /** Todo lo que se toca al compartir un grupo. */
-const sharedTables = () => [db.groups, db.people, db.expenses, db.payments, db.realms, db.members];
+const sharedTables = () => [db.groups, db.people, db.expenses, db.payments, db.categories, db.realms, db.members];
 
 const base = () => ({ id: crypto.randomUUID() as string, createdAt: Date.now() });
 /** Los hijos heredan el realm del grupo para que los vea todo el grupo. */
@@ -48,14 +48,15 @@ export const watchGroups = () =>
 
 export const watchGroup = (groupId: string) =>
 	liveQuery(async () => {
-		const [group, people, expenses, payments] = await Promise.all([
+		const [group, people, expenses, payments, categories] = await Promise.all([
 			db.groups.get(groupId),
 			db.people.where({ groupId }).toArray(),
 			db.expenses.where({ groupId }).toArray(),
-			db.payments.where({ groupId }).toArray()
+			db.payments.where({ groupId }).toArray(),
+			db.categories.where({ groupId }).sortBy('createdAt')
 		]);
 		people.sort(byArrival);
-		return { group, people, expenses, payments };
+		return { group, people, expenses, payments, categories };
 	});
 
 /** Cambios guardados en este móvil que el servidor todavía no ha confirmado. */
@@ -184,13 +185,24 @@ export const updatePayment = (id: string, input: PaymentInput) => db.payments.up
  * también a sus miembros e invitaciones.
  */
 export const deleteGroup = (groupId: string) =>
-	db.transaction('rw', [db.groups, db.people, db.expenses, db.payments, db.realms], async () => {
+	db.transaction('rw', sharedTables(), async () => {
 		await db.expenses.where({ groupId }).delete();
 		await db.payments.where({ groupId }).delete();
+		await db.categories.where({ groupId }).delete();
 		await db.people.where({ groupId }).delete();
 		await db.groups.delete(groupId);
 		await db.realms.delete(getTiedRealmId(groupId));
 	});
+
+export type CategoryInput = Pick<CustomCategory, 'name' | 'icon'>;
+
+export const addCategory = (group: Group, input: CategoryInput) =>
+	db.categories.add({ ...base(), ...inherit(group), ...input, groupId: group.id });
+
+export const updateCategory = (id: string, input: CategoryInput) => db.categories.update(id, { ...input });
+
+/** Sus gastos no se tocan: al no encontrarla, vuelven a la automática. */
+export const deleteCategory = (id: string) => db.categories.delete(id);
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
 export const deletePayment = (id: string) => db.payments.delete(id);
@@ -201,8 +213,8 @@ export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 /** Admin: quien creó el grupo. Es quien añade personas e invita. */
 export const isAdmin = (group: Group, userId?: string) => !group.owner || group.owner === userId;
 
-/** Todo sobre gastos y pagos, aunque sean de otros. El grupo y las personas, solo el admin. */
-const guestPermissions = { manage: ['expenses', 'payments'] };
+/** Todo sobre gastos, pagos y categorías, aunque sean de otros. El grupo y las personas, solo el admin. */
+const guestPermissions = { manage: ['expenses', 'payments', 'categories'] };
 
 /**
  * Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es.
@@ -236,6 +248,7 @@ export async function invite(group: Group, person: Person, address: string) {
 				await db.people.where({ groupId }).modify({ realmId });
 				await db.expenses.where({ groupId }).modify({ realmId });
 				await db.payments.where({ groupId }).modify({ realmId });
+				await db.categories.where({ groupId }).modify({ realmId });
 			}
 			await db.members.add({
 				realmId,
@@ -264,7 +277,7 @@ export const watchMembers = (groupId: string) =>
 
 /**
  * Pone al día datos de antes de la primera versión publicada: borra lo que solo estaba
- * marcado como borrado y da a los invitados permiso para borrar. Se puede quitar cuando
+ * marcado como borrado y da a los invitados los permisos actuales. Se puede quitar cuando
  * todos los móviles hayan abierto la app una vez.
  */
 export async function upgradeOldData() {
@@ -277,6 +290,6 @@ export async function upgradeOldData() {
 			.map((group) => group.realmId)
 	);
 	await db.members
-		.filter((m) => Boolean(m.invite && m.permissions?.add) && mine.has(m.realmId))
+		.filter((m) => Boolean(m.invite) && !m.permissions?.manage?.includes('categories') && mine.has(m.realmId))
 		.modify({ permissions: guestPermissions });
 }

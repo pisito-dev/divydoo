@@ -1,53 +1,68 @@
 <script lang="ts">
-	import { categories, categoryNames, type Category } from '#lib/category.ts';
+	import type { Catalog } from '#lib/category.ts';
+	import type { Group } from '#lib/db.ts';
+	import CategoryEditor from './CategoryEditor.svelte';
 	import Icon from './Icon.svelte';
 
-	/** `value` vacío: automática. `guess` es la que se usaría en ese caso. */
-	let { value = $bindable(), guess }: { value: Category | ''; guess: Category } = $props();
+	interface Props {
+		group: Group;
+		catalog: Catalog;
+		title: string;
+		/** Id elegido a mano, o vacío si es automática. */
+		value: string;
+	}
+	let { group, catalog, title, value = $bindable() }: Props = $props();
 
 	let open = $state(false);
-	const current = $derived(value || guess);
+	let creating = $state(false);
+	const chosen = $derived(catalog.get(value));
+	const current = $derived(chosen ?? catalog.guess(title));
+
+	function choose(id: string) {
+		value = id;
+		open = creating = false;
+	}
 </script>
 
 <details bind:open>
 	<summary>
-		<span class="tile"><Icon name={current} /></span>
-		<span class="grow">
-			{categoryNames[current]}<br />
-			<span class="small muted">{value ? 'Elegida a mano' : 'Categoría automática'}</span>
+		<span class="tile"><Icon name={current.icon} /></span>
+		<span class="grow name">
+			{current.name}<br />
+			<span class="small muted">{chosen ? 'Elegida a mano' : 'Categoría automática'}</span>
 		</span>
 		<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
 	</summary>
-	<fieldset>
-		<legend class="hidden">Categoría</legend>
-		<div class="grid">
-			{#each categories as category (category)}
-				<label>
-					<input
-						type="radio"
-						name="category"
-						checked={current === category}
-						onclick={() => {
-							value = category;
-							open = false;
-						}}
-					/>
-					<Icon name={category} />
-					{categoryNames[category]}
-				</label>
-			{/each}
+	{#if creating}
+		<div class="creating">
+			<CategoryEditor {group} {catalog} ondone={(id) => (id ? choose(id) : (creating = false))} />
 		</div>
-		{#if value}
-			<button
-				type="button"
-				class="link"
-				onclick={() => {
-					value = '';
-					open = false;
-				}}>Volver a la automática</button
-			>
-		{/if}
-	</fieldset>
+	{:else}
+		<fieldset>
+			<legend class="hidden">Categoría</legend>
+			<div class="grid">
+				{#each catalog.all as category (category.id)}
+					<label>
+						<input
+							type="radio"
+							name="category"
+							checked={current.id === category.id}
+							onclick={() => choose(category.id)}
+						/>
+						<Icon name={category.icon} />
+						{category.name}
+					</label>
+				{/each}
+				<button type="button" class="new" onclick={() => (creating = true)}>
+					<span aria-hidden="true">+</span>
+					Nueva
+				</button>
+			</div>
+			{#if chosen}
+				<button type="button" class="link" onclick={() => choose('')}>Volver a la automática</button>
+			{/if}
+		</fieldset>
+	{/if}
 </details>
 
 <style>
@@ -91,6 +106,29 @@
 		overflow: hidden;
 		opacity: 0;
 	}
+	.creating {
+		padding: 0.6rem 0.9rem 1rem;
+	}
+	.name {
+		overflow-wrap: anywhere;
+	}
+	.new {
+		display: grid;
+		align-content: center;
+		gap: 0.1rem;
+		min-height: 4.4rem;
+		padding: 0.4rem 0.2rem;
+		border: 1.5px dashed var(--line);
+		border-radius: 12px;
+		background: none;
+		color: var(--brand);
+		font-size: 0.82rem;
+	}
+	.new span {
+		font-size: 1.5rem;
+		line-height: 1.1;
+		font-weight: 400;
+	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
@@ -108,6 +146,7 @@
 		font-size: 0.82rem;
 		font-weight: 550;
 		text-align: center;
+		overflow-wrap: anywhere;
 		cursor: pointer;
 	}
 	label :global(svg) {

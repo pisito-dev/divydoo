@@ -42,6 +42,7 @@ El modo offline solo funciona con la versión compilada y con HTTPS (o en localh
 - **Saldos calculados**, nunca guardados.
 - **Borrar es definitivo**, así que todo lo destructivo pide confirmación con `confirmAction`. Para recuperar algo, hay que ir a la copia de `npm run backup`.
 - **Compartir**: la primera invitación mueve el grupo a un realm propio. Solo quien creó el grupo añade personas, invita, archiva y elimina. El resto solo puede apuntar gastos y marcar pagos.
+- **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo.
 - `src/lib/data.ts` es el único sitio que habla con la base de datos.
 

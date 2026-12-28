@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { learn } from '#lib/category.ts';
+	import { createCatalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { deleteExpense, updateExpense, watchGroup } from '#lib/data.ts';
@@ -23,7 +23,10 @@
 			people={$data.people}
 			id={expenseId}
 			{expense}
-			learned={learn($data.expenses.filter((e) => e.id !== expenseId))}
+			catalog={createCatalog(
+				$data.categories,
+				$data.expenses.filter((e) => e.id !== expenseId)
+			)}
 			onsave={async (input) => {
 				await updateExpense(expenseId, input);
 				await back();

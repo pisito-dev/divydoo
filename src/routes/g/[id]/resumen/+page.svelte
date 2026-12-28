@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { categoryNames, learn } from '#lib/category.ts';
+	import { createCatalog } from '#lib/category.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
@@ -17,7 +17,7 @@
 	const expenses = $derived($data?.expenses ?? []);
 	const months = $derived([...new Set(expenses.map((e) => e.date.slice(0, 7)))].sort().reverse());
 	const summary = $derived(
-		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(month)), learn(expenses))
+		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(month)), createCatalog($data?.categories, expenses))
 	);
 	const money = (amount: number) => formatMoney(amount, $data?.group?.currency ?? 'EUR');
 	const percent = (amount: number) =>
@@ -47,10 +47,10 @@
 
 		<h2>En qué</h2>
 		<ul class="list">
-			{#each summary.categories as [category, amount] (category)}
+			{#each summary.categories as [category, amount] (category.id)}
 				<li class="line">
-					<span class="tile"><Icon name={category} /></span>
-					<span class="grow">{categoryNames[category]} <span class="small muted">{percent(amount)}</span></span>
+					<span class="tile"><Icon name={category.icon} /></span>
+					<span class="grow">{category.name} <span class="small muted">{percent(amount)}</span></span>
 					<strong class="num">{money(amount)}</strong>
 					<span class="track" aria-hidden="true">
 						<span style:width="{(amount / summary.categories[0][1]) * 100}%"></span>

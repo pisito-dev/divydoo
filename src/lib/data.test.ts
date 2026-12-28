@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
 import { computeBalances, simplifyDebts, totalOf } from './balances';
 import {
+	addCategory,
 	addContact,
 	addExpense,
 	addPayment,
@@ -54,7 +55,7 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	expect(await db.realms.count()).toBe(1);
 	// Quien entra invitado no puede meter gente en la lista.
 	const guest = (await db.members.toArray()).find((m) => m.email === 'carla@example.com')!;
-	expect(guest.permissions).toEqual({ manage: ['expenses', 'payments'] });
+	expect(guest.permissions).toEqual({ manage: ['expenses', 'payments', 'categories'] });
 	await revoke(group, (await db.people.get(carlaId))!);
 	expect(await db.members.where({ realmId: group.realmId! }).count()).toBe(2);
 	expect((await db.people.get(carlaId))!.name).toBe('Carla');
@@ -66,8 +67,11 @@ it('eliminar un grupo borra todo lo suyo y nada de los demás', async () => {
 	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
 	const input = { title: '', splitMode: 'equal' as const, date: '2027-01-01', paidBy: ana.id, splits: { [bea.id]: 5 } };
 	await addExpense((await db.groups.get(id))!, 'fuera', input);
+	await addCategory((await db.groups.get(id))!, { name: 'Yoga', icon: 'dumbbell' });
 	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	expect((await db.categories.where({ groupId: id }).first())!.realmId).toBe(`rlm~${id}`);
 	await deleteGroup(id);
+	expect(await db.categories.where({ groupId: id }).count()).toBe(0);
 	expect(await db.groups.get(id)).toBeUndefined();
 	expect(await db.expenses.where({ groupId: id }).count()).toBe(0);
 	expect(await db.people.where({ groupId: id }).count()).toBe(0);
@@ -120,7 +124,7 @@ it('pone al día los datos antiguos sin tocar el resto', async () => {
 	expect(await db.expenses.get('marcado')).toBeUndefined();
 	expect(await db.expenses.get('vivo')).toBeDefined();
 	const members = await db.members.where({ realmId: group.realmId! }).toArray();
-	expect(members.map((m) => m.permissions?.manage)).toEqual(expect.arrayContaining(['*', ['expenses', 'payments']]));
+	expect(members.map((m) => m.permissions?.manage)).toEqual(expect.arrayContaining(['*', ['expenses', 'payments', 'categories']]));
 });
 
 it('saldar todas deja el grupo en paz, y se puede deshacer entero', async () => {

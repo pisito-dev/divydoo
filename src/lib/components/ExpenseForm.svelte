@@ -2,7 +2,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
-	import { guessCategory, type Learned } from '#lib/category.ts';
+	import type { Catalog } from '#lib/category.ts';
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
@@ -16,11 +16,10 @@
 		expense?: Expense;
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
 		lastShares?: Record<string, number>;
-		/** Categorías elegidas a mano en otros gastos del grupo. */
-		learned?: Learned;
+		catalog: Catalog;
 		onsave: (input: ExpenseInput) => Promise<unknown>;
 	}
-	let { group, people, id, expense, lastShares, learned, onsave }: Props = $props();
+	let { group, people, id, expense, lastShares, catalog, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
 	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
@@ -143,7 +142,7 @@
 		<label for="title">Concepto</label>
 		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
 	</div>
-	<CategoryPicker bind:value={category} guess={guessCategory(title, learned)} />
+	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<details bind:open>
 		<summary>
 			<span class="grow">{summary}</span>

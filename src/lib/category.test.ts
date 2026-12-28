@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { categoryOf, guessCategory, learn } from './category';
+import { createCatalog } from './category';
 
 it.each([
 	['Cena', 'food'],
@@ -13,17 +13,30 @@ it.each([
 	['Vuelos a Roma', 'travel'],
 	['Barcelona', 'other'],
 	['', 'other']
-])('%s', (title, category) => expect(guessCategory(title)).toBe(category));
+])('%s', (title, category) => expect(createCatalog().guess(title).id).toBe(category));
 
 it('manda la elegida a mano, y se aprende para el mismo concepto', () => {
-	const learned = learn([
-		{ title: 'Can Paixano', category: 'food', createdAt: 1 },
-		{ title: 'can paixanó ', category: 'drinks', createdAt: 2 },
-		{ title: 'Taxi', category: '', createdAt: 3 }
-	]);
-	expect(guessCategory('Can Paixano', learned)).toBe('drinks');
-	expect(guessCategory('Can Paixano 2', learned)).toBe('other');
-	expect(categoryOf({ title: 'Cena', category: 'gift' }, learned)).toBe('gift');
-	expect(categoryOf({ title: 'Cena', category: '' }, learned)).toBe('food');
-	expect(categoryOf({ title: 'Cena', category: 'inventada' as 'food' })).toBe('food');
+	const catalog = createCatalog(
+		[],
+		[
+			{ title: 'Can Paixano', category: 'food', createdAt: 1 },
+			{ title: 'can paixanó ', category: 'drinks', createdAt: 2 },
+			{ title: 'Taxi', category: '', createdAt: 3 }
+		]
+	);
+	expect(catalog.guess('Can Paixano').id).toBe('drinks');
+	expect(catalog.guess('Can Paixano 2').id).toBe('other');
+	expect(catalog.of({ title: 'Cena', category: 'gift' }).id).toBe('gift');
+	expect(catalog.of({ title: 'Cena', category: '' }).id).toBe('food');
+});
+
+it('las del grupo se reconocen por su nombre, y si se borran se vuelve a deducir', () => {
+	const yoga = { id: 'uuid-1', name: 'Clases de yoga', icon: 'dumbbell' as const };
+	const catalog = createCatalog([yoga]);
+	expect(catalog.of({ title: 'Lo que sea', category: 'uuid-1' })).toEqual(yoga);
+	expect(catalog.guess('clases de YOGA enero')).toEqual(yoga);
+	expect(catalog.named('clases de yóga')).toEqual(yoga);
+	expect(catalog.named('Súper')?.id).toBe('groceries');
+	expect(catalog.all.at(-1)?.id).toBe('other');
+	expect(createCatalog().of({ title: 'Cena', category: 'uuid-1' }).id).toBe('food');
 });

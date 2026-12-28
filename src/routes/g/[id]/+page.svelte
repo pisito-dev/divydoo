@@ -3,8 +3,10 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
+	import { createCatalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Balances from '#lib/components/Balances.svelte';
+	import CustomCategories from '#lib/components/CustomCategories.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
@@ -30,6 +32,7 @@
 	const payments = $derived($data?.payments ?? []);
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));
 	const debts = $derived(simplifyDebts(balances));
+	const catalog = $derived(createCatalog($data?.categories, expenses));
 	const spent = $derived(expenses.reduce((sum, e) => sum + totalOf(e.splits), 0));
 	const currency = $derived(group?.currency ?? 'EUR');
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
@@ -104,11 +107,13 @@
 			{#if spent}
 				<GroupHero summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 			{/if}
-			<Movements {group} {expenses} {payments} {me} {nameOf} />
+			<Movements {catalog} {group} {expenses} {payments} {me} {nameOf} />
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} />
 		{:else}
 			<People {group} {people} {admin} />
+
+			<CustomCategories {group} {catalog} categories={$data?.categories ?? []} />
 
 			<h2>Grupo</h2>
 			<div class="actions">
