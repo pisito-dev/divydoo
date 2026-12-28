@@ -24,8 +24,8 @@
 		const using = () => expenses.filter((expense) => catalog.of(expense).id === category.id).map(({ id }) => id);
 		const count = using().length;
 		const to = await confirmChoice({
-			title: `¿Borrar la categoría ${category.name}?`,
-			text: count ? `Sus gastos (${count}) no se borran.` : 'Ningún gasto la usa.',
+			title: `¿Eliminar la categoría ${category.name}?`,
+			text: count ? `Sus gastos (${count}) no se eliminan.` : 'Ningún gasto la usa.',
 			choice: count
 				? {
 						label: '¿A qué categoría pasamos sus gastos?',
@@ -35,7 +35,7 @@
 						]
 					}
 				: undefined,
-			action: 'Borrar categoría'
+			action: 'Eliminar categoría'
 		});
 		if (to === undefined) return;
 		await deleteCategory(category.id, to ? { expenses: using(), to } : undefined);

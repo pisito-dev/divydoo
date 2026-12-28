@@ -80,7 +80,7 @@
 	<LookPicker bind:icon bind:color />
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<div class="actions end">
-		{#if ondelete}<button type="button" class="link error" onclick={ondelete}>Borrar</button>{/if}
+		{#if ondelete}<button type="button" class="link error" onclick={ondelete}>Eliminar</button>{/if}
 		<button type="button" onclick={() => ondone()}>Cancelar</button>
 		<button type="button" class="primary" onclick={save}>{category ? 'Guardar' : 'Crear categoría'}</button>
 	</div>

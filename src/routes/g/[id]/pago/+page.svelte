@@ -53,14 +53,14 @@
 				class="link error wide"
 				onclick={async () => {
 					const yes = await confirmAction({
-						title: '¿Borrar este pago?',
-						text: 'Se borrará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
-						action: 'Borrar pago'
+						title: '¿Eliminar este pago?',
+						text: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
+						action: 'Eliminar pago'
 					});
 					if (!yes) return;
 					await deletePayment(payment.id);
 					await leave();
-				}}>Borrar pago</button
+				}}>Eliminar pago</button
 			>
 		{/if}
 	{:else if $data}

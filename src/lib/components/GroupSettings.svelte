@@ -39,7 +39,7 @@
 	async function remove() {
 		const yes = await confirmAction({
 			title: `¿Eliminar ${group.name}?`,
-			text: `Se borrará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.${debts.length ? ' Todavía hay deudas sin saldar.' : ''}`,
+			text: `Se eliminará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.${debts.length ? ' Todavía hay deudas sin saldar.' : ''}`,
 			action: 'Eliminar grupo'
 		});
 		if (!yes) return;

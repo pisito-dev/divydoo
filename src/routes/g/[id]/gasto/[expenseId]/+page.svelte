@@ -43,14 +43,14 @@
 			class="link error wide"
 			onclick={async () => {
 				const yes = await confirmAction({
-					title: `¿Borrar ${expense.title || 'este gasto'}?`,
-					text: 'Se borrará para todo el grupo y cambiarán los saldos. No se puede deshacer.',
-					action: 'Borrar gasto'
+					title: `¿Eliminar ${expense.title || 'este gasto'}?`,
+					text: 'Se eliminará para todo el grupo y cambiarán los saldos. No se puede deshacer.',
+					action: 'Eliminar gasto'
 				});
 				if (!yes) return;
 				await deleteExpense(expenseId);
 				await back();
-			}}>Borrar gasto</button
+			}}>Eliminar gasto</button
 		>
 	{:else if $data}
 		<p>No encuentro este gasto.</p>

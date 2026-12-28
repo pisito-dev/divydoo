@@ -69,11 +69,11 @@
 	async function remove({ kind, id, title }: (typeof all)[number]) {
 		const expense = kind === 'expenses';
 		const yes = await confirmAction({
-			title: expense ? `¿Borrar ${title}?` : '¿Borrar este pago?',
+			title: expense ? `¿Eliminar ${title}?` : '¿Eliminar este pago?',
 			text: expense
-				? 'Se borrará para todo el grupo y cambiarán los saldos. No se puede deshacer.'
-				: 'Se borrará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
-			action: expense ? 'Borrar gasto' : 'Borrar pago'
+				? 'Se eliminará para todo el grupo y cambiarán los saldos. No se puede deshacer.'
+				: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
+			action: expense ? 'Eliminar gasto' : 'Eliminar pago'
 		});
 		if (yes) await (expense ? deleteExpense(id) : deletePayment(id));
 	}
