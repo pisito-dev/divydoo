@@ -175,7 +175,7 @@
 	.invite {
 		margin: 0;
 		gap: 0.7rem;
-		padding: 0 1rem 1rem;
+		padding: 0 0.7rem 0.8rem;
 	}
 	.below {
 		grid-column: 1 / -1;

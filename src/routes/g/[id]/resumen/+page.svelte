@@ -97,7 +97,7 @@
 		grid-template-columns: auto 1fr auto;
 		align-items: center;
 		gap: 0.3rem 0.75rem;
-		padding: 0.7rem 1rem 0.8rem;
+		padding: 0.7rem;
 	}
 	.tile {
 		grid-row: span 2;

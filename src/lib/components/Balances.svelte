@@ -128,7 +128,7 @@
 		grid-template-columns: auto 1fr auto;
 		align-items: center;
 		gap: 0.1rem 0.75rem;
-		padding: 0.7rem 1rem 0.8rem;
+		padding: 0.7rem;
 	}
 	.axis {
 		grid-column: 2 / -1;
