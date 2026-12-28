@@ -47,10 +47,9 @@
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group}
-		<div class="title">
-			<a class="logo" href={resolve('/')} aria-label="Ir a tus grupos"><CategoryTile category={look} /></a>
-			<h1>{group.name}</h1>
-		</div>
+		<h1>
+			<a href={resolve('/')} title="Ir a tus grupos"><CategoryTile category={look} /><span>{group.name}</span></a>
+		</h1>
 		{#if group.archivedAt}<ArchivedNotice {group} />{/if}
 
 		<nav aria-label="Secciones del grupo">
@@ -88,16 +87,20 @@
 </main>
 
 <style>
-	.title {
+	h1 {
+		margin-top: 0.6rem;
+	}
+	h1 a {
 		display: flex;
 		align-items: center;
 		gap: 0.7rem;
-		margin-top: 0.6rem;
-	}
-	.logo {
+		width: fit-content;
 		border-radius: 12px;
+		color: inherit;
+		font-weight: inherit;
+		text-decoration: none;
 	}
-	h1 {
+	h1 a > span:last-child {
 		min-width: 0;
 	}
 	nav {

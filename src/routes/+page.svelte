@@ -40,7 +40,9 @@
 </script>
 
 <main>
-	<header><span class="logo"><Logo /></span><h1>Divydoo</h1></header>
+	<header>
+		<a href={resolve('/')}><span class="logo"><Logo /></span><h1>Divydoo</h1></a>
+	</header>
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
 		<section class="invite">
@@ -136,10 +138,16 @@
 		border-top: 1px solid var(--line);
 	}
 	header {
+		margin: 0.5rem 0 1.2rem;
+	}
+	header a {
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-		margin: 0.5rem 0 1.2rem;
+		width: fit-content;
+		border-radius: 12px;
+		color: inherit;
+		text-decoration: none;
 	}
 	.logo {
 		width: 2.5rem;
