@@ -157,11 +157,11 @@
 				<form class="panel" novalidate onsubmit={rename}>
 					<div class="field">
 						<label for="group-name">Nombre del grupo</label>
-						<input id="group-name" autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
+						<div class="inline">
+							<input id="group-name" autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
+							<button>Guardar</button>
+						</div>
 						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />
-					</div>
-					<div class="actions end">
-						<button class="primary">Guardar</button>
 					</div>
 				</form>
 			{/if}
@@ -212,6 +212,10 @@
 	}
 	.list form.panel {
 		padding-top: 0.2rem;
+	}
+	.inline {
+		display: flex;
+		gap: 0.6rem;
 	}
 	.leave-error {
 		text-align: center;

@@ -262,40 +262,37 @@
 						{/if}
 					</form>
 				{/if}
-				<ul class="options">
-					{#if syncEnabled && owner && person.email && memberOf(person)}
-						<li>
-							<label class="row admin">
-								<Icon name="shield" />
-								<span class="grow">Admin<span class="sub">Gestiona el grupo</span></span>
-								<!-- Se marca cuando cambian los permisos, no al pulsar: antes se pregunta. -->
-								<input
-									type="checkbox"
-									role="switch"
-									checked={named(person)}
-									onclick={(event) => {
-										event.preventDefault();
-										void toggleAdmin(person);
-									}}
-								/>
-							</label>
-						</li>
-					{/if}
-					{#if syncEnabled && person.email && !entered(person)}
-						<li>
-							<button class="row" onclick={() => cancelInvitation(person)}>
-								<Icon name="ban" />
-								<span class="grow">Cancelar invitación</span>
-							</button>
-						</li>
-					{/if}
-					<li>
-						<button class="row danger" onclick={() => remove(person)}>
-							<Icon name="trash" />
-							<span class="grow">Eliminar del grupo</span>
-						</button>
-					</li>
-				</ul>
+				{#if syncEnabled && person.email && ((owner && memberOf(person)) || !entered(person))}
+					<ul class="options">
+						{#if syncEnabled && owner && person.email && memberOf(person)}
+							<li>
+								<label class="row admin">
+									<Icon name="shield" />
+									<span class="grow">Admin<span class="sub">Gestiona el grupo</span></span>
+									<!-- Se marca cuando cambian los permisos, no al pulsar: antes se pregunta. -->
+									<input
+										type="checkbox"
+										role="switch"
+										checked={named(person)}
+										onclick={(event) => {
+											event.preventDefault();
+											void toggleAdmin(person);
+										}}
+									/>
+								</label>
+							</li>
+						{/if}
+						{#if syncEnabled && person.email && !entered(person)}
+							<li>
+								<button class="row" onclick={() => cancelInvitation(person)}>
+									<Icon name="ban" />
+									<span class="grow">Cancelar invitación</span>
+								</button>
+							</li>
+						{/if}
+					</ul>
+				{/if}
+				<button class="link error delete" onclick={() => remove(person)}>Eliminar del grupo</button>
 				{#if removeError}<p class="error small removal" role="alert">{removeError}</p>{/if}
 			{/if}
 		</li>
@@ -380,12 +377,14 @@
 	.options .row:focus-visible {
 		outline-offset: -3px; /* el recuadro recorta lo que sobresale */
 	}
-	.danger {
-		color: var(--minus);
+	.delete {
+		display: flex;
+		margin: 0 auto 0.5rem;
 	}
 	.removal {
 		margin: 0;
 		padding: 0 0.82rem 0.8rem;
+		text-align: center;
 	}
 	.admin {
 		font-weight: 400; /* es una etiqueta, pero va como las demás filas */
