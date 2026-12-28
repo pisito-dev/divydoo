@@ -14,6 +14,7 @@
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
+	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
@@ -92,7 +93,7 @@
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
-			<People {group} {people} {owner} inviteUrl={missing.length ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
+			<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
 
 			{#if !group.archivedAt}
 				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />

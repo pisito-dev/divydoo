@@ -2,8 +2,7 @@
 	import {
 		addContact,
 		addPerson,
-		cancelInviteCode,
-		db,
+			db,
 		invite,
 		isMe,
 		isNamedAdmin,
@@ -20,14 +19,11 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
-	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { emailErrors, hasHistory } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
-	import ShareLink from './ShareLink.svelte';
-	import ShowQr from './ShowQr.svelte';
 
 	interface Props {
 		group: Group;
@@ -135,15 +131,6 @@
 
 	/** Si no, quien sale podría volver a entrar con el enlace. */
 	const linkNote = $derived(group.inviteCode ? ' El enlace de invitación dejará de valer.' : '');
-
-	async function cancelLink() {
-		const yes = await confirmAction({
-			title: '¿Anular el enlace?',
-			text: 'Nadie más podrá entrar con él. Quien ya está dentro se queda. Al compartirlo otra vez se crea uno nuevo.',
-			action: 'Anular enlace'
-		});
-		if (yes) await cancelInviteCode(group.id);
-	}
 
 	function toggle(person: Person) {
 		editing = editing === person.id ? '' : person.id;
@@ -351,45 +338,17 @@
 			{/if}
 		</li>
 	{/if}
+	{#if inviteUrl}
+		<li>
+			<a class="row new" href={inviteUrl}>
+				<span class="tile new"><Icon name="mail" /></span>
+				<span class="grow">Invitar</span>
+				<Icon name="chevron-right" />
+			</a>
+		</li>
+	{/if}
 </ul>
 {#if message}<p class="error" role="alert">{message}</p>{/if}
-
-{#if admin && (inviteUrl || (linksEnabled && group.inviteCode))}
-	<h2>Invitar</h2>
-	<ul class="list">
-		{#if inviteUrl && linksEnabled}
-			<li>
-				<ShareLink {group} class="row">
-					<span class="tile"><Icon name="link" /></span>
-					<span class="grow">Invitar con enlace</span>
-				</ShareLink>
-			</li>
-			<li>
-				<ShowQr {group} class="row">
-					<span class="tile"><Icon name="qr" /></span>
-					<span class="grow">Invitar con QR</span>
-				</ShowQr>
-			</li>
-		{/if}
-		{#if inviteUrl}
-			<li>
-				<a class="row" href={inviteUrl}>
-					<span class="tile"><Icon name="mail" /></span>
-					<span class="grow">Invitar por email</span>
-					<span class="muted"><Icon name="chevron-right" /></span>
-				</a>
-			</li>
-		{/if}
-		{#if linksEnabled && group.inviteCode}
-			<li>
-				<button class="row" onclick={cancelLink}>
-					<span class="tile"><Icon name="ban" /></span>
-					<span class="grow">Anular enlace</span>
-				</button>
-			</li>
-		{/if}
-	</ul>
-{/if}
 
 <style>
 	.invite {

@@ -6,9 +6,11 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
 	import ShowQr from '#lib/components/ShowQr.svelte';
-	import { db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { cancelInviteCode, db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { emailErrors, notInvited } from '#lib/people.ts';
@@ -30,6 +32,15 @@
 
 	const filled = $derived(missing.filter((p) => emails[p.id]?.trim()));
 	const errors = $derived(tried ? emailErrors(emails, people) : {});
+
+	async function cancelLink() {
+		const yes = await confirmAction({
+			title: '¿Anular el enlace?',
+			text: 'Nadie más podrá entrar con él. Quien ya está dentro se queda. Al compartirlo otra vez se crea uno nuevo.',
+			action: 'Anular enlace'
+		});
+		if (yes) await cancelInviteCode(id);
+	}
 
 	async function send(event: SubmitEvent) {
 		event.preventDefault();
@@ -67,42 +78,47 @@
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && !isAdmin($data.group, $user.userId, $data.members)}
 		<p>Solo puede invitar un admin del grupo.</p>
-	{:else if $data?.group && !missing.length}
-		<p>Ya has invitado a todo el grupo.</p>
 	{:else if $data?.group}
 		{#if linksEnabled}
 			<p class="muted">Con el enlace, cada uno elige su nombre y entra.</p>
 			<div class="link-button">
-				<ShareLink group={$data.group} class="wide">Invitar con enlace</ShareLink>
-				<ShowQr group={$data.group} class="wide">Invitar con QR</ShowQr>
+				<ShareLink group={$data.group} class="way"><Icon name="link" />Enlace</ShareLink>
+				<ShowQr group={$data.group} class="way"><Icon name="qr" />QR</ShowQr>
 			</div>
-			<h2>O por email</h2>
+			{#if missing.length}<h2>O por email</h2>{/if}
 		{/if}
-		<p class="muted">Les llegará un email para entrar. Si alguien no va a usar la app, déjalo vacío.</p>
-		<form novalidate onsubmit={send}>
-			<ul class="list">
-				{#each missing as person (person.id)}
-					<li class="person">
-						<Avatar {person} {people} />
-						<div class="field">
-							<label for="email-{person.id}">{person.name}</label>
-							<input
-								id="email-{person.id}"
-								type="email"
-								autocomplete="off"
-								placeholder="Email"
-								aria-invalid={Boolean(errors[person.id])}
-								aria-describedby="email-{person.id}-error"
-								bind:value={() => emails[person.id] ?? '', (value) => { emails[person.id] = value; failure = ''; }}
-							/>
-							<FieldError id="email-{person.id}-error" text={errors[person.id] ?? ''} />
-						</div>
-					</li>
-				{/each}
-			</ul>
-			{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-			<button class="primary wide" disabled={sending}>{filled.length > 1 ? `Enviar ${filled.length} invitaciones` : 'Enviar invitación'}</button>
-		</form>
+		{#if missing.length}
+			<p class="muted">Les llegará un email y entrarán ya con su nombre.</p>
+			<form novalidate onsubmit={send}>
+				<ul class="list">
+					{#each missing as person (person.id)}
+						<li class="person">
+							<Avatar {person} {people} />
+							<div class="field">
+								<label for="email-{person.id}">{person.name}</label>
+								<input
+									id="email-{person.id}"
+									type="email"
+									autocomplete="off"
+									placeholder="Email"
+									aria-invalid={Boolean(errors[person.id])}
+									aria-describedby="email-{person.id}-error"
+									bind:value={() => emails[person.id] ?? '', (value) => { emails[person.id] = value; failure = ''; }}
+								/>
+								<FieldError id="email-{person.id}-error" text={errors[person.id] ?? ''} />
+							</div>
+						</li>
+					{/each}
+				</ul>
+				{#if failure}<p class="error" role="alert">{failure}</p>{/if}
+				<button class="primary wide" disabled={sending}>{filled.length > 1 ? `Enviar ${filled.length} invitaciones` : 'Enviar invitación'}</button>
+			</form>
+		{:else}
+			<p>Ya has invitado por email a todo el grupo.</p>
+		{/if}
+		{#if linksEnabled && $data.group.inviteCode}
+			<button class="link error cancel" onclick={cancelLink}>Anular enlace</button>
+		{/if}
 	{/if}
 </main>
 
@@ -111,9 +127,19 @@
 		margin-top: 0.3rem;
 	}
 	.link-button {
-		display: grid;
-		gap: 0.6rem;
+		display: flex;
+		gap: 0.5rem;
 		margin-top: 0.8rem;
+	}
+	.link-button :global(.way) {
+		flex: 1;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-height: 4.4rem;
+	}
+	.cancel {
+		display: flex;
+		margin: 1rem auto 0;
 	}
 	.person {
 		display: flex;
@@ -127,7 +153,7 @@
 	.person :global(.field input) {
 		width: 100%;
 	}
-	.error {
+	p.error {
 		margin: 0;
 	}
 </style>

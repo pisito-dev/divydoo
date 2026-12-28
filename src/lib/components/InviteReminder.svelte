@@ -1,11 +1,7 @@
 <!-- Recuerda al admin que aún hay gente sin invitar. Grande si el grupo no tiene gastos. -->
 <script lang="ts">
 	import type { Group, Person } from '#lib/db.ts';
-	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import Avatar from './Avatar.svelte';
-	import Icon from './Icon.svelte';
-	import ShareLink from './ShareLink.svelte';
-	import ShowQr from './ShowQr.svelte';
 
 	interface Props {
 		group: Group;
@@ -40,13 +36,7 @@
 		{@render faces()}
 		<h2>Invita a tu gente</h2>
 		<p class="muted">Para que vean los gastos y apunten los suyos.</p>
-		<div class="ways">
-			{#if linksEnabled}
-				<ShareLink {group} class="way"><Icon name="link" />Enlace</ShareLink>
-				<ShowQr {group} class="way"><Icon name="qr" />QR</ShowQr>
-			{/if}
-			<a class="button way" {href}><Icon name="mail" />{linksEnabled ? 'Email' : 'Invitar por email'}</a>
-		</div>
+		<a class="button primary" {href}>Invitar</a>
 	{/if}
 	{@render close()}
 </section>
@@ -93,19 +83,6 @@
 	.go {
 		padding: 0.6rem 0.2rem;
 		text-decoration: none;
-	}
-	/* Tres formas de invitar, ninguna por delante de las otras. */
-	.ways {
-		display: flex;
-		gap: 0.5rem;
-	}
-	.ways :global(.way) {
-		flex: 1;
-		flex-direction: column;
-		gap: 0.25rem;
-		min-height: 4.4rem;
-		padding-inline: 0.3rem;
-		color: var(--ink);
 	}
 	.close {
 		min-width: 2.75rem;
