@@ -194,7 +194,7 @@ export const deleteGroup = (groupId: string) =>
 		await db.realms.delete(getTiedRealmId(groupId));
 	});
 
-export type CategoryInput = Pick<CustomCategory, 'name' | 'icon'>;
+export type CategoryInput = Pick<CustomCategory, 'name' | 'icon' | 'color'>;
 
 export const addCategory = (group: Group, input: CategoryInput) =>
 	db.categories.add({ ...base(), ...inherit(group), ...input, groupId: group.id });

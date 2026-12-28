@@ -5,6 +5,7 @@
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
 
@@ -25,7 +26,7 @@
 				id: e.id,
 				date: e.date,
 				createdAt: e.createdAt,
-				icon: catalog.of(e).icon,
+				category: catalog.of(e),
 				title: e.title || 'Gasto',
 				note: e.note,
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
@@ -37,7 +38,6 @@
 				id: p.id,
 				date: p.date,
 				createdAt: p.createdAt,
-				icon: 'payment' as const,
 				title:
 					p.from === me?.id
 						? `Pagaste a ${nameOf(p.to)}`
@@ -68,7 +68,7 @@
 			<li>
 				{#if entry.kind === 'expenses'}
 					<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
-						<span class="tile"><Icon name={entry.icon} /></span>
+						<CategoryTile category={entry.category} />
 						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
 							{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 						>
@@ -81,7 +81,7 @@
 					</a>
 				{:else}
 					<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">
-						<span class="tile paid"><Icon name={entry.icon} /></span>
+						<span class="tile"><Icon name="payment" /></span>
 						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span></span>
 						<strong class="num">{money(entry.amount)}</strong>
 					</a>
@@ -110,9 +110,6 @@
 		height: 2.6rem;
 		border-radius: 12px;
 		background: var(--tint);
-		color: var(--brand);
-	}
-	.tile.paid {
 		color: var(--plus);
 	}
 	.note {

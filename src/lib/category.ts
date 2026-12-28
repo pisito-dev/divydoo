@@ -1,9 +1,11 @@
+import type { ColorName } from './colors';
 import type { IconName } from './icons';
 
 export interface Category {
 	id: string;
 	name: string;
 	icon: IconName;
+	color: ColorName;
 }
 
 /** Las que vienen de serie. Su id coincide con el de su icono. */
@@ -24,6 +26,24 @@ const builtIn = {
 	other: 'Otros'
 } satisfies Partial<Record<IconName, string>>;
 type BuiltIn = keyof typeof builtIn;
+
+/** Hay más categorías que colores: se repiten en las que no suelen salir juntas. */
+const builtInColors: Record<BuiltIn, ColorName> = {
+	food: 'orange',
+	drinks: 'amber',
+	groceries: 'green',
+	transport: 'blue',
+	home: 'violet',
+	bed: 'blue',
+	travel: 'teal',
+	gift: 'pink',
+	ticket: 'purple',
+	screen: 'teal',
+	shopping: 'purple',
+	health: 'pink',
+	pets: 'amber',
+	other: 'gray'
+};
 
 const words: [BuiltIn, string][] = [
 	['food', 'cena comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar'],
@@ -57,17 +77,20 @@ interface Categorized {
 	createdAt: number;
 }
 
+/** Las creadas antes de que hubiera colores no tienen. */
+type CustomInput = Omit<Category, 'color'> & { color?: ColorName };
+
 /**
  * Categorías de un grupo: las de serie más las suyas. También aprende de lo elegido a mano:
  * si alguien puso «Can Paixano» en Bebidas, los demás gastos con ese nombre también lo son.
  */
-export function createCatalog(custom: Category[] = [], expenses: Categorized[] = []) {
-	const other: Category = { id: 'other', name: builtIn.other, icon: 'other' };
+export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[] = []) {
+	const other: Category = { id: 'other', name: builtIn.other, icon: 'other', color: builtInColors.other };
 	const all: Category[] = [
 		...(Object.keys(builtIn) as BuiltIn[])
 			.filter((id) => id !== 'other')
-			.map((id) => ({ id, name: builtIn[id], icon: id })),
-		...custom.map(({ id, name, icon }) => ({ id, name, icon })),
+			.map((id) => ({ id, name: builtIn[id], icon: id, color: builtInColors[id] })),
+		...custom.map(({ id, name, icon, color = 'violet' }) => ({ id, name, icon, color })),
 		other
 	];
 	const byId = new Map(all.map((category) => [category.id, category]));

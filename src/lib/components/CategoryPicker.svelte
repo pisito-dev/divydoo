@@ -2,7 +2,7 @@
 	import type { Catalog } from '#lib/category.ts';
 	import type { Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
-	import Icon from './Icon.svelte';
+	import CategoryTile from './CategoryTile.svelte';
 
 	interface Props {
 		group: Group;
@@ -26,7 +26,7 @@
 
 <details bind:open>
 	<summary>
-		<span class="tile"><Icon name={current.icon} /></span>
+		<CategoryTile category={current} />
 		<span class="grow name">
 			{current.name}<br />
 			<span class="small muted">{chosen ? 'Elegida a mano' : 'Categoría automática'}</span>
@@ -49,7 +49,7 @@
 							checked={current.id === category.id}
 							onclick={() => choose(category.id)}
 						/>
-						<Icon name={category.icon} />
+						<CategoryTile {category} />
 						{category.name}
 					</label>
 				{/each}
@@ -81,16 +81,6 @@
 	summary::-webkit-details-marker {
 		display: none;
 	}
-	.tile {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 2.6rem;
-		height: 2.6rem;
-		border-radius: 12px;
-		background: var(--tint);
-		color: var(--brand);
-	}
 	.change {
 		color: var(--brand);
 		font-weight: 650;
@@ -116,7 +106,7 @@
 		display: grid;
 		align-content: center;
 		gap: 0.1rem;
-		min-height: 4.4rem;
+		min-height: 5rem;
 		padding: 0.4rem 0.2rem;
 		border: 1.5px dashed var(--line);
 		border-radius: 12px;
@@ -140,7 +130,7 @@
 		justify-items: center;
 		align-content: center;
 		gap: 0.25rem;
-		min-height: 4.4rem;
+		min-height: 5rem;
 		padding: 0.4rem 0.2rem;
 		border-radius: 12px;
 		font-size: 0.82rem;
@@ -149,18 +139,12 @@
 		overflow-wrap: anywhere;
 		cursor: pointer;
 	}
-	label :global(svg) {
-		color: var(--brand);
-	}
 	label:hover {
 		background: var(--tint);
 	}
 	label:has(:checked) {
-		background: var(--brand);
-		color: var(--on-brand);
-	}
-	label:has(:checked) :global(svg) {
-		color: inherit;
+		background: var(--tint);
+		box-shadow: inset 0 0 0 2px var(--brand);
 	}
 	label:has(:focus-visible) {
 		outline: 3px solid var(--brand);

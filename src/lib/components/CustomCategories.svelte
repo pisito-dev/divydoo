@@ -4,7 +4,7 @@
 	import { deleteCategory } from '#lib/data.ts';
 	import type { CustomCategory, Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
-	import Icon from './Icon.svelte';
+	import CategoryTile from './CategoryTile.svelte';
 
 	let { group, catalog, categories }: { group: Group; catalog: Catalog; categories: CustomCategory[] } =
 		$props();
@@ -32,7 +32,7 @@
 					<div class="editing"><CategoryEditor {group} {catalog} {category} ondone={done} /></div>
 				{:else}
 					<div class="row">
-						<span class="tile"><Icon name={category.icon} /></span>
+						<CategoryTile category={{ icon: category.icon, color: category.color ?? 'violet' }} />
 						<span class="grow">{category.name}</span>
 						<button class="link" aria-label="Editar {category.name}" onclick={() => (editing = category.id)}>Editar</button>
 						<button class="link error" aria-label="Borrar {category.name}" onclick={() => remove(category)}>Borrar</button>
@@ -51,16 +51,6 @@
 {/if}
 
 <style>
-	.tile {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 2.6rem;
-		height: 2.6rem;
-		border-radius: 12px;
-		background: var(--tint);
-		color: var(--brand);
-	}
 	.editing {
 		padding: 1rem;
 	}

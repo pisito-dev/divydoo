@@ -31,7 +31,7 @@ it('manda la elegida a mano, y se aprende para el mismo concepto', () => {
 });
 
 it('las del grupo se reconocen por su nombre, y si se borran se vuelve a deducir', () => {
-	const yoga = { id: 'uuid-1', name: 'Clases de yoga', icon: 'dumbbell' as const };
+	const yoga = { id: 'uuid-1', name: 'Clases de yoga', icon: 'dumbbell' as const, color: 'pink' as const };
 	const catalog = createCatalog([yoga]);
 	expect(catalog.of({ title: 'Lo que sea', category: 'uuid-1' })).toEqual(yoga);
 	expect(catalog.guess('clases de YOGA enero')).toEqual(yoga);
@@ -39,4 +39,7 @@ it('las del grupo se reconocen por su nombre, y si se borran se vuelve a deducir
 	expect(catalog.named('Súper')?.id).toBe('groceries');
 	expect(catalog.all.at(-1)?.id).toBe('other');
 	expect(createCatalog().of({ title: 'Cena', category: 'uuid-1' }).id).toBe('food');
+	const { color, ...old } = yoga;
+	expect(color).toBe('pink');
+	expect(createCatalog([old]).get('uuid-1')?.color).toBe('violet');
 });

@@ -49,7 +49,8 @@ export interface Payment extends Synced {
 }
 
 /** Categoría creada por el grupo. */
-export interface CustomCategory extends Synced, Category {
+export interface CustomCategory extends Synced, Omit<Category, 'color'> {
+	color?: Category['color'];
 	groupId: string;
 	createdAt: number;
 }

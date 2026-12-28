@@ -3,7 +3,8 @@
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import CategoryTile from '#lib/components/CategoryTile.svelte';
+	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { summarize } from '#lib/summary.ts';
@@ -48,8 +49,8 @@
 		<h2>En qué</h2>
 		<ul class="list">
 			{#each summary.categories as [category, amount] (category.id)}
-				<li class="line">
-					<span class="tile"><Icon name={category.icon} /></span>
+				<li class="line" style={colorStyle(category.color)}>
+					<div class="tile"><CategoryTile {category} /></div>
 					<span class="grow">{category.name} <span class="small muted">{percent(amount)}</span></span>
 					<strong class="num">{money(amount)}</strong>
 					<span class="track" aria-hidden="true">
@@ -100,13 +101,6 @@
 	}
 	.tile {
 		grid-row: span 2;
-		display: grid;
-		place-items: center;
-		width: 2.6rem;
-		height: 2.6rem;
-		border-radius: 12px;
-		background: var(--tint);
-		color: var(--brand);
 	}
 	.track {
 		grid-column: 2 / -1;
@@ -119,7 +113,7 @@
 		height: 100%;
 		min-width: 0.5rem;
 		border-radius: 99px;
-		background: var(--brand);
+		background: var(--cat-bar);
 	}
 	.amounts {
 		display: grid;

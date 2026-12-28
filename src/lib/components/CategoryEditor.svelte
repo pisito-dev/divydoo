@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Catalog } from '#lib/category.ts';
+	import { colors, colorStyle, type ColorName } from '#lib/colors.ts';
 	import { addCategory, updateCategory } from '#lib/data.ts';
 	import type { CustomCategory, Group } from '#lib/db.ts';
 	import { pickableIcons, type IconName } from '#lib/icons.ts';
@@ -20,6 +21,8 @@
 	let name = $state(category?.name ?? '');
 	// svelte-ignore state_referenced_locally
 	let icon = $state<IconName>(category?.icon ?? 'heart');
+	// svelte-ignore state_referenced_locally
+	let color = $state<ColorName>(category?.color ?? 'violet');
 	let error = $state('');
 	let saving = false;
 
@@ -32,9 +35,9 @@
 		saving = true;
 		try {
 			if (category) {
-				await updateCategory(category.id, { name: trimmed, icon });
+				await updateCategory(category.id, { name: trimmed, icon, color });
 				ondone(category.id);
-			} else ondone(await addCategory(group, { name: trimmed, icon }));
+			} else ondone(await addCategory(group, { name: trimmed, icon, color }));
 		} catch (cause) {
 			error = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -62,6 +65,16 @@
 		/>
 	</div>
 	<fieldset>
+		<legend>Color</legend>
+		<div class="colors">
+			{#each colors as option (option.name)}
+				<label style={colorStyle(option.name)}>
+					<input type="radio" name="{uid}-color" value={option.name} aria-label={option.label} bind:group={color} />
+				</label>
+			{/each}
+		</div>
+	</fieldset>
+	<fieldset style={colorStyle(color)}>
 		<legend>Icono</legend>
 		<div class="icons">
 			{#each pickableIcons as option (option)}
@@ -84,23 +97,42 @@
 		display: grid;
 		gap: 1rem;
 	}
+	.colors {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin-top: 0.4rem;
+	}
+	.colors label {
+		width: 2.75rem;
+		border-radius: 50%;
+	}
+	.colors label::before {
+		content: '';
+		width: 1.7rem;
+		height: 1.7rem;
+		border-radius: 50%;
+		background: var(--cat-bar);
+	}
 	.icons {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
 		gap: 0.3rem;
 		margin-top: 0.4rem;
 	}
-	.icons label {
+	label:has(input[type='radio']) {
 		position: relative;
 		display: grid;
 		place-items: center;
 		min-height: 2.75rem;
-		border-radius: 12px;
-		background: var(--tint);
-		color: var(--brand);
 		cursor: pointer;
 	}
-	.icons input {
+	.icons label {
+		border-radius: 12px;
+		background: var(--cat-bg);
+		color: var(--cat-ink);
+	}
+	input[type='radio'] {
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -109,11 +141,10 @@
 		opacity: 0;
 		cursor: pointer;
 	}
-	.icons label:has(:checked) {
-		background: var(--brand);
-		color: var(--on-brand);
+	label:has(:checked) {
+		box-shadow: inset 0 0 0 2.5px var(--brand);
 	}
-	.icons label:has(:focus-visible) {
+	label:has(:focus-visible) {
 		outline: 3px solid var(--brand);
 		outline-offset: 2px;
 	}
