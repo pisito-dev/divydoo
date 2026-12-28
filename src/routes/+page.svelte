@@ -44,8 +44,7 @@
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
 		<section class="invite">
 			<p><strong>{invite.invitedBy?.name ?? 'Alguien'}</strong> te invita a <strong>{invite.realm?.name ?? 'un grupo'}</strong></p>
-			<div class="actions">
-				<button class="primary" onclick={() => invite.accept()}>Unirme</button>
+			<div class="actions end">
 				<button
 					onclick={async () => {
 						const yes = await confirmAction({
@@ -56,6 +55,7 @@
 						if (yes) await invite.reject();
 					}}>Rechazar</button
 				>
+				<button class="primary" onclick={() => invite.accept()}>Unirme</button>
 			</div>
 		</section>
 	{/each}

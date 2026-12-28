@@ -225,13 +225,13 @@
 							<FieldError id="email-error" text={emailError} />
 						</div>
 					{/if}
-					<div class="actions">
+					<div class="actions end">
+						<button type="button" class="link error" onclick={() => remove(person)}>Eliminar del grupo</button>
 						{#if syncEnabled && person.email}
 							<button type="button" onclick={() => removeAccess(person)}>Quitar acceso</button>
 						{:else if syncEnabled}
 							<button class="primary">Invitar</button>
 						{/if}
-						<button type="button" class="link error" onclick={() => remove(person)}>Eliminar del grupo</button>
 					</div>
 					{#if removeError}<p class="error small" role="alert">{removeError}</p>{/if}
 				</form>
@@ -248,9 +248,9 @@
 							<input id="person" autocomplete="off" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
 							<FieldError id="person-error" text={nameError} />
 						</div>
-						<div class="actions">
-							<button class="primary">Añadir</button>
+						<div class="actions end">
 							<button type="button" onclick={() => (adding = false)}>Cerrar</button>
+							<button class="primary">Añadir</button>
 						</div>
 					</form>
 					{#if syncEnabled && suggestions.length}
@@ -288,9 +288,6 @@
 	.inline {
 		display: flex;
 		gap: 0.6rem;
-	}
-	.invite .actions .error {
-		margin-left: auto;
 	}
 	.invite p.error {
 		margin: 0;

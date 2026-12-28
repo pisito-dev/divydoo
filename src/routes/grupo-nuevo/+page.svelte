@@ -112,9 +112,9 @@
 			</select>
 		</div>
 		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-		<div class="actions">
-			<button class="primary">Crear grupo</button>
+		<div class="actions end">
 			<a class="button" href={resolve('/')}>Cancelar</a>
+			<button class="primary">Crear grupo</button>
 		</div>
 	</form>
 </main>

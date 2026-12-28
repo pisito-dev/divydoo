@@ -153,9 +153,9 @@
 						<input id="group-name" autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
 						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />
 					</div>
-					<div class="actions">
-						<button class="primary">Guardar</button>
+					<div class="actions end">
 						<button type="button" onclick={() => (renaming = false)}>Cancelar</button>
+						<button class="primary">Guardar</button>
 					</div>
 				</form>
 			{:else}
@@ -170,9 +170,9 @@
 			{#if look}
 				<form class="panel" aria-label="Icono y color" onsubmit={saveLook}>
 					<LookPicker bind:icon={look.icon} bind:color={look.color} />
-					<div class="actions">
-						<button class="primary">Guardar</button>
+					<div class="actions end">
 						<button type="button" onclick={() => (look = undefined)}>Cancelar</button>
+						<button class="primary">Guardar</button>
 					</div>
 				</form>
 			{:else}

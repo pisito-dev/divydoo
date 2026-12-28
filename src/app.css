@@ -248,6 +248,14 @@ input[type='radio'] {
 	flex-wrap: wrap;
 	gap: 0.6rem;
 }
+/* En formularios: borrar a la izquierda; cancelar y la acción principal, a la derecha. */
+.actions.end {
+	align-items: center;
+	justify-content: flex-end;
+}
+.actions.end .link.error {
+	margin-right: auto;
+}
 .dock {
 	position: fixed;
 	inset: auto 0 0;
