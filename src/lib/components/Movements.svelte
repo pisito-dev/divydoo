@@ -2,12 +2,15 @@
 	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { deleteExpense, deletePayment } from '#lib/data.ts';
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
+	import SwipeRow from './SwipeRow.svelte';
 
 	interface Props {
 		group: Group;
@@ -61,6 +64,19 @@
 		return [...byMonth];
 	});
 	const money = (amount: number) => formatMoney(amount, group.currency);
+
+	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
+	async function remove({ kind, id, title }: (typeof all)[number]) {
+		const expense = kind === 'expenses';
+		const yes = await confirmAction({
+			title: expense ? `¿Borrar ${title}?` : '¿Borrar este pago?',
+			text: expense
+				? 'Se borrará para todo el grupo y cambiarán los saldos. No se puede deshacer.'
+				: 'Se borrará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
+			action: expense ? 'Borrar gasto' : 'Borrar pago'
+		});
+		if (yes) await (expense ? deleteExpense(id) : deletePayment(id));
+	}
 </script>
 
 {#snippet payment(entry: (typeof all)[number])}
@@ -74,26 +90,28 @@
 	<ul class="list">
 		{#each entries as entry (entry.id)}
 			<li>
-				{#if entry.kind === 'expenses'}
-					<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
-						<CategoryTile category={entry.category} />
-						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
-							{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
-						>
-						<span class="end num">
-							<strong>{money(entry.amount)}</strong>
-							{#if entry.share !== undefined}
-								<br /><span class="small muted">{entry.share ? `Tu parte ${money(entry.share)}` : 'No participas'}</span>
-							{/if}
-						</span>
-					</a>
-				{:else}
-					{#if group.archivedAt}
-						<div class="row">{@render payment(entry)}</div>
+				<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
+					{#if entry.kind === 'expenses'}
+						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
+							<CategoryTile category={entry.category} />
+							<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
+								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
+							>
+							<span class="end num">
+								<strong>{money(entry.amount)}</strong>
+								{#if entry.share !== undefined}
+									<br /><span class="small muted">{entry.share ? `Tu parte ${money(entry.share)}` : 'No participas'}</span>
+								{/if}
+							</span>
+						</a>
 					{:else}
-						<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">{@render payment(entry)}</a>
+						{#if group.archivedAt}
+							<div class="row">{@render payment(entry)}</div>
+						{:else}
+							<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">{@render payment(entry)}</a>
+						{/if}
 					{/if}
-				{/if}
+				</SwipeRow>
 			</li>
 		{/each}
 	</ul>
