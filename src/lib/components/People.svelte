@@ -6,6 +6,7 @@
 		invite,
 		isMe,
 		removePerson,
+		renamePerson,
 		restorePerson,
 		revoke,
 		syncEnabled,
@@ -45,19 +46,22 @@
 	/** Id de la persona que está desplegada. */
 	let editing = $state('');
 	let removeError = $state('');
+	let newName = $state('');
 	let adding = $state(false);
 	let message = $state('');
 	let triedName = $state(false);
 	let triedEmail = $state(false);
 
-	const nameError = $derived.by(() => {
-		const key = name.trim().toLowerCase();
-		if (!triedName) return '';
+	/** Dos personas con el mismo nombre no se distinguirían en los gastos. */
+	function checkName(text: string, personId = '') {
+		const key = text.trim().toLowerCase();
 		if (!key) return 'Escribe un nombre.';
-		const same = people.find((p) => p.name.toLowerCase() === key);
+		const same = people.find((p) => p.id !== personId && p.name.toLowerCase() === key);
 		if (same?.leftAt) return `${same.name} ya estuvo en el grupo: puedes recuperarle en la lista.`;
 		return same ? 'Ya hay alguien con ese nombre.' : '';
-	});
+	}
+	const nameError = $derived(triedName ? checkName(name) : '');
+	const newNameError = $derived(editing ? checkName(newName, editing) : '');
 	const emailError = $derived.by(() => {
 		const key = email.trim().toLowerCase();
 		if (!triedEmail) return '';
@@ -104,8 +108,21 @@
 
 	function toggle(person: Person) {
 		editing = editing === person.id ? '' : person.id;
+		newName = person.name;
 		email = message = removeError = '';
 		triedEmail = false;
+	}
+
+	async function rename(event: SubmitEvent, person: Person) {
+		event.preventDefault();
+		message = '';
+		if (newNameError) return focusField('new-name');
+		try {
+			await renamePerson(person.id, newName.trim());
+			editing = '';
+		} catch (cause) {
+			message = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}.`;
+		}
 	}
 
 	async function remove(person: Person) {
@@ -172,7 +189,7 @@
 <h2>Personas</h2>
 <ul class="list">
 	{#each people as person (person.id)}
-		{const editable = $derived(admin && !person.leftAt && !isMe(person, $user.email))}
+		{const editable = $derived(admin && !person.leftAt)}
 		<li>
 			{#if editable}
 				<button class="row" aria-expanded={editing === person.id} onclick={() => toggle(person)}>
@@ -188,6 +205,18 @@
 				</div>
 			{/if}
 			{#if editable && editing === person.id}
+				<form class="invite" novalidate onsubmit={(event) => rename(event, person)}>
+					<div class="field">
+						<label for="new-name">Nombre</label>
+						<div class="inline">
+							<input id="new-name" autocomplete="off" aria-invalid={Boolean(newNameError)} aria-describedby="new-name-error" bind:value={newName} />
+							<button>Guardar</button>
+						</div>
+						<FieldError id="new-name-error" text={newNameError} />
+					</div>
+				</form>
+			{/if}
+			{#if editable && editing === person.id && !isMe(person, $user.email)}
 				<form class="invite" novalidate onsubmit={(event) => send(event, person)}>
 					{#if syncEnabled && !person.email}
 						<div class="field">
@@ -256,7 +285,11 @@
 		gap: 0.7rem;
 		padding: 0 0.82rem 0.8rem;
 	}
-	.invite .error {
+	.inline {
+		display: flex;
+		gap: 0.6rem;
+	}
+	.invite .actions .error {
 		margin-left: auto;
 	}
 	.invite p.error {

@@ -127,6 +127,8 @@ export async function createGroup(
 export const addPerson = (group: Group, name: string) =>
 	db.people.add({ ...base(), ...inherit(group), groupId: group.id, name, email: '' });
 
+export const renamePerson = (personId: string, name: string) => db.people.update(personId, { name });
+
 /** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. */
 export const addContact = (group: Group, contact: Contact) =>
 	db.transaction('rw', sharedTables(), async () => {
