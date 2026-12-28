@@ -16,10 +16,15 @@
 	>
 		<h2 id="confirm-title">{question.title}</h2>
 		<p id="confirm-text">{question.text}</p>
+		{#if question.lines}
+			<ul>
+				{#each question.lines as line, i (i)}<li>{line}</li>{/each}
+			</ul>
+		{/if}
 		<div class="actions">
 			<!-- El primero recibe el foco: pulsar Intro sin mirar no borra nada. -->
 			<button onclick={() => question.answer(false)}>Cancelar</button>
-			<button class="danger" onclick={() => question.answer(true)}>{question.action}</button>
+			<button class={question.danger === false ? 'primary' : 'danger'} onclick={() => question.answer(true)}>{question.action}</button>
 		</div>
 	</dialog>
 {/if}
@@ -41,6 +46,17 @@
 		font-size: 1.35rem;
 		line-height: 1.15;
 		overflow-wrap: anywhere;
+	}
+	ul {
+		max-height: 40vh;
+		margin: 0.8rem 0 0;
+		padding: 0;
+		overflow: auto;
+		list-style: none;
+		font-variant-numeric: tabular-nums;
+	}
+	li + li {
+		margin-top: 0.3rem;
 	}
 	.actions {
 		margin-top: 1.2rem;

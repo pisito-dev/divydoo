@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
 	import { resolve } from '$app/paths';
-	import { addPayment, deletePayment, today } from '#lib/data.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { addPayment, addPayments, deletePayment, deletePayments, today } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -34,6 +35,29 @@
 			saving = false;
 		}
 	}
+
+	async function settleAll() {
+		// Lo que se ve en el popup es lo que se apunta, aunque llegue un cambio mientras tanto.
+		const shown = debts;
+		const yes = await confirmAction({
+			title: '¿Saldar todas las deudas?',
+			text: 'Se apuntarán estos pagos con fecha de hoy:',
+			lines: shown.map(
+				(d) =>
+					`${nameOf(d.from)} ${d.from === me?.id ? 'pagas' : 'paga'} ${money(d.amount)} a ${d.to === me?.id ? 'ti' : nameOf(d.to)}`
+			),
+			action: 'Saldar todas',
+			danger: false
+		});
+		if (!yes || saving) return;
+		saving = true;
+		try {
+			const ids = await addPayments(group, shown.map((d) => ({ ...d, date: today() })));
+			toast.show(`${ids.length} pagos apuntados`, () => deletePayments(ids));
+		} finally {
+			saving = false;
+		}
+	}
 </script>
 
 <h2>Para quedar en paz</h2>
@@ -59,7 +83,10 @@
 {:else}
 	<p class="muted">Nadie debe nada.</p>
 {/if}
-<a class="button other" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
+<div class="actions other">
+	{#if debts.length > 1}<button onclick={settleAll}>Saldar todas</button>{/if}
+	<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
+</div>
 
 <h2>Saldo de cada persona</h2>
 <ul class="list">

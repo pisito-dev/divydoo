@@ -164,6 +164,19 @@ export const addPayment = (group: Group, input: PaymentInput) =>
 		currency: group.currency
 	});
 
+/** Apunta varios pagos a la vez: o todos, o ninguno. Devuelve sus ids. */
+export async function addPayments(group: Group, inputs: PaymentInput[]): Promise<string[]> {
+	const payments = inputs.map((input) => ({
+		...base(),
+		...inherit(group),
+		...input,
+		groupId: group.id,
+		currency: group.currency
+	}));
+	await db.transaction('rw', db.payments, () => db.payments.bulkAdd(payments));
+	return payments.map((payment) => payment.id);
+}
+
 export const updatePayment = (id: string, input: PaymentInput) => db.payments.update(id, { ...input });
 
 /**
@@ -181,6 +194,7 @@ export const deleteGroup = (groupId: string) =>
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
 export const deletePayment = (id: string) => db.payments.delete(id);
+export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 
 // Compartir ------------------------------------------------------------------
 

@@ -5,11 +5,13 @@ import {
 	addContact,
 	addExpense,
 	addPayment,
+	addPayments,
 	addPerson,
 	createGroup,
 	db,
 	deleteExpense,
 	deleteGroup,
+	deletePayments,
 	invite,
 	isMe,
 	revoke,
@@ -119,4 +121,19 @@ it('pone al día los datos antiguos sin tocar el resto', async () => {
 	expect(await db.expenses.get('vivo')).toBeDefined();
 	const members = await db.members.where({ realmId: group.realmId! }).toArray();
 	expect(members.map((m) => m.permissions?.manage)).toEqual(expect.arrayContaining(['*', ['expenses', 'payments']]));
+});
+
+it('saldar todas deja el grupo en paz, y se puede deshacer entero', async () => {
+	const id = await createGroup('Todas', 'EUR', 'Ana', ['Bea', 'Carla']);
+	const group = (await db.groups.get(id))!;
+	const people = (await db.people.where({ groupId: id }).sortBy('createdAt')).map((p) => p.id);
+	const spent = [{ paidBy: people[0], splits: { [people[0]]: 1000, [people[1]]: 1000, [people[2]]: 1001 } }];
+	const debts = async () =>
+		simplifyDebts(computeBalances(people, spent, await db.payments.where({ groupId: id }).toArray()));
+	const before = await debts();
+	expect(before).toHaveLength(2);
+	const ids = await addPayments(group, before.map((d) => ({ ...d, date: '2027-01-01' })));
+	expect(await debts()).toEqual([]);
+	await deletePayments(ids);
+	expect(await debts()).toEqual(before);
 });
