@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeBalances, simplifyDebts, splitEvenly, totalOf } from './balances';
+import { computeBalances, simplifyDebts, splitByShares, splitEvenly, totalOf } from './balances';
 import { parseMoney, toInput } from './money';
 
 describe('splitEvenly', () => {
@@ -25,6 +25,27 @@ describe('splitEvenly', () => {
 			for (let n = 1; n < 9; n++) {
 				const ids = Array.from({ length: n }, (_, i) => `p${i}`);
 				expect(totalOf(splitEvenly(total, ids, `${total}`))).toBe(total);
+			}
+		}
+	});
+});
+
+describe('splitByShares', () => {
+	it('una pareja cuenta como dos', () => {
+		expect(splitByShares(10000, { ana: 1, bea: 1, carla: 2 })).toEqual({ ana: 2500, bea: 2500, carla: 5000 });
+	});
+	it('quien cuenta cero no paga', () => {
+		expect(splitByShares(900, { ana: 1, bea: 0, carla: 2 })).toEqual({ ana: 300, carla: 600 });
+		expect(splitByShares(900, { ana: 0 })).toEqual({});
+	});
+	it('siempre suma el total y nadie se desvía un céntimo entero', () => {
+		for (let total = 1; total < 200; total++) {
+			const shares = { a: 1 + (total % 3), b: 2, c: 5, d: total % 4 };
+			const sum = Object.values(shares).reduce((x, y) => x + y, 0);
+			const splits = splitByShares(total, shares, `${total}`);
+			expect(totalOf(splits)).toBe(total);
+			for (const [id, part] of Object.entries(splits)) {
+				expect(Math.abs(part - (total * shares[id as 'a']) / sum)).toBeLessThan(1);
 			}
 		}
 	});

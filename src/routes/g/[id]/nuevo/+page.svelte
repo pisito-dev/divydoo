@@ -7,6 +7,11 @@
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
+	const lastShares = $derived(
+		$data?.expenses
+			.filter((e) => e.splitMode === 'shares' && !e.deletedAt)
+			.sort((a, b) => b.createdAt - a.createdAt)[0]?.shares
+	);
 	const expenseId = crypto.randomUUID();
 </script>
 
@@ -19,6 +24,7 @@
 			{group}
 			people={$data.people}
 			id={expenseId}
+			{lastShares}
 			onsave={async (input) => {
 				await addExpense(group, expenseId, input);
 				await goto(resolve('/g/[id]', { id }), { replaceState: true });

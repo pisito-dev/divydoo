@@ -28,7 +28,9 @@ export interface Expense extends Synced {
 	paidBy: string;
 	/** Cuánto le toca a cada persona. El total es la suma. */
 	splits: Splits;
-	splitMode: 'equal' | 'exact';
+	splitMode: 'equal' | 'shares' | 'exact';
+	/** Solo con `shares`: cuántas partes cuenta cada persona, para poder volver a editarlo. */
+	shares?: Record<string, number>;
 	date: string; // AAAA-MM-DD
 	createdAt: number;
 	deletedAt?: number; // 0 o vacío: no borrado

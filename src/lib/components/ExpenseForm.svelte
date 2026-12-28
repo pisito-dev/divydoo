@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { splitEvenly, totalOf } from '#lib/balances.ts';
+	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
 	import { categoryOf } from '#lib/category.ts';
 	import { dayLabel } from '#lib/dates.ts';
@@ -14,9 +14,11 @@
 		/** Id del gasto: decide a quién le toca el céntimo que sobra. */
 		id: string;
 		expense?: Expense;
+		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
+		lastShares?: Record<string, number>;
 		onsave: (input: ExpenseInput) => Promise<unknown>;
 	}
-	let { group, people, id, expense, onsave }: Props = $props();
+	let { group, people, id, expense, lastShares, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
 	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
@@ -31,9 +33,17 @@
 	let paidBy = $state(
 		untrack(() => initial?.paidBy ?? me ?? people.find((p) => p.id === lastPayer)?.id ?? people[0]?.id ?? '')
 	);
-	let mode = $state<'equal' | 'exact'>(initial?.splitMode ?? 'equal');
+	let mode = $state<Expense['splitMode']>(initial?.splitMode ?? 'equal');
 	let included = $state<Record<string, boolean>>(
 		untrack(() => Object.fromEntries(people.map((p) => [p.id, initial ? p.id in initial.splits : true])))
+	);
+	let shares = $state<Record<string, number>>(
+		untrack(() => {
+			const saved = initial?.splitMode === 'shares' ? initial.shares : undefined;
+			return Object.fromEntries(
+				people.map((p) => [p.id, saved ? (saved[p.id] ?? 0) : (lastShares?.[p.id] ?? 1)])
+			);
+		})
 	);
 	let exact = $state<Record<string, string>>(
 		initial?.splitMode === 'exact'
@@ -44,7 +54,7 @@
 	let saving = $state(false);
 	// Lo habitual va plegado: pagas tú, hoy y a partes iguales entre todos.
 	let open = $state(
-		untrack(() => Boolean(initial && (initial.splitMode === 'exact' || Object.keys(initial.splits).length < people.length)))
+		untrack(() => Boolean(initial && (initial.splitMode !== 'equal' || Object.keys(initial.splits).length < people.length)))
 	);
 	let amountInput: HTMLInputElement | undefined;
 	onMount(() => {
@@ -61,9 +71,11 @@
 			day === 'Hoy' || day === 'Ayer' ? day.toLowerCase() : day,
 			mode === 'exact'
 				? 'con importes exactos'
-				: inside.length === people.length
-					? 'a partes iguales entre todos'
-					: `a partes iguales: ${names || 'nadie'}`
+				: mode === 'shares'
+					? 'por partes'
+					: inside.length === people.length
+						? 'a partes iguales entre todos'
+						: `a partes iguales: ${names || 'nadie'}`
 		].join(', ');
 	});
 
@@ -76,6 +88,7 @@
 	const equalSplits = $derived(
 		splitEvenly(amount ?? 0, people.filter((p) => included[p.id]).map((p) => p.id), id)
 	);
+	const shareSplits = $derived(splitByShares(amount ?? 0, shares, id));
 	const remaining = $derived(
 		(amount ?? 0) - Object.values(parts).reduce<number>((sum, part) => sum + (part ?? 0), 0)
 	);
@@ -87,7 +100,7 @@
 			amountInput?.focus();
 			return (error = 'Escribe un importe, por ejemplo 12,50.');
 		}
-		let splits = equalSplits;
+		let splits = mode === 'shares' ? shareSplits : equalSplits;
 		if (mode === 'exact') {
 			open = open || remaining !== 0;
 			if (Object.values(parts).some((part) => part === null))
@@ -108,7 +121,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), paidBy, date, splitMode: mode, splits });
+			await onsave({ title: title.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
 		} catch (cause) {
 			error = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -146,11 +159,12 @@
 					<input id="date" type="date" required bind:value={date} />
 				</div>
 			</div>
-		
+
 			<fieldset>
 				<legend>Reparto</legend>
 				<div class="modes">
 					<label><input type="radio" value="equal" bind:group={mode} /> A partes iguales</label>
+					<label><input type="radio" value="shares" bind:group={mode} /> Por partes</label>
 					<label><input type="radio" value="exact" bind:group={mode} /> Importes exactos</label>
 				</div>
 				<ul class="list">
@@ -162,6 +176,28 @@
 									<span class="grow">{person.name}</span>
 									<span class="num muted">{formatMoney(equalSplits[person.id] ?? 0, currency)}</span>
 								</label>
+							{:else if mode === 'shares'}
+								<div class="row">
+									<span class="grow">
+										{person.name}<br />
+										<span class="num small muted">{formatMoney(shareSplits[person.id] ?? 0, currency)}</span>
+									</span>
+									<div class="stepper" role="group" aria-label="Partes de {person.name}">
+										<button
+											type="button"
+											aria-label="Quitar una parte a {person.name}"
+											disabled={!shares[person.id]}
+											onclick={() => (shares[person.id] -= 1)}>−</button
+										>
+										<output class="num">{shares[person.id]}</output>
+										<button
+											type="button"
+											aria-label="Sumar una parte a {person.name}"
+											disabled={shares[person.id] >= 99}
+											onclick={() => (shares[person.id] += 1)}>+</button
+										>
+									</div>
+								</div>
 							{:else}
 								<div class="row">
 									<label class="grow" for="part-{person.id}">{person.name}</label>
@@ -171,6 +207,9 @@
 						</li>
 					{/each}
 				</ul>
+				{#if mode === 'shares'}
+					<p class="small muted">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
+				{/if}
 				{#if mode === 'exact' && amount && remaining !== 0}
 					<p class="small muted">
 						{remaining > 0 ? 'Faltan' : 'Sobran'}
@@ -249,6 +288,29 @@
 	}
 	.row {
 		font-weight: 500;
+	}
+	.stepper {
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+	}
+	.stepper button {
+		width: 2.75rem;
+		min-height: 2.75rem;
+		padding: 0;
+		border-radius: 50%;
+		background: var(--tint);
+		border: 0;
+		color: var(--brand);
+		font-size: 1.3rem;
+	}
+	.stepper button:disabled {
+		opacity: 0.4;
+	}
+	output {
+		min-width: 1.8rem;
+		text-align: center;
+		font-weight: 700;
 	}
 	.list input.part {
 		width: 7.5rem;

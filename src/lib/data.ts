@@ -136,7 +136,10 @@ export const addContact = (group: Group, contact: Contact) =>
 export const setArchived = (group: Group, archived: boolean) =>
 	db.groups.update(group.id, { archivedAt: archived ? Date.now() : 0 });
 
-export type ExpenseInput = Pick<Expense, 'title' | 'paidBy' | 'splits' | 'splitMode' | 'date'>;
+export type ExpenseInput = Pick<
+	Expense,
+	'title' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date'
+>;
 
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
 	db.expenses.add({
