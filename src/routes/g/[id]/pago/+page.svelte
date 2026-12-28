@@ -2,23 +2,23 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
-	// ?de=&a=&importe= propone una deuda. ?editar= abre un pago ya apuntado.
+	// ?editar= abre un pago ya apuntado.
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	const query = $derived(page.url.searchParams);
-	const editing = $derived(query.get('editar'));
+	const editing = $derived(page.url.searchParams.get('editar'));
 	const payment = $derived($data?.payments.find((p) => p.id === editing));
-	const debt = $derived(
-		query.get('de') && query.get('a')
-			? { from: query.get('de') ?? '', to: query.get('a') ?? '', amount: Number(query.get('importe')) || 0 }
-			: undefined
-	);
+	const debts = $derived.by(() => {
+		if (!$data || editing) return [];
+		const { people, expenses, payments } = $data;
+		return simplifyDebts(computeBalances(people.map((p) => p.id), expenses, payments));
+	});
 	const back = $derived(`${resolve('/g/[id]', { id })}${editing ? '' : '?ver=saldos'}`);
 	const leave = () => goto(back, { replace: true });
 </script>
@@ -32,7 +32,7 @@
 			{group}
 			people={$data.people}
 			{payment}
-			{debt}
+			{debts}
 			me={$data.people.find((p) => isMe(p, $user.email))}
 			onsave={async (input) => {
 				if (payment) await updatePayment(payment.id, input);

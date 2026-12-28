@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import type { Paid } from '#lib/balances.ts';
 	import { today, type PaymentInput } from '#lib/data.ts';
 	import type { Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
@@ -8,25 +9,29 @@
 		group: Group;
 		people: Person[];
 		payment?: Payment;
-		/** Deuda desde la que se abre el formulario, para proponer el importe. */
-		debt?: { from: string; to: string; amount: number };
+		/** Deudas pendientes: propone una y dice cuánto queda. */
+		debts?: Paid[];
 		me?: Person;
 		onsave: (input: PaymentInput) => Promise<unknown>;
 	}
-	let { group, people, payment, debt, me, onsave }: Props = $props();
+	let { group, people, payment, debts = [], me, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
-	const initial = untrack(() => payment ?? debt);
+	const initial = untrack(
+		() => payment ?? debts.find((d) => d.from === me?.id || d.to === me?.id) ?? debts[0]
+	);
 	let from = $state(untrack(() => initial?.from ?? me?.id ?? people[0]?.id ?? ''));
 	let to = $state(untrack(() => initial?.to ?? people.find((p) => p.id !== from)?.id ?? ''));
-	let amountText = $state(initial ? toInput(initial.amount, currency) : '');
+	let amountText = $state(untrack(() => (payment ? toInput(payment.amount, currency) : '')));
 	let date = $state(untrack(() => payment?.date) ?? today());
 	let error = $state('');
 	let saving = $state(false);
 
 	const amount = $derived(parseMoney(amountText, currency));
+	const debt = $derived(debts.find((d) => d.from === from && d.to === to));
 	const hint = $derived.by(() => {
-		if (!debt || !amount || from !== debt.from || to !== debt.to) return '';
+		if (!debt) return '';
+		if (!amount) return `La deuda es de ${formatMoney(debt.amount, currency)}.`;
 		const left = debt.amount - amount;
 		if (left > 0) return `Quedarán ${formatMoney(left, currency)} por pagar.`;
 		if (left < 0) return `Son ${formatMoney(-left, currency)} más de lo que debía.`;
