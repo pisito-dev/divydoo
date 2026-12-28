@@ -147,7 +147,7 @@
 	.card {
 		display: grid;
 		grid-template-columns: auto 1fr;
-		gap: 0.15rem 0.8rem;
+		gap: 0 0.8rem;
 		margin-bottom: 0.75rem;
 		padding: 1rem;
 		background: var(--surface);
@@ -161,10 +161,10 @@
 	}
 	.card > .mark-tile {
 		grid-area: 1 / 1 / 3 / 2;
-		align-self: center;
 	}
 	.name {
 		font-size: 1.2rem;
+		line-height: 1.15;
 		overflow-wrap: anywhere;
 	}
 	.card .num {
