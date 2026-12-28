@@ -137,7 +137,7 @@
 			{:else}
 				<button class="row" onclick={openRename}>
 					<span class="tile"><Icon name="pencil" /></span>
-					<span class="grow">Cambiar nombre<span class="sub">{group.name}</span></span>
+					<span class="grow">Cambiar nombre</span>
 					<span class="muted"><Icon name="chevron-right" /></span>
 				</button>
 			{/if}
@@ -154,7 +154,7 @@
 			{:else}
 				<button class="row" onclick={() => (look = { ...groupLook(group) })}>
 					<CategoryTile category={groupLook(group)} />
-					<span class="grow">Icono y color<span class="sub">Los ve todo el grupo</span></span>
+					<span class="grow">Cambiar icono y color</span>
 					<span class="muted"><Icon name="chevron-right" /></span>
 				</button>
 			{/if}
@@ -163,14 +163,14 @@
 	<li>
 		<button class="row" onclick={share}>
 			<span class="tile"><Icon name="share" /></span>
-			<span class="grow">Compartir resumen<span class="sub">Texto para el chat</span></span>
+			<span class="grow">Compartir resumen</span>
 		</button>
 	</li>
 	{#if admin && !group.archivedAt}
 		<li>
 			<button class="row" onclick={archive}>
 				<span class="tile"><Icon name="archive" /></span>
-				<span class="grow">Archivar<span class="sub">Lo aparta en solo lectura</span></span>
+				<span class="grow">Archivar grupo</span>
 			</button>
 		</li>
 	{/if}
