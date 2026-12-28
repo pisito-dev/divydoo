@@ -15,6 +15,11 @@ self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([SHELL, ...FILES])));
 });
 
+// La app lo pide al pulsar «Actualizar» (src/lib/update.svelte.ts).
+self.addEventListener('message', (event) => {
+	if (event.data === 'actualizar') void self.skipWaiting();
+});
+
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		(async () => {

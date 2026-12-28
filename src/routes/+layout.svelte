@@ -8,6 +8,8 @@
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Toast from '#lib/components/Toast.svelte';
+	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
+	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
 	import type { LayoutProps } from './$types';
 
@@ -22,6 +24,7 @@
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
 	onMount(() => {
+		watchUpdates();
 		db.open()
 			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))
 			.finally(() => (ready = true));
@@ -32,6 +35,7 @@
 </script>
 
 <svelte:head><title>Divydoo</title></svelte:head>
+<UpdateNotice />
 <SyncStatus />
 <!-- La del enlace se ve sin sesión: solo pregunta al servidor. -->
 {#if page.route.id === '/unirse' || (ready && allowed)}

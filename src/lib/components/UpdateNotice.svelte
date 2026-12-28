@@ -1,0 +1,29 @@
+<script lang="ts">
+	import { update } from '#lib/update.svelte.ts';
+</script>
+
+{#if update.available}
+	<div role="status">
+		<span>Hay una versión nueva</span>
+		<button onclick={() => update.apply()}>Actualizar</button>
+	</div>
+{/if}
+
+<style>
+	div {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.8rem;
+		padding: max(0.45rem, env(safe-area-inset-top)) 1rem 0.45rem;
+		background: var(--brand);
+		color: var(--on-brand);
+		font-weight: 600;
+	}
+	button {
+		min-height: 2.75rem;
+		border: 0;
+		background: var(--surface);
+		color: var(--brand);
+	}
+</style>

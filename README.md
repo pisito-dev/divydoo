@@ -45,6 +45,8 @@ La ventana de Ajustes ofrece un botón **Instalar app** donde el navegador lo pe
 
 El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en localhost).
 
+Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualizar**.
+
 ## Comandos
 
 - `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`.
