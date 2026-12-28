@@ -259,6 +259,7 @@ input[type='radio'] {
 }
 .actions.end .link.error {
 	margin-right: auto;
+	padding-left: 0.9rem; /* a la altura del texto escrito en los campos */
 }
 .dock {
 	position: fixed;
