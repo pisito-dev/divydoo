@@ -328,7 +328,7 @@
 		margin-top: 0.5rem;
 	}
 	.part-error {
-		padding: 0 0.7rem 0.7rem;
+		padding: 0 0.82rem 0.7rem;
 		text-align: right;
 	}
 	.stepper {
