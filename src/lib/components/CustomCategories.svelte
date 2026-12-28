@@ -24,12 +24,10 @@
 		const count = using().length;
 		const to = await confirmChoice({
 			title: `¿Borrar la categoría ${category.name}?`,
-			text: count
-				? 'La categoría se borra para todo el grupo. Los gastos no.'
-				: 'Ningún gasto la usa. Se borra para todo el grupo.',
+			text: count ? `Sus gastos (${count}) no se borran.` : 'Ningún gasto la usa.',
 			choice: count
 				? {
-						label: `¿A qué categoría pasamos ${count === 1 ? 'su gasto' : `sus ${count} gastos`}?`,
+						label: '¿A qué categoría pasamos sus gastos?',
 						options: [
 							{ value: '', label: 'Elegir automáticamente' },
 							...catalog.all.filter(({ id }) => id !== category.id).map(({ id, name }) => ({ value: id, label: name }))
