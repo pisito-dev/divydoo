@@ -1,27 +1,56 @@
 <script lang="ts">
-	import { isMe } from '#lib/data.ts';
-	import type { Person } from '#lib/db.ts';
+	import type { Paid } from '#lib/balances.ts';
+	import { addPayment } from '#lib/data.ts';
+	import type { Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import Avatar from './Avatar.svelte';
 
 	interface Props {
+		group: Group;
 		people: Person[];
 		balances: Map<string, number>;
-		currency: string;
-		/** Email de quien está mirando, para marcar su línea. */
-		me?: string;
+		debts: Paid[];
+		me?: Person;
 	}
-	let { people, balances, currency, me }: Props = $props();
+	let { group, people, balances, debts, me }: Props = $props();
+
+	const byId = $derived(new Map(people.map((p) => [p.id, p])));
 	const max = $derived(Math.max(1, ...[...balances.values()].map(Math.abs)));
+	const nameOf = (id: string) => (id === me?.id ? 'Tú' : (byId.get(id)?.name ?? '¿?'));
+	const money = (amount: number) => formatMoney(amount, group.currency);
 </script>
 
+<h2>Para quedar en paz</h2>
+{#if debts.length}
+	<ul class="list">
+		{#each debts as debt (debt.from + debt.to)}
+			{const from = $derived(byId.get(debt.from))}
+			<li class="row">
+				{#if from}<Avatar person={from} {people} />{/if}
+				<span class="grow">
+					<strong>{nameOf(debt.from)}</strong>
+					{debt.from === me?.id ? 'pagas' : 'paga'} a
+					<strong>{debt.to === me?.id ? 'ti' : nameOf(debt.to)}</strong>
+					<br /><span class="num">{money(debt.amount)}</span>
+				</span>
+				<button onclick={() => addPayment(group, debt.from, debt.to, debt.amount)}>Pagado</button>
+			</li>
+		{/each}
+	</ul>
+{:else}
+	<p class="muted">Nadie debe nada.</p>
+{/if}
+
+<h2>Saldo de cada persona</h2>
 <ul class="list">
 	{#each people as person (person.id)}
 		{const value = $derived(balances.get(person.id) ?? 0)}
 		<li class="line">
-			<span class="grow">{person.name}{isMe(person, me) ? ' (tú)' : ''}</span>
-			<span class={['num', { plus: value > 0, minus: value < 0 }]}>
-				{value > 0 ? '+' : ''}{formatMoney(value, currency)}
-			</span>
+			<Avatar {person} {people} />
+			<span class="grow">{person.name}{person.id === me?.id ? ' (tú)' : ''}</span>
+			<strong class={['num', { plus: value > 0, minus: value < 0 }]}>
+				{value > 0 ? '+' : ''}{money(value)}
+			</strong>
 			<span class="axis" aria-hidden="true">
 				<span class={['bar', { owes: value < 0 }]} style:width="{(Math.abs(value) / max) * 50}%"></span>
 			</span>
@@ -32,15 +61,13 @@
 <style>
 	.line {
 		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 0.35rem 0.75rem;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 0.1rem 0.75rem;
 		padding: 0.7rem 1rem 0.8rem;
 	}
-	.num {
-		font-weight: 700;
-	}
 	.axis {
-		grid-column: 1 / -1;
+		grid-column: 2 / -1;
 		position: relative;
 		height: 0.55rem;
 		background: linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat;
