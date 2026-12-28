@@ -42,8 +42,8 @@
 		margin: 0;
 		padding: max(0.45rem, env(safe-area-inset-top)) 1rem 0.45rem;
 		text-align: center;
-		background: var(--sun);
-		color: #161d45;
+		background: var(--notice);
+		color: #231653;
 		font-weight: 600;
 	}
 </style>

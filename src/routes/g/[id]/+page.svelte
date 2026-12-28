@@ -156,8 +156,8 @@
 		text-decoration: none;
 	}
 	nav a[aria-current] {
-		background: light-dark(#ffffff, #4355a8);
-		color: light-dark(#2b45e8, #ffffff);
+		background: light-dark(#ffffff, #5a49b5);
+		color: light-dark(#5b36d6, #ffffff);
 	}
 	.confirm {
 		margin-top: 1rem;

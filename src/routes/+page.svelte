@@ -98,7 +98,7 @@
 		margin: 0.5rem 0 1.2rem;
 	}
 	.logo {
-		width: 1.9rem;
+		width: 2.5rem;
 	}
 	.card {
 		display: grid;

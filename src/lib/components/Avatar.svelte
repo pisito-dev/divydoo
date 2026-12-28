@@ -23,7 +23,7 @@
 		width: 2.3rem;
 		height: 2.3rem;
 		border-radius: 50%;
-		color: #161d45;
+		color: #231653;
 		font-weight: 750;
 		font-size: 0.95rem;
 	}

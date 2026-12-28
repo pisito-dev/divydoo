@@ -44,7 +44,7 @@
 		margin: 1rem 0;
 		padding: 1.2rem 1.25rem 1.3rem;
 		border-radius: 22px;
-		background: #2b45e8;
+		background: #5b36d6;
 		color: #fff;
 	}
 	section::before,
@@ -59,13 +59,13 @@
 		right: 3.2rem;
 		bottom: -4.6rem;
 		border-radius: 8.8rem 0 0 8.8rem;
-		background: #4a62f5;
+		background: #7453e4;
 	}
 	section::after {
 		right: -1.6rem;
 		bottom: -3.6rem;
 		border-radius: 0 8.8rem 8.8rem 0;
-		background: var(--sun);
+		background: var(--mint);
 	}
 	p {
 		margin: 0;
@@ -87,6 +87,6 @@
 	.quiet {
 		margin-top: 0.35rem;
 		font-size: 0.85rem;
-		color: #dfe4ff;
+		color: #e9e2ff;
 	}
 </style>

@@ -1,16 +1,17 @@
 :root {
 	color-scheme: light dark;
-	--bg: light-dark(#f2f4fb, #0e1330);
-	--surface: light-dark(#ffffff, #182046);
-	--ink: light-dark(#161d45, #eef0ff);
-	--muted: light-dark(#596089, #a5add6);
-	--line: light-dark(#d9deF0, #2c3667);
-	--brand: light-dark(#2b45e8, #8fa0ff);
-	--on-brand: light-dark(#ffffff, #0e1330);
+	--bg: light-dark(#f6f4fd, #140e2b);
+	--surface: light-dark(#ffffff, #211a45);
+	--ink: light-dark(#231653, #f1edff);
+	--muted: light-dark(#635a8a, #b3a9da);
+	--line: light-dark(#dfd8f3, #362d68);
+	--brand: light-dark(#5b36d6, #ab94ff);
+	--on-brand: light-dark(#ffffff, #140e2b);
 	--plus: light-dark(#08734f, #5fd9a9);
 	--minus: light-dark(#b92546, #ff8fa5);
-	--tint: light-dark(#e6eafd, #232e63);
-	--sun: #ffcf33;
+	--tint: light-dark(#e8e1fb, #30276a);
+	--mint: #7ce8bd; /* solo decoración y logo, nunca importes */
+	--notice: #ffcf33;
 	--radius: 14px;
 	font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
 	font-size: 17px;
