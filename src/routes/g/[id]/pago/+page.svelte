@@ -5,6 +5,7 @@
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
+	import BackToGroup from '#lib/components/BackToGroup.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { hasHistory, present } from '#lib/people.ts';
@@ -26,7 +27,7 @@
 </script>
 
 <main>
-	<a href={back}>Volver al grupo</a>
+	<BackToGroup href={back} group={$data?.group} />
 	<h1>{editing ? 'Editar pago' : 'Apuntar un pago'}</h1>
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} />
@@ -69,7 +70,7 @@
 
 <style>
 	h1 {
-		margin-top: 0.6rem;
+		margin-top: 0.3rem;
 	}
 	button {
 		margin-top: 1rem;

@@ -49,7 +49,7 @@
 		{/if}
 	</div>
 	<a href={summaryUrl}>
-		<span class="grow">{me ? 'Gasto del grupo' : 'Ver en qué'}</span>
+		<span class="grow">{me ? 'Gastos del grupo' : 'Ver en qué'}</span>
 		{#if me}<strong class="num">{formatMoney(spent, currency)}</strong>{/if}
 		<Icon name="chevron-right" />
 	</a>

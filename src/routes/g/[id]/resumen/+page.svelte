@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import BackToGroup from '#lib/components/BackToGroup.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
@@ -31,8 +32,8 @@
 </script>
 
 <main>
-	<a href={resolve('/g/[id]', { id })}>Volver al grupo</a>
-	<h1>Resumen</h1>
+	<BackToGroup href={resolve('/g/[id]', { id })} group={$data?.group} />
+	<h1>Gastos del grupo</h1>
 	{#if $data && !expenses.length}
 		<p>Cuando haya gastos, aquí verás en qué se va el dinero.</p>
 	{:else if $data}
@@ -81,7 +82,7 @@
 
 <style>
 	h1 {
-		margin-top: 0.6rem;
+		margin-top: 0.3rem;
 	}
 	.period {
 		margin-top: 1rem;

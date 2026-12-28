@@ -5,6 +5,7 @@
 	import { createCatalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
+	import BackToGroup from '#lib/components/BackToGroup.svelte';
 	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { deleteExpense, updateExpense, watchGroup } from '#lib/data.ts';
@@ -18,7 +19,7 @@
 </script>
 
 <main>
-	<a href={resolve('/g/[id]', { id })}>Volver al grupo</a>
+	<BackToGroup href={resolve('/g/[id]', { id })} group={$data?.group} />
 	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
 	{#if $data?.group?.archivedAt && expense}
 		<ExpenseDetail {expense} people={$data.people} category={createCatalog($data.categories, $data.expenses).of(expense)} />
@@ -58,7 +59,7 @@
 
 <style>
 	h1 {
-		margin-top: 0.6rem;
+		margin-top: 0.3rem;
 	}
 	button {
 		margin-top: 1rem;
