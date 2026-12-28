@@ -1,0 +1,230 @@
+/**
+ * Único punto de acceso a los datos. Las pantallas no tocan Dexie directamente,
+ * así que cambiar de proveedor de sincronización solo afecta a este archivo y a db.ts.
+ */
+import { liveQuery } from 'dexie';
+import { getTiedRealmId } from 'dexie-cloud-addon';
+import { DivydooDB, type Expense, type Group, type Person } from './db';
+
+const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
+export const syncEnabled = Boolean(databaseUrl);
+export const db = new DivydooDB(databaseUrl);
+
+/** Todo lo que se toca al compartir un grupo. */
+const sharedTables = () => [db.groups, db.people, db.expenses, db.payments, db.realms, db.members];
+
+const base = () => ({ id: crypto.randomUUID() as string, createdAt: Date.now() });
+/** Los hijos heredan el realm del grupo para que los vea todo el grupo. */
+const inherit = (group: Group) => (group.realmId ? { realmId: group.realmId } : {});
+
+export function today(): string {
+	const now = new Date();
+	return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+// Lecturas en vivo -----------------------------------------------------------
+
+export const watchGroups = () =>
+	liveQuery(async () => (await db.groups.toArray()).sort((a, b) => b.createdAt - a.createdAt));
+
+export const watchGroup = (groupId: string) =>
+	liveQuery(async () => {
+		const [group, people, expenses, payments] = await Promise.all([
+			db.groups.get(groupId),
+			db.people.where({ groupId }).toArray(),
+			db.expenses.where({ groupId }).toArray(),
+			db.payments.where({ groupId }).toArray()
+		]);
+		people.sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
+		return { group, people, expenses, payments };
+	});
+
+/** Cambios guardados en este móvil que el servidor todavía no ha confirmado. */
+export const watchPending = () =>
+	liveQuery(async () => {
+		const queues = db.tables.filter((table) => table.name.endsWith('_mutations'));
+		const counts = await Promise.all(queues.map((table) => table.count()));
+		return counts.reduce((sum, n) => sum + n, 0);
+	});
+
+export interface Contact {
+	name: string;
+	email: string;
+}
+
+/** Personas con email de cualquiera de tus grupos, una vez cada una y con su nombre más reciente. */
+export const watchContacts = () =>
+	liveQuery(async () => {
+		const people = await db.people.filter((p) => Boolean(p.email)).toArray();
+		people.sort((a, b) => a.createdAt - b.createdAt);
+		const byEmail = new Map(people.map((p) => [normalize(p.email), p.name]));
+		return [...byEmail]
+			.map(([email, name]): Contact => ({ email, name }))
+			.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+	});
+
+// Escrituras -----------------------------------------------------------------
+
+const normalize = (email = '') => email.trim().toLowerCase();
+
+/** Una persona eres tú si está ligada al email con el que has entrado. */
+export const isMe = (person: Person, email?: string) =>
+	Boolean(email) && normalize(person.email) === normalize(email);
+
+/**
+ * Quien crea el grupo queda ligado a su nombre desde el principio. A los contactos se les
+ * invita en la misma operación: o se crea todo, o nada.
+ */
+export async function createGroup(
+	name: string,
+	currency: string,
+	myName: string,
+	others: string[],
+	contacts: Contact[] = []
+) {
+	const me = db.cloud.currentUser.value;
+	const group: Group = { ...base(), name, currency };
+	await db.transaction('rw', sharedTables(), async () => {
+		await db.groups.add(group);
+		await db.people.bulkAdd(
+			[myName, ...others].map((personName, i) => ({
+				...base(),
+				createdAt: group.createdAt + i,
+				groupId: group.id,
+				name: personName,
+				email: i === 0 && me.isLoggedIn ? normalize(me.email) : ''
+			}))
+		);
+		for (const contact of contacts) await addContact(group, contact);
+	});
+	return group.id;
+}
+
+export const addPerson = (group: Group, name: string) =>
+	db.people.add({ ...base(), ...inherit(group), groupId: group.id, name, email: '' });
+
+/** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. */
+export const addContact = (group: Group, contact: Contact) =>
+	db.transaction('rw', sharedTables(), async () => {
+		const sameName = await db.people
+			.where({ groupId: group.id })
+			.filter((p) => !p.email && p.name.toLowerCase() === contact.name.toLowerCase())
+			.first();
+		const id = sameName?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
+		await invite(group, (await db.people.get(id))!, contact.email);
+	});
+
+export const setArchived = (group: Group, archived: boolean) =>
+	db.groups.update(group.id, { archivedAt: archived ? Date.now() : 0 });
+
+export type ExpenseInput = Pick<Expense, 'title' | 'paidBy' | 'splits' | 'splitMode' | 'date'>;
+
+export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
+	db.expenses.add({
+		...input,
+		...inherit(group),
+		id,
+		createdAt: Date.now(),
+		groupId: group.id,
+		currency: group.currency
+	});
+
+export const updateExpense = (id: string, input: ExpenseInput) => db.expenses.update(id, { ...input });
+
+export const addPayment = (group: Group, from: string, to: string, amount: number) =>
+	db.payments.add({
+		...base(),
+		...inherit(group),
+		groupId: group.id,
+		from,
+		to,
+		amount,
+		currency: group.currency,
+		date: today()
+	});
+
+/**
+ * Borra el grupo para todos, sin vuelta atrás. Al borrar el realm, el servidor quita
+ * también a sus miembros e invitaciones.
+ */
+export const deleteGroup = (groupId: string) =>
+	db.transaction('rw', [db.groups, db.people, db.expenses, db.payments, db.realms], async () => {
+		await db.expenses.where({ groupId }).delete();
+		await db.payments.where({ groupId }).delete();
+		await db.people.where({ groupId }).delete();
+		await db.groups.delete(groupId);
+		await db.realms.delete(getTiedRealmId(groupId));
+	});
+
+/** Gastos y pagos no se borran de verdad: se marcan y se pueden recuperar. */
+export const setDeleted = (kind: 'expenses' | 'payments', id: string, deleted: boolean) =>
+	kind === 'expenses'
+		? db.expenses.update(id, { deletedAt: deleted ? Date.now() : 0 })
+		: db.payments.update(id, { deletedAt: deleted ? Date.now() : 0 });
+
+// Compartir ------------------------------------------------------------------
+
+/** Admin: quien creó el grupo. Es quien añade personas e invita. */
+export const isAdmin = (group: Group, userId?: string) => !group.owner || group.owner === userId;
+
+/**
+ * Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es.
+ * La primera invitación mueve el grupo de tu espacio privado a un realm compartido.
+ */
+export async function invite(group: Group, person: Person, address: string) {
+	const email = normalize(address);
+	const realmId = getTiedRealmId(group.id);
+	const groupId = group.id;
+	const me = db.cloud.currentUser.value;
+	await db.transaction(
+		'rw',
+		sharedTables(),
+		async () => {
+			const taken = await db.people.where({ groupId }).filter((p) => normalize(p.email) === email).first();
+			if (taken && taken.id !== person.id) throw new Error(`ese email ya es de ${taken.name}`);
+			await db.people.update(person.id, { email });
+			if (email === normalize(me.email)) return; // eres tú: ya tienes acceso
+
+			const current = await db.groups.get(groupId);
+			if (current?.realmId !== realmId) {
+				await db.realms.put({ realmId, name: group.name, represents: 'un grupo de gastos' });
+				await db.members.add({
+					realmId,
+					userId: me.userId,
+					email: me.email,
+					name: me.name,
+					permissions: { manage: '*' }
+				});
+				await db.groups.update(groupId, { realmId });
+				await db.people.where({ groupId }).modify({ realmId });
+				await db.expenses.where({ groupId }).modify({ realmId });
+				await db.payments.where({ groupId }).modify({ realmId });
+			}
+			await db.members.add({
+				realmId,
+				email,
+				name: person.name,
+				invite: true,
+				permissions: {
+					// La lista de personas solo la toca el admin.
+					add: ['expenses', 'payments'],
+					update: { groups: '*', expenses: '*', payments: '*' }
+				}
+			});
+		}
+	);
+}
+
+/** Quita el acceso, pero la persona sigue en la lista con sus gastos. */
+export const revoke = (group: Group, person: Person) =>
+	db.transaction('rw', db.people, db.members, async () => {
+		const email = normalize(person.email);
+		await db.members
+			.where({ realmId: getTiedRealmId(group.id) })
+			.filter((member) => normalize(member.email) === email)
+			.delete();
+		await db.people.update(person.id, { email: '' });
+	});
+
+export const watchMembers = (groupId: string) =>
+	liveQuery(() => db.members.where({ realmId: getTiedRealmId(groupId) }).toArray());

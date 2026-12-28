@@ -1,0 +1,35 @@
+{
+	"name": "divydoo",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "vitest run",
+		"backup": "mkdir -p backups && npx dexie-cloud export backups/divydoo-$(date +%F).zip"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"fake-indexeddb": "^6.2.9",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6.0.3",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.2"
+	},
+	"dependencies": {
+		"dexie": "^4.4.7",
+		"dexie-cloud-addon": "^4.4.16"
+	}
+}

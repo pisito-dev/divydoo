@@ -1,0 +1,71 @@
+import Dexie, { type EntityTable } from 'dexie';
+import dexieCloud from 'dexie-cloud-addon';
+import type { Splits } from './balances';
+
+/** `realmId` y `owner` los rellena Dexie Cloud: el realm es lo que se comparte. */
+interface Synced {
+	id: string;
+	realmId?: string;
+	owner?: string;
+}
+export interface Group extends Synced {
+	name: string;
+	currency: string;
+	createdAt: number;
+	archivedAt?: number; // 0 o vacío: activo
+}
+export interface Person extends Synced {
+	groupId: string;
+	name: string;
+	/** Email con el que entra en la app. Vacío si solo es un nombre en la lista. */
+	email?: string;
+	createdAt: number;
+}
+export interface Expense extends Synced {
+	groupId: string;
+	title: string;
+	currency: string;
+	paidBy: string;
+	/** Cuánto le toca a cada persona. El total es la suma. */
+	splits: Splits;
+	splitMode: 'equal' | 'exact';
+	date: string; // AAAA-MM-DD
+	createdAt: number;
+	deletedAt?: number; // 0 o vacío: no borrado
+}
+export interface Payment extends Synced {
+	groupId: string;
+	from: string;
+	to: string;
+	amount: number;
+	currency: string;
+	date: string;
+	createdAt: number;
+	deletedAt?: number; // 0 o vacío: no borrado
+}
+
+export class DivydooDB extends Dexie {
+	groups!: EntityTable<Group, 'id'>;
+	people!: EntityTable<Person, 'id'>;
+	expenses!: EntityTable<Expense, 'id'>;
+	payments!: EntityTable<Payment, 'id'>;
+
+	constructor(databaseUrl?: string) {
+		super('divydoo', { addons: [dexieCloud] });
+		// Los ids son UUID generados en el móvil: se puede crear todo sin conexión.
+		this.version(1).stores({
+			groups: 'id',
+			people: 'id, groupId',
+			expenses: 'id, groupId',
+			payments: 'id, groupId'
+		});
+		if (databaseUrl) {
+			this.cloud.configure({
+				databaseUrl,
+				requireAuth: true,
+				customLoginGui: true,
+				socialAuth: false
+			});
+		}
+	}
+}
