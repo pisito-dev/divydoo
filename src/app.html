@@ -15,7 +15,9 @@
 				window.applyTheme = (theme) => {
 					chosen = theme;
 					const dark = theme === 'dark' || (theme !== 'light' && system.matches);
-					document.documentElement.style.colorScheme = theme === 'dark' || theme === 'light' ? theme : '';
+					// Con un atributo y no con style: al compilar, light-dark() solo se entera del tema
+					// elegido si color-scheme cambia desde una regla de app.css.
+					document.documentElement.dataset.theme = theme;
 					document.querySelector('meta[name="theme-color"]').content = dark ? '#140e2b' : '#f6f4fd';
 				};
 				window.applyTheme(chosen);

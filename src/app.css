@@ -26,6 +26,13 @@
 	font-size: 17px;
 	line-height: 1.4;
 }
+/* El tema elegido a mano; en automático manda el del sistema. */
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
 * {
 	box-sizing: border-box;
 }
