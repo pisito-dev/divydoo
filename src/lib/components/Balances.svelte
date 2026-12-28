@@ -50,7 +50,7 @@
 				(d) =>
 					`${nameOf(d.from)} ${d.from === me?.id ? 'pagas' : 'paga'} ${money(d.amount)} a ${d.to === me?.id ? 'ti' : nameOf(d.to)}`
 			),
-			action: 'Saldar todas',
+			action: 'Saldar deudas',
 			danger: false
 		});
 		if (!yes || saving) return;
@@ -87,8 +87,8 @@
 		{/each}
 	</ul>
 	{#if !group.archivedAt}
-		<div class="actions other">
-			{#if debts.length > 1}<button onclick={settleAll}>Saldar todas</button>{/if}
+		<div class="more">
+			{#if debts.length > 1}<button onclick={settleAll}>Saldar deudas</button>{/if}
 			<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
 		</div>
 	{/if}
@@ -125,6 +125,15 @@
 {/if}
 
 <style>
+	.more {
+		display: flex;
+		gap: 0.6rem;
+		margin-top: 0.6rem;
+	}
+	.more > * {
+		flex: 1;
+		padding-inline: 0.4rem;
+	}
 	.other {
 		margin-top: 0.75rem;
 	}
