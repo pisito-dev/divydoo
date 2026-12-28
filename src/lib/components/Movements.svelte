@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
-	import { dayLabel } from '#lib/dates.ts';
+	import { dayLabel, monthLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import Icon from './Icon.svelte';
@@ -50,25 +50,26 @@
 			}))
 		].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
 	);
-	const days = $derived.by(() => {
-		const byDate = new Map<string, typeof all>();
+	const months = $derived.by(() => {
+		const byMonth = new Map<string, typeof all>();
 		for (const entry of all) {
-			byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]);
+			const month = entry.date.slice(0, 7);
+			byMonth.set(month, [...(byMonth.get(month) ?? []), entry]);
 		}
-		return [...byDate];
+		return [...byMonth];
 	});
 	const money = (amount: number) => formatMoney(amount, group.currency);
 </script>
 
-{#each days as [date, entries] (date)}
-	<h2>{dayLabel(date)}</h2>
+{#each months as [month, entries] (month)}
+	<h2>{monthLabel(month)}</h2>
 	<ul class="list">
 		{#each entries as entry (entry.id)}
 			<li>
 				{#if entry.kind === 'expenses'}
 					<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 						<span class="tile"><Icon name={entry.icon} /></span>
-						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail}</span>
+						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
 							{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 						>
 						<span class="end num">
@@ -81,7 +82,7 @@
 				{:else}
 					<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">
 						<span class="tile paid"><Icon name={entry.icon} /></span>
-						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail}</span></span>
+						<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span></span>
 						<strong class="num">{money(entry.amount)}</strong>
 					</a>
 				{/if}
@@ -100,9 +101,6 @@
 	h2 {
 		margin: 1.4rem 0 0.5rem;
 		color: var(--muted);
-	}
-	h2::first-letter {
-		text-transform: uppercase;
 	}
 	.tile {
 		flex: none;
