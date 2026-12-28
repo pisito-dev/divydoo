@@ -16,14 +16,14 @@
 	}
 </script>
 
-<button class="account" aria-label="Tu cuenta y ajustes" aria-haspopup="dialog" onclick={() => (open = true)}>
+<button class="account" aria-label="Tu cuenta" aria-haspopup="dialog" onclick={() => (open = true)}>
 	{#if email}<span aria-hidden="true">{email[0].toUpperCase()}</span><Photo {email} />{:else}<Icon name="user" />{/if}
 </button>
 
 {#if open}
 	<dialog aria-labelledby="account-title" {@attach (dialog) => dialog.showModal()} onclose={() => (open = false)}>
 		<div class="top">
-			<h2 id="account-title">Ajustes</h2>
+			<h2 id="account-title">Tu cuenta</h2>
 			<button class="link close" aria-label="Cerrar" onclick={() => (open = false)}>×</button>
 		</div>
 
