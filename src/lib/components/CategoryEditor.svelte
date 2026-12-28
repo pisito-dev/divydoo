@@ -16,8 +16,10 @@
 		/** Con el id si se ha guardado. */
 		ondone: (id?: string) => void;
 		ondelete?: () => void;
+		/** Se cierra desde la fila que lo abrió: sobra «Cancelar». */
+		collapsible?: boolean;
 	}
-	let { group, catalog, category, ondone, ondelete }: Props = $props();
+	let { group, catalog, category, ondone, ondelete, collapsible = false }: Props = $props();
 
 	const uid = $props.id();
 	// svelte-ignore state_referenced_locally
@@ -81,7 +83,7 @@
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<div class="actions end">
 		{#if ondelete}<button type="button" class="link error" onclick={ondelete}>Eliminar</button>{/if}
-		<button type="button" onclick={() => ondone()}>Cancelar</button>
+		{#if !collapsible}<button type="button" onclick={() => ondone()}>Cancelar</button>{/if}
 		<button type="button" class="primary" onclick={save}>{category ? 'Guardar' : 'Crear categoría'}</button>
 	</div>
 </div>

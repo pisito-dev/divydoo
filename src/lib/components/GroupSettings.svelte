@@ -148,6 +148,11 @@
 <ul class="list">
 	{#if admin && !group.archivedAt}
 		<li>
+			<button class="row" aria-expanded={renaming} onclick={() => (renaming ? (renaming = false) : openRename())}>
+				<span class="tile"><Icon name="pencil" /></span>
+				<span class="grow">Cambiar nombre</span>
+				<span class={['arrow', 'muted', { open: renaming }]}><Icon name="chevron-right" /></span>
+			</button>
 			{#if renaming}
 				<form class="panel" novalidate onsubmit={rename}>
 					<div class="field">
@@ -156,33 +161,24 @@
 						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />
 					</div>
 					<div class="actions end">
-						<button type="button" onclick={() => (renaming = false)}>Cancelar</button>
 						<button class="primary">Guardar</button>
 					</div>
 				</form>
-			{:else}
-				<button class="row" onclick={openRename}>
-					<span class="tile"><Icon name="pencil" /></span>
-					<span class="grow">Cambiar nombre</span>
-					<span class="muted"><Icon name="chevron-right" /></span>
-				</button>
 			{/if}
 		</li>
 		<li>
+			<button class="row" aria-expanded={Boolean(look)} onclick={() => (look = look ? undefined : { ...groupLook(group) })}>
+				<CategoryTile category={groupLook(group)} />
+				<span class="grow">Cambiar icono y color</span>
+				<span class={['arrow', 'muted', { open: Boolean(look) }]}><Icon name="chevron-right" /></span>
+			</button>
 			{#if look}
 				<form class="panel" aria-label="Icono y color" onsubmit={saveLook}>
 					<LookPicker bind:icon={look.icon} bind:color={look.color} />
 					<div class="actions end">
-						<button type="button" onclick={() => (look = undefined)}>Cancelar</button>
 						<button class="primary">Guardar</button>
 					</div>
 				</form>
-			{:else}
-				<button class="row" onclick={() => (look = { ...groupLook(group) })}>
-					<CategoryTile category={groupLook(group)} />
-					<span class="grow">Cambiar icono y color</span>
-					<span class="muted"><Icon name="chevron-right" /></span>
-				</button>
 			{/if}
 		</li>
 	{/if}
@@ -213,6 +209,9 @@
 	form {
 		margin: 0;
 		gap: 0.8rem;
+	}
+	.list form.panel {
+		padding-top: 0.2rem;
 	}
 	.leave-error {
 		text-align: center;

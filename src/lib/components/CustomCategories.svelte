@@ -46,26 +46,30 @@
 <ul class="list">
 	{#each categories as category (category.id)}
 		<li>
+			<button class="row" aria-expanded={editing === category.id} onclick={() => (editing = editing === category.id ? '' : category.id)}>
+				<CategoryTile category={{ icon: category.icon, color: category.color ?? 'violet' }} />
+				<span class="grow">{category.name}</span>
+				<span class={['arrow', 'muted', { open: editing === category.id }]}><Icon name="chevron-right" /></span>
+			</button>
 			{#if editing === category.id}
 				<div class="panel">
-					<CategoryEditor {group} {catalog} {category} ondone={done} ondelete={() => remove(category)} />
+					<CategoryEditor collapsible {group} {catalog} {category} ondone={done} ondelete={() => remove(category)} />
 				</div>
-			{:else}
-				<button class="row" onclick={() => (editing = category.id)}>
-					<CategoryTile category={{ icon: category.icon, color: category.color ?? 'violet' }} />
-					<span class="grow">{category.name}</span>
-					<span class="muted"><Icon name="chevron-right" /></span>
-				</button>
 			{/if}
 		</li>
 	{/each}
 	<li>
+		<button class="row new" aria-expanded={editing === 'new'} onclick={() => (editing = editing === 'new' ? '' : 'new')}>
+			<span class="tile new"><Icon name="plus" /></span>Nueva categoría
+		</button>
 		{#if editing === 'new'}
-			<div class="panel"><CategoryEditor {group} {catalog} ondone={done} /></div>
-		{:else}
-			<button class="row new" onclick={() => (editing = 'new')}>
-				<span class="tile new"><Icon name="plus" /></span>Nueva categoría
-			</button>
+			<div class="panel"><CategoryEditor collapsible {group} {catalog} ondone={done} /></div>
 		{/if}
 	</li>
 </ul>
+
+<style>
+	.list .panel {
+		padding-top: 0.2rem;
+	}
+</style>
