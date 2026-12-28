@@ -69,7 +69,7 @@
 				<CategoryTile category={look} />
 				<span class="grow">
 					Icono y color
-					<span class="sub">{picked.icon || picked.color ? 'Elegidos a mano' : 'Según el nombre'}</span>
+					<span class="sub">{picked.icon || picked.color ? 'Elegidos a mano' : 'Automáticos'}</span>
 				</span>
 				<span class="arrow muted"><Icon name="chevron-right" /></span>
 			</summary>
@@ -113,10 +113,7 @@
 			</select>
 		</div>
 		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-		<div class="actions end">
-			<a class="button" href={resolve('/')}>Cancelar</a>
-			<button class="primary">Crear grupo</button>
-		</div>
+		<button class="primary wide">Crear grupo</button>
 	</form>
 </main>
 
