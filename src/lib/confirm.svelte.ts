@@ -7,23 +7,28 @@ interface Question {
 	action: string;
 	/** Por defecto el botón va en rojo. Con false, no borra nada y va en el color normal. */
 	danger?: boolean;
+	/** Algo que decidir antes de seguir. Sale elegida la primera opción. */
+	choice?: { label: string; options: { value: string; label: string }[] };
 }
 
-let current = $state.raw<Question & { answer: (yes: boolean) => void }>();
+let current = $state.raw<Question & { answer: (value?: string) => void }>();
 
-/** Pregunta antes de algo delicado o que no se puede deshacer. Devuelve true si se confirma. */
-export function confirmAction(question: Question): Promise<boolean> {
-	current?.answer(false);
+/** Como confirmAction, pero devuelve la opción elegida, o undefined si se cancela. */
+export function confirmChoice(question: Question): Promise<string | undefined> {
+	current?.answer();
 	return new Promise((resolve) => {
 		current = {
 			...question,
-			answer(yes) {
+			answer(value) {
 				current = undefined;
-				resolve(yes);
+				resolve(value);
 			}
 		};
 	});
 }
+
+/** Pregunta antes de algo delicado o que no se puede deshacer. Devuelve true si se confirma. */
+export const confirmAction = async (question: Question) => (await confirmChoice(question)) !== undefined;
 
 export const confirmation = {
 	get current() {

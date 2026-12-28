@@ -1,25 +1,45 @@
 <script lang="ts">
 	import type { Catalog } from '#lib/category.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { confirmChoice } from '#lib/confirm.svelte.ts';
 	import { deleteCategory } from '#lib/data.ts';
-	import type { CustomCategory, Group } from '#lib/db.ts';
+	import type { CustomCategory, Expense, Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 
-	let { group, catalog, categories }: { group: Group; catalog: Catalog; categories: CustomCategory[] } =
-		$props();
+	interface Props {
+		group: Group;
+		catalog: Catalog;
+		categories: CustomCategory[];
+		expenses: Expense[];
+	}
+	let { group, catalog, categories, expenses }: Props = $props();
 
 	/** Id de la que se edita, o «new». */
 	let editing = $state('');
 	const done = () => (editing = '');
 
 	async function remove(category: CustomCategory) {
-		const yes = await confirmAction({
+		// También los que están en ella sin que nadie la eligiera, por su concepto.
+		const using = () => expenses.filter((expense) => catalog.of(expense).id === category.id).map(({ id }) => id);
+		const count = using().length;
+		const to = await confirmChoice({
 			title: `¿Borrar la categoría ${category.name}?`,
-			text: 'Se borrará para todo el grupo. Los gastos que la usan no se borran: pasan a la categoría automática.',
+			text: count
+				? `La ${count === 1 ? 'usa 1 gasto, que no se borra' : `usan ${count} gastos, que no se borran`}. Desaparece para todo el grupo.`
+				: 'No la usa ningún gasto. Desaparece para todo el grupo.',
+			choice: count
+				? {
+						label: count === 1 ? 'Pasar el gasto a' : 'Pasar los gastos a',
+						options: [
+							{ value: '', label: 'Automática, según el concepto' },
+							...catalog.all.filter(({ id }) => id !== category.id).map(({ id, name }) => ({ value: id, label: name }))
+						]
+					}
+				: undefined,
 			action: 'Borrar categoría'
 		});
-		if (yes) await deleteCategory(category.id);
+		if (to === undefined) return;
+		await deleteCategory(category.id, to ? { expenses: using(), to } : undefined);
 	}
 </script>
 

@@ -201,8 +201,15 @@ export const addCategory = (group: Group, input: CategoryInput) =>
 
 export const updateCategory = (id: string, input: CategoryInput) => db.categories.update(id, { ...input });
 
-/** Sus gastos no se tocan: al no encontrarla, vuelven a la automática. */
-export const deleteCategory = (id: string) => db.categories.delete(id);
+/**
+ * Borra la categoría y, si se pide, pasa esos gastos a otra. Los demás que la tuvieran no
+ * se tocan: al no encontrarla, vuelven a la automática.
+ */
+export const deleteCategory = (id: string, move?: { expenses: string[]; to: string }) =>
+	db.transaction('rw', db.categories, db.expenses, async () => {
+		if (move) await db.expenses.where('id').anyOf(move.expenses).modify({ category: move.to });
+		await db.categories.delete(id);
+	});
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
 export const deletePayment = (id: string) => db.payments.delete(id);

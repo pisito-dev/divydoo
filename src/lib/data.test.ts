@@ -10,6 +10,7 @@ import {
 	addPerson,
 	createGroup,
 	db,
+	deleteCategory,
 	deleteExpense,
 	deleteGroup,
 	deletePayments,
@@ -140,4 +141,21 @@ it('saldar todas deja el grupo en paz, y se puede deshacer entero', async () => 
 	expect(await debts()).toEqual([]);
 	await deletePayments(ids);
 	expect(await debts()).toEqual(before);
+});
+
+it('al borrar una categoría, sus gastos pasan a otra o se quedan como estaban', async () => {
+	const id = await createGroup('Categorías', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	const input = { title: 'Cuota', splitMode: 'equal' as const, date: '2027-01-01', paidBy: ana.id, splits: { [bea.id]: 5 } };
+	const yoga = await addCategory(group, { name: 'Yoga', icon: 'dumbbell' });
+	const padel = await addCategory(group, { name: 'Pádel', icon: 'dumbbell' });
+	await addExpense(group, 'c1', { ...input, category: yoga });
+	await addExpense(group, 'c2', { ...input, category: padel });
+	await deleteCategory(yoga, { expenses: ['c1'], to: 'health' });
+	expect(await db.expenses.get('c1')).toMatchObject({ category: 'health', splits: input.splits });
+	expect((await db.expenses.get('c2'))!.category).toBe(padel);
+	await deleteCategory(padel);
+	expect(await db.expenses.get('c2')).toMatchObject(input);
+	expect(await db.categories.where({ groupId: id }).count()).toBe(0);
 });

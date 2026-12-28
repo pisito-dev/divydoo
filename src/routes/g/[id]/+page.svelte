@@ -113,7 +113,7 @@
 		{:else}
 			<People {group} {people} {admin} />
 
-			<CustomCategories {group} {catalog} categories={$data?.categories ?? []} />
+			<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 
 			<h2>Grupo</h2>
 			<div class="actions">
