@@ -109,8 +109,8 @@
 		width: 2.6rem;
 		height: 2.6rem;
 		border-radius: 12px;
-		background: var(--tint);
-		color: var(--plus);
+		background: light-dark(#c9f5e2, #14593f); /* la menta del logo */
+		color: light-dark(#08674a, #9df2d0);
 	}
 	.note {
 		display: -webkit-box;
