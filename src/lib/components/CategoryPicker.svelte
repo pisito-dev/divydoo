@@ -1,10 +1,8 @@
 <script lang="ts">
 	import type { Catalog } from '#lib/category.ts';
-	import { colorStyle } from '#lib/colors.ts';
 	import type { Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
-	import Icon from './Icon.svelte';
 
 	interface Props {
 		group: Group;
@@ -44,19 +42,19 @@
 			<legend class="hidden">Categoría</legend>
 			<div class="grid">
 				{#each catalog.all as category (category.id)}
-					<label style={colorStyle(category.color)}>
+					<label>
 						<input
 							type="radio"
 							name="category"
 							checked={current.id === category.id}
 							onclick={() => choose(category.id)}
 						/>
-						<Icon name={category.icon} />
-						{category.name}
+						<CategoryTile {category} />
+						<span class="text">{category.name}</span>
 					</label>
 				{/each}
 				<button type="button" class="new" onclick={() => (creating = true)}>
-					<span aria-hidden="true">+</span>
+					<span class="cross" aria-hidden="true">+</span>
 					Nueva
 				</button>
 			</div>
@@ -104,55 +102,59 @@
 	.name {
 		overflow-wrap: anywhere;
 	}
-	.new {
-		display: grid;
-		align-content: center;
-		gap: 0.1rem;
-		min-height: 3.7rem;
-		padding: 0.4rem 0.2rem;
-		border: 1.5px dashed var(--line);
-		border-radius: 12px;
-		background: none;
-		color: var(--brand);
-		font-size: 0.82rem;
-	}
-	.new span {
-		font-size: 1.4rem;
-		line-height: 1.05;
-		font-weight: 400;
-	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr));
-		gap: 0.2rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.15rem 0.3rem;
 	}
-	label {
+	@media (min-width: 34rem) {
+		.grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	label,
+	.new {
 		position: relative;
-		display: grid;
-		justify-items: center;
-		align-content: center;
-		gap: 0.15rem;
-		min-height: 3.7rem;
-		padding: 0.4rem 0.2rem;
-		border-radius: 12px;
-		font-size: 0.82rem;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 0.45rem;
+		min-height: 0;
+		padding: 0.25rem;
+		border: 0;
+		border-radius: 14px;
+		background: none;
+		font-size: 0.88rem;
 		font-weight: 550;
-		text-align: center;
-		overflow-wrap: break-word;
+		line-height: 1.15;
+		text-align: left;
 		cursor: pointer;
+	}
+	.text {
+		min-width: 0;
+		overflow-wrap: break-word;
+		hyphens: auto;
+	}
+	.new {
+		color: var(--brand);
+	}
+	.cross {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.6rem;
+		height: 2.6rem;
+		border: 1.5px dashed currentColor;
+		border-radius: 12px;
+		font-size: 1.4rem;
+		font-weight: 400;
 	}
 	label:hover {
 		background: var(--tint);
 	}
-	label :global(svg) {
-		color: var(--cat-ink);
-	}
 	label:has(:checked) {
 		background: var(--brand);
 		color: var(--on-brand);
-	}
-	label:has(:checked) :global(svg) {
-		color: inherit;
 	}
 	label:has(:focus-visible) {
 		outline: 3px solid var(--brand);
