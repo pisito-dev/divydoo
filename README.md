@@ -23,9 +23,9 @@ cp .env.example .env            # y pega la URL que hay en dexie-cloud.json
 
 `dexie-cloud.key` es secreta y está en `.gitignore`. No la subas.
 
-## Publicar en Cloudflare Pages
+## Publicar en Vercel
 
-- Comando: `npm run build`. Carpeta: `build`. Variable: `VITE_DEXIE_CLOUD_URL`.
+- El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`.
 - Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`.
 
 El modo offline solo funciona con la versión compilada y con HTTPS (o en localhost).
