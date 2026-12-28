@@ -3,6 +3,7 @@
 	import { colorStyle, type ColorName } from '#lib/colors.ts';
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		summaryUrl: string;
@@ -19,78 +20,110 @@
 	const mine = $derived(debts.filter((d) => d.from === me?.id || d.to === me?.id));
 	const heading = $derived.by(() => {
 		if (!me) return 'Gastado entre todos';
-		return balance > 0 ? 'Te deben' : balance < 0 ? 'Debes' : 'Estás en paz';
+		if (!balance) return 'Estás en paz';
+		// Con una sola persona, su nombre va en el título y el importe no se repite.
+		if (mine.length === 1) return balance > 0 ? `${nameOf(mine[0].from)} te debe` : `Debes a ${nameOf(mine[0].to)}`;
+		return balance > 0 ? 'Te deben' : 'Debes';
 	});
 	const amount = $derived(!me ? spent : Math.abs(balance));
 </script>
 
 <section aria-label="Resumen" style={colorStyle(color)}>
-	<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina. -->
-	<svg viewBox="8 6 184 188" aria-hidden="true">
-		<g transform="rotate(12 100 100)">
-			<path d="M96 13a78 78 0 0 0 0 156z" fill="#fff" opacity="0.16" />
-			<path d="M104 31a78 78 0 0 1 0 156z" fill="var(--mint)" />
-		</g>
-	</svg>
-	<p class="heading">{heading}</p>
-	{#if amount}<p class="amount num">{formatMoney(amount, currency)}</p>{/if}
-	{#each mine as debt (debt.from + debt.to)}
-		<p class="line">
-			{debt.from === me?.id ? `Paga a ${nameOf(debt.to)}` : `Te paga ${nameOf(debt.from)}`}
-			<strong class="num">{formatMoney(debt.amount, currency)}</strong>
-		</p>
-	{/each}
-	{#if me}
-		<p class="line quiet">El grupo ha gastado {formatMoney(spent, currency)}</p>
-	{/if}
-	<a href={summaryUrl}>Ver en qué</a>
+	<div class="main">
+		<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina. -->
+		<svg viewBox="8 6 184 188" aria-hidden="true">
+			<g transform="rotate(12 100 100)">
+				<path d="M96 13a78 78 0 0 0 0 156z" fill="#fff" opacity="0.16" />
+				<path d="M104 31a78 78 0 0 1 0 156z" fill="var(--mint)" />
+			</g>
+		</svg>
+		<p class={['heading', { alone: !amount }]}>{heading}</p>
+		{#if amount}<p class="amount num">{formatMoney(amount, currency)}</p>{/if}
+		{#if mine.length > 1}
+			<dl>
+				{#each mine as debt (debt.from + debt.to)}
+					<dt>{nameOf(debt.from === me?.id ? debt.to : debt.from)}</dt>
+					<dd class="num">{formatMoney(debt.amount, currency)}</dd>
+				{/each}
+			</dl>
+		{/if}
+	</div>
+	<a href={summaryUrl}>
+		<span class="grow">{me ? 'Gasto del grupo' : 'Ver en qué'}</span>
+		{#if me}<strong class="num">{formatMoney(spent, currency)}</strong>{/if}
+		<Icon name="chevron-right" />
+	</a>
 </section>
 
 <style>
 	section {
-		position: relative;
-		isolation: isolate;
 		overflow: hidden;
 		margin: 1rem 0;
-		padding: 1.2rem 1.25rem 1.3rem;
 		border-radius: 22px;
 		background: var(--cat-card);
 		color: #fff;
 	}
-	svg {
+	.main {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		padding: 1.2rem 1.25rem;
+	}
+	.main svg {
 		position: absolute;
 		z-index: -1;
-		right: -2.4rem;
-		bottom: -5.2rem; /* por debajo del importe, para que siempre se lea */
+		/* La mitad verde queda fuera del alcance del importe, para que siempre se lea. */
+		top: -5rem;
+		right: -4rem;
 		width: 10.5rem;
 	}
 	p {
 		margin: 0;
 	}
 	.heading {
+		max-width: calc(100% - 5rem);
 		font-size: 1.1rem;
 		font-weight: 650;
+		overflow-wrap: anywhere;
+	}
+	.heading.alone {
+		font-size: 1.9rem;
+		font-weight: 800;
+		letter-spacing: -0.015em;
 	}
 	.amount {
-		font-size: 2.6rem;
+		font-size: clamp(2rem, 11vw, 2.6rem);
 		line-height: 1.15;
 		font-weight: 800;
 		letter-spacing: -0.02em;
-		margin-bottom: 0.4rem;
 	}
-	.line {
-		max-width: calc(100% - 7.5rem);
+	dl {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.25rem 1rem;
+		margin: 0.7rem 0 0;
+	}
+	dt {
+		overflow-wrap: anywhere;
+	}
+	dd {
+		margin: 0;
+		font-weight: 650;
+		text-align: right;
 	}
 	a {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
-		min-height: 2.75rem;
-		margin-bottom: -0.7rem;
+		gap: 0.5rem;
+		min-height: 3rem;
+		padding: 0.6rem 0.9rem 0.6rem 1.25rem;
+		background: rgb(0 0 0 / 0.16);
 		color: #fff;
+		text-decoration: none;
 	}
-	.quiet {
-		margin-top: 0.35rem;
-		font-size: 0.85rem;
-		color: rgb(255 255 255 / 0.9);
+	a:focus-visible {
+		outline-color: #fff;
+		outline-offset: -5px;
+		border-radius: 0 0 22px 22px;
 	}
 </style>
