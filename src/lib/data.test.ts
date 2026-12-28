@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { computeBalances, simplifyDebts, totalOf } from './balances';
 import {
 	addCategory,
@@ -18,6 +18,9 @@ import {
 	removePerson,
 	restorePerson,
 	isMe,
+	leaveGroup,
+	watchGroup,
+	watchGroups,
 	renameGroup,
 	revoke,
 	updateExpense,
@@ -197,4 +200,64 @@ it('eliminar a alguien no descuadra las cuentas', async () => {
 
 	await restorePerson(bea.id);
 	expect((await read(bea.id)).leftAt).toBe(0);
+});
+
+it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async () => {
+	const store = new Map<string, string>();
+	vi.stubGlobal('localStorage', {
+		getItem: (key: string) => store.get(key) ?? null,
+		setItem: (key: string, value: string) => void store.set(key, value)
+	});
+	const first = <T>(live: { subscribe(next: (value: T) => void): { unsubscribe(): void } }) =>
+		new Promise<T>((done) => {
+			const sub = live.subscribe((value) => {
+				done(value);
+				setTimeout(() => sub.unsubscribe());
+			});
+		});
+	const original = db.cloud.currentUser.value;
+	const enter = (email: string) =>
+		db.cloud.currentUser.next({ ...original, userId: email, email, name: email, isLoggedIn: true });
+
+	enter('ana@example.com');
+	const id = await createGroup('Salidas', 'EUR', 'Ana', ['Bea']);
+	const bea = (await db.people.where({ groupId: id }).toArray()).find((p) => p.name === 'Bea')!;
+	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	await db.groups.update(id, { owner: 'ana@example.com' });
+	const group = (await db.groups.get(id))!;
+	const ana = (await db.people.where({ groupId: id }).toArray()).find((p) => p.name === 'Ana')!;
+	await addExpense(group, 's1', { title: '', splitMode: 'equal', date: '2027-01-01', paidBy: ana.id, splits: { [bea.id]: 500 } });
+	await expect(leaveGroup(group, ana)).rejects.toThrow('tuyo');
+
+	enter('bea@example.com');
+	const me = (await db.people.get(bea.id))!;
+	const seen = async () => (await first(watchGroups())).some((g) => g.group.id === id);
+	await expect(leaveGroup(group, me)).rejects.toThrow('pendientes');
+	expect(await seen()).toBe(true);
+	await addPayment(group, { from: bea.id, to: ana.id, amount: 500, date: '2027-01-02' });
+	await leaveGroup(group, me);
+	expect(await seen()).toBe(false);
+	expect((await first(watchGroup(id))).group).toBeUndefined();
+	// Cuando el servidor lo quita de este dispositivo, se olvida.
+	const saved = (await db.groups.get(id))!;
+	expect(store.get('left-groups')).toContain(id);
+	await db.groups.delete(id);
+	await first(watchGroups());
+	expect(store.get('left-groups')).toBe('[]');
+	await db.groups.add(saved);
+
+	enter('ana@example.com');
+	const shown = async () => (await first(watchGroup(id))).people.find((p) => p.name === 'Bea')!;
+	expect(await seen()).toBe(true);
+	expect(await shown()).toMatchObject({ email: '', leftAt: 1 });
+	expect((await first(watchGroup(id))).people.find((p) => p.name === 'Ana')!.leftAt).toBeFalsy();
+	// Se le puede recuperar e invitar otra vez con el mismo email, y vuelve a verlo.
+	await restorePerson(bea.id);
+	expect((await shown()).leftAt).toBe(0);
+	await invite(group, await shown(), 'bea@example.com');
+	enter('bea@example.com');
+	expect(await seen()).toBe(true);
+
+	db.cloud.currentUser.next(original);
+	vi.unstubAllGlobals();
 });

@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { totalOf, type Paid } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { deleteGroup, renameGroup, setArchived, setGroupLook } from '#lib/data.ts';
-	import type { Expense, Group, Payment } from '#lib/db.ts';
+	import { deleteGroup, leaveGroup, renameGroup, setArchived, setGroupLook } from '#lib/data.ts';
+	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -17,18 +17,22 @@
 	interface Props {
 		group: Group;
 		admin: boolean;
+		me?: Person;
+		/** Tu saldo en el grupo. */
+		balance: number;
 		expenses: Expense[];
 		payments: Payment[];
 		debts: Paid[];
 		nameOf: (personId: string) => string;
 	}
-	let { group, admin, expenses, payments, debts, nameOf }: Props = $props();
+	let { group, admin, me, balance, expenses, payments, debts, nameOf }: Props = $props();
 
 	let renaming = $state(false);
 	let name = $state('');
 	/** Lo que se está eligiendo. Vacío, el selector está cerrado. */
 	let look = $state<ReturnType<typeof groupLook>>();
 	let message = $state('');
+	let leaveError = $state('');
 
 	async function remove() {
 		const yes = await confirmAction({
@@ -42,6 +46,26 @@
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
 			message = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}`;
+		}
+	}
+
+	async function leave() {
+		leaveError = '';
+		if (balance) {
+			leaveError = `${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}. Saldadlo antes de salir.`;
+			return;
+		}
+		const yes = await confirmAction({
+			title: `¿Salir de ${group.name}?`,
+			text: 'Dejarás de verlo. Tus gastos se quedan para los demás. Para volver, tendrán que invitarte otra vez.',
+			action: 'Salir del grupo'
+		});
+		if (!yes) return;
+		try {
+			await leaveGroup(group, me);
+			await goto(resolve('/'), { replace: true });
+		} catch (cause) {
+			leaveError = `No has podido salir: ${cause instanceof Error ? cause.message : cause}.`;
 		}
 	}
 
@@ -176,12 +200,20 @@
 	{/if}
 </ul>
 <p role="status">{message}</p>
-{#if admin}<button class="link error delete" onclick={remove}>Eliminar grupo</button>{/if}
+{#if admin}
+	<button class="link error delete" onclick={remove}>Eliminar grupo</button>
+{:else}
+	<button class="link error delete" onclick={leave}>Salir del grupo</button>
+	{#if leaveError}<p class="error small leave-error" role="alert">{leaveError}</p>{/if}
+{/if}
 
 <style>
 	form {
 		margin: 0;
 		gap: 0.8rem;
+	}
+	.leave-error {
+		text-align: center;
 	}
 	.delete {
 		display: flex;

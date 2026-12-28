@@ -77,7 +77,7 @@
 				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 			{/if}
 
-			<GroupSettings {group} {admin} {expenses} {payments} {debts} {nameOf} />
+			<GroupSettings {group} {admin} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {expenses} {payments} {debts} {nameOf} />
 		{/if}
 
 		{#if tab !== 'ajustes' && !group.archivedAt}

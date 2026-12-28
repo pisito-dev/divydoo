@@ -7,7 +7,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
 import type { Look } from './look';
 import { computeBalances } from './balances';
-import { hasHistory } from './people';
+import { hasHistory, hasLeft } from './people';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -27,19 +27,80 @@ export function today(): string {
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
 
+/** Los miembros de un grupo compartido. Vacío si solo es tuyo. */
+const membersOf = async (group: Group) =>
+	group.realmId === getTiedRealmId(group.id) ? db.members.where({ realmId: group.realmId }).toArray() : [];
+type Member = Awaited<ReturnType<typeof membersOf>>[number];
+
+const isMine = (member: Member) => {
+	const { userId, email } = db.cloud.currentUser.value;
+	return member.userId === userId || (Boolean(email) && normalize(member.email) === normalize(email));
+};
+
+/** Enseña como eliminados a los que han salido por su cuenta. */
+function withLeavers(people: Person[], members: Member[]): Person[] {
+	const emails = members.map((m) => normalize(m.email));
+	return people.map((p) => (!p.leftAt && hasLeft(p, emails) ? { ...p, email: '', leftAt: 1 } : p));
+}
+
+/** Lo mismo, pero guardado: antes de volver a invitar a alguien hay que liberar su email. */
+async function saveLeavers(groupId: string) {
+	const group = await db.groups.get(groupId);
+	const emails = group ? (await membersOf(group)).map((m) => normalize(m.email)) : [];
+	await db.people
+		.where({ groupId })
+		.filter((p) => hasLeft(p, emails))
+		.modify((p) => {
+			p.leftAt ||= Date.now();
+			p.email = '';
+		});
+}
+
+/**
+ * Grupos de los que has salido y que siguen aquí hasta que el servidor lo confirme. Cuando
+ * desaparecen se olvidan, para que se vean si te vuelven a invitar.
+ */
+const LEFT = 'left-groups';
+const leftGroups = (): string[] => {
+	try {
+		return JSON.parse(localStorage.getItem(LEFT) ?? '[]');
+	} catch {
+		return [];
+	}
+};
+function setLeftGroups(ids: string[]) {
+	try {
+		localStorage.setItem(LEFT, JSON.stringify(ids));
+	} catch {
+		// Sin esto, el grupo se sigue viendo hasta que el servidor lo confirme.
+	}
+}
+const leaving = (group: Group, members: Member[]) => leftGroups().includes(group.id) && !members.some(isMine);
+
 // Lecturas en vivo -----------------------------------------------------------
 
 /** Todos los grupos con lo necesario para enseñar el saldo de cada uno en la portada. */
 export const watchGroups = () =>
 	liveQuery(async () => {
-		const [groups, people, expenses, payments] = await Promise.all([
+		const [groups, everyone, expenses, payments] = await Promise.all([
 			db.groups.toArray(),
 			db.people.toArray(),
 			db.expenses.toArray(),
 			db.payments.toArray()
 		]);
+		const left = leftGroups();
+		const pending = left.filter((id) => groups.some((group) => group.id === id));
+		if (pending.length < left.length) setLeftGroups(pending);
+		const visible: Group[] = [];
+		const people: Person[] = [];
+		for (const group of groups) {
+			const members = await membersOf(group);
+			if (leaving(group, members)) continue;
+			visible.push(group);
+			people.push(...withLeavers(everyone.filter((p) => p.groupId === group.id), members));
+		}
 		people.sort(byArrival);
-		return groups
+		return visible
 			.sort((a, b) => b.createdAt - a.createdAt)
 			.map((group) => ({
 				group,
@@ -58,8 +119,10 @@ export const watchGroup = (groupId: string) =>
 			db.payments.where({ groupId }).toArray(),
 			db.categories.where({ groupId }).sortBy('createdAt')
 		]);
+		const members = group ? await membersOf(group) : [];
+		if (group && leaving(group, members)) return { people: [], expenses: [], payments: [], categories: [] };
 		people.sort(byArrival);
-		return { group, people, expenses, payments, categories };
+		return { group, people: withLeavers(people, members), expenses, payments, categories };
 	});
 
 /** Cambios guardados en este móvil que el servidor todavía no ha confirmado. */
@@ -132,6 +195,7 @@ export const renamePerson = (personId: string, name: string) => db.people.update
 /** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. */
 export const addContact = (group: Group, contact: Contact) =>
 	db.transaction('rw', sharedTables(), async () => {
+		await saveLeavers(group.id);
 		const sameName = await db.people
 			.where({ groupId: group.id })
 			.filter((p) => !p.email && p.name.toLowerCase() === contact.name.toLowerCase())
@@ -309,7 +373,28 @@ export const removePerson = (group: Group, person: Person) =>
 		else await db.people.delete(person.id);
 	});
 
-export const restorePerson = (personId: string) => db.people.update(personId, { leftAt: 0 });
+export const restorePerson = (personId: string) =>
+	db.transaction('rw', sharedTables(), async () => {
+		const person = await db.people.get(personId);
+		if (person) await saveLeavers(person.groupId);
+		await db.people.update(personId, { leftAt: 0 });
+	});
+
+/**
+ * Salir por tu cuenta: borras tu acceso y el servidor quita el grupo de tus dispositivos.
+ * El admin no puede, porque nadie podría gestionarlo.
+ */
+export const leaveGroup = (group: Group, me?: Person) =>
+	db.transaction('rw', sharedTables(), async () => {
+		if (isAdmin(group, db.cloud.currentUserId)) throw new Error('el grupo es tuyo');
+		if (me) {
+			const expenses = await db.expenses.where({ groupId: group.id }).toArray();
+			const payments = await db.payments.where({ groupId: group.id }).toArray();
+			if (computeBalances([me.id], expenses, payments).get(me.id)) throw new Error('tienes cuentas pendientes');
+		}
+		setLeftGroups([...new Set([...leftGroups(), group.id])]);
+		await db.members.where({ realmId: getTiedRealmId(group.id) }).filter(isMine).delete();
+	});
 
 export const watchMembers = (groupId: string) =>
 	liveQuery(() => db.members.where({ realmId: getTiedRealmId(groupId) }).toArray());
