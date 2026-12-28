@@ -14,7 +14,7 @@
 	});
 </script>
 
-<span class={{ small }} style:background={color} aria-hidden="true">
+<span class={{ small }} style:background={color} title={person.name} aria-hidden="true">
 	{initials}
 	<Photo email={person.email} />
 </span>
