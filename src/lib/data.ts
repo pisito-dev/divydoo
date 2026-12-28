@@ -141,8 +141,8 @@ export const renameGroup = (group: Group, name: string) =>
 		await db.realms.update(getTiedRealmId(group.id), { name });
 	});
 
-export const setArchived = (group: Group, archived: boolean) =>
-	db.groups.update(group.id, { archivedAt: archived ? Date.now() : 0 });
+export const setArchived = (groupId: string, archived: boolean) =>
+	db.groups.update(groupId, { archivedAt: archived ? Date.now() : 0 });
 
 export type ExpenseInput = Pick<
 	Expense,

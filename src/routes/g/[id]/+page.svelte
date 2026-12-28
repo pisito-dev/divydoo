@@ -1,17 +1,15 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
 	import { createCatalog } from '#lib/category.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Balances from '#lib/components/Balances.svelte';
 	import CustomCategories from '#lib/components/CustomCategories.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
+	import GroupSettings from '#lib/components/GroupSettings.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
-	import { db, deleteGroup, isAdmin, isMe, setArchived, watchGroup } from '#lib/data.ts';
-	import { formatMoney } from '#lib/money.ts';
+	import { db, isAdmin, isMe, watchGroup } from '#lib/data.ts';
 
 	const tabs = [
 		['gastos', 'Gastos'],
@@ -37,50 +35,6 @@
 	const currency = $derived(group?.currency ?? 'EUR');
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
 	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
-
-	let message = $state('');
-
-	async function remove() {
-		const yes = await confirmAction({
-			title: `¿Eliminar ${group?.name}?`,
-			text: `Se borrará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.${debts.length ? ' Todavía hay deudas sin saldar.' : ''}`,
-			action: 'Eliminar grupo'
-		});
-		if (!yes) return;
-		try {
-			await deleteGroup(id);
-			await goto(resolve('/'), { replace: true });
-		} catch (cause) {
-			message = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}`;
-		}
-	}
-
-	/** Salvavidas: una copia legible para mandarla por el chat. */
-	async function share() {
-		if (!group) return;
-		const text = [
-			group.name,
-			'',
-			...expenses
-				.toSorted((a, b) => a.date.localeCompare(b.date))
-				.map((e) => `${e.date}  ${e.title || 'Gasto'}: ${formatMoney(totalOf(e.splits), currency)} (pagó ${nameOf(e.paidBy)})`),
-			...payments.map((p) => `${p.date}  ${nameOf(p.from)} pagó ${formatMoney(p.amount, currency)} a ${nameOf(p.to)}`),
-			'',
-			...(debts.length
-				? debts.map((d) => `${nameOf(d.from)} debe ${formatMoney(d.amount, currency)} a ${nameOf(d.to)}`)
-				: ['Estáis en paz'])
-		].join('\n');
-		message = '';
-		try {
-			if (navigator.share) await navigator.share({ title: group.name, text });
-			else {
-				await navigator.clipboard.writeText(text);
-				message = 'Resumen copiado.';
-			}
-		} catch (cause) {
-			if (!(cause instanceof Error && cause.name === 'AbortError')) message = 'No se ha podido compartir.';
-		}
-	}
 </script>
 
 <main>
@@ -115,17 +69,7 @@
 
 			<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 
-			<h2>Grupo</h2>
-			<div class="actions">
-				<button onclick={share}>Compartir resumen</button>
-				{#if admin}
-					<button onclick={() => setArchived(group, !group.archivedAt)}>{group.archivedAt ? 'Desarchivar' : 'Archivar'}</button>
-				{/if}
-				{#if admin}
-					<button class="error" onclick={remove}>Eliminar grupo</button>
-				{/if}
-			</div>
-			<p role="status">{message}</p>
+			<GroupSettings {group} {admin} {expenses} {payments} {debts} {nameOf} />
 		{/if}
 
 		{#if tab !== 'ajustes'}

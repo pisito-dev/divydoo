@@ -20,8 +20,8 @@
 		flex: none;
 		display: inline-grid;
 		place-items: center;
-		width: 2.3rem;
-		height: 2.3rem;
+		width: 2.6rem;
+		height: 2.6rem;
 		border-radius: 50%;
 		color: #231653;
 		font-weight: 750;

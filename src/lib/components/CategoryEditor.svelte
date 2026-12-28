@@ -15,8 +15,9 @@
 		category?: CustomCategory;
 		/** Con el id si se ha guardado. */
 		ondone: (id?: string) => void;
+		ondelete?: () => void;
 	}
-	let { group, catalog, category, ondone }: Props = $props();
+	let { group, catalog, category, ondone, ondelete }: Props = $props();
 
 	const uid = $props.id();
 	// svelte-ignore state_referenced_locally
@@ -101,6 +102,7 @@
 	<div class="actions">
 		<button type="button" class="primary" onclick={save}>{category ? 'Guardar' : 'Crear categoría'}</button>
 		<button type="button" onclick={() => ondone()}>Cancelar</button>
+		{#if ondelete}<button type="button" class="link error delete" onclick={ondelete}>Borrar</button>{/if}
 	</div>
 </div>
 
@@ -159,6 +161,9 @@
 	label:has(:focus-visible) {
 		outline: 3px solid var(--brand);
 		outline-offset: 2px;
+	}
+	.delete {
+		margin-left: auto;
 	}
 	p {
 		margin: 0;

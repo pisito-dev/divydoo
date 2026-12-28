@@ -1,0 +1,149 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { totalOf, type Paid } from '#lib/balances.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { deleteGroup, renameGroup, setArchived } from '#lib/data.ts';
+	import type { Expense, Group, Payment } from '#lib/db.ts';
+	import { focusField } from '#lib/focus.ts';
+	import { formatMoney } from '#lib/money.ts';
+	import { toast } from '#lib/toast.svelte.ts';
+	import FieldError from './FieldError.svelte';
+	import Icon from './Icon.svelte';
+
+	interface Props {
+		group: Group;
+		admin: boolean;
+		expenses: Expense[];
+		payments: Payment[];
+		debts: Paid[];
+		nameOf: (personId: string) => string;
+	}
+	let { group, admin, expenses, payments, debts, nameOf }: Props = $props();
+
+	let renaming = $state(false);
+	let name = $state('');
+	let message = $state('');
+
+	async function remove() {
+		const yes = await confirmAction({
+			title: `¿Eliminar ${group.name}?`,
+			text: `Se borrará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.${debts.length ? ' Todavía hay deudas sin saldar.' : ''}`,
+			action: 'Eliminar grupo'
+		});
+		if (!yes) return;
+		try {
+			await deleteGroup(group.id);
+			await goto(resolve('/'), { replace: true });
+		} catch (cause) {
+			message = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}`;
+		}
+	}
+
+	/** Salvavidas: una copia legible para mandarla por el chat. */
+	async function share() {
+		const text = [
+			group.name,
+			'',
+			...expenses
+				.toSorted((a, b) => a.date.localeCompare(b.date))
+				.map((e) => `${e.date}  ${e.title || 'Gasto'}: ${formatMoney(totalOf(e.splits), group.currency)} (pagó ${nameOf(e.paidBy)})`),
+			...payments.map((p) => `${p.date}  ${nameOf(p.from)} pagó ${formatMoney(p.amount, group.currency)} a ${nameOf(p.to)}`),
+			'',
+			...(debts.length
+				? debts.map((d) => `${nameOf(d.from)} debe ${formatMoney(d.amount, group.currency)} a ${nameOf(d.to)}`)
+				: ['Estáis en paz'])
+		].join('\n');
+		message = '';
+		try {
+			if (navigator.share) await navigator.share({ title: group.name, text });
+			else {
+				await navigator.clipboard.writeText(text);
+				message = 'Resumen copiado.';
+			}
+		} catch (cause) {
+			if (!(cause instanceof Error && cause.name === 'AbortError')) message = 'No se ha podido compartir.';
+		}
+	}
+
+	function openRename() {
+		name = group.name;
+		renaming = true;
+		focusField('group-name');
+	}
+
+	async function rename(event: SubmitEvent) {
+		event.preventDefault();
+		if (!name.trim()) return focusField('group-name');
+		message = '';
+		try {
+			await renameGroup(group, name.trim());
+			renaming = false;
+		} catch (cause) {
+			message = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+		}
+	}
+
+	async function archive() {
+		const { id, archivedAt } = group;
+		await setArchived(id, !archivedAt);
+		toast.show(archivedAt ? 'Grupo recuperado' : 'Grupo archivado', () => setArchived(id, Boolean(archivedAt)));
+	}
+</script>
+
+<h2>Grupo</h2>
+<ul class="list">
+	{#if admin}
+		<li>
+			{#if renaming}
+				<form class="panel" novalidate onsubmit={rename}>
+					<div class="field">
+						<label for="group-name">Nombre del grupo</label>
+						<input id="group-name" autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
+						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />
+					</div>
+					<div class="actions">
+						<button class="primary">Guardar</button>
+						<button type="button" onclick={() => (renaming = false)}>Cancelar</button>
+					</div>
+				</form>
+			{:else}
+				<button class="row" onclick={openRename}>
+					<span class="tile"><Icon name="pencil" /></span>
+					<span class="grow">Cambiar nombre<span class="sub">{group.name}</span></span>
+					<span class="muted"><Icon name="chevron-right" /></span>
+				</button>
+			{/if}
+		</li>
+	{/if}
+	<li>
+		<button class="row" onclick={share}>
+			<span class="tile"><Icon name="share" /></span>
+			<span class="grow">Compartir resumen<span class="sub">Texto para el chat</span></span>
+		</button>
+	</li>
+	{#if admin}
+		<li>
+			<button class="row" onclick={archive}>
+				<span class="tile"><Icon name="archive" /></span>
+				<span class="grow">
+					{group.archivedAt ? 'Desarchivar' : 'Archivar'}
+					<span class="sub">{group.archivedAt ? 'Vuelve a tus grupos' : 'Lo aparta sin borrar nada'}</span>
+				</span>
+			</button>
+		</li>
+	{/if}
+</ul>
+<p role="status">{message}</p>
+{#if admin}<button class="link error delete" onclick={remove}>Eliminar grupo</button>{/if}
+
+<style>
+	form {
+		margin: 0;
+		gap: 0.8rem;
+	}
+	.delete {
+		display: flex;
+		margin: 1rem auto 0;
+	}
+</style>

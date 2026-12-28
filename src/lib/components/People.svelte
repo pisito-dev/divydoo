@@ -16,6 +16,7 @@
 	import { focusField } from '#lib/focus.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
+	import Icon from './Icon.svelte';
 
 	let { group, people, admin }: { group: Group; people: Person[]; admin: boolean } = $props();
 
@@ -30,6 +31,7 @@
 	let name = $state('');
 	let email = $state('');
 	let inviting = $state('');
+	let adding = $state(false);
 	let message = $state('');
 	let triedName = $state(false);
 	let triedEmail = $state(false);
@@ -49,11 +51,18 @@
 	});
 
 	function status(person: Person) {
-		if (!person.email) return 'Sin acceso a la app';
+		if (!person.email) return 'Sin acceso';
 		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
-		if (member?.rejected) return `${person.email} · Invitación rechazada`;
-		if (member?.invite && !member.accepted) return `${person.email} · Invitación pendiente`;
+		if (member?.rejected) return `Rechazada · ${person.email}`;
+		if (member?.invite && !member.accepted) return `Pendiente · ${person.email}`;
 		return person.email;
+	}
+
+	function openAdd() {
+		adding = true;
+		name = message = '';
+		triedName = false;
+		focusField('person');
 	}
 
 	async function add(event: SubmitEvent) {
@@ -65,6 +74,7 @@
 		name = '';
 		triedName = false;
 		await addPerson(group, trimmed);
+		focusField('person'); // por si hay que añadir a más gente
 	}
 
 	async function addKnown(contact: Contact) {
@@ -108,7 +118,7 @@
 				<Avatar {person} {people} />
 				<span class="grow">
 					{person.name}{isMe(person, $user.email) ? ' (tú)' : ''}
-					{#if syncEnabled}<br /><span class="small muted">{status(person)}</span>{/if}
+					{#if syncEnabled}<span class="sub">{status(person)}</span>{/if}
 				</span>
 				{#if syncEnabled && admin && !isMe(person, $user.email)}
 					{#if person.email}
@@ -141,34 +151,45 @@
 			{/if}
 		</li>
 	{/each}
-</ul>
-{#if admin}
-	{#if syncEnabled && suggestions.length}
-		<details>
-			<summary>Añadir gente de tus otros grupos</summary>
-			<ul class="list">
-				{#each suggestions as contact (contact.email)}
-					<li class="row">
-						<span class="grow">{contact.name}<br /><span class="small muted">{contact.email}</span></span>
-						<button
-							class="link"
-							aria-label="Añadir e invitar a {contact.name}"
-							onclick={() => addKnown(contact)}>Añadir e invitar</button
-						>
-					</li>
-				{/each}
-			</ul>
-		</details>
+	{#if admin}
+		<li>
+			{#if adding}
+				<div class="panel">
+					<form class="add" novalidate onsubmit={add}>
+						<div class="field">
+							<label for="person">Nombre</label>
+							<input id="person" autocomplete="off" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
+							<FieldError id="person-error" text={nameError} />
+						</div>
+						<div class="actions">
+							<button class="primary">Añadir</button>
+							<button type="button" onclick={() => (adding = false)}>Cerrar</button>
+						</div>
+					</form>
+					{#if syncEnabled && suggestions.length}
+						<h3>De tus otros grupos</h3>
+						<ul class="known">
+							{#each suggestions as contact (contact.email)}
+								<li>
+									<span class="grow">{contact.name}<span class="sub">{contact.email}</span></span>
+									<button
+										class="link"
+										aria-label="Añadir e invitar a {contact.name}"
+										onclick={() => addKnown(contact)}>Añadir e invitar</button
+									>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			{:else}
+				<button class="row new" onclick={openAdd}>
+					<span class="tile new"><Icon name="plus" /></span>Añadir persona
+				</button>
+			{/if}
+		</li>
 	{/if}
-	<form class="add" onsubmit={add}>
-		<div class="field">
-			<label for="person">Añadir persona</label>
-			<input id="person" autocomplete="off" placeholder="Nombre" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
-		</div>
-		<button>Añadir</button>
-		<div class="below"><FieldError id="person-error" text={nameError} /></div>
-	</form>
-{/if}
+</ul>
 {#if message}<p class="error" role="alert">{message}</p>{/if}
 
 <style>
@@ -177,14 +198,23 @@
 		gap: 0.7rem;
 		padding: 0 0.82rem 0.8rem;
 	}
-	.below {
-		grid-column: 1 / -1;
-		margin-top: -0.25rem;
-	}
 	.add {
-		grid-template-columns: 1fr auto;
-		align-items: end;
-		gap: 0.6rem;
-		margin-top: 0.8rem;
+		margin: 0;
+		gap: 0.8rem;
+	}
+	h3 {
+		margin: 1.3rem 0 0;
+		font-size: 1rem;
+	}
+	.known {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.known li {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding-top: 0.6rem;
 	}
 </style>
