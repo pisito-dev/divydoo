@@ -13,6 +13,18 @@
 	import Logo from './Logo.svelte';
 
 	const interaction = db.cloud.userInteraction;
+	type Interaction = NonNullable<typeof $interaction>;
+	/**
+	 * Entre un paso y el siguiente Dexie no pide nada mientras habla con el servidor. Se deja a
+	 * la vista lo que había, para que no se quede la pantalla en blanco.
+	 */
+	let held = $state.raw<Interaction>();
+	const current = $derived($interaction ?? held);
+	const busy = $derived(!$interaction && Boolean(held));
+	/** Para que la espera de un intento cancelado no suelte lo que sujeta el siguiente. */
+	let attempt = 0;
+	/** La portada sin ventana, mientras Dexie vuelve a preguntar por el email. */
+	const home = { type: 'email', title: '', alerts: [], fields: {} } as unknown as Interaction;
 	/** Quien llega con un enlace ve antes de quién es la invitación y elige su nombre. */
 	const waiting = $derived(joining.active && !joining.name);
 	let values = $state<Record<string, string>>({});
@@ -74,19 +86,42 @@
 		joining.name = '';
 	}
 
+	async function cancel() {
+		const asking = $interaction;
+		if (!asking) return;
+		if (asking.type === 'logout-confirmation') return asking.onCancel();
+		attempt++;
+		close();
+		held = home;
+		asking.onCancel();
+		// Cancelar deja la base sin abrir: se abre otra vez para volver a pedir el email.
+		await db.open().catch(() => {});
+		db.close({ disableAutoOpen: false });
+		await db.open().catch(() => {});
+		held = undefined;
+	}
+
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		const current = $interaction;
-		if (!current) return;
+		const asking = $interaction;
+		if (!asking) return;
 		const trimmed = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim()]));
 		values = {};
-		(current.onSubmit as (params: Record<string, string>) => void)(trimmed);
+		if (asking.type === 'email' || asking.type === 'otp') {
+			held = asking;
+			// Con el último paso, hasta que la base abre no hay app que enseñar.
+			const mine = ++attempt;
+			void db.open().catch(() => {}).then(() => {
+				if (mine === attempt) held = undefined;
+			});
+		}
+		(asking.onSubmit as (params: Record<string, string>) => void)(trimmed);
 	}
 </script>
 
-{#if $interaction && !waiting}
-	{const type = $derived($interaction?.type)}
-	{const text = $derived(copy[$interaction?.type ?? ''])}
+{#if current && !waiting}
+	{const type = $derived(current?.type)}
+	{const text = $derived(copy[current?.type ?? ''])}
 	{#if (type === 'email' || type === 'otp') && !joining.active}
 		<div class="cover">
 			<main>
@@ -129,18 +164,18 @@
 			}}
 		>
 			<div class="top">
-				<h2 id="login-title">{joining.name && type === 'email' ? `Hola, ${joining.name}` : (text?.title ?? $interaction.title)}</h2>
+				<h2 id="login-title">{joining.name && type === 'email' ? `Hola, ${joining.name}` : (text?.title ?? current.title)}</h2>
 				{#if type === 'email'}
 					<button type="button" class="link" aria-label="Cerrar" onclick={close}>
 						<span class="close" aria-hidden="true">×</span>
 					</button>
 				{/if}
 			</div>
-			{#each $interaction.alerts.filter((a) => a.type !== 'error') as alert}
+			{#each current.alerts.filter((a) => a.type !== 'error') as alert}
 				<p class="muted" role="status">{translate(alert)}</p>
 			{/each}
 			<form onsubmit={submit}>
-				{#each Object.keys($interaction.fields) as name (name)}
+				{#each Object.keys(current.fields) as name (name)}
 					<div class="field">
 						<label class={{ hidden: name === 'email' }} for="login-{name}">{text?.label || name}</label>
 						<!-- La ventana se abre para escribir aquí. -->
@@ -158,14 +193,14 @@
 						/>
 					</div>
 				{/each}
-				{#each $interaction.alerts.filter((a) => a.type === 'error') as alert}
+				{#each current.alerts.filter((a) => a.type === 'error') as alert}
 					<p class="error small under" role="alert">{translate(alert)}</p>
 				{/each}
 				<div class="actions">
-					{#if $interaction.cancelLabel && type !== 'email'}
-						<button type="button" onclick={() => $interaction?.onCancel()}>Cancelar</button>
+					{#if current.cancelLabel && type !== 'email'}
+						<button type="button" onclick={cancel}>Cancelar</button>
 					{/if}
-					<button class="primary grow">{text?.submit ?? 'Aceptar'}</button>
+					<button class="primary grow" disabled={busy}>{busy ? 'Un momento…' : (text?.submit ?? 'Aceptar')}</button>
 				</div>
 			</form>
 			{#if type === 'email'}

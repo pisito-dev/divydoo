@@ -8,7 +8,7 @@
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Toast from '#lib/components/Toast.svelte';
-	import { db, upgradeOldData } from '#lib/data.ts';
+	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -16,6 +16,10 @@
 	// Con sincronización, la base no abre hasta saber quién eres. Antes no hay nada que enseñar,
 	// y la portada se vería un instante antes del login.
 	let ready = $state(false);
+	// Abrir también «termina» si se cancela o falla el login: para ver la app hace falta sesión.
+	const user = db.cloud.currentUser;
+	const interaction = db.cloud.userInteraction;
+	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
 	onMount(() => {
 		db.open()
@@ -30,7 +34,14 @@
 <svelte:head><title>Divydoo</title></svelte:head>
 <SyncStatus />
 <!-- La del enlace se ve sin sesión: solo pregunta al servidor. -->
-{#if ready || page.route.id === '/unirse'}{@render children()}{/if}
+{#if page.route.id === '/unirse' || (ready && allowed)}
+	{@render children()}
+{:else if ready && !$interaction}
+	<main>
+		<p>No has iniciado sesión.</p>
+		<button class="primary" onclick={() => location.reload()}>Volver a intentarlo</button>
+	</main>
+{/if}
 <Toast />
 <ConfirmDialog />
 <Login />
