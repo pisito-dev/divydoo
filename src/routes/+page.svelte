@@ -3,6 +3,7 @@
 	import { computeBalances, totalOf } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -76,9 +77,13 @@
 		{/each}
 
 		{#if archived.length}
-			<details>
-				<summary>Archivados ({archived.length})</summary>
-				<ul class="list">
+			<details class="list archived">
+				<summary class="row">
+					<span class="tile"><Icon name="archive" /></span>
+					<span class="grow">Archivados ({archived.length})</span>
+					<span class="arrow muted"><Icon name="chevron-right" /></span>
+				</summary>
+				<ul>
 					{#each archived as { group } (group.id)}
 						<li><a class="row" href={resolve('/g/[id]', { id: group.id })}>{group.name}</a></li>
 					{/each}
@@ -110,6 +115,31 @@
 </main>
 
 <style>
+	.archived {
+		margin-top: 1.2rem;
+	}
+	.archived summary {
+		color: var(--ink);
+		list-style: none;
+	}
+	.archived summary::-webkit-details-marker {
+		display: none;
+	}
+	.archived ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.archived li {
+		border-top: 1px solid var(--line);
+	}
+	/* Apunta hacia abajo cuando hay algo que abrir y hacia arriba cuando ya lo está. */
+	.arrow {
+		transform: rotate(90deg);
+	}
+	[open] .arrow {
+		transform: rotate(-90deg);
+	}
 	header {
 		display: flex;
 		align-items: center;
