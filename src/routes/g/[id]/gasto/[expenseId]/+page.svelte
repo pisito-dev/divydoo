@@ -6,6 +6,7 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { deleteExpense, updateExpense, watchGroup } from '#lib/data.ts';
+	import { hasHistory, present } from '#lib/people.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const expenseId = $derived(page.params.expenseId ?? '');
@@ -20,7 +21,7 @@
 	{#if $data?.group && expense}
 		<ExpenseForm
 			group={$data.group}
-			people={$data.people}
+			people={present($data.people, (id) => hasHistory(id, [expense], []))}
 			id={expenseId}
 			{expense}
 			catalog={createCatalog(

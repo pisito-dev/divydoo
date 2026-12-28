@@ -15,6 +15,8 @@ import {
 	deleteGroup,
 	deletePayments,
 	invite,
+	removePerson,
+	restorePerson,
 	isMe,
 	renameGroup,
 	revoke,
@@ -170,4 +172,29 @@ it('cambia el nombre del grupo, compartido o no', async () => {
 	await renameGroup((await db.groups.get(id))!, 'Después');
 	expect((await db.groups.get(id))!.name).toBe('Después');
 	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');
+});
+
+it('eliminar a alguien no descuadra las cuentas', async () => {
+	const id = await createGroup('Bajas', 'EUR', 'Ana', ['Bea', 'Carla', 'Dora']);
+	const [ana, bea, carla, dora] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	const group = (await db.groups.get(id))!;
+	const input = { title: '', splitMode: 'equal' as const, date: '2027-01-01', paidBy: ana.id };
+	await addExpense(group, 'b1', { ...input, splits: { [bea.id]: 500, [carla.id]: 300 } });
+	const read = async (personId: string) => (await db.people.get(personId))!;
+
+	await expect(removePerson(group, await read(bea.id))).rejects.toThrow('pendientes');
+	expect((await read(bea.id)).email).toBe('bea@example.com');
+
+	await addPayment(group, { from: bea.id, to: ana.id, amount: 500, date: '2027-01-02' });
+	await removePerson(group, await read(bea.id));
+	expect((await read(bea.id)).leftAt).toBeGreaterThan(0);
+	expect(await db.members.where({ realmId: group.realmId! }).filter((m) => m.email === 'bea@example.com').count()).toBe(0);
+	expect((await db.expenses.get('b1'))!.splits[bea.id]).toBe(500);
+
+	await removePerson(group, dora);
+	expect(await db.people.get(dora.id)).toBeUndefined();
+
+	await restorePerson(bea.id);
+	expect((await read(bea.id)).leftAt).toBe(0);
 });

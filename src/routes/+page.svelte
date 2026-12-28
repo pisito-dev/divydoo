@@ -9,6 +9,7 @@
 	import { db, isMe, syncEnabled, watchGroups } from '#lib/data.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { present } from '#lib/people.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 
 	const groups = watchGroups();
@@ -67,8 +68,8 @@
 				<strong class="name">{group.name}</strong>
 				<span class={['num', { plus: balance > 0, minus: balance < 0, muted: balance === 0 }]}>{status}</span>
 				<span class="faces">
-					{#each people.slice(0, 6) as person (person.id)}<Avatar {person} {people} small />{/each}
-					{#if people.length > 6}<span class="small muted">y {people.length - 6} más</span>{/if}
+					{#each present(people).slice(0, 6) as person (person.id)}<Avatar {person} {people} small />{/each}
+					{#if present(people).length > 6}<span class="small muted">y {present(people).length - 6} más</span>{/if}
 				</span>
 			</a>
 		{:else}

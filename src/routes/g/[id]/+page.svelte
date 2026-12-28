@@ -71,7 +71,7 @@
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
-			<People {group} {people} {admin} />
+			<People {group} {people} {admin} {balances} {expenses} {payments} />
 
 			<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 

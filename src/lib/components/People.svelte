@@ -5,6 +5,8 @@
 		db,
 		invite,
 		isMe,
+		removePerson,
+		restorePerson,
 		revoke,
 		syncEnabled,
 		watchContacts,
@@ -12,13 +14,23 @@
 		type Contact
 	} from '#lib/data.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import type { Group, Person } from '#lib/db.ts';
+	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { formatMoney } from '#lib/money.ts';
+	import { hasHistory } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 
-	let { group, people, admin }: { group: Group; people: Person[]; admin: boolean } = $props();
+	interface Props {
+		group: Group;
+		people: Person[];
+		admin: boolean;
+		balances: Map<string, number>;
+		expenses: Expense[];
+		payments: Payment[];
+	}
+	let { group, people, admin, balances, expenses, payments }: Props = $props();
 
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
@@ -30,7 +42,9 @@
 	);
 	let name = $state('');
 	let email = $state('');
-	let inviting = $state('');
+	/** Id de la persona que está desplegada. */
+	let editing = $state('');
+	let removeError = $state('');
 	let adding = $state(false);
 	let message = $state('');
 	let triedName = $state(false);
@@ -40,18 +54,20 @@
 		const key = name.trim().toLowerCase();
 		if (!triedName) return '';
 		if (!key) return 'Escribe un nombre.';
-		return people.some((p) => p.name.toLowerCase() === key) ? 'Ya hay alguien con ese nombre.' : '';
+		const same = people.find((p) => p.name.toLowerCase() === key);
+		if (same?.leftAt) return `${same.name} ya estuvo en el grupo: puedes recuperarle en la lista.`;
+		return same ? 'Ya hay alguien con ese nombre.' : '';
 	});
 	const emailError = $derived.by(() => {
 		const key = email.trim().toLowerCase();
 		if (!triedEmail) return '';
 		if (!/^\S+@\S+\.\S+$/.test(key)) return 'Escribe un email válido, por ejemplo ana@ejemplo.com.';
-		const taken = people.find((p) => p.email === key && p.id !== inviting);
+		const taken = people.find((p) => p.email === key && p.id !== editing);
 		return taken ? `Ese email ya es de ${taken.name}.` : '';
 	});
 
 	function status(person: Person) {
-		if (!person.email) return 'Sin acceso';
+		if (!person.email) return admin ? 'Toca para invitar' : 'Sin acceso';
 		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
 		if (member?.rejected) return `Rechazada · ${person.email}`;
 		if (member?.invite && !member.accepted) return `Pendiente · ${person.email}`;
@@ -86,6 +102,37 @@
 		}
 	}
 
+	function toggle(person: Person) {
+		editing = editing === person.id ? '' : person.id;
+		email = message = removeError = '';
+		triedEmail = false;
+	}
+
+	async function remove(person: Person) {
+		const balance = balances.get(person.id) ?? 0;
+		removeError = '';
+		if (balance) {
+			const amount = formatMoney(Math.abs(balance), group.currency);
+			removeError = `${balance > 0 ? `A ${person.name} le deben` : `${person.name} debe`} ${amount}. Saldadlo antes de eliminar.`;
+			return;
+		}
+		const used = hasHistory(person.id, expenses, payments);
+		const yes = await confirmAction({
+			title: `¿Eliminar a ${person.name} del grupo?`,
+			text: used
+				? 'Sus gastos se quedan, pero no saldrá en los nuevos. Puedes recuperarle cuando quieras.'
+				: 'No tiene gastos ni pagos.',
+			action: 'Eliminar'
+		});
+		if (!yes) return;
+		try {
+			await removePerson(group, person);
+			editing = '';
+		} catch (cause) {
+			removeError = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}.`;
+		}
+	}
+
 	async function removeAccess(person: Person) {
 		const yes = await confirmAction({
 			title: `¿Quitar el acceso a ${person.name}?`,
@@ -102,7 +149,7 @@
 		if (emailError) return focusField('email');
 		try {
 			await invite(group, person, email);
-			email = inviting = '';
+			email = editing = '';
 			triedEmail = false;
 		} catch (cause) {
 			message = `No se ha podido invitar: ${cause instanceof Error ? cause.message : cause}.`;
@@ -110,43 +157,54 @@
 	}
 </script>
 
+{#snippet who(person: Person)}
+	<Avatar {person} {people} />
+	<span class="grow">
+		{person.name}{isMe(person, $user.email) ? ' (tú)' : ''}
+		{#if person.leftAt}
+			<span class="sub">Ya no está en el grupo</span>
+		{:else if syncEnabled}
+			<span class="sub">{status(person)}</span>
+		{/if}
+	</span>
+{/snippet}
+
 <h2>Personas</h2>
 <ul class="list">
 	{#each people as person (person.id)}
+		{const editable = $derived(admin && !person.leftAt && !isMe(person, $user.email))}
 		<li>
-			<div class="row">
-				<Avatar {person} {people} />
-				<span class="grow">
-					{person.name}{isMe(person, $user.email) ? ' (tú)' : ''}
-					{#if syncEnabled}<span class="sub">{status(person)}</span>{/if}
-				</span>
-				{#if syncEnabled && admin && !isMe(person, $user.email)}
-					{#if person.email}
-						<button class="link small" onclick={() => removeAccess(person)}>Quitar acceso</button>
-					{:else if inviting !== person.id}
-						<button
-							class="link"
-							aria-label="Invitar a {person.name}"
-							onclick={() => {
-								inviting = person.id;
-								email = message = '';
-								triedEmail = false;
-							}}>Invitar</button
-						>
+			{#if editable}
+				<button class="row" aria-expanded={editing === person.id} onclick={() => toggle(person)}>
+					{@render who(person)}
+					<span class={['arrow', 'muted', { open: editing === person.id }]}><Icon name="chevron-right" /></span>
+				</button>
+			{:else}
+				<div class="row">
+					{@render who(person)}
+					{#if person.leftAt && admin}
+						<button class="link" aria-label="Recuperar a {person.name}" onclick={() => restorePerson(person.id)}>Recuperar</button>
 					{/if}
-				{/if}
-			</div>
-			{#if inviting === person.id && !person.email}
+				</div>
+			{/if}
+			{#if editable && editing === person.id}
 				<form class="invite" novalidate onsubmit={(event) => send(event, person)}>
-					<div class="field">
-						<label for="email">Email de {person.name}</label>
-						<input id="email" type="email" autocomplete="off" aria-invalid={Boolean(emailError)} aria-describedby="email-error" bind:value={email} />
-						<FieldError id="email-error" text={emailError} />
-					</div>
+					{#if syncEnabled && !person.email}
+						<div class="field">
+							<label for="email">Email de {person.name}</label>
+							<input id="email" type="email" autocomplete="off" aria-invalid={Boolean(emailError)} aria-describedby="email-error" bind:value={email} />
+							<FieldError id="email-error" text={emailError} />
+						</div>
+					{/if}
 					<div class="actions">
-						<button class="primary">Enviar invitación</button>
-						<button type="button" onclick={() => (inviting = '')}>Cancelar</button>
+						{#if syncEnabled && person.email}
+							<button type="button" onclick={() => removeAccess(person)}>Quitar acceso</button>
+						{:else if syncEnabled}
+							<button class="primary">Invitar</button>
+						{/if}
+						<button type="button" class="link error" onclick={() => remove(person)}>Eliminar del grupo</button>
 					</div>
+					{#if removeError}<p class="error small" role="alert">{removeError}</p>{/if}
 				</form>
 			{/if}
 		</li>
@@ -197,6 +255,18 @@
 		margin: 0;
 		gap: 0.7rem;
 		padding: 0 0.82rem 0.8rem;
+	}
+	.invite .error {
+		margin-left: auto;
+	}
+	.invite p.error {
+		margin: 0;
+	}
+	.arrow {
+		transform: rotate(90deg);
+	}
+	.arrow.open {
+		transform: rotate(-90deg);
 	}
 	.add {
 		margin: 0;

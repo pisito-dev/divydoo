@@ -5,6 +5,7 @@
 	import { createCatalog } from '#lib/category.ts';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import { addExpense, watchGroup } from '#lib/data.ts';
+	import { present } from '#lib/people.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
@@ -23,7 +24,7 @@
 		{const group = $derived($data.group)}
 		<ExpenseForm
 			{group}
-			people={$data.people}
+			people={present($data.people)}
 			id={expenseId}
 			{lastShares}
 			catalog={createCatalog($data.categories, $data.expenses)}

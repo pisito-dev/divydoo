@@ -7,6 +7,7 @@
 	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { present } from '#lib/people.ts';
 	import { summarize } from '#lib/summary.ts';
 
 	const id = $derived(page.params.id ?? '');
@@ -62,7 +63,7 @@
 
 		<h2>Quién</h2>
 		<ul class="list">
-			{#each people as person (person.id)}
+			{#each present(people, (id) => Boolean(summary.people.get(id)?.paid || summary.people.get(id)?.share)) as person (person.id)}
 				{const row = $derived(summary.people.get(person.id) ?? { paid: 0, share: 0 })}
 				<li class="row">
 					<Avatar {person} {people} />

@@ -6,6 +6,8 @@ import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
 import type { Look } from './look';
+import { computeBalances } from './balances';
+import { hasHistory } from './people';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -132,6 +134,7 @@ export const addContact = (group: Group, contact: Contact) =>
 			.filter((p) => !p.email && p.name.toLowerCase() === contact.name.toLowerCase())
 			.first();
 		const id = sameName?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
+		await restorePerson(id);
 		await invite(group, (await db.people.get(id))!, contact.email);
 	});
 
@@ -288,6 +291,22 @@ export const revoke = (group: Group, person: Person) =>
 			.delete();
 		await db.people.update(person.id, { email: '' });
 	});
+
+/**
+ * Saca a alguien del grupo. Si tiene gastos o pagos, se conserva su nombre para que las
+ * cuentas cuadren, y se le puede recuperar.
+ */
+export const removePerson = (group: Group, person: Person) =>
+	db.transaction('rw', sharedTables(), async () => {
+		const expenses = await db.expenses.where({ groupId: group.id }).toArray();
+		const payments = await db.payments.where({ groupId: group.id }).toArray();
+		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Error('tiene cuentas pendientes');
+		if (person.email) await revoke(group, person);
+		if (hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
+		else await db.people.delete(person.id);
+	});
+
+export const restorePerson = (personId: string) => db.people.update(personId, { leftAt: 0 });
 
 export const watchMembers = (groupId: string) =>
 	liveQuery(() => db.members.where({ realmId: getTiedRealmId(groupId) }).toArray());

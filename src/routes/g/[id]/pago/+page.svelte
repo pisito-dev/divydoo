@@ -6,6 +6,7 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
+	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	// ?editar= abre un pago ya apuntado.
@@ -30,7 +31,7 @@
 		{const group = $derived($data.group)}
 		<PaymentForm
 			{group}
-			people={$data.people}
+			people={present($data.people, (id) => hasHistory(id, [], payment ? [payment] : debts))}
 			{payment}
 			{debts}
 			me={$data.people.find((p) => isMe(p, $user.email))}

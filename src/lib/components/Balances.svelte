@@ -5,6 +5,7 @@
 	import { addPayment, addPayments, deletePayment, deletePayments, today } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import Avatar from './Avatar.svelte';
 	import Logo from './Logo.svelte';
@@ -90,7 +91,7 @@
 
 	<h2>Saldo de cada persona</h2>
 	<ul class="list">
-		{#each people as person (person.id)}
+		{#each present(people, (id) => Boolean(balances.get(id))) as person (person.id)}
 			{const value = $derived(balances.get(person.id) ?? 0)}
 			<li class="line">
 				<Avatar {person} {people} />

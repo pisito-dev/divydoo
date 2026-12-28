@@ -24,6 +24,8 @@ export interface Person extends Synced {
 	/** Email con el que entra en la app. Vacío si solo es un nombre en la lista. */
 	email?: string;
 	createdAt: number;
+	/** Eliminada del grupo, pero con gastos o pagos que hay que conservar. 0 o vacío: sigue. */
+	leftAt?: number;
 }
 export interface Expense extends Synced {
 	groupId: string;
