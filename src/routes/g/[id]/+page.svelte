@@ -48,7 +48,7 @@
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group}
 		<div class="title">
-			<CategoryTile category={look} />
+			<a class="logo" href={resolve('/')} aria-label="Ir a tus grupos"><CategoryTile category={look} /></a>
 			<h1>{group.name}</h1>
 		</div>
 		{#if group.archivedAt}<ArchivedNotice {group} />{/if}
@@ -93,6 +93,9 @@
 		align-items: center;
 		gap: 0.7rem;
 		margin-top: 0.6rem;
+	}
+	.logo {
+		border-radius: 12px;
 	}
 	h1 {
 		min-width: 0;
