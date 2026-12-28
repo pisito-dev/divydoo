@@ -107,7 +107,9 @@
 			<h2>Grupo</h2>
 			<div class="actions">
 				<button onclick={share}>Compartir resumen</button>
-				<button onclick={() => setArchived(group, !group.archivedAt)}>{group.archivedAt ? 'Desarchivar' : 'Archivar'}</button>
+				{#if admin}
+					<button onclick={() => setArchived(group, !group.archivedAt)}>{group.archivedAt ? 'Desarchivar' : 'Archivar'}</button>
+				{/if}
 				{#if admin && !confirming}
 					<button class="error" onclick={() => (confirming = true)}>Eliminar grupo</button>
 				{/if}

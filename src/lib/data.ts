@@ -226,9 +226,9 @@ export async function invite(group: Group, person: Person, address: string) {
 				name: person.name,
 				invite: true,
 				permissions: {
-					// La lista de personas solo la toca el admin.
+					// El grupo y la lista de personas solo los toca el admin.
 					add: ['expenses', 'payments'],
-					update: { groups: '*', expenses: '*', payments: '*' }
+					update: { expenses: '*', payments: '*' }
 				}
 			});
 		}

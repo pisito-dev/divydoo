@@ -56,6 +56,7 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	expect(guest.permissions?.manage).toBeUndefined();
 	expect(guest.permissions?.add).not.toContain('people');
 	expect(guest.permissions?.update).not.toHaveProperty('people');
+	expect(guest.permissions?.update).not.toHaveProperty('groups');
 	await revoke(group, (await db.people.get(carlaId))!);
 	expect(await db.members.where({ realmId: group.realmId! }).count()).toBe(2);
 	expect((await db.people.get(carlaId))!.name).toBe('Carla');
