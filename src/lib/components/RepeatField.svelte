@@ -66,7 +66,7 @@
 					<label for="repeat-day">{m.repeat_day()}</label>
 					<select id="repeat-day" bind:value={() => day, setDay}>
 						{#if draft.unit === 'week'}
-							{#each weekdays as name, i (name)}<option value={i + 1}>{name}</option>{/each}
+							{#each weekdays() as name, i (name)}<option value={i + 1}>{name}</option>{/each}
 						{:else}
 							{#each { length: 31 }, i}<option value={i + 1}>{i + 1}</option>{/each}
 						{/if}

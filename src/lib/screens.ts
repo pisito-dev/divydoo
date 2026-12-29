@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import type { onNavigate } from '$app/navigation';
 
 type OnNavigate = Parameters<Parameters<typeof onNavigate>[0]>[0];
@@ -69,14 +70,20 @@ export function reveal() {
 	const cover = document.getElementById('starting');
 	if (!cover || cover.hidden || cover.getAnimations().length) return;
 	if (reduced()) return void (cover.hidden = true);
-	const leaving = cover.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out' });
-	leaving.onfinish = () => (cover.hidden = true);
+	// Con `forwards` se queda invisible hasta esconderlo: si no, volvería a verse un instante.
+	const leaving = cover.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'forwards' });
+	leaving.onfinish = () => {
+		cover.hidden = true;
+		leaving.cancel();
+	};
 }
 
 /** Recarga la app con el logo a la vista de principio a fin: sale aquí y la página nueva ya empieza con él. */
 export async function reload() {
 	const cover = document.getElementById('starting');
 	if (cover) {
+		// El logo aparece a la vez que el fondo, no con su propia animación: a la recarga tiene que llegar entero.
+		document.documentElement.toggleAttribute('data-reloading', true);
 		cover.hidden = false;
 		// Por encima también de las ventanas abiertas, que van en una capa aparte.
 		cover.popover = 'manual';
@@ -89,4 +96,22 @@ export async function reload() {
 		// Sin esto, el logo vuelve a aparecer poco a poco.
 	}
 	location.reload();
+}
+
+/** Cambia todo lo que se ve sin moverse de pantalla, con un fundido. */
+export async function crossFade(change: () => void) {
+	const { classList } = document.documentElement;
+	const update = async () => {
+		change();
+		await tick();
+		await settled(); // los grupos y los gastos se leen otra vez
+	};
+	classList.remove('back'); // el de la última pantalla: la haría deslizarse
+	classList.add('switching');
+	try {
+		if (document.startViewTransition && !reduced()) await document.startViewTransition(update).finished;
+		else await update();
+	} finally {
+		classList.remove('switching');
+	}
 }

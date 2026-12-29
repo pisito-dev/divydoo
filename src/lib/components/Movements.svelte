@@ -124,7 +124,7 @@
 					<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?search' : ''}">
 						<CategoryTile category={entry.category} />
 						<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{@render marked(entry.title)}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
-							{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]}</span>{/if}
+							{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]()}</span>{/if}
 							{#if entry.note}<span class="note small muted">{@render marked(entry.note)}</span>{/if}</span
 						>
 						<span class="end num">

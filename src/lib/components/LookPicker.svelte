@@ -14,7 +14,7 @@
 	<div class="colors">
 		{#each colors as option (option.name)}
 			<label style={colorStyle(option.name)}>
-				<input type="radio" name="{uid}-color" value={option.name} aria-label={option.label} bind:group={color} />
+				<input type="radio" name="{uid}-color" value={option.name} aria-label={option.label()} bind:group={color} />
 			</label>
 		{/each}
 	</div>

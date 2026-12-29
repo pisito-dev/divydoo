@@ -1,4 +1,4 @@
-import { LOCALE } from './locale';
+import { LOCALE, perLanguage } from './locale';
 import { m } from './paraglide/messages.js';
 import { partsOf } from './search';
 
@@ -160,15 +160,14 @@ const regions: Record<string, string> = {
 };
 
 /** Cómo las busca la gente y no salen en el nombre oficial. */
-const aliases: Record<string, string> = {
-	EUR: m.currency_alias_eur(),
-	GBP: m.currency_alias_gbp(),
-	USD: m.currency_alias_usd()
+const aliases: Record<string, () => string> = {
+	EUR: m.currency_alias_eur,
+	GBP: m.currency_alias_gbp,
+	USD: m.currency_alias_usd
 };
 
-const currencyNames = new Intl.DisplayNames(LOCALE, { type: 'currency' });
-const regionNames = new Intl.DisplayNames(LOCALE, { type: 'region' });
-const collator = new Intl.Collator(LOCALE);
+const currencyNames = perLanguage(() => new Intl.DisplayNames(LOCALE, { type: 'currency' }));
+const regionNames = perLanguage(() => new Intl.DisplayNames(LOCALE, { type: 'region' }));
 
 export interface Currency {
 	code: string;
@@ -180,7 +179,7 @@ export interface Currency {
 }
 
 export function currencyOf(code: string): Currency {
-	const name = currencyNames.of(code) ?? code;
+	const name = currencyNames().of(code) ?? code;
 	const symbol = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
 		.formatToParts(0)
 		.find((part) => part.type === 'currency')?.value;
@@ -191,16 +190,15 @@ export function currencyOf(code: string): Currency {
 		countries: (regions[code] ?? '')
 			.split(' ')
 			.filter(Boolean)
-			.map((region) => regionNames.of(region) ?? region)
+			.map((region) => regionNames().of(region) ?? region)
 	};
 }
 
-export const commonCurrencies = ['EUR', 'USD', 'GBP'].map(currencyOf);
-const common = new Set(commonCurrencies.map((currency) => currency.code));
+export const commonCurrencies = ['EUR', 'USD', 'GBP'];
+const common = new Set(commonCurrencies);
 
-let all: Currency[] | undefined;
 /** Por orden alfabético. Se prepara la primera vez que hace falta. */
-export const allCurrencies = () => (all ??= Object.keys(regions).map(currencyOf).sort((a, b) => collator.compare(a.name, b.name)));
+export const allCurrencies = perLanguage(() => Object.keys(regions).map(currencyOf).sort((a, b) => a.name.localeCompare(b.name, LOCALE)));
 
 /** Por nombre, código o país. Si coincide el país, dice cuál. */
 export function findCurrencies(query: string): { currency: Currency; country?: string }[] {
@@ -215,7 +213,7 @@ export function findCurrencies(query: string): { currency: Currency; country?: s
 			.flatMap((currency) => {
 				const own = has(`${currency.name} ${currency.code}`);
 				const country = own ? undefined : (currency.countries.find(starts) ?? currency.countries.find(has));
-				if (!own && !country && !has(aliases[currency.code] ?? '')) return [];
+				if (!own && !country && !has(aliases[currency.code]?.() ?? '')) return [];
 				return [{ currency, country, first: [currency.name, currency.code, country ?? ''].some(starts), common: common.has(currency.code) }];
 			})
 			// Con «india», la India va antes que el océano Índico; con «dólar», primero el de EE. UU.

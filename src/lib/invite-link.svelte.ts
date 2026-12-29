@@ -28,11 +28,11 @@ export const joining = $state<{ active: boolean; name: string; email?: string; s
 /** El código va detrás de #, que el navegador no manda a ningún servidor ni guarda en registros. */
 export const inviteUrl = (groupId: string, code: string) => `${location.origin}/join#${groupId}.${code}`;
 
-const problems: Record<string, string> = {
-	link: m.link_bad(),
-	person: m.link_bad_person(),
-	taken: m.link_taken(),
-	login: m.link_session()
+const problems: Record<string, () => string> = {
+	link: m.link_bad,
+	person: m.link_bad_person,
+	taken: m.link_taken,
+	login: m.link_session
 };
 
 async function ask<T>(body: object, token?: string): Promise<T> {
@@ -45,7 +45,7 @@ async function ask<T>(body: object, token?: string): Promise<T> {
 		throw new Error(m.error_offline());
 	}
 	const answer = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error(problems[answer.error] ?? m.link_error(), { cause: answer.error });
+	if (!response.ok) throw new Error((problems[answer.error] ?? m.link_error)(), { cause: answer.error });
 	return answer;
 }
 

@@ -520,6 +520,10 @@ dialog::backdrop,
 	inset: 0;
 	z-index: 100;
 }
+/* La ventana ya se ha vuelto a pintar en el idioma nuevo. */
+:root.switching dialog.leaving {
+	display: none;
+}
 dialog.leaving[open] {
 	position: fixed;
 	inset: 0;
@@ -585,6 +589,14 @@ dialog > .actions button {
 		animation:
 			fade-in 0.18s linear both,
 			slide-in 0.25s var(--snap) both;
+	}
+	/* Al cambiar de idioma: lo mismo, con otros textos. */
+	:root.switching::view-transition-new(root) {
+		animation: fade-in 0.25s linear both;
+	}
+	:root.switching dialog,
+	:root.switching dialog::backdrop {
+		animation: none !important;
 	}
 	:root.back::view-transition-new(root) {
 		animation: none;

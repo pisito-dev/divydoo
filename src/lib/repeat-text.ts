@@ -1,6 +1,6 @@
 import { totalOf } from './balances';
 import type { Person } from './db';
-import { LOCALE } from './locale';
+import { LOCALE, perLanguage } from './locale';
 import { formatMoney } from './money';
 import { m } from './paraglide/messages.js';
 import { nextOf, sameMoney, weekday, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
@@ -11,19 +11,21 @@ export const units = Object.keys(unit) as Unit[];
 /** "mes" o "meses" */
 export const unitName = (name: Unit, count: number) => unit[name]({ count });
 /** De lunes a domingo. El 1 de enero de 2024 fue lunes. */
-export const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, i + 1, 12).toLocaleDateString(LOCALE, { weekday: 'long' }));
+export const weekdays = perLanguage(() =>
+	Array.from({ length: 7 }, (_, i) => new Date(2024, 0, i + 1, 12).toLocaleDateString(LOCALE, { weekday: 'long' }))
+);
 
 /** "cada mes", "cada 2 semanas" */
 export const everyText = (rule: Rule) => every[rule.unit]({ count: rule.every });
 
 /** Lo que se ve en las listas cuando no se puede apuntar el siguiente. */
-export const stoppedText = { payer: m.repeat_no_payer(), alone: m.repeat_stopped() };
+export const stoppedText = { payer: m.repeat_no_payer, alone: m.repeat_stopped };
 
 /** "El siguiente se apuntará solo el viernes 8 de enero." Con el año si queda a más de uno. */
 export function nextText({ next, unit, day }: Repeat, today: string): string {
 	const far = Number(next.slice(0, 4)) - Number(today.slice(0, 4)) > 1 || (next.slice(0, 4) !== today.slice(0, 4) && next.slice(5) >= today.slice(5));
 	const date = new Date(`${next}T12:00`).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', ...(far ? { year: 'numeric' } : {}) });
-	const full = unit === 'week' ? m.repeat_weekday_date({ weekday: weekdays[weekday(next) - 1], date }) : date;
+	const full = unit === 'week' ? m.repeat_weekday_date({ weekday: weekdays()[weekday(next) - 1], date }) : date;
 	return unit === 'month' && day > 28 ? m.repeat_next_short_months({ date: full }) : m.repeat_next({ date: full });
 }
 

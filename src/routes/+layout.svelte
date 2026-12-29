@@ -12,7 +12,7 @@
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
-	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { language } from '#lib/locale.ts';
 	import { changeScreen, reveal } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import type { LayoutProps } from './$types';
@@ -36,7 +36,7 @@
 	onNavigate(changeScreen);
 
 	onMount(() => {
-		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector
+		document.documentElement.lang = $language; // para el lector de pantalla y el corrector
 		watchUpdates();
 		db.open()
 			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))
@@ -51,13 +51,16 @@
 <!-- Sin nadie escuchando los toques, Safari no aplica los estilos de :active. -->
 <svelte:body ontouchstart={() => {}} />
 <svelte:head><title>Divydoo</title></svelte:head>
-<UpdateNotice />
-<SyncStatus />
-<!-- Las de invitación se ven sin sesión: cuentan de qué es antes de pedir el email. -->
-{#if inviting || (ready && allowed)}
-	{@render children()}
-{/if}
-<Toast />
-<ConfirmDialog />
-<!-- Sin sesión y sin nada que preguntar (al cerrarla, por ejemplo), se vuelve a la portada. -->
-<Login stranded={ready && !allowed && !inviting} />
+<!-- Los textos se leen al pintar: con otro idioma, se pinta todo otra vez. -->
+{#key $language}
+	<UpdateNotice />
+	<SyncStatus />
+	<!-- Las de invitación se ven sin sesión: cuentan de qué es antes de pedir el email. -->
+	{#if inviting || (ready && allowed)}
+		{@render children()}
+	{/if}
+	<Toast />
+	<ConfirmDialog />
+	<!-- Sin sesión y sin nada que preguntar (al cerrarla, por ejemplo), se vuelve a la portada. -->
+	<Login stranded={ready && !allowed && !inviting} />
+{/key}

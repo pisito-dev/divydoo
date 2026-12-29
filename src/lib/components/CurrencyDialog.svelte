@@ -17,7 +17,7 @@
 	let { value, mine = [], onchoose, onclose }: Props = $props();
 
 	let query = $state('');
-	const first = $derived([...new Set([...mine, ...commonCurrencies.map((c) => c.code)])].map(currencyOf));
+	const first = $derived([...new Set([...mine, ...commonCurrencies])].map(currencyOf));
 	const found = $derived(query.trim() ? findCurrencies(query) : undefined);
 </script>
 

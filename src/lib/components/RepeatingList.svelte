@@ -48,7 +48,7 @@
 			<span class="grow">
 				{m.repeating_count({ count: items.length })}
 				{#if first.stopped}
-					<span class="sub error">{first.title}: {stoppedText[first.stopped].toLowerCase()}</span>
+					<span class="sub error">{first.title}: {stoppedText[first.stopped]().toLowerCase()}</span>
 				{:else}
 					<span class="sub">{nextText(first.title, first.expense.repeat.next)}</span>
 				{/if}
@@ -62,7 +62,7 @@
 						<CategoryTile category={catalog.of(expense)} />
 						<span class="grow">
 							{title}
-							{#if stopped}<span class="sub error">{stoppedText[stopped]}</span>
+							{#if stopped}<span class="sub error">{stoppedText[stopped]()}</span>
 							{:else}<span class="sub">{capitalize(everyText(expense.repeat))} · {next}</span>{/if}
 						</span>
 						<strong class="num">{formatMoney(totalOf(nextOf(expense).splits), group.currency)}</strong>

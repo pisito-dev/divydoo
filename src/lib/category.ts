@@ -11,23 +11,23 @@ export interface Category {
 
 /** Las que vienen de serie. Su id coincide con el de su icono. */
 const builtIn = {
-	food: m.category_food(),
-	drinks: m.category_drinks(),
-	groceries: m.category_groceries(),
-	transport: m.category_transport(),
-	home: m.category_home(),
-	plug: m.category_plug(),
-	bed: m.category_bed(),
-	travel: m.category_travel(),
-	gift: m.category_gift(),
-	ticket: m.category_ticket(),
-	dumbbell: m.category_dumbbell(),
-	screen: m.category_screen(),
-	shopping: m.category_shopping(),
-	health: m.category_health(),
-	pets: m.category_pets(),
-	other: m.category_other()
-} satisfies Partial<Record<IconName, string>>;
+	food: m.category_food,
+	drinks: m.category_drinks,
+	groceries: m.category_groceries,
+	transport: m.category_transport,
+	home: m.category_home,
+	plug: m.category_plug,
+	bed: m.category_bed,
+	travel: m.category_travel,
+	gift: m.category_gift,
+	ticket: m.category_ticket,
+	dumbbell: m.category_dumbbell,
+	screen: m.category_screen,
+	shopping: m.category_shopping,
+	health: m.category_health,
+	pets: m.category_pets,
+	other: m.category_other
+} satisfies Partial<Record<IconName, () => string>>;
 type BuiltIn = keyof typeof builtIn;
 
 /**
@@ -100,11 +100,11 @@ type CustomInput = Omit<Category, 'color'> & { color?: ColorName };
  * si alguien puso «Can Paixano» en Bebidas, los demás gastos con ese nombre también lo son.
  */
 export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[] = []) {
-	const other: Category = { id: 'other', name: builtIn.other, icon: 'other', color: builtInColors.other };
+	const other: Category = { id: 'other', name: builtIn.other(), icon: 'other', color: builtInColors.other };
 	const all: Category[] = [
 		...(Object.keys(builtIn) as BuiltIn[])
 			.filter((id) => id !== 'other')
-			.map((id) => ({ id, name: builtIn[id], icon: id, color: builtInColors[id] })),
+			.map((id) => ({ id, name: builtIn[id](), icon: id, color: builtInColors[id] })),
 		...custom.map(({ id, name, icon, color = 'violet' }) => ({ id, name, icon, color })),
 		other
 	];
