@@ -87,6 +87,14 @@
 	}
 </script>
 
+<!-- La marca va pegada a la última palabra, para que no caiga sola a otra línea. -->
+{#snippet repeated(title: string)}
+	{const cut = $derived(title.lastIndexOf(' ') + 1)}
+	{title.slice(0, cut)}<span class={{ together: title.length - cut < 20 }}
+		>{title.slice(cut)}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span></span
+	>
+{/snippet}
+
 {#snippet payment(entry: (typeof all)[number])}
 	<span class="tile"><Icon name="payment" /></span>
 	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
@@ -102,7 +110,7 @@
 					{#if entry.kind === 'expenses'}
 						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 							<CategoryTile category={entry.category} />
-							<span class="grow"><strong>{entry.title}</strong>{#if entry.repeats}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span>{/if}<br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
+							<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{entry.title}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
 								{#if entry.stopped}<span class="stopped small">{entry.stopped === 'payer' ? 'Elige quién paga' : 'Ya no se repite'}</span>{/if}
 								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 							>
@@ -162,6 +170,9 @@
 	.stopped {
 		display: block;
 		color: var(--minus);
+	}
+	.together {
+		white-space: nowrap;
 	}
 	.repeats {
 		display: inline-block;
