@@ -13,6 +13,7 @@ import {
 	deleteCategory,
 	deleteExpense,
 	deleteOnlyThis,
+	fillSeries,
 	deleteGroup,
 	deletePayments,
 	cancelInviteCode,
@@ -31,6 +32,7 @@ import {
 	revoke,
 	updateExpense,
 	upgradeOldData,
+	today,
 	updatePayment
 } from './data';
 
@@ -326,4 +328,25 @@ it('al eliminar solo uno que se repite, sigue repitiéndose el anterior', async 
 	await deleteOnlyThis((await db.expenses.get('r2'))!);
 	expect(await db.expenses.get('r2')).toBeUndefined();
 	expect((await db.expenses.get('r1'))!.repeat).toEqual(repeat);
+});
+
+it('apunta los que faltan hasta hoy, y se puede deshacer', async () => {
+	const id = await createGroup('Diario', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea] = await db.people.where({ groupId: id }).toArray();
+	const day = (n: number) => new Date(Date.parse(`${today()}T12:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+	const repeat = { every: 1, unit: 'day' as const, day: 1, next: day(1) };
+	await addExpense(group, 'f', { title: 'Pan', paidBy: ana.id, splits: { [ana.id]: 51, [bea.id]: 50 }, splitMode: 'equal', date: day(-3), series: 'f', repeat });
+	const rows = async () => (await db.expenses.where({ groupId: id }).toArray()).sort((a, b) => a.date.localeCompare(b.date));
+
+	const { count, undo } = await fillSeries('f');
+	expect(count).toBe(3);
+	const all = await rows();
+	expect(all.map((e) => e.date)).toEqual([day(-3), day(-2), day(-1), day(0)]);
+	expect(all.map((e) => e.repeat ?? null)).toEqual([null, null, null, repeat]);
+	expect(all.every((e) => totalOf(e.splits) === 101)).toBe(true);
+	expect((await fillSeries(all[3].id)).count).toBe(0);
+
+	await undo();
+	expect((await rows()).map((e) => [e.id, e.repeat])).toEqual([['f', repeat]]);
 });

@@ -26,6 +26,8 @@ export interface RepeatDraft {
 	unit: Unit;
 	/** Vacío hasta que se elige: mientras tanto, sigue a la fecha del gasto. */
 	day?: number;
+	/** Apuntar también los que habrían salido desde la fecha del gasto hasta hoy. */
+	fill?: boolean;
 }
 export const draftOf = (repeat?: Repeat | null): RepeatDraft =>
 	repeat ? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day } : { on: false, every: '1', unit: 'month' };

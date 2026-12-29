@@ -8,6 +8,7 @@ import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment,
 import type { Look } from './look';
 import { computeBalances } from './balances';
 import { hasHistory, hasLeft, sameName } from './people';
+import { missingDates, repeatId, splitsOfNext } from './repeat.js';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -232,6 +233,36 @@ export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
 	});
 
 export const updateExpense = (id: string, input: ExpenseInput) => db.expenses.update(id, { ...input });
+
+/**
+ * Apunta los que faltan entre un gasto que se repite y hoy, y le pasa la repetición al último.
+ * Los siguientes son cosa de api/repeat.js. Devuelve cómo deshacerlo y cuántos son.
+ */
+export const fillSeries = (id: string) =>
+	db.transaction('rw', db.expenses, async () => {
+		const expense = await db.expenses.get(id);
+		const { repeat, series } = expense ?? {};
+		if (!expense || !repeat || !series) return { count: 0, undo: async () => {} };
+		const taken = new Set(
+			(await db.expenses.where({ groupId: expense.groupId }).toArray()).filter((e) => e.series === series).map((e) => e.date)
+		);
+		const added: Expense[] = [];
+		for (const date of missingDates(repeat, expense.date, today()).filter((d) => !taken.has(d))) {
+			const last = added.at(-1) ?? expense;
+			added.push({ ...last, id: repeatId(series, date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), repeat: null });
+		}
+		if (added.length) {
+			added[added.length - 1].repeat = repeat;
+			await db.expenses.bulkAdd(added);
+			await db.expenses.update(id, { repeat: null });
+		}
+		const undo = () =>
+			db.transaction('rw', db.expenses, async () => {
+				await db.expenses.bulkDelete(added.map((e) => e.id));
+				await db.expenses.update(id, { repeat });
+			});
+		return { count: added.length, undo };
+	});
 
 export type PaymentInput = Pick<Payment, 'from' | 'to' | 'amount' | 'date'>;
 

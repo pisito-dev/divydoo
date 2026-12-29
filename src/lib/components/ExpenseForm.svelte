@@ -6,7 +6,7 @@
 	import type { Catalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
-	import { defaultDay, firstDate, type Repeat } from '#lib/repeat.js';
+	import { defaultDay, firstDate, missingDates, type Repeat } from '#lib/repeat.js';
 	import { draftOf, everyText, ruleOf, sameRule } from '#lib/repeat-text.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -26,7 +26,8 @@
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
 		lastShares?: Record<string, number>;
 		catalog: Catalog;
-		onsave: (input: ExpenseInput) => Promise<unknown>;
+		/** `fill`: apuntar también los que faltan hasta hoy. */
+		onsave: (input: ExpenseInput, fill: boolean) => Promise<unknown>;
 	}
 	let { group, people, id, expense, repeating, lastShares, catalog, onsave }: Props = $props();
 
@@ -100,6 +101,7 @@
 		if (!rule) return undefined;
 		return { ...rule, next: savedRepeat && sameRule(rule, savedRepeat) ? savedRepeat.next : firstDate(rule, from, today()) };
 	});
+	const missing = $derived(repeat ? missingDates(repeat, date || today(), today()).length : 0);
 	/** Solo si ha cambiado: mientras se edita, el servidor puede haber apuntado ya el siguiente. */
 	const repeatChange = () => {
 		if (repeating || !repeatsEnabled) return {};
@@ -163,7 +165,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {}, ...repeatChange() });
+			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {}, ...repeatChange() }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
 		} catch (cause) {
 			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -284,7 +286,7 @@
 				</a>
 			</div>
 		{:else}
-			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} />
+			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} />
 		{/if}
 	{/if}
 

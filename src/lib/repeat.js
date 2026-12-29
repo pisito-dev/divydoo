@@ -41,9 +41,35 @@ export function nextDate({ every, unit, day }, date) {
 
 /** El primero que cae después de `after`. @param {Rule} rule @param {string} date @param {string} after */
 export function firstDate(rule, date, after) {
-	let next = nextDate(rule, date);
+	// Con un año a medio escribir (0002) habría que dar cientos de miles de pasos: se salta.
+	const days = rule.unit === 'day' ? rule.every : rule.unit === 'week' ? rule.every * 7 : 0;
+	const skip = days ? Math.floor((parse(after).getTime() - parse(date).getTime()) / DAY / days) - 1 : 0;
+	let next = nextDate(rule, skip > 0 ? format(new Date(parse(date).getTime() + skip * days * DAY)) : date);
 	while (next <= after) next = nextDate(rule, next);
 	return next;
+}
+
+/** Los que habrían salido desde `date` hasta `until`. Si son más de un año de días, ninguno. @param {Rule} rule @param {string} date @param {string} until */
+export function missingDates(rule, date, until) {
+	const dates = [];
+	for (let next = nextDate(rule, date); next <= until; next = nextDate(rule, next)) {
+		if (dates.length === 366) return [];
+		dates.push(next);
+	}
+	return dates;
+}
+
+/** El id sale de la serie y la fecha: así no se apunta dos veces. @param {string} series @param {string} date */
+export const repeatId = (series, date) => `${series}-${date}`;
+
+/**
+ * El reparto del siguiente. El céntimo que sobra no le toca siempre a la misma persona.
+ * @param {{ splitMode?: string, splits: Record<string, number> }} expense @returns {Record<string, number>}
+ */
+export function splitsOfNext({ splitMode, splits }) {
+	if (splitMode !== 'equal') return splits;
+	const ids = Object.keys(splits).sort();
+	return Object.fromEntries(ids.map((id, i) => [id, splits[ids[(i + ids.length - 1) % ids.length]]]));
 }
 
 /** @param {any} rule @returns {rule is Rule} */

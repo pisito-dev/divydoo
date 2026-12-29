@@ -6,7 +6,7 @@
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
-	import { addExpense, deleteExpense, watchGroup } from '#lib/data.ts';
+	import { addExpense, deleteExpense, fillSeries, watchGroup } from '#lib/data.ts';
 	import { present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
@@ -33,9 +33,13 @@
 			id={expenseId}
 			{lastShares}
 			catalog={createCatalog($data.categories, $data.expenses)}
-			onsave={async (input) => {
+			onsave={async (input, fill) => {
 				await addExpense(group, expenseId, input);
-				toast.show('Gasto apuntado', () => deleteExpense(expenseId));
+				const filled = fill ? await fillSeries(expenseId) : undefined;
+				toast.show(filled?.count ? `${filled.count + 1} gastos apuntados` : 'Gasto apuntado', async () => {
+					await filled?.undo();
+					await deleteExpense(expenseId);
+				});
 				await goto(resolve('/g/[id]', { id }), { replace: true });
 			}}
 		/>

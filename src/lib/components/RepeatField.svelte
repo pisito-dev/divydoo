@@ -13,8 +13,10 @@
 		/** Lo que se guardaría. Vacío si falta algo. */
 		repeat?: Repeat;
 		error: string;
+		/** Cuántos habrían salido ya desde la fecha del gasto. */
+		missing: number;
 	}
-	let { draft = $bindable(), date, repeat, error }: Props = $props();
+	let { draft = $bindable(), date, repeat, error, missing }: Props = $props();
 
 	const day = $derived(draft.day ?? defaultDay(date || today(), draft.unit));
 	const setDay = (value: number) => (draft.day = value);
@@ -57,6 +59,12 @@
 					</select>
 				</div>
 			{/if}
+			{#if missing}
+				<label class="fill">
+					<input type="checkbox" bind:checked={draft.fill} />
+					{missing === 1 ? 'Apuntar también el que falta hasta hoy' : `Apuntar también los ${missing} que faltan hasta hoy`}
+				</label>
+			{/if}
 			{#if repeat}<p class="small muted" aria-live="polite">{nextText(repeat, today())}</p>{/if}
 		</div>
 	{/if}
@@ -77,6 +85,14 @@
 		display: grid;
 		grid-template-columns: 4.5rem minmax(0, 1fr);
 		gap: 0.6rem;
+	}
+	.fill {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		min-height: 2.75rem;
+		font-weight: 500;
+		cursor: pointer;
 	}
 	p {
 		margin: 0;

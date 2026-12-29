@@ -7,9 +7,10 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
-	import { updateExpense, watchGroup } from '#lib/data.ts';
+	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
 	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import { hasHistory, present } from '#lib/people.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const expenseId = $derived(page.params.expenseId ?? '');
@@ -39,8 +40,12 @@
 					$data.categories,
 					$data.expenses.filter((e) => e.id !== expenseId)
 				)}
-				onsave={async (input) => {
+				onsave={async (input, fill) => {
 					await updateExpense(expenseId, input);
+					if (fill) {
+						const { count, undo } = await fillSeries(expenseId);
+						if (count) toast.show(count === 1 ? 'Otro gasto apuntado' : `${count} gastos más apuntados`, undo);
+					}
 					await back();
 				}}
 			/>

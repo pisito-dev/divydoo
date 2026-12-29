@@ -6,7 +6,7 @@
  * le pasa la repetición. Vercel puede saltarse una noche o llamar dos veces: por eso se apunta
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
-import { firstDate, isRepeat, nextDate } from '../src/lib/repeat.js';
+import { firstDate, isRepeat, nextDate, repeatId, splitsOfNext } from '../src/lib/repeat.js';
 import { configOf, database, reply } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -20,13 +20,6 @@ const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCa
 
 /** El día que es para quien usa la app: el servidor va en UTC. */
 export const todayInSpain = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
-
-/** El céntimo que sobra no le toca siempre a la misma persona. @param {Row} expense */
-function splitsOfNext({ splitMode, splits }) {
-	if (splitMode !== 'equal') return splits;
-	const ids = Object.keys(splits).sort();
-	return Object.fromEntries(ids.map((id, i) => [id, splits[ids[(i + ids.length - 1) % ids.length]]]));
-}
 
 /**
  * Las filas que hay que guardar. Primero lo nuevo: si se corta a medias, nada se pierde.
@@ -74,7 +67,7 @@ export function plan({ groups, people, members, expenses }, today) {
 		const chain = [expense];
 		for (let last = expense; last.repeat?.next <= today && chain.length <= MAX; last = chain[0]) {
 			const date = last.repeat.next;
-			const id = `${series}-${date}`;
+			const id = repeatId(series, date);
 			chain[0] = { ...last, repeat: null };
 			if (known.has(id)) break; // ya se apuntó, y la repetición la lleva ese u otro posterior
 			known.add(id);
@@ -83,7 +76,7 @@ export function plan({ groups, people, members, expenses }, today) {
 				id,
 				date,
 				createdAt: Date.now() + chain.length,
-				splits: splitsOfNext(last),
+				splits: splitsOfNext(/** @type {any} */ (last)),
 				repeat: { ...last.repeat, next: nextDate(last.repeat, date) }
 			});
 		}

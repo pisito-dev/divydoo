@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { plan, respond } from '../../api/repeat.js';
-import { firstDate, nextDate, type Rule } from './repeat.js';
+import { firstDate, missingDates, nextDate, type Rule } from './repeat.js';
 
 const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
 
@@ -19,6 +19,21 @@ it.each([
 it('si el gasto es antiguo, el siguiente es el primero después de hoy', () => {
 	expect(firstDate(rule(1, 'month', 10), '2026-09-10', '2026-12-29')).toBe('2027-01-10');
 	expect(firstDate(rule(1, 'day'), '2026-12-28', '2026-12-29')).toBe('2026-12-30');
+});
+
+it('cuenta los que faltan hasta hoy, incluido el de hoy', () => {
+	expect(missingDates(rule(1, 'day'), '2026-12-26', '2026-12-29')).toEqual(['2026-12-27', '2026-12-28', '2026-12-29']);
+	expect(missingDates(rule(1, 'month', 1), '2026-12-01', '2026-12-29')).toEqual([]);
+	expect(missingDates(rule(1, 'day'), '2020-01-01', '2026-12-29')).toEqual([]);
+});
+
+it.each([rule(3, 'day'), rule(2, 'week', 5), rule(1, 'month', 31)])('con una fecha remota no se atasca ni pierde el ritmo: %o', (r) => {
+	let slow = nextDate(r, '2001-03-07');
+	while (slow <= '2026-12-29') slow = nextDate(r, slow);
+	expect(firstDate(r, '2001-03-07', '2026-12-29')).toBe(slow);
+	const start = performance.now();
+	firstDate(r, '0002-01-01', '2026-12-29');
+	expect(performance.now() - start).toBeLessThan(500);
 });
 
 const netflix = (extra: object = {}) => ({
