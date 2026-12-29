@@ -32,7 +32,6 @@
 	/** Id de la persona que está desplegada. */
 	let editing = $state('');
 	let adding = $state(false);
-	let addPerson = $state<AddPerson>();
 
 	function status(person: Person) {
 		if (person.leftAt) return 'Ya no está en el grupo';
@@ -47,9 +46,11 @@
 	/** Quien acaba de entrar, mientras se pregunta si va en los gastos que se repiten. */
 	let joining = $state<Pick<Person, 'id' | 'name'>>();
 	function askToInclude(person: Pick<Person, 'id' | 'name'>) {
-		if (!repeatsWithout(person.id, expenses).length) return false;
-		joining = person;
-		return true;
+		if (repeatsWithout(person.id, expenses).length) joining = person;
+	}
+	function added(person: Pick<Person, 'id' | 'name'>) {
+		adding = false;
+		askToInclude(person);
 	}
 	async function restore({ id, name }: Person) {
 		await restorePerson(id);
@@ -106,7 +107,7 @@
 				<span class={['arrow', { open: adding }]}><Icon name="chevron-right" /></span>
 			</button>
 			{#if adding}
-				<div class="panel"><AddPerson bind:this={addPerson} {group} {people} onadd={askToInclude} /></div>
+				<div class="panel"><AddPerson {group} {people} onadd={added} /></div>
 			{/if}
 		</li>
 	{/if}
@@ -128,10 +129,7 @@
 		{people}
 		{expenses}
 		{catalog}
-		onclose={() => {
-			joining = undefined;
-			addPerson?.focus();
-		}}
+		onclose={() => (joining = undefined)}
 	/>
 {/if}
 

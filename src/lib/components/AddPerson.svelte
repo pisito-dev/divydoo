@@ -12,8 +12,7 @@
 	interface Props {
 		group: Group;
 		people: Person[];
-		/** Devuelve si se va a preguntar algo sobre esa persona: entonces el cursor no vuelve al campo. */
-		onadd: (person: Pick<Person, 'id' | 'name'>) => boolean;
+		onadd: (person: Pick<Person, 'id' | 'name'>) => void;
 	}
 	let { group, people, onadd }: Props = $props();
 
@@ -32,7 +31,7 @@
 	let clash = $state({ email: '', name: '', tried: false });
 	const clashError = $derived(clash.tried ? nameProblem(clash.name, people) : '');
 
-	export const focus = () => focusField('person');
+	const focus = () => focusField('person');
 	onMount(focus);
 
 	async function add(event: SubmitEvent) {
@@ -43,8 +42,7 @@
 		const trimmed = name.trim();
 		name = '';
 		tried = false;
-		const id = await addPerson(group, trimmed);
-		if (!onadd({ id, name: trimmed })) focus(); // por si hay que añadir a más gente
+		onadd({ id: await addPerson(group, trimmed), name: trimmed });
 	}
 
 	async function addKnown(contact: Contact) {
