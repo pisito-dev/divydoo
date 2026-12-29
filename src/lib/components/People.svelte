@@ -29,9 +29,10 @@
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
 
-	/** Id de la persona que está desplegada. */
-	let editing = $state('');
-	let adding = $state(false);
+	/** Lo que está desplegado, de uno en uno: el id de una persona, o `NEW` para añadir a otra. */
+	const NEW = 'new';
+	let open = $state('');
+	const toggle = (id: string) => (open = open === id ? '' : id);
 
 	function status(person: Person) {
 		if (person.leftAt) return 'Ya no está en el grupo';
@@ -49,7 +50,7 @@
 		if (repeatsWithout(person.id, expenses).length) joining = person;
 	}
 	function added(person: Pick<Person, 'id' | 'name'>) {
-		adding = false;
+		open = '';
 		askToInclude(person);
 	}
 	async function restore({ id, name }: Person) {
@@ -71,11 +72,11 @@
 	{#each people as person (person.id)}
 		<li>
 			{#if admin && !person.leftAt}
-				<button class="row" aria-expanded={editing === person.id} onclick={() => (editing = editing === person.id ? '' : person.id)}>
+				<button class="row" aria-expanded={open === person.id} onclick={() => toggle(person.id)}>
 					{@render who(person)}
-					<span class={['arrow', 'muted', { open: editing === person.id }]}><Icon name="chevron-right" /></span>
+					<span class={['arrow', 'muted', { open: open === person.id }]}><Icon name="chevron-right" /></span>
 				</button>
-				{#if editing === person.id}
+				{#if open === person.id}
 					<PersonOptions
 						{person}
 						role={roleOf(person, $members)}
@@ -86,7 +87,7 @@
 						balance={balances.get(person.id) ?? 0}
 						{expenses}
 						{payments}
-						onclose={() => (editing = '')}
+						onclose={() => (open = '')}
 					/>
 				{/if}
 			{:else}
@@ -101,12 +102,12 @@
 	{/each}
 	{#if admin}
 		<li>
-			<button class="row new" aria-expanded={adding} onclick={() => (adding = !adding)}>
+			<button class="row new" aria-expanded={open === NEW} onclick={() => toggle(NEW)}>
 				<span class="tile new"><Icon name="plus" /></span>
 				<span class="grow">Añadir persona</span>
-				<span class={['arrow', { open: adding }]}><Icon name="chevron-right" /></span>
+				<span class={['arrow', { open: open === NEW }]}><Icon name="chevron-right" /></span>
 			</button>
-			{#if adding}
+			{#if open === NEW}
 				<div class="panel"><AddPerson {group} {people} onadd={added} /></div>
 			{/if}
 		</li>
