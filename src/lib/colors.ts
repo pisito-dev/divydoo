@@ -3,6 +3,7 @@
  * barras y uno para la tarjeta del grupo, donde el texto blanco se lee bien.
  */
 const palette = {
+	red: { label: 'Rojo', bg: ['#ffdbd8', '#752427'], ink: ['#ab1d22', '#ffb8b3'], bar: '#e23d3d', card: '#b51f28' },
 	orange: { label: 'Naranja', bg: ['#ffe3d3', '#6e3318'], ink: ['#a8410f', '#ffc3a3'], bar: '#f0713a', card: '#bd420f' },
 	amber: { label: 'Amarillo', bg: ['#ffedb8', '#66500f'], ink: ['#7d5600', '#ffdf85'], bar: '#e5a400', card: '#8f5f00' },
 	green: { label: 'Verde', bg: ['#dff3cf', '#3a5a20'], ink: ['#3a6a12', '#c8f0a4'], bar: '#5f9e2b', card: '#3d7a14' },
