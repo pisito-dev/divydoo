@@ -5,15 +5,18 @@
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { originalOf, rateText } from '#lib/rates.ts';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 
 	let { expense, people, category }: { expense: Expense; people: Person[]; category: Category } = $props();
 	const money = (amount: number) => formatMoney(amount, expense.currency);
+	const original = $derived(originalOf(expense, totalOf(expense.splits)));
 	const payer = $derived(people.find((p) => p.id === expense.paidBy)?.name ?? '¿?');
 </script>
 
 <p class="total num">{money(totalOf(expense.splits))}</p>
+{#if original}<p class="muted num">{formatMoney(original.amount, original.currency)} · {rateText(original.rate, original.currency, expense.currency)}</p>{/if}
 <ul class="list">
 	<li class="row">
 		<CategoryTile {category} />

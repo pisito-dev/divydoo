@@ -127,6 +127,14 @@ export const watchGroup = (groupId: string) =>
 		return { group, people: withLeavers(people, members), expenses, payments, categories, members };
 	});
 
+/** Los cambios de ese día. Si no hay, los del más cercano de antes; si tampoco, el primero que haya. */
+export const watchRates = (date: string) =>
+	liveQuery(
+		async () =>
+			(await db.rates.where('id').between('2', date, true, true).last()) ??
+			(await db.rates.where('id').between(date, '3').first())
+	);
+
 /** Cambios guardados en este móvil que el servidor todavía no ha confirmado. */
 export const watchPending = () =>
 	liveQuery(async () => {
@@ -221,7 +229,7 @@ export const setArchived = (groupId: string, archived: boolean) =>
 
 export type ExpenseInput = Pick<
 	Expense,
-	'title' | 'category' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date' | 'series' | 'repeat'
+	'title' | 'category' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date' | 'series' | 'repeat' | 'original'
 >;
 
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>

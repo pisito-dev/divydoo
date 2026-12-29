@@ -1,19 +1,22 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
-	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
+	import { currencyOf } from '#lib/currencies.ts';
+	import { db, isMe, today, watchRates, type ExpenseInput } from '#lib/data.ts';
 	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
-	import { theOneOf } from '#lib/dates.ts';
+	import { dayLabel, theOneOf } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { defaultDay, firstDate, missingDates, nextOf, sameMoney, stoppedBy, type Money, type Repeat } from '#lib/repeat.js';
 	import { draftOf, everyText, ruleOf, sameRule } from '#lib/repeat-text.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { convert, originalOf, rateBetween, rateOf, rateText, type Original } from '#lib/rates.ts';
 	import { confirmChoice } from '#lib/confirm.svelte.ts';
 	import { focusField } from '#lib/focus.ts';
 	import FieldError from './FieldError.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
+	import CurrencyDialog from './CurrencyDialog.svelte';
 	import Icon from './Icon.svelte';
 	import RepeatField from './RepeatField.svelte';
 
@@ -33,15 +36,31 @@
 	}
 	let { group, people, id, expense, repeating, lastShares, catalog, onsave }: Props = $props();
 
-	const currency = untrack(() => group.currency);
+	/** La del grupo: en ella se guardan las partes y se llevan los saldos. */
+	const home = untrack(() => group.currency);
 	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
 	const initial = untrack(() => expense);
 	const lastPayer = untrack(() => localStorage.getItem(`payer:${group.id}`));
 	// Quien apunta suele ser quien paga. Si no sabemos quién es, el último que pagó.
 	const me = untrack(() => people.find((p) => isMe(p, db.cloud.currentUser.value.email))?.id);
 
+	/** Uno que se repite se copia tal cual, con el cambio del primero: solo va en la moneda del grupo. */
+	const fixedCurrency = untrack(() => Boolean(repeating || initial?.repeat));
+	const original = initial && !fixedCurrency ? originalOf(initial, totalOf(initial.splits)) : undefined;
+	const lastCurrency = untrack(() => localStorage.getItem(`currency:${group.id}`));
+	/** En la que se escribe el gasto. */
+	let currency = $state(initial ? (original?.currency ?? home) : (lastCurrency ?? home));
+	let choosingCurrency = $state(false);
+	const foreign = $derived(currency !== home);
+
 	let title = $state(initial?.title ?? '');
-	let amountText = $state(initial ? toInput(totalOf(initial.splits), currency) : '');
+	let amountText = $state(
+		untrack(() => (initial ? toInput(original?.amount ?? totalOf(initial.splits), currency) : ''))
+	);
+	/** Cuánto es en la moneda del grupo, si se escribe a mano. */
+	let totalText = $state<string>();
+	/** Se ha preferido el cambio del día al que se puso a mano. */
+	let forgetKept = $state(false);
 	let category = $state(initial?.category ?? '');
 	let note = $state(initial?.note ?? '');
 	let showNote = $state(Boolean(initial?.note));
@@ -65,7 +84,12 @@
 	let exact = $state<Record<string, string>>(
 		untrack(() =>
 			initial?.splitMode === 'exact'
-				? Object.fromEntries(people.map((p) => [p.id, initial.splits[p.id] ? toInput(initial.splits[p.id], currency) : '']))
+				? Object.fromEntries(
+						people.map((p) => {
+							const part = (original?.splits ?? initial.splits)[p.id];
+							return [p.id, part ? toInput(part, currency) : ''];
+						})
+					)
 				: {}
 		)
 	);
@@ -180,6 +204,60 @@
 						Object.entries(parts).filter((entry): entry is [string, number] => Boolean(entry[1]))
 					)
 	);
+	/** El cambio con el que se guardó, mientras siga siendo ese. */
+	const kept = $derived(!forgetKept && original && original.currency === currency && (original.manual || date === initial?.date)
+			? original : undefined);
+	const day = $derived(watchRates(date || today()));
+	const rate = $derived(kept?.rate ?? rateBetween($day, home, currency));
+	/** Sin cambio no hay más remedio que escribirlo. */
+	const typing = $derived(foreign && (totalText !== undefined || !rate));
+	/** El total en la moneda del grupo. Null: falta o no se entiende. */
+	const total = $derived.by(() => {
+		if (!foreign || !amount) return amount;
+		if (typing) return parseMoney(totalText ?? '', home);
+		if (kept?.amount === amount) return kept.total;
+		return rate ? convert(amount, currency, home, rate) : null;
+	});
+	/** Las partes en la moneda del grupo. En «Exacto», en proporción a lo escrito. */
+	const homeSplits = $derived(
+		!foreign || !total
+			? splits
+			: mode === 'equal'
+				? splitEvenly(total, Object.keys(equalSplits), id)
+				: splitByShares(total, mode === 'shares' ? shares : splits, id)
+	);
+	const totalError = $derived(tried && amount && foreign && !total ? `Escribe cuánto es en ${home}, por ejemplo ${toInput(1250, home)}.` : '');
+	const rateDay = $derived.by(() => {
+		if (kept?.manual) return 'puesto a mano';
+		if (kept || !$day) return '';
+		if ($day.id === today()) return new Date($day.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+		const label = dayLabel($day.id).toLowerCase();
+		return `${/^\d/.test(label) ? 'del' : 'de'} ${label}`;
+	});
+
+	function chooseCurrency(code: string) {
+		choosingCurrency = false;
+		if (code === currency) return;
+		currency = code;
+		totalText = undefined;
+		if (code !== home) repeatDraft.on = false;
+	}
+	/** Lo que se guarda, además de las partes. Uno que nunca ha sido de otra moneda no lleva nada. */
+	function originalToSave(): { original?: Original | null } {
+		if (!foreign || !amount || !total) return initial?.original ? { original: null } : {};
+		const manual = typing || Boolean(kept?.manual);
+		return {
+			original: {
+				currency,
+				amount,
+				total,
+				rate: typing || !rate ? rateOf(amount, currency, total, home) : rate,
+				...(manual ? { manual } : {}),
+				...(mode === 'exact' ? { splits: { ...splits } } : {})
+			}
+		};
+	}
+
 	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
 	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
 	const badPart = $derived(mode === 'exact' ? people.find((p) => parts[p.id] === null)?.id : undefined);
@@ -210,6 +288,12 @@
 		failure = '';
 		tried = true;
 		if (!amount) return focusField('amount');
+		if (totalError) {
+			// Si no era por falta de cambio, es que el importe se queda en nada: que se pueda escribir.
+			totalText ??= '';
+			await tick();
+			return focusField('total');
+		}
 		if (dateError) return focusField('date');
 		if (badPart || splitError) {
 			open = true;
@@ -219,7 +303,7 @@
 			);
 		}
 		if (repeatError) return focusField('repeat-every');
-		let money: Money = { paidBy, splitMode: mode, splits, ...(mode === 'shares' ? { shares: { ...shares } } : {}) };
+		let money: Money = { paidBy, splitMode: mode, splits: homeSplits, ...(mode === 'shares' ? { shares: { ...shares } } : {}) };
 		let then = repeat?.then;
 		if (expense && savedRepeat && repeat && !repeating) {
 			const saved: Money = { paidBy: expense.paidBy, splitMode: expense.splitMode, splits: expense.splits, ...(expense.splitMode === 'shares' ? { shares: expense.shares } : {}) };
@@ -233,11 +317,12 @@
 		saving = true;
 		try {
 			localStorage.setItem(`payer:${group.id}`, paidBy);
+			if (!initial) localStorage.setItem(`currency:${group.id}`, currency);
 		} catch {
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), category, note: note.trim(), date, shares: {}, ...money, ...repeatChange(then) }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
+			await onsave({ title: title.trim(), category, note: note.trim(), date, shares: {}, ...money, ...repeatChange(then), ...originalToSave() }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
 		} catch (cause) {
 			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -247,9 +332,49 @@
 
 <form onsubmit={submit} novalidate>
 	<div class="field">
-		<label for="amount">Importe ({currency})</label>
-		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={Boolean(amountError)} aria-describedby="amount-error" bind:value={amountText} />
+		<label for="amount">{fixedCurrency ? `Importe (${home})` : 'Importe'}</label>
+		<div class={{ with: !fixedCurrency }}>
+		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={Boolean(amountError)} aria-describedby="amount-error" bind:value={() => amountText, (text) => { amountText = text; if (rate) totalText = undefined; }} />
+			{#if !fixedCurrency}
+				<button type="button" class="currency" aria-haspopup="dialog" aria-label="Moneda: {currencyOf(currency).name}. Cambiar" onclick={() => (choosingCurrency = true)}>
+					{currency}<Icon name="chevron-right" />
+				</button>
+			{/if}
+		</div>
 		<FieldError id="amount-error" text={amountError} />
+		{#if typing}
+			<div class="total">
+				<label for="total">¿Cuánto es en {home}?</label>
+				<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" bind:value={() => totalText ?? '', (text) => (totalText = text)} />
+				<FieldError id="total-error" text={totalError} />
+				<p id="total-help" class="small muted">
+					{rate ? 'Lo que te ha cobrado el banco.' : 'Aún no hay cambio para esta moneda.'}
+					{#if rate}<button type="button" class="link" onclick={() => {
+							totalText = undefined;
+							forgetKept = true;
+						}}>Usar el cambio</button>{/if}
+				</p>
+			</div>
+		{:else if foreign && rate}
+			<div class="converted">
+				<p>
+					{#if amount}<strong class="num">{formatMoney(total ?? 0, home)}</strong>{/if}
+					<span class="small muted num">{rateText(rate, currency, home)}{rateDay ? ` · ${rateDay}` : ''}</span>
+				</p>
+				{#if amount}
+					<button
+						type="button"
+						class="link"
+						aria-label="Cambiar cuánto es en {home}"
+						onclick={async () => {
+							totalText = toInput(total ?? 0, home);
+							await tick();
+							document.querySelector<HTMLInputElement>('#total')?.select();
+						}}>Cambiar</button
+					>
+				{/if}
+			</div>
+		{/if}
 	</div>
 	<div class="field">
 		<label for="title">Concepto</label>
@@ -357,7 +482,7 @@
 					<span class="muted"><Icon name="chevron-right" /></span>
 				</a>
 			</div>
-		{:else}
+		{:else if !foreign}
 			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {alone} {change} />
 		{/if}
 	{/if}
@@ -382,6 +507,9 @@
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<button class="primary wide" disabled={saving}>Guardar gasto</button>
 </form>
+{#if choosingCurrency}
+	<CurrencyDialog value={currency} mine={[home, ...(lastCurrency ? [lastCurrency] : []), currency]} onchoose={chooseCurrency} onclose={() => (choosingCurrency = false)} />
+{/if}
 
 <style>
 	.caption {
@@ -390,6 +518,56 @@
 	.amount {
 		font-size: 1.8rem;
 		font-weight: 700;
+	}
+	.with {
+		position: relative;
+	}
+	.with .amount {
+		padding-right: 6.2rem;
+	}
+	.currency {
+		position: absolute;
+		top: 50%;
+		right: 0.5rem;
+		translate: 0 -50%;
+		gap: 0.15rem;
+		min-height: 2.75rem;
+		padding: 0.3rem 0.5rem 0.3rem 0.8rem;
+		border: 0;
+		border-radius: 11px;
+		background: var(--tint);
+	}
+	.currency :global(svg) {
+		width: 1rem;
+		height: 1rem;
+		stroke-width: 2.5;
+		rotate: 90deg;
+	}
+	.converted {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+	}
+	.converted p,
+	.total p {
+		margin: 0;
+	}
+	.converted strong {
+		margin-right: 0.35rem;
+	}
+	.converted button {
+		min-height: 2.75rem;
+	}
+	.total {
+		display: grid;
+		gap: 0.35rem;
+		margin-top: 0.6rem;
+	}
+	.total p {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 	}
 	details {
 		border: 1px solid var(--line);

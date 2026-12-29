@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import dexieCloud from 'dexie-cloud-addon';
 import type { Splits } from './balances';
 import type { Category } from './category';
+import type { DayRates, Original } from './rates';
 import type { Repeat } from './repeat.js';
 
 /** `realmId` y `owner` los rellena Dexie Cloud: el realm es lo que se comparte. */
@@ -36,7 +37,10 @@ export interface Expense extends Synced {
 	note?: string;
 	/** Solo si se elige a mano. Vacía, la app la deduce del concepto. */
 	category?: string;
+	/** La del grupo. */
 	currency: string;
+	/** Si se pagó en otra moneda. */
+	original?: Original | null;
 	paidBy: string;
 	/** Cuánto le toca a cada persona. El total es la suma. */
 	splits: Splits;
@@ -73,6 +77,8 @@ export class DivydooDB extends Dexie {
 	expenses!: EntityTable<Expense, 'id'>;
 	payments!: EntityTable<Payment, 'id'>;
 	categories!: EntityTable<CustomCategory, 'id'>;
+	/** Solo lectura: los pone el servidor y los ven todos. Además de una fila por día, hay una con la cuenta de consultas. */
+	rates!: EntityTable<DayRates, 'id'>;
 
 	constructor(databaseUrl?: string) {
 		super('divydoo', { addons: [dexieCloud] });
@@ -84,6 +90,7 @@ export class DivydooDB extends Dexie {
 			payments: 'id, groupId'
 		});
 		this.version(2).stores({ categories: 'id, groupId' });
+		this.version(3).stores({ rates: 'id' });
 		if (databaseUrl) {
 			this.cloud.configure({
 				databaseUrl,

@@ -9,6 +9,7 @@
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { highlight } from '#lib/search.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { originalOf } from '#lib/rates.ts';
 	import { stoppedBy } from '#lib/repeat.js';
 	import { stoppedText } from '#lib/repeat-text.ts';
 	import CategoryTile from './CategoryTile.svelte';
@@ -47,6 +48,7 @@
 				stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
 				amount: totalOf(e.splits),
+				original: originalOf(e, totalOf(e.splits)),
 				share: me ? (e.splits[me.id] ?? 0) : undefined
 			})),
 			...payments.map((p) => ({
@@ -123,6 +125,7 @@
 							>
 							<span class="end num">
 								<strong>{money(entry.amount)}</strong>
+								{#if entry.original}<br /><span class="small muted">{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
 								{#if entry.share !== undefined}
 									<br /><span class="small muted">{entry.share ? `Tu parte ${money(entry.share)}` : 'No participas'}</span>
 								{/if}
