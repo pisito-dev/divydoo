@@ -10,7 +10,6 @@
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
-	import CategoryTile from './CategoryTile.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -161,7 +160,7 @@
 		</li>
 		<li>
 			<button class="row" aria-expanded={Boolean(look)} onclick={() => (look = look ? undefined : { ...groupLook(group) })}>
-				<CategoryTile category={groupLook(group)} />
+				<span class="tile"><Icon name="palette" /></span>
 				<span class="grow">Cambiar icono y color</span>
 				<span class={['arrow', 'muted', { open: Boolean(look) }]}><Icon name="chevron-right" /></span>
 			</button>
