@@ -227,6 +227,10 @@ form {
 	grid-template-columns: minmax(0, 1fr);
 	gap: 0.35rem;
 }
+::placeholder {
+	color: light-dark(#6b6b6b, #978dc0);
+	opacity: 1; /* Firefox lo aclara */
+}
 input:not([type='checkbox'], [type='radio']),
 select,
 textarea {
