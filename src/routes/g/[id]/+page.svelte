@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { flushSync } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -24,7 +23,6 @@
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
-	import { enter } from '#lib/screens.ts';
 
 	const tabs = [
 		['gastos', 'Gastos'],
@@ -60,19 +58,15 @@
 	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
 
 	const groupUrl = $derived(resolve('/g/[id]', { id }));
-	let opening = $state(false);
 	let search = $state<Search>();
-	const searching = $derived(opening || page.url.searchParams.has('buscar'));
-	async function openSearch() {
+	const searching = $derived(page.url.searchParams.has('buscar'));
+	async function openSearch(event: MouseEvent) {
 		clearSearch(id);
-		// Se dibuja ya, sin esperar a la dirección: el iPhone solo saca el teclado durante el toque.
-		opening = true;
-		flushSync();
-		search?.focus();
-		enter('.appear');
+		openKeyboard(event, 'search', 'Buscar');
 		await goto(`${groupUrl}?buscar`, { reset: false });
-		opening = false;
+		search?.focus();
 	}
+
 </script>
 
 <main>
@@ -81,7 +75,7 @@
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group && searching}
-		<div class="appear"><Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} /></div>
+		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} />
 	{:else if group}
 		<div class="top">
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>

@@ -6,12 +6,16 @@ const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const depth = (url: URL) => url.pathname.split('/').filter(Boolean).length + Number(url.searchParams.has('buscar'));
 
-/** Entrada sencilla, sin cruzarse con lo de antes. */
-export function enter(selector: string) {
-	if (reduced()) return;
-	document
-		.querySelector(selector)
-		?.animate({ opacity: [0.3, 1] }, { duration: 120, easing: EASING });
+/** Lo que cambia sin salir de la pantalla: solo un fundido. */
+function fadeIn(selector: string) {
+	document.querySelector(selector)?.animate({ opacity: [0.3, 1] }, { duration: 120, easing: EASING });
+}
+/** Para navegadores que no saben cruzar pantallas: al menos, la nueva entra igual. */
+function slideIn(selector: string) {
+	const screen = document.querySelector(selector);
+	if (!screen) return;
+	screen.animate({ opacity: [0, 1] }, { duration: 180 });
+	screen.animate({ transform: ['translateX(2.5rem)', 'none'] }, { duration: 250, easing: EASING });
 }
 
 /** Los datos llegan un instante después que la pantalla: se espera a que deje de cambiar, sin pasarse. */
@@ -36,17 +40,15 @@ const settled = () =>
 export function changeScreen(navigation: OnNavigate) {
 	const { from, to } = navigation;
 	if (!from || !to || reduced()) return;
-	const searchOpens = to.url.searchParams.has('buscar') && !from.url.searchParams.has('buscar');
-	const searchCloses = from.url.searchParams.has('buscar') && !to.url.searchParams.has('buscar');
-	const sameScreen = from.url.pathname === to.url.pathname;
-
-	// La búsqueda se anima al abrirla, antes de llegar aquí: el teclado del iPhone no espera.
-	if (sameScreen && searchOpens) return;
-	if (sameScreen && !searchCloses) return () => enter('.appear');
-	// Con el gesto del iPhone la pantalla ya viene deslizándose. Los navegadores que no lo dicen, por si acaso.
-	if (navigation.type === 'popstate' && navigation.event.hasUAVisualTransition !== false) return;
-	// En un gasto nuevo el teclado ya está saliendo, y no hay que distraerlo.
-	if (!document.startViewTransition || to.route.id?.endsWith('/nuevo')) return () => enter('main');
+	// La búsqueda va en la misma dirección, pero es otra pantalla. Las pestañas no.
+	const screenOf = ({ pathname, searchParams }: URL) => pathname + searchParams.has('buscar');
+	if (screenOf(from.url) === screenOf(to.url)) return () => fadeIn('.appear');
+	// Con el gesto del móvil la pantalla ya viene deslizándose. Si el navegador no lo dice, se supone que sí en los táctiles.
+	if (navigation.type === 'popstate') {
+		const swiped = navigation.event.hasUAVisualTransition ?? matchMedia('(pointer: coarse)').matches;
+		if (swiped) return;
+	}
+	if (!document.startViewTransition) return () => slideIn('main');
 
 	document.documentElement.classList.toggle('back', depth(to.url) < depth(from.url));
 	return new Promise<void>((resolve) => {

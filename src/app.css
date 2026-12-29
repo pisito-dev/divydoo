@@ -41,6 +41,7 @@
 /* El hueco de la barra de desplazamiento, siempre: si no, todo se mueve entre pantallas largas y cortas. */
 html {
 	scrollbar-gutter: stable;
+	overflow-x: clip; /* las pantallas entran desde fuera */
 }
 body {
 	margin: 0;
@@ -538,16 +539,24 @@ dialog > .actions button {
 		opacity: 0.3;
 	}
 }
-@keyframes screen {
+@keyframes fade-in {
 	from {
 		opacity: 0;
-		transform: translateX(1.5rem);
 	}
 }
-@keyframes screen-out {
+@keyframes fade-out {
 	to {
 		opacity: 0;
-		transform: translateX(1.5rem);
+	}
+}
+@keyframes slide-in {
+	from {
+		transform: translateX(2.5rem);
+	}
+}
+@keyframes slide-out {
+	to {
+		transform: translateX(2.5rem);
 	}
 }
 @keyframes rise {
@@ -567,14 +576,19 @@ dialog > .actions button {
 		mix-blend-mode: normal;
 	}
 	::view-transition-new(root) {
-		animation: screen 0.2s var(--snap);
+		/* El fundido va a ritmo constante: con la curva de lo demás se acabaría antes de verlo. */
+		animation:
+			fade-in 0.18s linear,
+			slide-in 0.25s var(--snap);
 	}
 	:root.back::view-transition-new(root) {
 		animation: none;
 	}
 	:root.back::view-transition-old(root) {
 		z-index: 1;
-		animation: screen-out 0.2s var(--snap) forwards;
+		animation:
+			fade-out 0.18s linear forwards,
+			slide-out 0.25s var(--snap) forwards;
 	}
 	dialog[open]:not(.leaving) {
 		animation: rise 0.15s var(--snap);
