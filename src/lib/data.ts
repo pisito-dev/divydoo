@@ -8,7 +8,7 @@ import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment,
 import type { Look } from './look';
 import { computeBalances } from './balances';
 import { hasHistory, hasLeft, sameName } from './people';
-import { missingDates, repeatId, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
+import { firstDate, missingDates, repeatId, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -262,8 +262,11 @@ export const fillSeries = (id: string) =>
 			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), ...(added.length ? {} : among), paidBy: repeat.paidBy ?? expense.paidBy, repeat: null });
 		}
 		if (added.length) {
-			const { paidBy: _, ...rest } = repeat;
-			added[added.length - 1].repeat = rest;
+			// Si aún no ha pasado la tarea de esta noche, el siguiente es uno de los que se acaban de apuntar.
+			const { every, unit, day, next } = repeat;
+			const rule = { every, unit, day };
+			const last = added[added.length - 1];
+			last.repeat = { ...rule, next: next > today() ? next : firstDate(rule, last.date, today()) };
 			await db.expenses.bulkAdd(added);
 			await db.expenses.update(id, { repeat: null });
 		}
