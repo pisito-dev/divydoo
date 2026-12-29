@@ -6,8 +6,9 @@
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
-	import { addExpense, watchGroup } from '#lib/data.ts';
+	import { addExpense, deleteExpense, watchGroup } from '#lib/data.ts';
 	import { present } from '#lib/people.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
@@ -34,6 +35,7 @@
 			catalog={createCatalog($data.categories, $data.expenses)}
 			onsave={async (input) => {
 				await addExpense(group, expenseId, input);
+				toast.show('Gasto apuntado', () => deleteExpense(expenseId));
 				await goto(resolve('/g/[id]', { id }), { replace: true });
 			}}
 		/>
