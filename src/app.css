@@ -252,7 +252,7 @@ input[type='radio'] {
 	flex-wrap: wrap;
 	gap: 0.6rem;
 }
-/* Una casilla con role="switch". */
+/* Una casilla con role="switch". Apagada va en gris, no en lila, para distinguirla de un vistazo. */
 input.switch {
 	appearance: none;
 	flex: none;
@@ -261,13 +261,13 @@ input.switch {
 	margin: 0;
 	border-radius: 999px;
 	/* La bolita es el propio fondo: así no hace falta otro elemento. */
-	background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.75rem 100% no-repeat var(--muted);
+	background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.75rem 100% no-repeat light-dark(#85859a, #6f6f86);
 	cursor: pointer;
 	transition: background-position 0.2s;
 }
 input.switch:checked {
 	background-position: right;
-	background-color: var(--brand);
+	background-color: light-dark(#5b36d6, #8a6bf5); /* en oscuro, var(--brand) es tan claro que la bolita no se ve */
 }
 @media (prefers-reduced-motion: reduce) {
 	input.switch {
