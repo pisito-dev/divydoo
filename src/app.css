@@ -56,12 +56,14 @@ a:not(.row, .button, .card) {
 	padding: 1rem;
 }
 /* Sin nada que enseñar, el mensaje va en el centro de lo que queda de pantalla. */
-body:has(main > .empty),
-main:has(> .empty) {
+body:has(:is(main, .appear) > .empty),
+main:has(> .empty, > .appear > .empty),
+.appear:has(> .empty) {
 	display: flex;
 	flex-direction: column;
 }
-main:has(> .empty) {
+main:has(> .empty, > .appear > .empty),
+.appear:has(> .empty) {
 	flex: 1;
 	width: 100%;
 }
@@ -513,7 +515,7 @@ dialog > .actions button {
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	:root:not(.returning) main {
+	:root:not(.returning) :is(main, .appear) {
 		animation: fade 0.2s ease-out;
 	}
 	dialog[open] {

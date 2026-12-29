@@ -101,36 +101,41 @@
 			{/each}
 		</nav>
 
-		{#if tab === 'gastos'}
-			{#if spent}
-				<GroupHero color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
-			{/if}
-			{#if remind && group}
-				<InviteReminder
-					{group}
-					{people}
-					{missing}
-					href={resolve('/g/[id]/invitar', { id })}
-					compact={expenses.length + payments.length > 0}
-					onclose={() => {
-						closeReminder(id, missingIds);
-						closed += 1;
-					}}
-				/>
-			{/if}
-			{#if !group.archivedAt}<RepeatingList {group} {expenses} {catalog} {gone} />{/if}
-			<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} {gone} />
-		{:else if tab === 'saldos'}
-			<Balances {group} {people} {balances} {debts} {me} {expenses} {payments} fullNameOf={nameOf} />
-		{:else}
-			<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
+		<!-- Al cambiar de pestaña se crea de nuevo, y así entra con el mismo fundido que una pantalla. -->
+		{#key tab}
+			<div class="appear">
+				{#if tab === 'gastos'}
+					{#if spent}
+						<GroupHero color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
+					{/if}
+					{#if remind && group}
+						<InviteReminder
+							{group}
+							{people}
+							{missing}
+							href={resolve('/g/[id]/invitar', { id })}
+							compact={expenses.length + payments.length > 0}
+							onclose={() => {
+								closeReminder(id, missingIds);
+								closed += 1;
+							}}
+						/>
+					{/if}
+					{#if !group.archivedAt}<RepeatingList {group} {expenses} {catalog} {gone} />{/if}
+					<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} {gone} />
+				{:else if tab === 'saldos'}
+					<Balances {group} {people} {balances} {debts} {me} {expenses} {payments} fullNameOf={nameOf} />
+				{:else}
+					<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
 
-			{#if !group.archivedAt}
-				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
-			{/if}
+					{#if !group.archivedAt}
+						<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
+					{/if}
 
-			<GroupSettings {group} {admin} {owner} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {expenses} {payments} {debts} {nameOf} />
-		{/if}
+					<GroupSettings {group} {admin} {owner} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {expenses} {payments} {debts} {nameOf} />
+				{/if}
+			</div>
+		{/key}
 
 		{#if tab !== 'ajustes' && !group.archivedAt}
 			<div class="dock"><a class="button primary" href={resolve('/g/[id]/nuevo', { id })} onclick={openKeyboard}>Añadir gasto</a></div>
