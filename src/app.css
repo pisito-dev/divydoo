@@ -18,6 +18,7 @@
 	--plus: light-dark(#08734f, #5fd9a9);
 	--minus: light-dark(#b92546, #ff8fa5);
 	--tint: light-dark(#e8e1fb, #30276a);
+	--edge: light-dark(transparent, #54489a); /* en oscuro, el borde de lo que flota: su sombra no se ve */
 	--mint: #7ce8bd; /* solo decoración y logo, nunca importes */
 	--notice: #ffcf33;
 	--radius: 14px;

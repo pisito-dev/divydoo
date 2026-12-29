@@ -82,7 +82,7 @@
 	dialog {
 		width: min(24rem, calc(100vw - 2rem));
 		padding: 1.4rem 1.3rem 1.3rem;
-		border: 0;
+		border: 1px solid var(--edge);
 		border-radius: 22px;
 		background: var(--surface);
 		color: var(--ink);

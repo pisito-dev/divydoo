@@ -38,7 +38,7 @@
 	dialog {
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1.2rem;
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: 22px;
 		background: var(--surface);
 		color: var(--ink);

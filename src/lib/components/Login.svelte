@@ -309,7 +309,7 @@
 		padding: 1rem 1.1rem 1.1rem;
 		color: var(--ink);
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--edge);
 		border-radius: 22px;
 	}
 	dialog[open] {
