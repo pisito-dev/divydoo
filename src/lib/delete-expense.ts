@@ -6,7 +6,7 @@ import type { Expense } from './db';
 export async function askDeleteExpense(expense: Expense, expenses: Expense[]): Promise<boolean> {
 	const question = {
 		title: `¿Eliminar ${expense.title || 'este gasto'}?`,
-		text: 'Se eliminará para todo el grupo y cambiarán los saldos. No se puede deshacer.',
+		text: 'Se eliminará para todo el grupo y cambiarán las cuentas. No se puede deshacer.',
 		action: 'Eliminar gasto'
 	};
 	// Sin otro en la serie no hay quien siga repitiéndose: se elimina todo.

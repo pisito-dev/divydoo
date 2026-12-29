@@ -93,7 +93,7 @@
 		</div>
 	{/if}
 
-	<h2>Saldo de cada persona</h2>
+	<h2>Cómo va cada uno</h2>
 	<ul class="list">
 		{#each present(people, (id) => Boolean(balances.get(id))) as person (person.id)}
 			{const value = $derived(balances.get(person.id) ?? 0)}

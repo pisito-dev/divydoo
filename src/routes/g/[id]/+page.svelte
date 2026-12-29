@@ -26,7 +26,7 @@
 
 	const tabs = [
 		['gastos', 'Gastos'],
-		['saldos', 'Saldos'],
+		['saldos', 'Cuentas'],
 		['ajustes', 'Ajustes']
 	] as const;
 
