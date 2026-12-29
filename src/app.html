@@ -33,6 +33,7 @@
 			/* Mientras arranca: el fondo del tema, para que no salga en blanco, y el logo si tarda. */
 			html {
 				background: #f6f4fd;
+				scrollbar-gutter: stable; /* como en app.css: si no, el logo se movería al cargarlo */
 			}
 			html[data-theme='dark'] {
 				background: #140e2b;
@@ -51,8 +52,9 @@
 				animation: starting 0.25s 0.15s both;
 			}
 			#starting img {
-				width: 5rem;
-				height: 5rem;
+				/* En px: app.css cambia lo que mide un rem. */
+				width: 84px;
+				height: 84px;
 			}
 			@keyframes starting {
 				from {
