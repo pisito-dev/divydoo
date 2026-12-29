@@ -23,9 +23,13 @@ export function openKeyboard(event: MouseEvent, inputMode = 'decimal', label = '
 	input.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none';
 	// SvelteKit quita el cursor al cambiar de pantalla, y se cerraría.
 	input.blur = () => {};
-	input.addEventListener('blur', () => input.remove(), { once: true });
+	const gone = () => input.remove();
+	input.addEventListener('blur', gone, { once: true });
 	document.body.append(input);
 	input.focus({ preventScroll: true });
 	// Por si no llega ningún importe, como en un grupo archivado.
-	setTimeout(() => input.remove(), 3000);
+	setTimeout(() => {
+		input.removeEventListener('blur', gone); // quitarlo ya le quita el cursor
+		gone();
+	}, 3000);
 }
