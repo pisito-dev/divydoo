@@ -9,10 +9,9 @@
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
 	import { db } from '#lib/data.ts';
-	import type { Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { suggestInstall } from '#lib/install.svelte.ts';
-	import { acceptInvitation, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
+	import { acceptInvitation, guestsOf, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const user = db.cloud.currentUser;
@@ -20,8 +19,7 @@
 	const group = $derived(resolve('/groups/[id]/[[tab=tab]]', { id: groupId }));
 
 	let invitation = $state.raw<Invitation>();
-	/** Sin email: el servidor no los da. */
-	const people = $derived<Person[]>((invitation?.people ?? []).map(({ id, name }) => ({ id, name, groupId, createdAt: 0 })));
+	const people = $derived(guestsOf(invitation, groupId));
 	let failure = $state('');
 	let chosen = $state<Invitation['people'][number]>();
 	let entering = $state(false);

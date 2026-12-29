@@ -1,6 +1,7 @@
 import { m } from './paraglide/messages.js';
 import { db, syncEnabled } from './data';
 import { freshToken } from './session';
+import type { Person } from './db';
 import type { Look } from './look';
 
 /** Lo pone vite.config.ts: si el servidor tiene la clave que hace falta para usar enlaces. */
@@ -51,8 +52,13 @@ async function ask<T>(body: object, token?: string): Promise<T> {
 
 export const openInvitation = (groupId: string, code: string) => ask<Invitation>({ groupId, code });
 
+/** Su gente, como la enseñan las listas de la app. Sin email: el servidor no los da. */
+export const guestsOf = (invitation: Invitation | undefined, groupId: string): Person[] =>
+	(invitation?.people ?? []).map(({ id, name }) => ({ id, name, groupId, createdAt: 0 }));
+
 /** De qué grupo es la invitación que ha llegado por correo a ese email. */
 export const openEmailed = (groupId: string, email: string) => ask<Invitation>({ groupId, email });
+
 /** El servidor dice que ya no existe, y no que haya fallado la conexión. */
 export const isGone = (failure: unknown) => failure instanceof Error && failure.cause === 'link';
 

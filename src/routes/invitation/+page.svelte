@@ -16,7 +16,7 @@
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { suggestInstall } from '#lib/install.svelte.ts';
-	import { isGone, joining, openEmailed, type Invitation } from '#lib/invite-link.svelte.ts';
+	import { guestsOf, isGone, joining, openEmailed, type Invitation } from '#lib/invite-link.svelte.ts';
 	import { emailKey, present } from '#lib/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -44,7 +44,7 @@
 	const openGroup = () => goto(resolve('/groups/[id]/[[tab=tab]]', { id: groupId }), { replace: true });
 	const invite = $derived(($invites ?? []).find((i) => i.realmId === realmId && i.invite && !i.accepted && !i.rejected));
 	const people = $derived<Person[]>(
-		$found?.group ? present($found.people) : (preview?.people ?? []).map(({ id, name }) => ({ id, name, groupId, createdAt: 0 }))
+		$found?.group ? present($found.people) : guestsOf(preview, groupId)
 	);
 	const heading = $derived(preview?.inviter ? m.join_invites({ name: preview.inviter }) : m.join_were_invited());
 	const stranger = $derived(Boolean($user.isLoggedIn && email && emailKey(email) !== emailKey($user.email)));
