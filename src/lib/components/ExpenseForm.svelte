@@ -345,15 +345,20 @@
 		{#if typing}
 			<div class="total">
 				<label for="total">¿Cuánto es en {home}?</label>
-				<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" bind:value={() => totalText ?? '', (text) => (totalText = text)} />
+				<div class="inline">
+					<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" bind:value={() => totalText ?? '', (text) => (totalText = text)} />
+					{#if rate}
+						<button
+							type="button"
+							onclick={() => {
+								totalText = undefined;
+								forgetKept = true;
+							}}>Usar el cambio</button
+						>
+					{/if}
+				</div>
 				<FieldError id="total-error" text={totalError} />
-				<p id="total-help" class="small muted">
-					{rate ? 'Lo que te ha cobrado el banco.' : 'Aún no hay cambio para esta moneda.'}
-					{#if rate}<button type="button" class="link" onclick={() => {
-							totalText = undefined;
-							forgetKept = true;
-						}}>Usar el cambio</button>{/if}
-				</p>
+				{#if !rate}<p id="total-help" class="small muted">Aún no hay cambio para esta moneda.</p>{/if}
 			</div>
 		{:else if foreign && rate}
 			<div class="converted">
@@ -564,10 +569,17 @@
 		gap: 0.35rem;
 		margin-top: 0.6rem;
 	}
-	.total p {
+	.inline {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
+		gap: 0.6rem;
+	}
+	.inline input {
+		flex: 1;
+		min-width: 0;
+	}
+	.inline button {
+		flex: none;
+		color: var(--brand);
 	}
 	details {
 		border: 1px solid var(--line);
