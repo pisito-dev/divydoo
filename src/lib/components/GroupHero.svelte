@@ -1,11 +1,14 @@
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
 	import { colorStyle, type ColorName } from '#lib/colors.ts';
+	import { countTo } from '#lib/count.svelte.ts';
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import Icon from './Icon.svelte';
 
 	interface Props {
+		/** Para que los importes suban o bajen cuando cambian. El de ejemplo no lo lleva. */
+		groupId?: string;
 		summaryUrl: string;
 		color: ColorName;
 		me?: Person;
@@ -15,7 +18,7 @@
 		currency: string;
 		nameOf: (id: string) => string;
 	}
-	let { summaryUrl, color, me, balance, debts, spent, currency, nameOf }: Props = $props();
+	let { groupId, summaryUrl, color, me, balance, debts, spent, currency, nameOf }: Props = $props();
 
 	const mine = $derived(debts.filter((d) => d.from === me?.id || d.to === me?.id));
 	const heading = $derived.by(() => {
@@ -26,6 +29,11 @@
 		return balance > 0 ? 'Te deben' : 'Debes';
 	});
 	const amount = $derived(!me ? spent : Math.abs(balance));
+	// svelte-ignore state_referenced_locally
+	const [balanceNow, spentNow] = [
+		countTo(groupId && `${groupId}:balance`, () => (me ? balance : spent)),
+		countTo(groupId && `${groupId}:spent`, () => spent)
+	];
 </script>
 
 <section aria-label="Resumen" style={colorStyle(color)}>
@@ -38,7 +46,7 @@
 			</g>
 		</svg>
 		<p class={['heading', { alone: !amount }]}>{heading}</p>
-		{#if amount}<p class="amount num">{formatMoney(amount, currency)}</p>{/if}
+		{#if amount}<p class="amount num">{formatMoney(Math.abs(balanceNow.current), currency)}</p>{/if}
 		{#if mine.length > 1}
 			<dl>
 				{#each mine as debt (debt.from + debt.to)}
@@ -50,7 +58,7 @@
 	</div>
 	<a href={summaryUrl}>
 		<span class="grow">{me ? 'Gastos del grupo' : 'Ver en qué'}</span>
-		{#if me}<strong class="num">{formatMoney(spent, currency)}</strong>{/if}
+		{#if me}<strong class="num">{formatMoney(spentNow.current, currency)}</strong>{/if}
 		<Icon name="chevron-right" />
 	</a>
 </section>

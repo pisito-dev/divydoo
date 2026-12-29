@@ -106,7 +106,7 @@
 			<div class="appear">
 				{#if tab === 'gastos'}
 					{#if spent}
-						<GroupHero color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
+						<GroupHero groupId={group.id} color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 					{/if}
 					{#if remind && group}
 						<InviteReminder
