@@ -60,7 +60,9 @@
 	{/each}
 	<li>
 		<button class="row new" aria-expanded={editing === 'new'} onclick={() => (editing = editing === 'new' ? '' : 'new')}>
-			<span class="tile new"><Icon name="plus" /></span>Nueva categoría
+			<span class="tile new"><Icon name="plus" /></span>
+			<span class="grow">Nueva categoría</span>
+			<span class={['arrow', { open: editing === 'new' }]}><Icon name="chevron-right" /></span>
 		</button>
 		{#if editing === 'new'}
 			<div class="panel"><CategoryEditor collapsible {group} {catalog} ondone={done} /></div>
