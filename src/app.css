@@ -7,6 +7,7 @@
 }
 
 :root {
+	--snap: cubic-bezier(0.2, 0, 0, 1);
 	color-scheme: light dark;
 	--bg: light-dark(#f6f4fd, #140e2b);
 	--surface: light-dark(#ffffff, #211a45);
@@ -341,6 +342,7 @@ input.amount {
 }
 /* Tres opciones en una fila, con la elegida en blanco. Son enlaces, o etiquetas con su radio encima. */
 .segmented {
+	position: relative;
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	gap: 0.25rem;
@@ -372,8 +374,22 @@ input.amount {
 	cursor: pointer;
 }
 .segmented > :is([aria-current], :has(:checked)) {
-	background: light-dark(#ffffff, #5a49b5);
 	color: light-dark(#5b36d6, #ffffff);
+}
+/* El fondo de la elegida es uno solo, que se mueve de una a otra. */
+.segmented::before {
+	content: '';
+	position: absolute;
+	inset: 0.25rem auto 0.25rem 0.25rem;
+	width: calc((100% - 1rem) / 3);
+	border-radius: 11px;
+	background: light-dark(#ffffff, #5a49b5);
+}
+.segmented:has(> :nth-child(2)[aria-current], > :nth-child(2) :checked)::before {
+	transform: translateX(calc(100% + 0.25rem));
+}
+.segmented:has(> :nth-child(3)[aria-current], > :nth-child(3) :checked)::before {
+	transform: translateX(calc(200% + 0.5rem));
 }
 .segmented > :has(:focus-visible) {
 	outline: 3px solid var(--brand);
@@ -502,26 +518,32 @@ dialog > .actions button {
 	flex: 1 1 auto;
 }
 
-/* Movimiento: corto, y nada si el móvil pide reducirlo. */
+/* Movimiento: corto, arrancando rápido, y nada si el móvil pide reducirlo. */
 @keyframes fade {
 	from {
-		opacity: 0;
+		opacity: 0.3;
 	}
 }
 @keyframes rise {
 	from {
-		opacity: 0;
-		transform: translateY(1rem);
+		opacity: 0.3;
+		transform: translateY(0.5rem);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	:root:not(.returning) :is(main, .appear) {
-		animation: fade 0.2s ease-out;
+		animation: fade 0.12s var(--snap);
 	}
 	dialog[open] {
-		animation: rise 0.2s ease-out;
+		animation: rise 0.15s var(--snap);
 	}
 	dialog::backdrop {
-		animation: fade 0.2s ease-out;
+		animation: fade 0.15s var(--snap);
+	}
+	.segmented::before {
+		transition: transform 0.18s var(--snap);
+	}
+	.segmented > * {
+		transition: color 0.18s var(--snap);
 	}
 }

@@ -13,7 +13,7 @@ export function animateUnfold(event: MouseEvent) {
 		if (after === before) return;
 		box.animate(
 			{ height: [`${before}px`, `${after}px`], overflow: ['hidden', 'hidden'] },
-			{ duration: 200, easing: 'ease-out' }
+			{ duration: 150, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
 		);
 	});
 }
