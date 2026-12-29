@@ -342,17 +342,21 @@
 	{/each}
 	{#if admin}
 		<li>
+			<button class="row new" aria-expanded={adding} onclick={() => (adding ? (adding = false) : openAdd())}>
+				<span class="tile new"><Icon name="plus" /></span>
+				<span class="grow">Añadir persona</span>
+				<span class={['arrow', { open: adding }]}><Icon name="chevron-right" /></span>
+			</button>
 			{#if adding}
 				<div class="panel">
 					<form class="add" novalidate onsubmit={add}>
 						<div class="field">
 							<label for="person">Nombre</label>
-							<input id="person" autocomplete="off" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
+							<div class="inline">
+								<input id="person" autocomplete="off" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
+								<button class="primary">Añadir</button>
+							</div>
 							<FieldError id="person-error" text={nameError} />
-						</div>
-						<div class="actions end">
-							<button type="button" onclick={() => (adding = false)}>Cerrar</button>
-							<button class="primary">Añadir</button>
 						</div>
 					</form>
 					{#if syncEnabled && suggestions.length}
@@ -384,10 +388,6 @@
 						</ul>
 					{/if}
 				</div>
-			{:else}
-				<button class="row new" onclick={openAdd}>
-					<span class="tile new"><Icon name="plus" /></span>Añadir persona
-				</button>
 			{/if}
 		</li>
 	{/if}
@@ -433,9 +433,11 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
+	.list .panel {
+		padding-top: 0;
+	}
 	.add {
 		margin: 0;
-		gap: 0.8rem;
 	}
 	h3 {
 		margin: 1.3rem 0 0;
