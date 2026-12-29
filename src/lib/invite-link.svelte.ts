@@ -11,8 +11,12 @@ export interface Invitation {
 	people: { id: string; name: string; taken: boolean }[];
 }
 
-/** El nombre elegido en la pantalla del enlace. Mientras no haya, no se pide el email. */
-export const joining = $state<{ active: boolean; name: string }>({ active: false, name: '' });
+/**
+ * Lo que las pantallas de invitación piden a la ventana de entrar. Mientras estén abiertas
+ * (`active`) no pregunta nada por su cuenta. En la del enlace espera a que se elija un nombre; en
+ * la del correo, a `email`: el que hay que usar, o vacío si no se sabe.
+ */
+export const joining = $state<{ active: boolean; name: string; email?: string }>({ active: false, name: '' });
 
 /** El código va detrás de #, que el navegador no manda a ningún servidor ni guarda en registros. */
 export const inviteUrl = (groupId: string, code: string) => `${location.origin}/unirse#${groupId}.${code}`;

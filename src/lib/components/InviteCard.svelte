@@ -9,13 +9,14 @@
 
 	interface Props {
 		group: Invitation['group'];
-		people: Person[];
+		/** Vacío si aún no se puede saber. */
+		people?: Person[];
 		/** Lo que va encima del nombre: «Mati te invita a». */
 		heading: string;
 		/** Id de quien ya eres, si has entrado. */
 		me?: string;
 	}
-	let { group, people, heading, me }: Props = $props();
+	let { group, people = [], heading, me }: Props = $props();
 
 	const SHOWN = 4;
 	const look = $derived(groupLook(group));
@@ -39,12 +40,14 @@
 	<CategoryTile category={look} />
 	<p class="heading">{heading}</p>
 	<h1>{group.name}</h1>
-	<p class="people">
-		<span class="faces" aria-hidden="true">
-			{#each everyone.slice(0, SHOWN) as person (person.id)}<Avatar {person} {people} small />{/each}
-		</span>
-		<span>{names}</span>
-	</p>
+	{#if people.length}
+		<p class="people">
+			<span class="faces" aria-hidden="true">
+				{#each everyone.slice(0, SHOWN) as person (person.id)}<Avatar {person} {people} small />{/each}
+			</span>
+			<span>{names}</span>
+		</p>
+	{/if}
 </section>
 
 <style>

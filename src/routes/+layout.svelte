@@ -25,6 +25,8 @@
 	const user = db.cloud.currentUser;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
+	const inviting = $derived(page.route.id === '/unirse' || page.route.id === '/invitacion');
+
 	onNavigate(changeScreen);
 
 	onMount(() => {
@@ -44,11 +46,11 @@
 <svelte:head><title>Divydoo</title></svelte:head>
 <UpdateNotice />
 <SyncStatus />
-<!-- La del enlace se ve sin sesión: solo pregunta al servidor. -->
-{#if page.route.id === '/unirse' || (ready && allowed)}
+<!-- Las de invitación se ven sin sesión: cuentan de qué es antes de pedir el email. -->
+{#if inviting || (ready && allowed)}
 	{@render children()}
 {/if}
 <Toast />
 <ConfirmDialog />
 <!-- Sin sesión y sin nada que preguntar (al cerrarla, por ejemplo), se vuelve a la portada. -->
-<Login stranded={ready && !allowed && page.route.id !== '/unirse'} />
+<Login stranded={ready && !allowed && !inviting} />

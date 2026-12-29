@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { resolveText } from 'dexie-cloud-addon';
 	import { db } from '#lib/data.ts';
 	import { joining } from '#lib/invite-link.svelte.ts';
@@ -21,11 +22,11 @@
 	/** La portada sin ventana, mientras Dexie vuelve a preguntar por el email. */
 	const home = { type: 'email', title: '', alerts: [], fields: {} } as unknown as Interaction;
 	const current = $derived($interaction ?? held ?? (stranded ? home : undefined));
-	/** Quien llega con un enlace ve antes de quién es la invitación y elige su nombre. */
-	const waiting = $derived(joining.active && !joining.name);
 	let values = $state<Record<string, string>>({});
 	/** Si se ha pulsado el botón de la portada. Los pasos siguientes abren la ventana solos. */
 	let started = $state(false);
+	/** Quien llega con una invitación ve antes de qué es. */
+	const waiting = $derived(joining.active && !joining.name && !started && (current?.type ?? 'email') === 'email');
 
 	const copy: Record<string, { title: string; label: string; submit: string }> = {
 		email: { title: 'Entra con tu email', label: 'Tu email', submit: 'Continuar' },
@@ -82,6 +83,10 @@
 		if (!asking) return;
 		const trimmed = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v.trim()]));
 		values = {};
+		answer(asking, trimmed);
+	}
+
+	function answer(asking: Interaction, params: Record<string, string>) {
 		if (asking.type === 'email' || asking.type === 'otp') {
 			held = asking;
 			// Con el último paso, hasta que la base abre no hay app que enseñar.
@@ -90,8 +95,23 @@
 				if (mine === attempt) held = undefined;
 			});
 		}
-		(asking.onSubmit as (params: Record<string, string>) => void)(trimmed);
+		(asking.onSubmit as (params: Record<string, string>) => void)(params);
 	}
+
+	// La invitación del correo ya sabe el email: se manda el código sin volver a preguntarlo.
+	$effect(() => {
+		if (joining.email === undefined) return;
+		const asking = $interaction;
+		untrack(() => {
+			if (!asking) return start();
+			const email = joining.email;
+			joining.email = undefined;
+			started = true;
+			if (asking.type !== 'email' || !email) return;
+			values = { email }; // a la vista mientras se envía, y para corregirlo si no vale
+			answer(asking, { email });
+		});
+	});
 </script>
 
 {#if current && !waiting}
