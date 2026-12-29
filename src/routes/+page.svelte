@@ -8,6 +8,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { db, isMe, watchGroups } from '#lib/data.ts';
+	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
@@ -113,7 +114,7 @@
 	<!-- Lo de cada día es apuntar un gasto; crear un grupo, de vez en cuando. -->
 	<div class="dock">
 		{#if active.length}
-			<a class="button primary" href={resolve('/nuevo')}>Añadir gasto</a>
+			<a class="button primary" href={resolve('/nuevo')} onclick={openKeyboard}>Añadir gasto</a>
 		{:else}
 			<a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a>
 		{/if}

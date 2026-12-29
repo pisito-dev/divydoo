@@ -19,6 +19,7 @@
 	import RepeatingList from '#lib/components/RepeatingList.svelte';
 	import Search, { clearSearch } from '#lib/components/Search.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
+	import { openKeyboard } from '#lib/focus.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
@@ -132,7 +133,7 @@
 		{/if}
 
 		{#if tab !== 'ajustes' && !group.archivedAt}
-			<div class="dock"><a class="button primary" href={resolve('/g/[id]/nuevo', { id })}>Añadir gasto</a></div>
+			<div class="dock"><a class="button primary" href={resolve('/g/[id]/nuevo', { id })} onclick={openKeyboard}>Añadir gasto</a></div>
 		{/if}
 	{/if}
 </main>
