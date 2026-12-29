@@ -8,6 +8,7 @@
 	import { focusField } from '#lib/focus.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import DateField from './DateField.svelte';
 	import FieldError from './FieldError.svelte';
 
 	interface Props {
@@ -52,14 +53,12 @@
 
 	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
 
-	const dateError = $derived(tried && !date ? m.date_missing() : '');
-
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		failure = '';
 		tried = true;
 		if (!amount) return focusField('amount');
-		if (dateError) return focusField('date');
+		if (!date) return focusField('date');
 		saving = true;
 		try {
 			await onsave({ from, to, amount, date });
@@ -96,11 +95,7 @@
 			{/if}
 		</p>
 	</div>
-	<div class="field">
-		<label for="date">{m.field_date()}</label>
-		<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
-		<FieldError id="date-error" text={dateError} />
-	</div>
+	<DateField bind:value={date} {tried} />
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	{#if people.length < 2}<p class="small muted">{m.payment_alone()}</p>{/if}
 	<button class="primary wide" disabled={saving || !to}>{m.payment_save()}</button>

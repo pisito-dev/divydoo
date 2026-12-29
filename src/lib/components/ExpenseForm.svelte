@@ -39,6 +39,7 @@
 	import CategoryPicker from './CategoryPicker.svelte';
 	import ConvertedAmount from './ConvertedAmount.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
+	import DateField from './DateField.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 	import RepeatField from './RepeatField.svelte';
@@ -145,7 +146,6 @@
 			? amountProblem(conversion.text ?? '', m.amount_hint_in({ currency: home, example: toInput(1250, home) }))
 			: ''
 	);
-	const dateError = $derived(tried && !date ? m.date_missing() : '');
 	const splitError = $derived.by(() => {
 		if (!tried || split.badPart) return '';
 		if (split.mode !== 'exact') return Object.keys(split.splits).length ? '' : m.split_pick_someone();
@@ -197,7 +197,7 @@
 		tried = true;
 		if (!amount) return focusField('amount');
 		if (totalError) return focusField('total');
-		if (dateError) return focusField('date');
+		if (!date) return focusField('date');
 		if (split.badPart || splitError) {
 			splitOpen = true;
 			return focusField(split.wrongField);
@@ -281,11 +281,7 @@
 		<label for="title">{m.expense_title()}</label>
 		<input id="title" maxlength={MAX_TITLE} autocomplete="off" placeholder={m.expense_title_placeholder()} bind:value={title} />
 	</div>
-	<div class="field">
-		<label for="date">{m.field_date()}</label>
-		<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
-		<FieldError id="date-error" text={dateError} />
-	</div>
+	<DateField bind:value={date} {tried} />
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<SplitField {split} {people} {me} {amount} {currency} {tried} error={splitError} bind:paidBy bind:open={splitOpen} />
 
