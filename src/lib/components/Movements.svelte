@@ -22,8 +22,10 @@
 		/** Encima ya sale la tarjeta de invitar: aquí basta con el texto. */
 		waiting?: boolean;
 		nameOf: (id: string) => string;
+		/** Quienes ya no están en el grupo. */
+		gone?: Set<string>;
 	}
-	let { group, expenses, payments, me, catalog, waiting = false, nameOf }: Props = $props();
+	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set() }: Props = $props();
 
 	const all = $derived(
 		[
@@ -36,6 +38,7 @@
 				title: e.title || 'Gasto',
 				note: e.note,
 				repeats: Boolean(e.repeat),
+				stopped: Boolean(e.repeat && gone.has(e.repeat.paidBy ?? e.paidBy)),
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
 				amount: totalOf(e.splits),
 				share: me ? (e.splits[me.id] ?? 0) : undefined
@@ -99,6 +102,7 @@
 						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 							<CategoryTile category={entry.category} />
 							<span class="grow"><strong>{entry.title}</strong>{#if entry.repeats}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span>{/if}<br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
+								{#if entry.stopped}<span class="stopped small">Elige quién paga</span>{/if}
 								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 							>
 							<span class="end num">
@@ -153,6 +157,10 @@
 		line-clamp: 2;
 		overflow: hidden;
 		font-style: italic;
+	}
+	.stopped {
+		display: block;
+		color: var(--minus);
 	}
 	.repeats {
 		display: inline-block;

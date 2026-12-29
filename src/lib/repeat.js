@@ -8,7 +8,11 @@
  * `day` es el día del mes (1-31), o de la semana (1 lunes, 7 domingo) si va por semanas.
  * @typedef {{ every: number, unit: Unit, day: number }} Rule
  */
-/** `next` es la fecha del siguiente, AAAA-MM-DD. @typedef {Rule & { next: string }} Repeat */
+/**
+ * `next` es la fecha del siguiente, AAAA-MM-DD. `paidBy`, quién paga a partir de ese si no es
+ * quien pagó este: hace falta cuando esa persona deja el grupo.
+ * @typedef {Rule & { next: string, paidBy?: string }} Repeat
+ */
 
 export const MAX_EVERY = 99;
 const DAY = 86_400_000;
@@ -70,6 +74,34 @@ export function splitsOfNext({ splitMode, splits }) {
 	if (splitMode !== 'equal') return splits;
 	const ids = Object.keys(splits).sort();
 	return Object.fromEntries(ids.map((id, i) => [id, splits[ids[(i + ids.length - 1) % ids.length]]]));
+}
+
+/** @typedef {{ splitMode?: string, splits: Record<string, number>, shares?: Record<string, number> }} Split */
+/**
+ * El mismo total, repartido entre quienes siguen: a partes iguales, según sus partes o, si el
+ * reparto era exacto, en la misma proporción que tenían. Sin nadie que siga, null.
+ * @param {Split} expense @param {(id: string) => boolean} stays
+ * @returns {Pick<Split, 'splits' | 'shares'> | null}
+ */
+export function splitAmong({ splitMode, splits, shares }, stays) {
+	const ids = Object.keys(splits).filter((id) => splits[id] && stays(id)).sort();
+	if (!ids.length) return null;
+	/** @param {string} id */
+	const weight = (id) => (splitMode === 'equal' ? 1 : splitMode === 'shares' ? shares?.[id] || 1 : splits[id]);
+	const total = Object.values(splits).reduce((sum, part) => sum + part, 0);
+	const all = ids.reduce((sum, id) => sum + weight(id), 0);
+	const parts = ids.map((id) => Math.floor((total * weight(id)) / all));
+	// Los céntimos que sobran, de uno en uno, a quien más cerca se ha quedado del siguiente.
+	const extra = total - parts.reduce((sum, part) => sum + part, 0);
+	ids
+		.map((id, i) => ({ i, rest: (total * weight(id)) % all }))
+		.sort((a, b) => b.rest - a.rest)
+		.slice(0, extra)
+		.forEach(({ i }) => parts[i]++);
+	return {
+		splits: Object.fromEntries(ids.map((id, i) => [id, parts[i]])),
+		...(splitMode === 'shares' && shares ? { shares: Object.fromEntries(ids.map((id) => [id, shares[id]])) } : {})
+	};
 }
 
 /** @param {any} rule @returns {rule is Rule} */

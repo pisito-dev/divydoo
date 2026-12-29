@@ -99,14 +99,19 @@
 		const from = date || today();
 		const rule = repeatDraft.on ? ruleOf(repeatDraft, defaultDay(from, repeatDraft.unit)) : undefined;
 		if (!rule) return undefined;
-		return { ...rule, next: savedRepeat && sameRule(rule, savedRepeat) ? savedRepeat.next : firstDate(rule, from, today()) };
+		return {
+			...rule,
+			...(repeatDraft.paidBy && gone ? { paidBy: repeatDraft.paidBy } : {}),
+			next: savedRepeat && sameRule(rule, savedRepeat) ? savedRepeat.next : firstDate(rule, from, today())
+		};
 	});
+	const gone = $derived(people.find((p) => p.id === paidBy && p.leftAt));
 	const missing = $derived(repeat ? missingDates(repeat, date || today(), today()).length : 0);
 	/** Solo si ha cambiado: mientras se edita, el servidor puede haber apuntado ya el siguiente. */
 	const repeatChange = () => {
 		if (repeating || !repeatsEnabled) return {};
 		if (!repeat) return savedRepeat ? { repeat: null } : {};
-		if (sameRule(repeat, savedRepeat)) return {};
+		if (sameRule(repeat, savedRepeat) && repeat.paidBy === savedRepeat?.paidBy) return {};
 		return { repeat, series: (savedRepeat && expense?.series) || crypto.randomUUID() };
 	};
 
@@ -286,7 +291,7 @@
 				</a>
 			</div>
 		{:else}
-			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} />
+			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} />
 		{/if}
 	{/if}
 

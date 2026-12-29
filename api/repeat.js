@@ -6,7 +6,7 @@
  * le pasa la repetición. Vercel puede saltarse una noche o llamar dos veces: por eso se apunta
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
-import { firstDate, isRepeat, nextDate, repeatId, splitsOfNext } from '../src/lib/repeat.js';
+import { firstDate, isRepeat, nextDate, repeatId, splitAmong, splitsOfNext } from '../src/lib/repeat.js';
 import { configOf, database, reply } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -56,12 +56,14 @@ export function plan({ groups, people, members, expenses }, today) {
 			rows.push({ ...expense, repeat: { ...repeat, next: firstDate(repeat, repeat.next, today) } });
 			return;
 		}
-		// Si alguien ya no está, se para: no se le sigue cobrando ni se cambia el reparto solo.
-		const involved = [expense.paidBy, ...Object.keys(expense.splits).filter((id) => expense.splits[id])];
-		if (!involved.every((id) => isIn(id, group))) {
-			rows.push({ ...expense, repeat: null });
-			return;
-		}
+		// Sin quien lo pagaba no se sabe quién paga: espera, y la app avisa. Al elegir a otra
+		// persona, la noche siguiente se apuntan los que falten.
+		const paidBy = repeat.paidBy ?? expense.paidBy;
+		if (!isIn(paidBy, group)) return;
+		// A quien ya no está no se le sigue cobrando: lo pagan entre los que quedan.
+		const left = Object.keys(expense.splits).some((id) => expense.splits[id] && !isIn(id, group));
+		const among = left ? splitAmong(/** @type {any} */ (expense), (id) => isIn(id, group)) : undefined;
+		if (among === null) return;
 
 		/** @type {Row[]} */
 		const chain = [expense];
@@ -77,7 +79,9 @@ export function plan({ groups, people, members, expenses }, today) {
 				date,
 				createdAt: Date.now() + chain.length,
 				splits: splitsOfNext(/** @type {any} */ (last)),
-				repeat: { ...last.repeat, next: nextDate(last.repeat, date) }
+				...(chain.length === 1 ? among : undefined),
+				paidBy,
+				repeat: { every: repeat.every, unit: repeat.unit, day: repeat.day, next: nextDate(repeat, date) }
 			});
 		}
 		added += chain.length - 1;

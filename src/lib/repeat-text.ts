@@ -28,9 +28,11 @@ export interface RepeatDraft {
 	day?: number;
 	/** Apuntar también los que habrían salido desde la fecha del gasto hasta hoy. */
 	fill?: boolean;
+	/** Quién paga los siguientes, si quien pagó este ya no está. */
+	paidBy?: string;
 }
 export const draftOf = (repeat?: Repeat | null): RepeatDraft =>
-	repeat ? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day } : { on: false, every: '1', unit: 'month' };
+	repeat ? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day, paidBy: repeat.paidBy } : { on: false, every: '1', unit: 'month' };
 
 /** Undefined si lo escrito no vale. */
 export function ruleOf({ every, unit, day }: RepeatDraft, fallback: number): Rule | undefined {

@@ -3,6 +3,8 @@
 	import { defaultDay, type Repeat, type Unit } from '#lib/repeat.js';
 	import { nextText, units, weekdays, type RepeatDraft } from '#lib/repeat-text.ts';
 	import { today } from '#lib/data.ts';
+	import type { Person } from '#lib/db.ts';
+	import { present } from '#lib/people.ts';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 
@@ -15,11 +17,16 @@
 		error: string;
 		/** Cuántos habrían salido ya desde la fecha del gasto. */
 		missing: number;
+		/** Quien pagó este, si ya no está: hay que elegir quién paga los siguientes. */
+		gone?: Person;
+		people: Person[];
 	}
-	let { draft = $bindable(), date, repeat, error, missing }: Props = $props();
+	let { draft = $bindable(), date, repeat, error, missing, gone, people }: Props = $props();
 
 	const day = $derived(draft.day ?? defaultDay(date || today(), draft.unit));
 	const setDay = (value: number) => (draft.day = value);
+	/** Vacío si aún no se ha elegido, o si esa persona también se ha ido. */
+	const payer = $derived(present(people).find((p) => p.id === draft.paidBy)?.id ?? '');
 	const many = $derived(draft.every.trim() !== '1');
 
 	/** El 15 del mes no dice nada de una semana: al cambiar, vuelve a seguir a la fecha. */
@@ -65,7 +72,18 @@
 					{missing === 1 ? 'Apuntar también el que falta hasta hoy' : `Apuntar también los ${missing} que faltan hasta hoy`}
 				</label>
 			{/if}
-			{#if repeat}<p class="small muted" aria-live="polite">{nextText(repeat, today())}</p>{/if}
+			{#if gone}
+				<div class="field">
+					<label for="repeat-payer">Quién paga los siguientes</label>
+					<select id="repeat-payer" bind:value={() => payer, (value) => (draft.paidBy = value)}>
+						{#if !payer}<option value="">Elige a alguien</option>{/if}
+						{#each present(people) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
+					</select>
+				</div>
+			{/if}
+			{#if gone && !payer}
+				<p class="small error">{gone.name} ya no está en el grupo. Hasta que elijas, no se apuntan más.</p>
+			{:else if repeat}<p class="small muted" aria-live="polite">{nextText(repeat, today())}</p>{/if}
 		</div>
 	{/if}
 </div>

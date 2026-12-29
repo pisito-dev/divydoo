@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { plan, respond } from '../../api/repeat.js';
-import { firstDate, missingDates, nextDate, type Rule } from './repeat.js';
+import { firstDate, missingDates, nextDate, splitAmong, type Rule } from './repeat.js';
 
 const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
 
@@ -111,14 +111,42 @@ it('en un grupo archivado se salta las fechas sin apuntar nada', () => {
 	expect(all[0].repeat.next).toBe('2027-04-01');
 });
 
+const trio = (extra: object) => netflix({ splits: { a: 501, b: 500, c: 500 }, ...extra });
+const threePeople = (b: object) => ({
+	people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', ...b }, { id: 'c', groupId: 'g' }]
+});
+
 it.each([
-	['se ha eliminado a alguien', { people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt: 5 }] }],
-	['alguien ha salido', { people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', email: 'bea@x.com' }] }]
-])('se para si %s', (_, change) => {
-	const { all, added } = night(world([netflix()], change), '2027-01-01');
-	expect(added).toBe(0);
-	expect(all).toHaveLength(1);
-	expect(all[0].repeat).toBeNull();
+	['a alguien le han eliminado', { leftAt: 5 }],
+	['alguien ha salido por su cuenta', { email: 'bea@x.com' }]
+])('si %s, sigue entre los que quedan', (_, b) => {
+	const { all, added } = night(world([trio({})], threePeople(b)), '2027-02-01');
+	expect(added).toBe(2);
+	const next = all.filter((e) => e.id !== 'n').map((e) => e.splits);
+	expect(next.map((splits) => Object.keys(splits).sort())).toEqual([['a', 'c'], ['a', 'c']]);
+	expect(next.every((splits) => splits.a + splits.c === 1501)).toBe(true);
+	// El que ya estaba apuntado no se toca.
+	expect(all.find((e) => e.id === 'n').splits).toEqual({ a: 501, b: 500, c: 500 });
+});
+
+it('al repartir entre los que quedan se respeta cómo se repartía', () => {
+	const stays = (id: string) => id !== 'b';
+	expect(splitAmong({ splitMode: 'shares', splits: { a: 600, b: 300, c: 300 }, shares: { a: 2, b: 1, c: 1 } }, stays)).toEqual({
+		splits: { a: 800, c: 400 },
+		shares: { a: 2, c: 1 }
+	});
+	expect(splitAmong({ splitMode: 'exact', splits: { a: 700, b: 200, c: 100 } }, stays)).toEqual({ splits: { a: 875, c: 125 } });
+	expect(splitAmong({ splitMode: 'equal', splits: { b: 100 } }, stays)).toBeNull();
+});
+
+it('si se va quien pagaba, espera a que se elija a otra persona', () => {
+	const gone = world([trio({ paidBy: 'b' })], threePeople({ leftAt: 5 }));
+	expect(plan(gone, '2027-02-01')).toEqual({ rows: [], added: 0 });
+	const fixed = night({ ...gone, expenses: [trio({ paidBy: 'b', repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', paidBy: 'c' } })] }, '2027-02-01');
+	expect(fixed.added).toBe(2);
+	// Quién pagó el de antes no cambia: descuadraría los saldos.
+	expect(fixed.all.sort((x, y) => x.date.localeCompare(y.date)).map((e) => e.paidBy)).toEqual(['b', 'c', 'c']);
+	expect(fixed.all.at(-1).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
 
 it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {

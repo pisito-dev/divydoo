@@ -48,6 +48,7 @@
 	const catalog = $derived(createCatalog($data?.categories, expenses));
 	const spent = $derived(expenses.reduce((sum, e) => sum + totalOf(e.splits), 0));
 	const currency = $derived(group?.currency ?? 'EUR');
+	const gone = $derived(new Set(people.filter((p) => p.leftAt).map((p) => p.id)));
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
 	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
 </script>
@@ -89,7 +90,7 @@
 					}}
 				/>
 			{/if}
-			<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} />
+			<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} {gone} />
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
