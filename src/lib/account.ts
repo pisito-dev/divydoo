@@ -38,7 +38,7 @@ async function pendingIn(groupId: string) {
 	if (!group || !me) return '';
 	const { expenses, payments } = await historyOf(groupId);
 	const balance = computeBalances([me.id], expenses, payments).get(me.id) ?? 0;
-	return balance ? ` · ${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}` : '';
+	return balance ? `\n${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}` : '';
 }
 
 const what = ({ fate, to }: Fate) =>

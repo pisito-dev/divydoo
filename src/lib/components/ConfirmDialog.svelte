@@ -89,6 +89,9 @@
 		padding: 0.6rem 0.85rem;
 		overflow-wrap: anywhere;
 	}
+	.items .sub {
+		white-space: pre-line; /* aquí hay que leerlo entero */
+	}
 	.items li + li {
 		border-top: 1px solid var(--line);
 	}
