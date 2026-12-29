@@ -27,21 +27,24 @@ const builtIn = {
 } satisfies Partial<Record<IconName, string>>;
 type BuiltIn = keyof typeof builtIn;
 
-/** Hay más categorías que colores: se repiten en las que no suelen salir juntas. */
+/**
+ * Hay más categorías que colores: se repiten en las que no suelen salir juntas. En una escapada,
+ * el transporte y el hotel van con colores distintos.
+ */
 const builtInColors: Record<BuiltIn, ColorName> = {
 	food: 'orange',
 	drinks: 'amber',
 	groceries: 'green',
 	transport: 'blue',
 	home: 'violet',
-	bed: 'blue',
+	bed: 'violet',
 	travel: 'teal',
 	gift: 'pink',
 	ticket: 'purple',
 	screen: 'teal',
-	shopping: 'purple',
-	health: 'pink',
-	pets: 'amber',
+	shopping: 'pink',
+	health: 'red',
+	pets: 'pink',
 	other: 'gray'
 };
 
