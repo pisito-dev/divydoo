@@ -4,14 +4,15 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from '#lib/components/Avatar.svelte';
-	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import InstallSteps from '#lib/components/InstallSteps.svelte';
+	import InviteCard from '#lib/components/InviteCard.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import { db } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
+	import { install, installed, isIos } from '#lib/install.svelte.ts';
 	import { acceptInvitation, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
-	import { groupLook } from '#lib/look.ts';
 
 	const user = db.cloud.currentUser;
 	const [groupId = '', code = ''] = location.hash.slice(1).split('.');
@@ -23,6 +24,10 @@
 	let failure = $state('');
 	let chosen = $state<Invitation['people'][number]>();
 	let entering = $state(false);
+	/** Ya está dentro, pero en el navegador del móvil: se le cuenta cómo tener la app. */
+	let joined = $state(false);
+	const canInstall = () => !installed && (isIos || (install.available && matchMedia('(pointer: coarse)').matches));
+	const openGroup = () => goto(group, { replace: true });
 
 	async function load() {
 		failure = '';
@@ -45,7 +50,7 @@
 	// Quien ya está dentro va directo al grupo.
 	$effect(() => {
 		if (!$user.isLoggedIn || entering) return;
-		void db.groups.get(groupId).then((found) => found && goto(group, { replace: true }));
+		void db.groups.get(groupId).then((found) => found && openGroup());
 	});
 
 	function choose(person: Invitation['people'][number]) {
@@ -66,7 +71,8 @@
 		joining.name = '';
 		try {
 			await acceptInvitation(groupId, code, chosen.id);
-			await goto(group, { replace: true });
+			if (canInstall()) joined = true;
+			else await openGroup();
 		} catch (cause) {
 			await load(); // por si alguien ha ocupado ese nombre mientras
 			failure = reasonOf(cause);
@@ -79,12 +85,15 @@
 <main>
 	<a class="brand" href={resolve('/')}><span class="logo"><Logo /></span>Divydoo</a>
 	{#if invitation}
-		<div class="group">
-			<span class="tile-big"><CategoryTile category={groupLook(invitation.group)} /></span>
-			<p class="muted">{invitation.inviter ? `${invitation.inviter} te invita a` : 'Te invitan a'}</p>
-			<h1>{invitation.group.name}</h1>
-		</div>
-		{#if entering}
+		<InviteCard
+			group={invitation.group}
+			{people}
+			heading={joined ? 'Ya estás en' : invitation.inviter ? `${invitation.inviter} te invita a` : 'Te invitan a'}
+			me={joined ? chosen?.id : undefined}
+		/>
+		{#if joined}
+			<InstallSteps group={invitation.group.name} email={$user.email} onnext={openGroup} />
+		{:else if entering}
 			<p class="center" role="status">Entrando como {chosen?.name}…</p>
 		{:else}
 			<h2>¿Quién eres?</h2>
@@ -142,9 +151,6 @@
 	}
 	.group button {
 		margin-top: 1rem;
-	}
-	.tile-big {
-		zoom: 1.5;
 	}
 	.center {
 		margin-top: 1rem;
