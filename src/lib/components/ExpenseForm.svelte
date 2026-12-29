@@ -579,7 +579,6 @@
 	}
 	.inline button {
 		flex: none;
-		color: var(--brand);
 	}
 	details {
 		border: 1px solid var(--line);
