@@ -62,7 +62,7 @@
 {#snippet who(person: Person)}
 	<Avatar {person} {people} />
 	<span class="grow">
-		{person.name}{isMe(person, $user.email) ? ' (tú)' : ''}
+		{#if isMe(person, $user.email)}<strong>{person.name} (tú)</strong>{:else}{person.name}{/if}
 		{#if person.leftAt || syncEnabled}<span class="sub">{status(person)}</span>{/if}
 	</span>
 {/snippet}
