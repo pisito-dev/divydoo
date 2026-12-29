@@ -9,7 +9,7 @@
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
-	import { theOneOf } from '#lib/dates.ts';
+	import { dayLabel } from '#lib/dates.ts';
 	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -30,7 +30,7 @@
 	{#if expense?.repeat && page.url.searchParams.has('ultimo')}
 		<div class="jumped" role="status">
 			<Icon name="repeat" />
-			<p><strong>Has pasado al último, {theOneOf(expense.date)}</strong><br />Para que no se repita más, apaga «Se repite».</p>
+			<p><strong>Este es el último gasto ({dayLabel(expense.date).toLowerCase()})</strong><br />Para pararlo, apaga «Se repite».</p>
 		</div>
 	{/if}
 	{#if $data?.group?.archivedAt && expense}
