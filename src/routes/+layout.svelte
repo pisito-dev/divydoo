@@ -3,6 +3,7 @@
 	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
 	import '#lib/install.svelte.ts';
 	import { onMount } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
@@ -11,6 +12,7 @@
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
+	import { animateUnfold } from '#lib/unfold.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -21,6 +23,11 @@
 	// Abrir también «termina» si se cancela o falla el login: para ver la app hace falta sesión.
 	const user = db.cloud.currentUser;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
+
+	// Al volver con el gesto del móvil, la pantalla ya viene deslizándose: no se le suma otro efecto.
+	onNavigate(({ type }) => {
+		document.documentElement.classList.toggle('returning', type === 'popstate');
+	});
 
 	onMount(() => {
 		watchUpdates();
@@ -33,6 +40,7 @@
 	});
 </script>
 
+<svelte:window onclickcapture={animateUnfold} />
 <svelte:head><title>Divydoo</title></svelte:head>
 <UpdateNotice />
 <SyncStatus />

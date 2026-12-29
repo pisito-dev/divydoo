@@ -495,3 +495,27 @@ dialog > .actions {
 dialog > .actions button {
 	flex: 1 1 auto;
 }
+
+/* Movimiento: corto, y nada si el móvil pide reducirlo. */
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(1rem);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	:root:not(.returning) main {
+		animation: fade 0.2s ease-out;
+	}
+	dialog[open] {
+		animation: rise 0.2s ease-out;
+	}
+	dialog::backdrop {
+		animation: fade 0.2s ease-out;
+	}
+}

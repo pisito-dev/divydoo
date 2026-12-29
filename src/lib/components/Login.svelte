@@ -163,9 +163,6 @@
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1rem 1.1rem 1.1rem;
 	}
-	dialog[open] {
-		animation: rise 0.2s ease-out;
-	}
 	.top {
 		display: flex;
 		align-items: center;
@@ -203,16 +200,5 @@
 		margin: 0.8rem 0 0;
 		text-align: center;
 		text-wrap: balance;
-	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(1rem);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		dialog[open] {
-			animation: none;
-		}
 	}
 </style>
