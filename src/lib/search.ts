@@ -10,6 +10,9 @@ const fold = (text: string) => lettersOf(text).map(plain).join('');
 /** Lo escrito, en palabras, sin contar mayúsculas ni tildes. */
 export const wordsOf = (query: string) => fold(query).split(/\s+/).filter(Boolean);
 
+/** Las palabras de un texto, sin signos: «EE. UU.» son «ee» y «uu». */
+export const partsOf = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
 /** Si cada palabra sale en alguno de los textos: «merca mati» es lo de Mercadona que pagó Mati. */
 export function matches(words: string[], texts: (string | undefined)[]) {
 	const folded = texts.map((text) => fold(text ?? ''));

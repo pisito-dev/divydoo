@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
+	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
@@ -145,12 +146,7 @@
 			<input id="names" autocomplete="off" placeholder="Bea, Carla" aria-invalid={Boolean(namesError)} aria-describedby="names-error" bind:value={names} />
 			<FieldError id="names-error" text={namesError} />
 		</div>
-		<div class="field">
-			<label for="currency">Moneda</label>
-			<select id="currency" bind:value={currency}>
-				{#each ['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'EGP', 'MAD'] as code}<option>{code}</option>{/each}
-			</select>
-		</div>
+		<CurrencyPicker bind:value={currency} />
 		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 		<button class="primary wide">Crear grupo</button>
 	</form>

@@ -12,8 +12,8 @@
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { matches, wordsOf } from '#lib/search.ts';
-	import Icon from './Icon.svelte';
 	import Movements from './Movements.svelte';
+	import SearchBox from './SearchBox.svelte';
 
 	interface Props {
 		group: Group;
@@ -28,7 +28,7 @@
 	let { group, expenses, people, me, catalog, nameOf, gone, oncancel }: Props = $props();
 	untrack(() => last.group !== group.id && clearSearch(group.id));
 
-	let input = $state<HTMLInputElement>();
+	let input = $state<SearchBox>();
 	export const focus = () => input?.focus();
 
 	/** Solo quienes han pagado algo; tú, primero. */
@@ -63,29 +63,7 @@
 		input?.blur();
 	}}
 >
-	<div class="box">
-		<Icon name="search" />
-		<input
-			bind:this={input}
-			bind:value={last.query}
-			type="search"
-			aria-label="Buscar gastos"
-			placeholder="Buscar gastos"
-			autocomplete="off"
-			enterkeyhint="search"
-		/>
-		{#if last.query}
-			<button
-				type="button"
-				class="link"
-				aria-label="Borrar lo escrito"
-				onclick={() => {
-					last.query = '';
-					focus();
-				}}><span aria-hidden="true">×</span></button
-			>
-		{/if}
-	</div>
+	<SearchBox bind:this={input} bind:value={last.query} label="Buscar gastos" />
 	<button type="button" class="link" onclick={oncancel}>Cancelar</button>
 </form>
 
@@ -123,37 +101,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.6rem;
-	}
-	.box {
-		position: relative;
-		flex: 1;
-		min-width: 0;
-	}
-	.box > :global(svg) {
-		position: absolute;
-		left: 0.8rem;
-		top: 50%;
-		translate: 0 -50%;
-		color: var(--muted);
-		pointer-events: none;
-	}
-	input {
-		appearance: none;
-		padding-inline: 2.7rem;
-	}
-	/* Chrome pone su propia cruz. */
-	input::-webkit-search-cancel-button {
-		display: none;
-	}
-	.box button {
-		position: absolute;
-		right: 0;
-		top: 0;
-		width: 2.75rem;
-		height: 100%;
-		color: var(--muted);
-		font-size: 1.5rem;
-		line-height: 1;
 	}
 	/* De lado a lado de la pantalla, para que se vea que hay más. */
 	.chips {
