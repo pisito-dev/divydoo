@@ -17,6 +17,8 @@
 			.filter((e) => e.splitMode === 'shares')
 			.sort((a, b) => b.createdAt - a.createdAt)[0]?.shares
 	);
+	/** Con ?repetir=, sale relleno con los datos de ese gasto. */
+	const template = $derived($data?.expenses.find((e) => e.id === page.url.searchParams.get('repetir')));
 	const expenseId = crypto.randomUUID();
 </script>
 
@@ -31,6 +33,7 @@
 			{group}
 			people={present($data.people)}
 			id={expenseId}
+			{template}
 			{lastShares}
 			catalog={createCatalog($data.categories, $data.expenses)}
 			onsave={async (input) => {
