@@ -1,10 +1,12 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { askDeleteExpense, askDeletePayment } from '#lib/ask-delete.ts';
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
+	import { foldMonths, isOpen, toggle } from '#lib/folded-months.svelte.ts';
 	import { highlight } from '#lib/search.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { originalOf } from '#lib/rates.ts';
@@ -66,14 +68,24 @@
 			}))
 		].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
 	);
+	// Sin Map.groupBy: en iPhones algo antiguos no existe.
 	const months = $derived.by(() => {
 		const byMonth = new Map<string, typeof all>();
 		for (const entry of all) {
 			const month = entry.date.slice(0, 7);
-			byMonth.set(month, [...(byMonth.get(month) ?? []), entry]);
+			const entries = byMonth.get(month);
+			if (entries) entries.push(entry);
+			else byMonth.set(month, [entry]);
 		}
-		return [...byMonth];
+		return byMonth;
 	});
+	/** Al buscar se ve todo lo encontrado. */
+	const folds = $derived(found ? { shown: [...months.keys()], recent: [], older: [] } : foldMonths([...months.keys()]));
+	/** Lo gastado en esos meses. Los pagos no son gastos. */
+	const spent = (which: string[]) =>
+		which
+			.flatMap((month) => months.get(month) ?? [])
+			.reduce((sum, entry) => sum + (entry.kind === 'expenses' ? entry.amount : 0), 0);
 	const money = (amount: number) => formatMoney(amount, group.currency);
 
 	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
@@ -100,38 +112,58 @@
 	<strong class="num">{money(entry.amount)}</strong>
 {/snippet}
 
-{#each months as [month, entries] (month)}
-	<h2>{monthLabel(month)}</h2>
-	<ul class="list">
-		{#each entries as entry (entry.id)}
-			<li>
-				<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
-					{#if entry.kind === 'expenses'}
-						<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?buscar' : ''}">
-							<CategoryTile category={entry.category} />
-							<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{@render marked(entry.title)}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
-								{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]}</span>{/if}
-								{#if entry.note}<span class="note small muted">{@render marked(entry.note)}</span>{/if}</span
-							>
-							<span class="end num">
-								<strong>{money(entry.amount)}</strong>
-								{#if entry.original}<br /><span class="small muted">{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
-								{#if entry.share !== undefined}
-									<br /><span class="small muted">{entry.share ? `Tu parte ${money(entry.share)}` : 'No participas'}</span>
-								{/if}
-							</span>
-						</a>
+{#snippet rows(month: string)}
+	{#each months.get(month) ?? [] as entry (entry.id)}
+		<li>
+			<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
+				{#if entry.kind === 'expenses'}
+					<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?buscar' : ''}">
+						<CategoryTile category={entry.category} />
+						<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{@render marked(entry.title)}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
+							{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]}</span>{/if}
+							{#if entry.note}<span class="note small muted">{@render marked(entry.note)}</span>{/if}</span
+						>
+						<span class="end num">
+							<strong>{money(entry.amount)}</strong>
+							{#if entry.original}<br /><span class="small muted">{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
+							{#if entry.share !== undefined}
+								<br /><span class="small muted">{entry.share ? `Tu parte ${money(entry.share)}` : 'No participas'}</span>
+							{/if}
+						</span>
+					</a>
+				{:else}
+					{#if group.archivedAt}
+						<div class="row">{@render payment(entry)}</div>
 					{:else}
-						{#if group.archivedAt}
-							<div class="row">{@render payment(entry)}</div>
-						{:else}
-							<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">{@render payment(entry)}</a>
-						{/if}
+						<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">{@render payment(entry)}</a>
 					{/if}
-				</SwipeRow>
-			</li>
-		{/each}
-	</ul>
+				{/if}
+			</SwipeRow>
+		</li>
+	{/each}
+{/snippet}
+
+{#snippet fold(period: string, name: string, months: string[], inside: Snippet<[string]>)}
+	{const open = $derived(isOpen(group.id, period))}
+	<li>
+		<button class="row" aria-expanded={open} onclick={() => toggle(group.id, period)}>
+			<span class="grow">{name}</span>
+			<span class="num muted">{money(spent(months))}</span>
+			<span class={['arrow', 'muted', { open }]}><Icon name="chevron-right" /></span>
+		</button>
+		{#if open}<ul class="inside">{@render inside(period)}</ul>{/if}
+	</li>
+{/snippet}
+{#snippet foldedMonth(month: string)}
+	{@render fold(month, monthLabel(month), [month], rows)}
+{/snippet}
+{#snippet foldedYear(year: string)}
+	{#each folds.older.find(([y]) => y === year)?.[1] ?? [] as month (month)}{@render foldedMonth(month)}{/each}
+{/snippet}
+
+{#each folds.shown as month (month)}
+	<h2>{monthLabel(month)}</h2>
+	<ul class="list">{@render rows(month)}</ul>
 {:else}
 	<div class="empty">
 		{#if !waiting}<div class="mark"><Logo /></div>{/if}
@@ -143,6 +175,13 @@
 		{/if}
 	</div>
 {/each}
+{#if folds.recent.length || folds.older.length}
+	<h2>Antes</h2>
+	<ul class="list">
+		{#each folds.recent as month (month)}{@render foldedMonth(month)}{/each}
+		{#each folds.older as [year, months] (year)}{@render fold(year, year, months, foldedYear)}{/each}
+	</ul>
+{/if}
 
 <style>
 	h2 {
@@ -183,6 +222,14 @@
 		border-radius: 3px;
 		background: light-dark(#ffe08a, #6b5200);
 		color: var(--ink);
+	}
+	.inside {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.inside > :global(li) {
+		border-top: 1px solid var(--line);
 	}
 	.end {
 		text-align: right;
