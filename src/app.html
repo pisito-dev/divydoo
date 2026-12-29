@@ -48,13 +48,15 @@
 				inset: 0;
 				display: grid;
 				place-items: center;
+				z-index: 1;
+				background: inherit; /* tapa la app hasta que se funde con ella */
 				pointer-events: none;
-				animation: starting 0.25s 0.15s both;
 			}
 			#starting img {
 				/* En px: app.css cambia lo que mide un rem. */
 				width: 84px;
 				height: 84px;
+				animation: starting 0.3s 0.1s both;
 			}
 			@keyframes starting {
 				from {

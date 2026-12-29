@@ -1,4 +1,5 @@
 import { dev } from '$app/env';
+import { reload } from './screens';
 
 /**
  * Una versión nueva se descarga sola, pero el service worker no la activa hasta que se cierra la
@@ -15,7 +16,7 @@ export function watchUpdates() {
 	// Sin `controller` es la primera instalación: no hay nada que actualizar.
 	let installed = Boolean(serviceWorker.controller);
 	serviceWorker.addEventListener('controllerchange', () => {
-		if (applying) location.reload();
+		if (applying) reload();
 		// Se ha actualizado desde otra pestaña. Esta no se recarga sola, por si hay algo a medio
 		// escribir: se queda el aviso, y el botón solo tiene que recargar.
 		else if (installed) available = true;
@@ -49,9 +50,9 @@ export const update = {
 		applying = true;
 		// Se mira ahora: la que esperaba pudo activarse desde otra pestaña o quedar atrás.
 		const waiting = registration?.waiting;
-		if (!waiting) return location.reload();
+		if (!waiting) return reload();
 		waiting.postMessage('actualizar');
 		// Por si el navegador no avisa del cambio: mejor recargar que dejar el botón sin hacer nada.
-		setTimeout(() => location.reload(), 4000);
+		setTimeout(() => reload(), 4000);
 	}
 };

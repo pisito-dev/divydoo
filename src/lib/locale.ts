@@ -1,4 +1,5 @@
 import { m } from './paraglide/messages.js';
+import { reload } from './screens';
 import { getLocale, isLocale, localStorageKey, setLocale, type Locale } from './paraglide/runtime.js';
 
 /** El inglés tiene varias formas de escribir las fechas: la del dispositivo o, si está en otro idioma, la británica. */
@@ -28,7 +29,7 @@ export function chosenLanguage(): Locale | 'auto' {
 export function chooseLanguage(language: Locale | 'auto') {
 	if (language === 'auto') localStorage.removeItem(localStorageKey);
 	else void setLocale(language, { reload: false });
-	location.reload();
+	void reload();
 }
 
 export const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);

@@ -2,7 +2,7 @@
 	import '../app.css';
 	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
 	import '#lib/install.svelte.ts';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Login from '#lib/components/Login.svelte';
@@ -13,7 +13,7 @@
 	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { changeScreen } from '#lib/screens.ts';
+	import { changeScreen, reveal } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import type { LayoutProps } from './$types';
 
@@ -29,7 +29,7 @@
 	const asking = db.cloud.userInteraction;
 	// El logo de app.html se quita cuando ya hay algo que enseñar.
 	$effect(() => {
-		if (ready || inviting || $asking) document.getElementById('starting')?.remove();
+		if (ready || inviting || $asking) untrack(reveal);
 	});
 	const inviting = $derived(page.route.id === '/join' || page.route.id === '/invitation');
 

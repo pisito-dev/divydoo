@@ -63,3 +63,22 @@ export function changeScreen(navigation: OnNavigate) {
 		transition.ready.catch(() => {});
 	});
 }
+
+/** El logo de app.html se funde con la app, que ya está debajo. */
+export function reveal() {
+	const cover = document.getElementById('starting');
+	if (!cover) return;
+	if (reduced()) return cover.remove();
+	if (cover.getAnimations().length) return; // ya se está yendo
+	cover.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => cover.remove();
+}
+
+/** Recarga la app sin que la pantalla desaparezca de golpe. */
+export async function reload() {
+	const fade = (element: Element, pseudoElement?: string) =>
+		element.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-in', fill: 'forwards', pseudoElement });
+	// Las ventanas van en una capa aparte: no se van con la página.
+	const windows = [...document.querySelectorAll('dialog[open]')];
+	if (!reduced()) await Promise.all([fade(document.body), ...windows.flatMap((w) => [fade(w), fade(w, '::backdrop')])].map((a) => a.finished));
+	location.reload();
+}
