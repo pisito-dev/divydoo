@@ -187,6 +187,7 @@ it('cambia el nombre del grupo, compartido o no', async () => {
 	expect((await db.groups.get(id))!.name).toBe('Durante');
 	const bea = (await db.people.where({ groupId: id }).toArray()).find((p) => p.name === 'Bea')!;
 	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
+	expect(await db.realms.get(`rlm~${id}`)).toMatchObject({ spanish: true, catalan: false }); // el idioma del correo
 	await renameGroup((await db.groups.get(id))!, 'Después');
 	expect((await db.groups.get(id))!.name).toBe('Después');
 	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');

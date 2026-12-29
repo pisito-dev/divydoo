@@ -9,7 +9,7 @@ import { emailKey, hasHistory, sameName } from '../people';
 import { db, sharedTables, childOf, historyOf } from './base';
 import { isMine, saveLeavers, leftGroups, setLeftGroups } from './members';
 import { isOwner, guestPermissions, adminPermissions } from './access';
-import { share, cancelInviteCode } from './share';
+import { share, shareLanguage, cancelInviteCode } from './share';
 
 export interface Contact {
 	name: string;
@@ -65,6 +65,7 @@ export async function invite(group: Group, person: Person, address: string) {
 			if (email === emailKey(me.email)) return; // eres tú: ya tienes acceso
 
 			await share(group);
+			await shareLanguage(group);
 			await db.members.add({
 				realmId,
 				email,

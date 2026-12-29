@@ -10,7 +10,7 @@ export const isOwner = (group: Group, userId?: string) => !group.owner || group.
  */
 export const adminPermissions = {
 	manage: ['expenses', 'payments', 'categories', 'people', 'members'],
-	update: { groups: ['name', 'icon', 'color', 'archivedAt', 'inviteCode'], realms: ['name'] }
+	update: { groups: ['name', 'icon', 'color', 'archivedAt', 'inviteCode'], realms: ['name', 'spanish', 'catalan'] }
 };
 
 type Access = { userId?: string; permissions?: { manage?: string | string[] } };

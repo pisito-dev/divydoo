@@ -13,7 +13,9 @@
 	},
 	"realm": {
 		"realmId": "rlm~piso",
-		"represents": "un grupo de gastos",
+		"represents": "a group of expenses",
+		"spanish": true,
+		"catalan": false,
 		"name": "Piso"
 	},
 	"app": {

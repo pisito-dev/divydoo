@@ -55,6 +55,8 @@ npx dexie-cloud templates push
 
 El botón de la invitación abre `/invitation` en la dirección escrita en `invite-body-html` y `invite-body-txt`: si cambia el dominio, hay que cambiarla ahí y volver a publicarlos.
 
+La invitación va en el idioma de quien invita. El código, en inglés: al pedirlo aún no se sabe cuál es.
+
 A propósito, no llevan el nombre del grupo ni de quien invita: los escribe cualquiera, y servirían para mandar spam.
 
 ## Instalar en el móvil

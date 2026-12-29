@@ -1,18 +1,19 @@
-{{!-- Sin el nombre del grupo ni de nadie: los escribe quien invita, y serviría para mandar spam con nuestra dirección. La página los enseña al abrirla. --}}
+{{!-- Sin el nombre del grupo ni de nadie: los escribe quien invita, y serviría para mandar spam con nuestra dirección. La página los enseña al abrirla.
+El idioma es el de quien invita: lo deja puesto `shareLanguage` en el realm. Sin él, inglés. --}}
 <!doctype html>
-<html lang="es">
+<html lang="{{#if realm.spanish}}es{{else}}{{#if realm.catalan}}ca{{else}}en{{/if}}{{/if}}">
 <body style="margin:0;background:#f6f4fd">
-<div style="display:none;max-height:0;overflow:hidden">Entra y verás los gastos y quién debe a quién.</div>
+<div style="display:none;max-height:0;overflow:hidden">{{#if realm.spanish}}Entra y verás los gastos y quién debe a quién.{{else}}{{#if realm.catalan}}Entra i veuràs les despeses i qui deu a qui.{{else}}Join to see the expenses and who owes whom.{{/if}}{{/if}}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f4fd;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#231653">
 <tr><td align="center" style="padding:28px 16px 36px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px">
 <tr><td style="padding:0 4px 18px;font-size:20px;font-weight:800"><img src="https://raw.githubusercontent.com/pisito-dev/divydoo/main/static/icon-192.png" width="34" height="34" alt="" style="vertical-align:middle;border:0;border-radius:9px;margin-right:8px">Divydoo</td></tr>
 <tr><td bgcolor="#5b36d6" style="background:#5b36d6;border-radius:22px;padding:26px 24px;color:#ffffff">
-<p style="margin:0;font-size:17px;font-weight:600">Te han invitado a</p>
-<p style="margin:2px 0 0;font-size:32px;line-height:1.15;font-weight:800">un grupo de gastos</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td bgcolor="#7ce8bd" style="background:#7ce8bd;border-radius:14px"><a href="https://divydoo-emra.vercel.app/invitation#{{realm.realmId}}/{{recepient.email}}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#231653;text-decoration:none">Unirme al grupo</a></td></tr></table>
+<p style="margin:0;font-size:17px;font-weight:600">{{#if realm.spanish}}Te han invitado a{{else}}{{#if realm.catalan}}T'han convidat a{{else}}You've been invited to{{/if}}{{/if}}</p>
+<p style="margin:2px 0 0;font-size:32px;line-height:1.15;font-weight:800">{{#if realm.spanish}}un grupo de gastos{{else}}{{#if realm.catalan}}un grup de despeses{{else}}an expenses group{{/if}}{{/if}}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td bgcolor="#7ce8bd" style="background:#7ce8bd;border-radius:14px"><a href="https://divydoo-emra.vercel.app/invitation#{{realm.realmId}}/{{recepient.email}}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#231653;text-decoration:none">{{#if realm.spanish}}Unirme al grupo{{else}}{{#if realm.catalan}}Uneix-t'hi{{else}}Join the group{{/if}}{{/if}}</a></td></tr></table>
 </td></tr>
-<tr><td style="padding:22px 4px 0;font-size:16px;line-height:1.5">Ábrelo para ver de qué grupo es y quién está. Divydoo apunta los gastos a medias y hace las cuentas. Entra con <strong>{{recepient.email}}</strong>: te llegará un código, sin contraseña.</td></tr>
-<tr><td style="padding:22px 4px 0;font-size:14px;line-height:1.5;color:#655a8a">Si no sabes de qué va esto, ignora este email.</td></tr>
+<tr><td style="padding:22px 4px 0;font-size:16px;line-height:1.5">{{#if realm.spanish}}Ábrelo para ver de qué grupo es y quién está. Divydoo apunta los gastos a medias y hace las cuentas. Entra con <strong>{{recepient.email}}</strong>: te llegará un código, sin contraseña.{{else}}{{#if realm.catalan}}Obre'l per veure de quin grup és i qui hi ha. Divydoo apunta les despeses a mitges i fa els comptes. Entra amb <strong>{{recepient.email}}</strong>: t'arribarà un codi, sense contrasenya.{{else}}Open it to see which group it is and who's in it. Divydoo keeps track of shared expenses and does the maths. Sign in with <strong>{{recepient.email}}</strong>: we'll send you a code, no password needed.{{/if}}{{/if}}</td></tr>
+<tr><td style="padding:22px 4px 0;font-size:14px;line-height:1.5;color:#655a8a">{{#if realm.spanish}}Si no sabes de qué va esto, ignora este email.{{else}}{{#if realm.catalan}}Si no saps de què va això, ignora aquest correu.{{else}}If you don't know what this is about, ignore this email.{{/if}}{{/if}}</td></tr>
 </table></td></tr></table>
 </body></html>
