@@ -11,11 +11,15 @@
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import Rich from '#lib/components/Rich.svelte';
 	import { present } from '#lib/people.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();
 	const invites = db.cloud.invites;
 	const user = db.cloud.currentUser;
+	/** Lo que ha escrito alguien, sin lo que `Rich` entendería como negrita. */
+	const plain = (text: string) => text.replaceAll('**', '');
 
 	const cards = $derived(
 		($groups ?? []).map(({ group, people, expenses, payments }) => {
@@ -25,10 +29,10 @@
 				: 0;
 			const spent = spentIn(expenses);
 			const money = (n: number) => formatMoney(n, group.currency);
-			let status = 'Sin gastos todavía';
-			if (balance > 0) status = `Te deben ${money(balance)}`;
-			else if (balance < 0) status = `Debes ${money(-balance)}`;
-			else if (spent) status = me ? 'Estás en paz' : `${money(spent)} gastados`;
+			let status = m.home_no_expenses();
+			if (balance > 0) status = m.account_owed({ amount: money(balance) });
+			else if (balance < 0) status = m.account_owes({ amount: money(-balance) });
+			else if (spent) status = me ? m.home_settled() : m.home_spent({ amount: money(spent) });
 			return { group, people, balance, status };
 		})
 	);
@@ -44,19 +48,19 @@
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
 		<section class="invite">
-			<p><strong>{invite.invitedBy?.name ?? 'Alguien'}</strong> te invita a <strong>{invite.realm?.name ?? 'un grupo'}</strong></p>
+			<p><Rich text={m.home_invite({ inviter: plain(invite.invitedBy?.name ?? m.home_invite_someone()), group: plain(invite.realm?.name ?? m.home_invite_a_group()) })} /></p>
 			<div class="actions end">
 				<button
 					onclick={async () => {
 						const yes = await confirmAction({
-							title: `¿Rechazar la invitación a ${invite.realm?.name ?? 'este grupo'}?`,
-							text: 'Para entrar más adelante, tendrán que invitarte otra vez.',
-							action: 'Rechazar'
+							title: m.home_reject_title({ group: invite.realm?.name ?? m.home_invite_this_group() }),
+							text: m.home_reject_text(),
+							action: m.home_reject()
 						});
 						if (yes) await invite.reject();
-					}}>Rechazar</button
+					}}>{m.home_reject()}</button
 				>
-				<button class="primary" onclick={() => invite.accept()}>Unirme</button>
+				<button class="primary" onclick={() => invite.accept()}>{m.home_join()}</button>
 			</div>
 		</section>
 	{/each}
@@ -69,18 +73,18 @@
 				<span class={['num', { plus: balance > 0, minus: balance < 0, muted: balance === 0 }]}>{status}</span>
 				<span class="faces">
 					{#each present(people).slice(0, 6) as person (person.id)}<Avatar {person} {people} small />{/each}
-					{#if present(people).length > 6}<span class="small muted">y {present(people).length - 6} más</span>{/if}
+					{#if present(people).length > 6}<span class="small muted">{m.home_more_people({ count: present(people).length - 6 })}</span>{/if}
 				</span>
 			</a>
 		{:else}
 			<div class="empty">
 				<div class="mark"><Logo /></div>
 				{#if archived.length}
-					<p><strong>No tienes grupos activos</strong></p>
-					<p class="muted">Crea uno nuevo o recupera uno de los archivados.</p>
+					<p><strong>{m.home_none_active()}</strong></p>
+					<p class="muted">{m.home_none_active_text()}</p>
 				{:else}
-					<p><strong>Crea tu primer grupo</strong></p>
-					<p class="muted">Apuntad quién paga qué y olvidaos de hacer cuentas.</p>
+					<p><strong>{m.home_first()}</strong></p>
+					<p class="muted">{m.home_first_text()}</p>
 				{/if}
 			</div>
 		{/each}
@@ -89,7 +93,7 @@
 			<div class="list">
 				<a class="row new" href={resolve('/groups/new')}>
 					<span class="tile new"><Icon name="plus" /></span>
-					<span class="grow">Crear grupo</span>
+					<span class="grow">{m.group_create()}</span>
 					<Icon name="chevron-right" />
 				</a>
 			</div>
@@ -99,7 +103,7 @@
 			<details class="list archived">
 				<summary class="row">
 					<span class="tile"><Icon name="archive" /></span>
-					<span class="grow">Archivados ({archived.length})</span>
+					<span class="grow">{m.home_archived({ count: archived.length })}</span>
 					<span class="arrow muted"><Icon name="chevron-right" /></span>
 				</summary>
 				<ul>
@@ -114,9 +118,9 @@
 	<!-- Lo de cada día es apuntar un gasto; crear un grupo, de vez en cuando. -->
 	<div class="dock">
 		{#if active.length}
-			<a class="button primary" href={resolve('/expenses/new')} onclick={openKeyboard}>Añadir gasto</a>
+			<a class="button primary" href={resolve('/expenses/new')} onclick={openKeyboard}>{m.expense_add()}</a>
 		{:else}
-			<a class="button primary" href={resolve('/groups/new')}>Crear grupo</a>
+			<a class="button primary" href={resolve('/groups/new')}>{m.group_create()}</a>
 		{/if}
 	</div>
 </main>

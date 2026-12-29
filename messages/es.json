@@ -1,0 +1,122 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"action_cancel": "Cancelar",
+	"action_close": "Cerrar",
+	"action_accept": "Aceptar",
+	"action_wait": "Un momento…",
+	"welcome_claim": "Gastos a medias,\ncuentas claras.",
+	"welcome_start": "Empezar",
+	"welcome_demo_group": "Finde en la playa",
+	"welcome_demo_me": "Lucía",
+	"welcome_demo_other": "Marcos",
+	"welcome_demo_dinner": "Cena en la playa",
+	"welcome_demo_fuel": "Gasolina",
+	"login_email_title": "Entra con tu email",
+	"login_email_label": "Tu email",
+	"login_email_placeholder": "tu@email.com",
+	"login_email_submit": "Continuar",
+	"login_email_hint": "Te llegará un código.",
+	"login_email_hint_named": "Entra con tu email. Te llegará un código.",
+	"login_hello": "Hola, {name}",
+	"login_code_title": "Escribe el código",
+	"login_code_label": "Código",
+	"login_code_submit": "Entrar",
+	"login_code_sent": "Te lo hemos enviado a {email}. Si no lo ves, mira en spam.",
+	"login_notice_title": "Aviso",
+	"login_bad_email": "Ese email no es válido",
+	"login_bad_code": "Ese código no es correcto. Prueba otra vez",
+	"login_failed": "No se ha podido conectar. Comprueba tu conexión y prueba otra vez",
+	"login_offline": "No se ha podido conectar. Comprueba tu conexión",
+	"logout": "Cerrar sesión",
+	"logout_title": "¿Cerrar sesión?",
+	"logout_unsent": "Se perderán los cambios sin enviar ({count})",
+	"account_title": "Tu cuenta",
+	"account_name": "Tu nombre en grupos nuevos",
+	"account_theme": "Tema",
+	"theme_auto": "Automático",
+	"theme_light": "Claro",
+	"theme_dark": "Oscuro",
+	"account_delete": "Eliminar cuenta",
+	"account_deleting": "Eliminando…",
+	"account_deleted": "Tu cuenta se ha eliminado",
+	"account_delete_title": "¿Eliminar tu cuenta?",
+	"account_delete_text": "No se puede deshacer.",
+	"account_delete_text_groups": "No se puede deshacer. En los grupos con más gente, tus gastos se quedan con tu nombre, sin tu email.",
+	"account_fate_give": "Se lo queda {name}",
+	"account_fate_give_someone": "Se lo queda otra persona del grupo",
+	"account_fate_leave": "Sales del grupo",
+	"account_fate_delete": "Se borra",
+	"account_owed": "Te deben {amount}",
+	"account_owes": "Debes {amount}",
+	"account_offline": "Para eliminar tu cuenta hace falta internet.",
+	"error_offline": "No hay conexión. Comprueba que tienes internet y prueba otra vez.",
+	"error_session": "Tu sesión ha caducado. Ciérrala, entra otra vez y vuelve a probar.",
+	"error_unknown": "Algo ha fallado. Prueba otra vez en un momento.",
+	"install_title": "Instalar la app",
+	"install_text": "Como una app más, también sin conexión.",
+	"install_action": "Instalar app",
+	"install_ios_share": "Toca **Compartir**.",
+	"install_ios_add": "Elige **Añadir a pantalla de inicio**.",
+	"install_menu": "En el menú del navegador, elige **Instalar** o **Añadir a pantalla de inicio**.",
+	"sync_local": "Modo local",
+	"sync_local_text": "Los datos solo están en este dispositivo",
+	"sync_no_seat": "Tu usuario no tiene plaza activa: nada se sincroniza",
+	"sync_no_seat_text": "Avisa a quien administra la app",
+	"sync_unsent": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 cambio sin enviar",
+				"n=other": "{count} cambios sin enviar"
+			}
+		}
+	],
+	"sync_sending": "Enviando…",
+	"sync_will_send": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Se enviará al volver la conexión",
+				"n=other": "Se enviarán al volver la conexión"
+			}
+		}
+	],
+	"sync_offline": "Sin conexión",
+	"sync_offline_text": "Puedes seguir apuntando gastos",
+	"sync_failed": "No se puede sincronizar ahora",
+	"sync_failed_text": "Se reintentará",
+	"update_available": "Hay una versión nueva",
+	"update_action": "Actualizar",
+	"update_running": "Actualizando…",
+	"home_no_expenses": "Sin gastos todavía",
+	"home_settled": "Estás en paz",
+	"home_spent": "{amount} gastados",
+	"home_invite": "**{inviter}** te invita a **{group}**",
+	"home_invite_someone": "Alguien",
+	"home_invite_a_group": "un grupo",
+	"home_invite_this_group": "este grupo",
+	"home_reject": "Rechazar",
+	"home_reject_title": "¿Rechazar la invitación a {group}?",
+	"home_reject_text": "Para entrar más adelante, tendrán que invitarte otra vez.",
+	"home_join": "Unirme",
+	"home_more_people": "y {count} más",
+	"home_none_active": "No tienes grupos activos",
+	"home_none_active_text": "Crea uno nuevo o recupera uno de los archivados.",
+	"home_first": "Crea tu primer grupo",
+	"home_first_text": "Apuntad quién paga qué y olvidaos de hacer cuentas.",
+	"home_archived": "Archivados ({count})",
+	"group_create": "Crear grupo",
+	"expense_add": "Añadir gasto"
+}

@@ -30,3 +30,7 @@ dexie-cloud.key
 
 # Temporales de vim: el de dexie-cloud.key o .env llevaría la clave
 *.sw?
+
+# Los textos ya compilados: salen de messages/
+/src/lib/paraglide
+/project.inlang/cache

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import adapter from '@sveltejs/adapter-static';
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -70,6 +71,8 @@ export default defineConfig(({ mode }) => {
 		},
 		plugins: [
 			localApi(env),
+			// Los textos de messages/, como funciones. El idioma elegido se guarda en el dispositivo y, si no, el del sistema.
+			paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/paraglide', strategy: ['localStorage', 'preferredLanguage', 'baseLocale'] }),
 			sveltekit({
 				compilerOptions: {
 					runes: ({ filename }) =>

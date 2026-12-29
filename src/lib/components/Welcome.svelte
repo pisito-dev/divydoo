@@ -7,17 +7,19 @@
 	import { today } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { groupLook } from '#lib/look.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import GroupHero from './GroupHero.svelte';
 	import Logo from './Logo.svelte';
 	import Movements from './Movements.svelte';
+	import Rich from './Rich.svelte';
 
 	let { onstart }: { onstart: () => void } = $props();
 
 	// Se pinta con los mismos componentes que uno de verdad: así se parece a la app aunque cambie.
-	const group: Group = { id: 'demo', name: 'Finde en la playa', currency: 'EUR', icon: 'travel', color: 'teal', createdAt: 0 };
+	const group: Group = { id: 'demo', name: m.welcome_demo_group(), currency: 'EUR', icon: 'travel', color: 'teal', createdAt: 0 };
 	const [me, other]: Person[] = [
-		{ id: '1', name: 'Lucía', groupId: group.id, createdAt: 0 },
-		{ id: '2', name: 'Marcos', groupId: group.id, createdAt: 1 }
+		{ id: '1', name: m.welcome_demo_me(), groupId: group.id, createdAt: 0 },
+		{ id: '2', name: m.welcome_demo_other(), groupId: group.id, createdAt: 1 }
 	];
 	const expense = (id: string, title: string, paidBy: string, each: number, createdAt: number): Expense => ({
 		id,
@@ -30,7 +32,7 @@
 		splitMode: 'equal',
 		date: today()
 	});
-	const expenses = [expense('a', 'Cena en la playa', me.id, 3200, 2), expense('b', 'Gasolina', other.id, 1200, 1)];
+	const expenses = [expense('a', m.welcome_demo_dinner(), me.id, 3200, 2), expense('b', m.welcome_demo_fuel(), other.id, 1200, 1)];
 	const balances = computeBalances([me.id, other.id], expenses, []);
 	const nameOf = (id: string) => (id === me.id ? me.name : other.name);
 
@@ -52,7 +54,7 @@
 				<span class="logo"><Logo /></span>
 				<h1>Divydoo</h1>
 			</div>
-			<p class="claim">Gastos a medias,<br />cuentas claras.</p>
+			<p class="claim"><Rich text={m.welcome_claim()} /></p>
 		</header>
 
 		<!-- Solo para mirar: ni se toca ni lo leen los lectores de pantalla. -->
@@ -70,7 +72,7 @@
 			<Movements {group} {expenses} payments={[]} {me} {nameOf} catalog={createCatalog([], expenses)} />
 		</div>
 
-		<button class="primary cta" onclick={onstart}>Empezar</button>
+		<button class="primary cta" onclick={onstart}>{m.welcome_start()}</button>
 	</main>
 </div>
 

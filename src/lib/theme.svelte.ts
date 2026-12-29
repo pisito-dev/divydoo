@@ -1,9 +1,10 @@
+import { m } from './paraglide/messages.js';
 export type Theme = 'auto' | 'light' | 'dark';
 
 export const themes: [Theme, string][] = [
-	['auto', 'Automático'],
-	['light', 'Claro'],
-	['dark', 'Oscuro']
+	['auto', m.theme_auto()],
+	['light', m.theme_light()],
+	['dark', m.theme_dark()]
 ];
 
 function read(): Theme {

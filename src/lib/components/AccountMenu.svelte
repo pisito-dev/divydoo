@@ -12,8 +12,10 @@
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { modal } from '#lib/modal.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
+	import Rich from './Rich.svelte';
 
 	const user = db.cloud.currentUser;
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
@@ -43,17 +45,15 @@
 			const items = await whatWillHappen();
 			open = false; // una sola ventana: esta vuelve si se cancela
 			const yes = await confirmAction({
-				title: '¿Eliminar tu cuenta?',
-				text: items.length
-					? 'No se puede deshacer. En los grupos con más gente, tus gastos se quedan con tu nombre, sin tu email.'
-					: 'No se puede deshacer.',
+				title: m.account_delete_title(),
+				text: items.length ? m.account_delete_text_groups() : m.account_delete_text(),
 				items,
-				action: 'Eliminar cuenta',
-				run: { label: 'Eliminando…', task: deleteAccount }
+				action: m.account_delete(),
+				run: { label: m.account_deleting(), task: deleteAccount }
 			});
 			if (!yes) return show();
 			await goto(resolve('/'));
-			toast.show('Tu cuenta se ha eliminado');
+			toast.show(m.account_deleted());
 		} catch (cause) {
 			failure = reasonOf(cause);
 		} finally {
@@ -62,15 +62,15 @@
 	}
 </script>
 
-<button class="account" aria-label="Tu cuenta" aria-haspopup="dialog" onclick={show}>
+<button class="account" aria-label={m.account_title()} aria-haspopup="dialog" onclick={show}>
 	{#if initial}<span aria-hidden="true">{initial}</span><Photo {email} />{:else}<Icon name="user" />{/if}
 </button>
 
 {#if open}
 	<dialog aria-labelledby="account-title" {@attach modal} onclose={() => (open = false)}>
 		<div class="top">
-			<h2 id="account-title">Tu cuenta</h2>
-			<button class="link close" aria-label="Cerrar" onclick={() => (open = false)}>×</button>
+			<h2 id="account-title">{m.account_title()}</h2>
+			<button class="link close" aria-label={m.action_close()} onclick={() => (open = false)}>×</button>
 		</div>
 
 		<div class="me">
@@ -81,12 +81,12 @@
 		</div>
 
 		<div class="field name">
-			<label for="default-name">Tu nombre en grupos nuevos</label>
+			<label for="default-name">{m.account_name()}</label>
 			<input id="default-name" maxlength={MAX_PERSON_NAME} autocomplete="given-name" bind:value={name} oninput={() => setMyName(name)} />
 		</div>
 
 		<fieldset>
-			<legend>Tema</legend>
+			<legend>{m.account_theme()}</legend>
 			<div class="segmented">
 				{#each themes as [value, label] (value)}
 					<label><input type="radio" name="theme" {value} bind:group={theme.current} />{label}</label>
@@ -96,26 +96,26 @@
 
 		{#if !installed && !unsupported}
 			<section>
-				<h3>Instalar la app</h3>
-				<p class="small muted">Como una app más, también sin conexión.</p>
+				<h3>{m.install_title()}</h3>
+				<p class="small muted">{m.install_text()}</p>
 				{#if install.available}
-					<button class="primary wide" onclick={() => install.ask()}>Instalar app</button>
+					<button class="primary wide" onclick={() => install.ask()}>{m.install_action()}</button>
 				{:else if isIos}
 					<ol class="small">
-						<li>Toca <strong>Compartir</strong>.</li>
-						<li>Elige <strong>Añadir a pantalla de inicio</strong>.</li>
+						<li><Rich text={m.install_ios_share()} /></li>
+						<li><Rich text={m.install_ios_add()} /></li>
 					</ol>
 				{:else}
-					<p class="small">En el menú del navegador, elige <strong>Instalar</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
+					<p class="small"><Rich text={m.install_menu()} /></p>
 				{/if}
 			</section>
 		{/if}
 
 		{#if email}
-			<button class="link logout" onclick={logout}>Cerrar sesión</button>
+			<button class="link logout" onclick={logout}>{m.logout()}</button>
 			{#if linksEnabled}
 				<button class="link error logout" disabled={asking} onclick={remove}>
-					{asking ? 'Un momento…' : 'Eliminar cuenta'}
+					{asking ? m.action_wait() : m.account_delete()}
 				</button>
 				{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 			{/if}

@@ -5,6 +5,7 @@
 	import { joining } from '#lib/invite-link.svelte.ts';
 	import { modal } from '#lib/modal.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Welcome from './Welcome.svelte';
 
 	/** No hay sesión: aunque Dexie no esté preguntando nada, se enseña la portada. */
@@ -29,19 +30,19 @@
 	const waiting = $derived(joining.active && !joining.name && !started && (current?.type ?? 'email') === 'email');
 
 	const copy: Record<string, { title: string; label: string; submit: string }> = {
-		email: { title: 'Entra con tu email', label: 'Tu email', submit: 'Continuar' },
-		otp: { title: 'Escribe el código', label: 'Código', submit: 'Entrar' },
-		'logout-confirmation': { title: '¿Cerrar sesión?', label: '', submit: 'Cerrar sesión' },
-		'message-alert': { title: 'Aviso', label: '', submit: 'Aceptar' }
+		email: { title: m.login_email_title(), label: m.login_email_label(), submit: m.login_email_submit() },
+		otp: { title: m.login_code_title(), label: m.login_code_label(), submit: m.login_code_submit() },
+		'logout-confirmation': { title: m.logout_title(), label: '', submit: m.logout() },
+		'message-alert': { title: m.login_notice_title(), label: '', submit: m.action_accept() }
 	};
 
-	/** Dexie Cloud escribe en inglés. Un mensaje que no esté aquí se enseña tal cual. */
+	/** Dexie Cloud escribe en inglés. Un mensaje que no esté aquí se enseña tal cual. Los {datos} los pone él. */
 	const messages: Record<string, string> = {
-		OTP_SENT: 'Te lo hemos enviado a {email}. Si no lo ves, mira en spam.',
-		INVALID_EMAIL: 'Ese email no es válido',
-		INVALID_OTP: 'Ese código no es correcto. Prueba otra vez',
-		LOGOUT_CONFIRMATION: 'Se perderán los cambios sin enviar ({numUnsyncedChanges})',
-		GENERIC_ERROR: 'No se ha podido conectar. Comprueba tu conexión y prueba otra vez'
+		OTP_SENT: m.login_code_sent({ email: '{email}' }),
+		INVALID_EMAIL: m.login_bad_email(),
+		INVALID_OTP: m.login_bad_code(),
+		LOGOUT_CONFIRMATION: m.logout_unsent({ count: '{numUnsyncedChanges}' }),
+		GENERIC_ERROR: m.login_failed()
 	};
 	const translate = (alert: Parameters<typeof resolveText>[0]) =>
 		resolveText({ ...alert, message: messages[alert.messageCode] ?? alert.message });
@@ -60,7 +61,7 @@
 	function start() {
 		started = true;
 		if ($interaction || held) return;
-		void reopen().catch(() => toast.show('No se ha podido conectar. Comprueba tu conexión'));
+		void reopen().catch(() => toast.show(m.login_offline()));
 	}
 
 	async function cancel() {
@@ -138,9 +139,9 @@
 			}}
 		>
 			<div class="top">
-				<h2 id="login-title">{joining.name && type === 'email' ? `Hola, ${joining.name}` : (text?.title ?? current.title)}</h2>
+				<h2 id="login-title">{joining.name && type === 'email' ? m.login_hello({ name: joining.name }) : (text?.title ?? current.title)}</h2>
 				{#if type === 'email'}
-					<button type="button" class="link" aria-label="Cerrar" onclick={close}>
+					<button type="button" class="link" aria-label={m.action_close()} onclick={close}>
 						<span class="close" aria-hidden="true">×</span>
 					</button>
 				{/if}
@@ -160,7 +161,7 @@
 							type={name === 'email' ? 'email' : 'text'}
 							autocomplete={name === 'email' ? 'email' : name === 'otp' ? 'one-time-code' : 'off'}
 							autocapitalize="off"
-							placeholder={name === 'email' ? 'tu@email.com' : undefined}
+							placeholder={name === 'email' ? m.login_email_placeholder() : undefined}
 							required
 							autofocus
 							bind:value={values[name]}
@@ -172,13 +173,13 @@
 				{/each}
 				<div class="actions">
 					{#if current.cancelLabel && type !== 'email'}
-						<button type="button" onclick={cancel}>Cancelar</button>
+						<button type="button" onclick={cancel}>{m.action_cancel()}</button>
 					{/if}
-					<button class="primary grow" disabled={busy}>{busy ? 'Un momento…' : (text?.submit ?? 'Aceptar')}</button>
+					<button class="primary grow" disabled={busy}>{busy ? m.action_wait() : (text?.submit ?? m.action_accept())}</button>
 				</div>
 			</form>
 			{#if type === 'email'}
-				<p class="small muted note">{joining.name ? 'Entra con tu email. Te llegará un código.' : 'Te llegará un código.'}</p>
+				<p class="small muted note">{joining.name ? m.login_email_hint_named() : m.login_email_hint()}</p>
 			{/if}
 		</dialog>
 	{/if}

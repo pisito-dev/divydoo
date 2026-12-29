@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { db, syncEnabled, watchPending } from '#lib/data.ts';
 	import { makeRoom } from '#lib/motion.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const pending = watchPending();
 	const sync = db.cloud.syncState;
@@ -19,16 +20,13 @@
 
 	/** Qué pasa y, debajo, qué va a pasar o qué se puede hacer. */
 	const lines = $derived.by(() => {
-		if (!syncEnabled) return ['Modo local', 'Los datos solo están en este dispositivo'];
+		if (!syncEnabled) return [m.sync_local(), m.sync_local_text()];
 		if ($sync.license && $sync.license !== 'ok')
-			return ['Tu usuario no tiene plaza activa: nada se sincroniza', 'Avisa a quien administra la app'];
+			return [m.sync_no_seat(), m.sync_no_seat_text()];
 		const n = $pending ?? 0;
-		if (n > 0 && (slow || !online)) {
-			const what = n === 1 ? '1 cambio sin enviar' : `${n} cambios sin enviar`;
-			return [what, online ? 'Enviando…' : `${n === 1 ? 'Se enviará' : 'Se enviarán'} al volver la conexión`];
-		}
-		if (!online) return ['Sin conexión', 'Puedes seguir apuntando gastos'];
-		if ($sync.phase === 'error') return ['No se puede sincronizar ahora', 'Se reintentará'];
+		if (n > 0 && (slow || !online)) return [m.sync_unsent({ count: n }), online ? m.sync_sending() : m.sync_will_send({ count: n })];
+		if (!online) return [m.sync_offline(), m.sync_offline_text()];
+		if ($sync.phase === 'error') return [m.sync_failed(), m.sync_failed_text()];
 		return [];
 	});
 </script>

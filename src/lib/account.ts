@@ -1,3 +1,4 @@
+import { m } from './paraglide/messages.js';
 /** Eliminar tu cuenta: qué pasará con cada grupo, y hacerlo. */
 import { computeBalances } from './balances';
 import { db, isMe } from './data';
@@ -15,7 +16,7 @@ interface Fate {
 }
 
 async function ask<T>(body: object): Promise<T> {
-	const offline = 'No hay conexión. Comprueba que tienes internet y prueba otra vez.';
+	const offline = m.error_offline();
 	let response: Response;
 	try {
 		response = await fetch('/api/account', {
@@ -26,8 +27,8 @@ async function ask<T>(body: object): Promise<T> {
 	} catch {
 		throw new Error(offline);
 	}
-	if (response.status === 401) throw new Error('Tu sesión ha caducado. Ciérrala, entra otra vez y vuelve a probar.');
-	if (!response.ok) throw new Error('Algo ha fallado. Prueba otra vez en un momento.');
+	if (response.status === 401) throw new Error(m.error_session());
+	if (!response.ok) throw new Error(m.error_unknown());
 	return response.json();
 }
 
@@ -38,15 +39,20 @@ async function pendingIn(groupId: string) {
 	if (!group || !me) return '';
 	const { expenses, payments } = await historyOf(groupId);
 	const balance = computeBalances([me.id], expenses, payments).get(me.id) ?? 0;
-	return balance ? `\n${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}` : '';
+	if (!balance) return '';
+	const amount = formatMoney(Math.abs(balance), group.currency);
+	return `\n${balance > 0 ? m.account_owed({ amount }) : m.account_owes({ amount })}`;
 }
 
-const what = ({ fate, to }: Fate) =>
-	({ give: `Se lo queda ${to || 'otra persona del grupo'}`, leave: 'Sales del grupo', delete: 'Se borra' })[fate];
+function what({ fate, to }: Fate) {
+	if (fate === 'leave') return m.account_fate_leave();
+	if (fate === 'delete') return m.account_fate_delete();
+	return to ? m.account_fate_give({ name: to }) : m.account_fate_give_someone();
+}
 
 /** Grupo a grupo. Antes se envía lo que falte, para que el servidor lo sepa todo. */
 export async function whatWillHappen(): Promise<{ look: Look; name: string; text: string }[]> {
-	if (!navigator.onLine) throw new Error('Para eliminar tu cuenta hace falta internet.');
+	if (!navigator.onLine) throw new Error(m.account_offline());
 	await db.cloud.sync({ purpose: 'push', wait: true });
 	const { groups } = await ask<{ groups: Fate[] }>({});
 	const order = ['give', 'leave', 'delete'];
