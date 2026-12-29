@@ -1,0 +1,763 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"action_cancel": "Cancel",
+	"action_close": "Close",
+	"action_accept": "OK",
+	"action_wait": "One moment…",
+	"welcome_claim": "Split the costs,\nstay friends.",
+	"welcome_start": "Get started",
+	"welcome_demo_group": "Weekend at the beach",
+	"welcome_demo_me": "Lucy",
+	"welcome_demo_other": "Mark",
+	"welcome_demo_dinner": "Dinner by the sea",
+	"welcome_demo_fuel": "Petrol",
+	"login_email_title": "Sign in with your email",
+	"login_email_label": "Your email",
+	"login_email_placeholder": "you@email.com",
+	"login_email_submit": "Continue",
+	"login_email_hint": "We'll send you a code.",
+	"login_email_hint_named": "Sign in with your email. We'll send you a code.",
+	"login_hello": "Hi, {name}",
+	"login_code_title": "Enter the code",
+	"login_code_label": "Code",
+	"login_code_submit": "Sign in",
+	"login_code_sent": "We've sent it to {email}. If you can't see it, check your spam.",
+	"login_notice_title": "Notice",
+	"login_bad_email": "That email isn't valid",
+	"login_bad_code": "That code isn't right. Try again",
+	"login_failed": "Couldn't connect. Check your connection and try again",
+	"login_offline": "Couldn't connect. Check your connection",
+	"logout": "Sign out",
+	"logout_title": "Sign out?",
+	"logout_unsent": "Changes not sent yet will be lost ({count})",
+	"account_title": "Your account",
+	"account_name": "Your name in new groups",
+	"account_theme": "Theme",
+	"theme_auto": "Automatic",
+	"theme_light": "Light",
+	"theme_dark": "Dark",
+	"account_delete": "Delete account",
+	"account_deleting": "Deleting…",
+	"account_deleted": "Your account has been deleted",
+	"account_delete_title": "Delete your account?",
+	"account_delete_text": "This can't be undone.",
+	"account_delete_text_groups": "This can't be undone. In groups with other people, your expenses stay under your name, without your email.",
+	"account_fate_give": "{name} will take over",
+	"account_fate_give_someone": "Someone else in the group will take over",
+	"account_fate_leave": "You'll leave the group",
+	"account_fate_delete": "It will be deleted",
+	"account_owed": "You are owed {amount}",
+	"account_owes": "You owe {amount}",
+	"account_offline": "You need to be online to delete your account.",
+	"error_offline": "You're offline. Check your internet connection and try again.",
+	"error_session": "Your session has expired. Sign out, sign in again and retry.",
+	"error_unknown": "Something went wrong. Try again in a moment.",
+	"install_title": "Install the app",
+	"install_text": "Like any other app, and it works offline.",
+	"install_action": "Install app",
+	"install_ios_share": "Tap **Share**.",
+	"install_ios_add": "Choose **Add to Home Screen**.",
+	"install_menu": "In your browser's menu, choose **Install** or **Add to Home Screen**.",
+	"sync_local": "Local mode",
+	"sync_local_text": "Your data is only on this device",
+	"sync_no_seat": "Your account isn't active: nothing is being synced",
+	"sync_no_seat_text": "Tell whoever runs the app",
+	"sync_unsent": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 change not sent",
+				"n=other": "{count} changes not sent"
+			}
+		}
+	],
+	"sync_sending": "Sending…",
+	"sync_will_send": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "It will be sent when you're back online",
+				"n=other": "They will be sent when you're back online"
+			}
+		}
+	],
+	"sync_offline": "Offline",
+	"sync_offline_text": "You can keep adding expenses",
+	"sync_failed": "Can't sync right now",
+	"sync_failed_text": "We'll try again",
+	"update_available": "There's a new version",
+	"update_action": "Update",
+	"update_running": "Updating…",
+	"home_no_expenses": "No expenses yet",
+	"home_settled": "You're all settled up",
+	"home_spent": "{amount} spent",
+	"home_invite": "**{inviter}** invited you to **{group}**",
+	"home_invite_someone": "Someone",
+	"home_invite_a_group": "a group",
+	"home_invite_this_group": "this group",
+	"home_reject": "Decline",
+	"home_reject_title": "Decline the invitation to {group}?",
+	"home_reject_text": "To join later, you'll need a new invitation.",
+	"home_join": "Join",
+	"home_more_people": "and {count} more",
+	"home_none_active": "You have no active groups",
+	"home_none_active_text": "Create a new one or restore an archived one.",
+	"home_first": "Create your first group",
+	"home_first_text": "Write down who pays what and forget about the maths.",
+	"home_archived": "Archived ({count})",
+	"group_create": "Create group",
+	"expense_add": "Add expense",
+	"expense_untitled": "Expense",
+	"expenses_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 expense",
+				"n=other": "{count} expenses"
+			}
+		}
+	],
+	"person_you": "{name} (you)",
+	"person_unknown": "?",
+	"you": "You",
+	"action_invite": "Invite",
+	"action_delete": "Delete",
+	"action_undo": "Undo",
+	"back_to": "Back to {place}",
+	"back_to_group": "Back to the group",
+	"back_groups": "Groups",
+	"group_tab_expenses": "Expenses",
+	"group_tab_balances": "Balances",
+	"group_tab_settings": "Settings",
+	"group_sections": "Group sections",
+	"group_missing": "Can't find this group",
+	"group_missing_text": "It may not have synced to this device yet, or you may still need to accept the invitation.",
+	"group_archived": "Archived group",
+	"group_archived_text": "It's read-only.",
+	"group_restore": "Restore",
+	"hero_label": "Summary",
+	"hero_spent": "Spent by everyone",
+	"hero_owes_you": "{name} owes you",
+	"hero_you_owe": "You owe {name}",
+	"hero_owed": "You are owed",
+	"hero_owe": "You owe",
+	"hero_expenses": "Group spending",
+	"hero_see": "See the breakdown",
+	"reminder_many": "{count} not invited",
+	"reminder_one": "{name}, not invited",
+	"reminder_close": "Don't remind me again",
+	"reminder_label": "Invite to {group}",
+	"reminder_title": "Invite your people",
+	"reminder_text": "So they can see the expenses and add their own.",
+	"repeating_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 expense repeats",
+				"n=other": "{count} expenses repeat"
+			}
+		}
+	],
+	"repeating_next_on": "Next: {title}, {date}",
+	"repeating_next_day": "Next: {title}, {day}",
+	"every_day": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "every day",
+				"n=other": "every {count} days"
+			}
+		}
+	],
+	"every_week": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "every week",
+				"n=other": "every {count} weeks"
+			}
+		}
+	],
+	"every_month": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "every month",
+				"n=other": "every {count} months"
+			}
+		}
+	],
+	"every_year": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "every year",
+				"n=other": "every {count} years"
+			}
+		}
+	],
+	"unit_day": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "day",
+				"n=other": "days"
+			}
+		}
+	],
+	"unit_week": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "week",
+				"n=other": "weeks"
+			}
+		}
+	],
+	"unit_month": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "month",
+				"n=other": "months"
+			}
+		}
+	],
+	"unit_year": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "year",
+				"n=other": "years"
+			}
+		}
+	],
+	"repeat_no_payer": "Choose who pays",
+	"repeat_stopped": "No longer repeats",
+	"repeat_next": "The next one will be added automatically on {date}.",
+	"repeat_next_short_months": "The next one will be added automatically on {date}. In shorter months, on the last day.",
+	"repeat_weekday_date": "{weekday} {date}",
+	"repeat_change_payer": "{name} pays",
+	"repeat_change_split": "with a different split",
+	"day_today": "Today",
+	"day_yesterday": "Yesterday",
+	"the_one_of_day": "{day}",
+	"the_one_of_date": "{date}",
+	"balances_title": "To settle up",
+	"balances_pays": "**{from}** pays **{to}**",
+	"balances_you_pay": "**You** pay **{to}**",
+	"balances_pays_you": "**{from}** pays **you**",
+	"balances_mark": "Mark as paid: {from} to {to}, {amount}",
+	"balances_paid": "Paid",
+	"balances_settle": "Settle up",
+	"balances_other_payment": "Another payment",
+	"balances_add_payment": "Add a payment",
+	"balances_settle_title": "Settle all debts?",
+	"balances_settle_text": "These payments will be added with today's date:",
+	"debt_pays": "{from} pays {to} {amount}",
+	"debt_you_pay": "You pay {to} {amount}",
+	"debt_pays_you": "{from} pays you {amount}",
+	"payment_added": "Payment added",
+	"payments_added": "{count} payments added",
+	"balances_each": "Where everyone stands",
+	"balances_even": "All settled up",
+	"balances_even_text": "Nobody owes anybody anything.",
+	"balances_empty": "Nothing to settle yet",
+	"balances_empty_text": "Once you add expenses, you'll see who pays whom here.",
+	"balances_empty_archived": "This group never had any expenses.",
+	"search_open": "Search expenses",
+	"search_short": "Search",
+	"search_title": "Search in {group}",
+	"search_payer": "Who paid",
+	"search_all": "Everyone",
+	"search_none": "No expenses like that",
+	"search_none_text": "Try another word.",
+	"search_none_filter": "Try another word or remove the filter.",
+	"search_clear": "Clear search",
+	"paid_by_you": "You paid",
+	"paid_by": "{name} paid",
+	"payment_you_paid": "You paid {name}",
+	"payment_paid_you": "{name} paid you",
+	"payment_paid": "{from} paid {to}",
+	"payment": "Payment",
+	"expense_repeats": "Repeats",
+	"expense_your_share": "Your share",
+	"expense_not_in": "Not included",
+	"list_empty_archived": "No expenses",
+	"list_empty": "Add the first expense",
+	"list_empty_text": "Say who paid and Divydoo does the maths.",
+	"list_empty_waiting": "No need to wait for them to join.",
+	"list_older_months": "Earlier months",
+	"list_older_years": "Earlier years",
+	"share_accounts": "Share balances",
+	"share_summary": "Summary",
+	"share_summary_text": "Who pays whom and the total",
+	"share_detailed": "Summary and expenses",
+	"share_detailed_text": "With the list of expenses and payments",
+	"share_copied": "Balances copied",
+	"share_failed": "Couldn't share",
+	"shared_date": "Balances on {date}",
+	"shared_debts": "To settle up:",
+	"shared_spent": "Spent: {amount}",
+	"shared_expense": "{title}, {amount} ({name} paid)",
+	"shared_payment": "{from} paid {to} {amount}",
+	"summary_empty": "Once there are expenses, you'll see where the money goes here.",
+	"summary_period": "Period",
+	"summary_all": "Since the start",
+	"summary_what": "On what",
+	"summary_who": "Who",
+	"summary_paid": "Paid",
+	"summary_share": "Share",
+	"summary_note": "Only counts expenses, not payments between you.",
+	"delete_expense_title": "Delete {title}?",
+	"delete_expense_untitled": "Delete this expense?",
+	"delete_expense_text": "It will be deleted for the whole group and the balances will change. This can't be undone.",
+	"delete_expense_text_repeats": "It will stop repeating. It will be deleted for the whole group and the balances will change. This can't be undone.",
+	"delete_expense": "Delete expense",
+	"delete_expense_repeats": "This expense repeats",
+	"delete_expense_one": "Delete only this one",
+	"delete_expense_all": "This one, and stop repeating",
+	"delete_payment_title": "Delete this payment?",
+	"delete_payment_text": "It will be deleted for the whole group and the debt will come back. This can't be undone.",
+	"delete_payment": "Delete payment",
+	"action_save": "Save",
+	"action_remove": "Remove",
+	"error_save": "Couldn't save: {reason}",
+	"amount_label": "Amount",
+	"amount_label_in": "Amount ({currency})",
+	"amount_hint": "Enter an amount, for example {example}.",
+	"amount_hint_in": "Enter how much it is in {currency}, for example {example}.",
+	"amount_too_big": "Too big: {digits} digits at most.",
+	"amount_unclear": "We can't read this amount. Try {example}.",
+	"field_date": "Date",
+	"date_missing": "Choose a date.",
+	"expense_new": "New expense",
+	"expense_edit": "Edit expense",
+	"expense_save": "Save expense",
+	"expense_missing": "Can't find this expense.",
+	"expense_title": "What for",
+	"expense_title_placeholder": "Dinner, groceries, gift…",
+	"expense_note": "Note",
+	"expense_add_note": "Add a note",
+	"expense_currency": "Currency: {currency}. Change",
+	"expense_repeats_every": "Repeats {every}",
+	"expense_go_last": "Go to the latest ({which})",
+	"expense_is_last": "**This is the latest expense ({day})**\nTo stop it, turn off “Repeats”.",
+	"expense_added": "Expense added",
+	"expenses_added": "{count} expenses added",
+	"expenses_filled": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Another expense added",
+				"n=other": "{count} more expenses added"
+			}
+		}
+	],
+	"expense_needs_group": "You need a group to add an expense.",
+	"split_title": "Payer and split",
+	"split_detail": "Split",
+	"split_payer": "Paid by",
+	"split_how": "Split",
+	"split_equal": "Equally",
+	"split_shares": "By shares",
+	"split_exact": "Exact",
+	"split_you_pay": "You pay",
+	"split_pays": "{name} pays",
+	"split_each_own": "Each their own",
+	"split_nobody": "Choose who's in",
+	"split_only_you": "Just for you",
+	"split_only": "Just for {name}",
+	"split_half": "Split in half",
+	"split_all": "Between all {count}",
+	"split_some": "Between {count} of {total}",
+	"split_between": "Between {names}",
+	"you_in_list": "you",
+	"split_shares_of": "Shares for {name}",
+	"split_less": "One share less for {name}",
+	"split_more": "One share more for {name}",
+	"split_shares_help": "If someone comes as a couple, count them as 2. With 0, they're not included.",
+	"split_missing": "{amount} left",
+	"split_extra": "{amount} too much",
+	"split_missing_error": "{amount} left: the parts must add up to the total.",
+	"split_extra_error": "{amount} too much: the parts must add up to the total.",
+	"split_pick_someone": "Choose at least one person.",
+	"rate_in": "Amount in {currency}",
+	"rate_unknown": "No exchange rate for {currency}: enter it yourself.",
+	"rate_back": "Back to {amount}",
+	"rate_is": "That's {amount}",
+	"rate_fix": "Correct",
+	"rate_fix_label": "Correct the amount in {currency}",
+	"rate_of_day": "{day}",
+	"rate_of_date": "{date}",
+	"repeat_every": "Every",
+	"repeat_unit": "Unit",
+	"repeat_day": "On",
+	"repeat_fill": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Also add the one missing up to today",
+				"n=other": "Also add the {count} missing up to today"
+			}
+		}
+	],
+	"repeat_who": "Who pays the next ones",
+	"repeat_choose": "Choose someone",
+	"repeat_gone": "{name} is no longer in the group. No more will be added until you choose.",
+	"repeat_alone": "There's nobody left to share it with, so no more will be added.",
+	"repeat_following": "**The next ones:** {change}",
+	"repeat_every_error": "Enter a number from 1 to 99.",
+	"since_text": "You've changed the amount, who pays or the split.",
+	"since_label": "Which ones should change?",
+	"since_all": "This one and the next ones",
+	"since_next": "Only the next ones",
+	"since_this": "Only this one",
+	"include_title": "Include {name} in the repeating ones?",
+	"include_text": "What each person pays, from the next one:",
+	"include_exact": "Exact split: change it in the expense",
+	"include_shares": "By shares: {name} gets {amount}",
+	"include_done": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "{name} is now in one repeating expense",
+				"n=other": "{name} is now in {count} repeating expenses"
+			}
+		}
+	],
+	"include_failed": "Couldn't include them",
+	"include_later": "Not now",
+	"include_action": "Include",
+	"payment_edit": "Edit payment",
+	"payment_save": "Save payment",
+	"payment_missing": "Can't find this payment.",
+	"payment_from": "From",
+	"payment_to": "To",
+	"payment_debt": "The debt is {amount}.",
+	"payment_left": "{amount} will be left to pay.",
+	"payment_more": "That's {amount} more than was owed.",
+	"payment_all": "Pay it all",
+	"payment_alone": "You need someone else in the group to add a payment.",
+	"category": "Category",
+	"category_manual": "Chosen by you",
+	"category_auto": "Automatic",
+	"category_custom": "Custom",
+	"category_new_short": "New",
+	"category_back_auto": "Back to automatic",
+	"category_new": "New category",
+	"category_edit": "Edit {name}",
+	"category_name_missing": "Give it a name.",
+	"category_exists": "“{name}” already exists.",
+	"category_placeholder": "Crossfit, kids, repairs…",
+	"category_create": "Create category",
+	"categories_custom": "Custom categories",
+	"category_delete_title": "Delete the {name} category?",
+	"category_delete_text": "Its expenses ({count}) won't be deleted.",
+	"category_delete_unused": "No expense uses it.",
+	"category_delete_auto": "Choose automatically",
+	"category_delete": "Delete category",
+	"category_food": "Food",
+	"category_drinks": "Drinks",
+	"category_groceries": "Groceries",
+	"category_transport": "Transport",
+	"category_home": "Home",
+	"category_plug": "Bills",
+	"category_bed": "Accommodation",
+	"category_travel": "Travel",
+	"category_gift": "Gifts",
+	"category_ticket": "Leisure",
+	"category_dumbbell": "Sport",
+	"category_screen": "Subscriptions",
+	"category_shopping": "Shopping",
+	"category_health": "Health",
+	"category_pets": "Pets",
+	"category_other": "Other",
+	"currency": "Currency",
+	"currency_search": "Currency or country",
+	"currency_none": "Can't find that currency. Try the country.",
+	"currency_common": "Most used",
+	"currency_all": "All",
+	"currency_alias_eur": "Holland",
+	"currency_alias_gbp": "England, Scotland, Wales, UK",
+	"currency_alias_usd": "USA, US, America",
+	"field_name": "Name",
+	"field_group": "Group",
+	"error_delete": "Couldn't delete: {reason}",
+	"action_restore": "Restore",
+	"group_new": "New group",
+	"group_name": "Group name",
+	"group_name_placeholder": "Thursday dinners",
+	"group_name_missing": "Give the group a name.",
+	"group_look": "Icon and colour",
+	"group_look_manual": "Chosen by you",
+	"group_look_auto": "Automatic",
+	"group_my_name": "Your name",
+	"group_my_name_missing": "Enter your name.",
+	"group_known": "People from your groups",
+	"group_known_text": "They'll be sent an invitation when you create the group.",
+	"group_others": "Other people, separated by commas",
+	"group_others_more": "Anyone else, separated by commas",
+	"group_others_missing": "Add at least one other person.",
+	"group_others_long": "{max} letters at most for each name. Is a comma missing?",
+	"group_create_failed": "Couldn't create it: {reason}",
+	"look_color": "Colour",
+	"look_icon": "Icon",
+	"color_red": "Red",
+	"color_orange": "Orange",
+	"color_amber": "Yellow",
+	"color_lime": "Lime",
+	"color_green": "Green",
+	"color_teal": "Turquoise",
+	"color_blue": "Blue",
+	"color_violet": "Violet",
+	"color_purple": "Purple",
+	"color_pink": "Pink",
+	"color_brown": "Brown",
+	"color_gray": "Grey",
+	"settings_group": "Group",
+	"settings_rename": "Rename",
+	"settings_look": "Change icon and colour",
+	"settings_currency_fixed": "{currency}. It can't be changed any more: the group has expenses or payments.",
+	"settings_currency_late": "Someone has just added something: the currency can't be changed any more.",
+	"settings_archive": "Archive group",
+	"archive_title": "Archive with unpaid debts?",
+	"archive_text": "Nobody will be able to mark them as paid while it's archived:",
+	"archive_action": "Archive",
+	"debt_owes": "{from} owes {to} {amount}",
+	"group_delete": "Delete group",
+	"group_delete_text": "It will be deleted for everyone in the group, with all its expenses and payments. This can't be undone.",
+	"group_delete_text_debts": "It will be deleted for everyone in the group, with all its expenses and payments. This can't be undone. There are still unpaid debts.",
+	"group_leave": "Leave group",
+	"group_leave_title": "Leave {group}?",
+	"group_leave_text": "You won't see it any more. Your expenses stay for the others. To come back, you'll need a new invitation.",
+	"group_leave_text_owed": "You are owed {amount}. The debt will stay recorded. To come back, you'll need a new invitation.",
+	"group_leave_text_owes": "You owe {amount}. The debt will stay recorded. To come back, you'll need a new invitation.",
+	"group_leave_first_owed": "You are owed {amount}. Settle up before leaving.",
+	"group_leave_first_owes": "You owe {amount}. Settle up before leaving.",
+	"group_leave_failed": "You couldn't leave: {reason}.",
+	"people_title": "People",
+	"people_add": "Add person",
+	"person_gone": "No longer in the group",
+	"person_not_invited": "Not invited",
+	"person_admin": "Admin · {email}",
+	"person_rejected": "Declined the invitation",
+	"person_invited": "Invitation sent",
+	"person_restore": "Restore {name}",
+	"person_add": "Add",
+	"person_known": "From your other groups",
+	"person_add_invite": "Add and invite",
+	"person_add_invite_label": "Add and invite {name}",
+	"person_repeated": "Same name as someone else. What should we call them?",
+	"person_add_failed": "Couldn't add them: {reason}.",
+	"person_name_missing": "Enter a name.",
+	"person_name_gone": "{name} used to be in the group: you can restore them from the list.",
+	"person_name_taken": "Someone already has that name.",
+	"email_bad": "Enter a valid email, for example ana@example.com.",
+	"email_taken": "That email already belongs to {name}.",
+	"email_missing": "Enter their email.",
+	"person_email": "Email for {name}",
+	"person_invited_with": "You invited them at {email}",
+	"person_is_admin": "Admin",
+	"person_is_admin_text": "Manages the group",
+	"person_cancel_invite": "Cancel invitation",
+	"person_remove": "Remove from group",
+	"admin_title": "Make {name} an admin?",
+	"admin_text": "They'll be able to add, invite and remove people, change the group and archive it. They won't be able to delete it or name admins.",
+	"admin_action": "Make admin",
+	"cancel_invite_title": "Cancel the invitation for {name}?",
+	"cancel_invite_text": "{email} won't be able to join. You can invite them with another email afterwards.",
+	"remove_link_note": "The invitation link will stop working.",
+	"remove_owed": "{name} is owed {amount}. Settle up before removing them.",
+	"remove_owes": "{name} owes {amount}. Settle up before removing them.",
+	"remove_title": "Remove {name} from the group?",
+	"remove_text_history": "Their expenses stay, but they won't appear in new ones. You can restore them whenever you like.",
+	"remove_text": "They have no expenses or payments.",
+	"invite_failed": "Couldn't invite: {reason}.",
+	"reason_same_name": "someone is already called {name}",
+	"reason_email_taken": "that email already belongs to {name}",
+	"reason_pending": "they still have unsettled balances",
+	"reason_your_group": "the group is yours",
+	"reason_you_pending": "you still have unsettled balances",
+	"invite_only_admin": "Only a group admin can invite people.",
+	"invite_link_text": "With the link, everyone picks their name and joins.",
+	"invite_link": "Link",
+	"invite_qr": "QR",
+	"invite_by_email": "Or by email",
+	"invite_email_text": "They'll get an email and join with their name already set.",
+	"field_email": "Email",
+	"invite_send": "Send invitation",
+	"invite_send_many": "Send {count} invitations",
+	"invite_sent": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Invitation sent",
+				"n=other": "{count} invitations sent"
+			}
+		}
+	],
+	"invite_all_done": "You've already invited everyone in the group by email.",
+	"invite_missing": "Enter at least one email.",
+	"link_cancel": "Cancel link",
+	"link_cancel_title": "Cancel the link?",
+	"link_cancel_text": "Nobody else will be able to join with it. Whoever is already in stays. Sharing it again creates a new one.",
+	"link_offline": "You need to be online to share the link",
+	"link_text": "Join {group}:",
+	"link_copied": "Link copied",
+	"qr_offline": "You need to be online to invite with a QR code",
+	"qr_failed": "Couldn't create the QR code",
+	"qr_text": "Ask them to scan it with their camera.",
+	"qr_label": "QR code to join the group",
+	"join_in": "You're in",
+	"join_invites": "{name} invited you to",
+	"join_invited": "You're invited to",
+	"join_were_invited": "You've been invited to",
+	"join_a_group": "a group",
+	"join_more": "{count} more",
+	"join_entering_as": "Joining as {name}…",
+	"join_who": "Who are you?",
+	"join_taken": "Already in",
+	"join_not_listed": "Not on the list? Ask {name} to add you.",
+	"join_not_listed_someone": "Not on the list? Ask whoever invited you to add you.",
+	"join_as": "You'll join as {email}.",
+	"join_failed": "Couldn't open it",
+	"join_retry": "Try again",
+	"join_opening": "Opening the invitation…",
+	"join_entering": "Joining…",
+	"link_bad": "This link no longer works. Ask whoever sent it for a new one.",
+	"link_bad_person": "That name is no longer in the group. Choose another.",
+	"link_taken": "Someone has already joined with that name. Choose another.",
+	"link_session": "Your session has expired. Sign out, sign in again and open the link once more.",
+	"link_error": "Couldn't open it. Try again in a moment.",
+	"invited_almost": "Almost there",
+	"invited_slow": "You're in, but the group is taking a while to load. Check your internet connection.",
+	"invited_gone": "This invitation is no longer valid",
+	"invited_gone_text": "It may have been cancelled. Ask them to invite you again.",
+	"go_groups": "Go to my groups",
+	"go_app": "Go to Divydoo",
+	"invited_enter": "Sign in to join",
+	"invited_code_here": "We'll send a code to this email",
+	"invited_sending": "Sending…",
+	"invited_send": "Send me the code",
+	"invited_enter_email": "Sign in with my email",
+	"invited_no_passwords": "No passwords, no forms.",
+	"invited_which_email": "Use the email where you got the invitation.",
+	"invited_other": "You're signed in with another account",
+	"invited_for_this": "The invitation is for this email",
+	"invited_your_account": "Your account in this browser",
+	"invited_change": "Switch account",
+	"invited_keep": "Keep mine",
+	"home_screen_title": "Add it to your home screen",
+	"home_screen_text": "It opens like any other app, and you can add expenses offline.",
+	"home_screen_share": "Tap **Share**",
+	"home_screen_add": "Choose **Add to Home Screen**",
+	"home_screen_open": "Open it and sign in with your email",
+	"home_screen_have": "Already have the app? Open it: {group} is already there.",
+	"home_screen_install": "Install Divydoo",
+	"home_screen_later": "Not now, go to the group",
+	"page_missing": "This page doesn't exist",
+	"page_missing_text": "The link may be incomplete.",
+	"page_failed": "Something went wrong",
+	"page_failed_text": "Try again in a moment.",
+	"category_delete_where": "Which category should its expenses move to?",
+	"group_others_placeholder": "Beth, Charlie",
+	"account_language": "Language",
+	"language_auto": "Automatic"
+}

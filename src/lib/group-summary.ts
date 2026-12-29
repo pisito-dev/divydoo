@@ -2,10 +2,11 @@ import { m } from './paraglide/messages.js';
 import { spentIn, totalOf, type Paid } from './balances';
 import { today } from './dates';
 import type { Expense, Group, Payment } from './db';
+import { LOCALE } from './locale';
 import { formatMoney } from './money';
 
 /** 2026-12-29 -> 29/12/2026 */
-const fullDate = (date: string) => date.split('-').reverse().join('/');
+const fullDate = (date: string) => new Date(`${date}T12:00`).toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 interface Accounts {
 	group: Group;

@@ -11,6 +11,7 @@
 	import { toast } from '#lib/toast.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
+	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.ts';
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
@@ -93,6 +94,13 @@
 				{/each}
 			</div>
 		</fieldset>
+
+		<div class="field language">
+			<label for="language">{m.account_language()}</label>
+			<select id="language" value={chosenLanguage()} onchange={(event) => chooseLanguage(event.currentTarget.value as ReturnType<typeof chosenLanguage>)}>
+				{#each languages as [value, label] (value)}<option {value}>{label}</option>{/each}
+			</select>
+		</div>
 
 		{#if !installed && !unsupported}
 			<section>
@@ -200,5 +208,8 @@
 	.logout {
 		display: flex;
 		margin: 1rem auto -0.4rem;
+	}
+	.language {
+		margin-top: 1.2rem;
 	}
 </style>

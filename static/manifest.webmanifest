@@ -1,8 +1,8 @@
 {
 	"name": "Divydoo",
 	"short_name": "Divydoo",
-	"description": "Gastos compartidos entre amigos",
-	"lang": "es",
+	"description": "Shared expenses among friends",
+	"lang": "en",
 	"id": "/",
 	"start_url": "/",
 	"display": "standalone",

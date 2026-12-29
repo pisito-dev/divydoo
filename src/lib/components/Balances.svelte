@@ -157,6 +157,7 @@
 		margin-top: 0.6rem;
 	}
 	.more > * {
+		text-align: center;
 		flex: 1;
 		padding-inline: 0.4rem;
 	}

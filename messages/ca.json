@@ -1,0 +1,763 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"action_cancel": "Cancel·la",
+	"action_close": "Tanca",
+	"action_accept": "D'acord",
+	"action_wait": "Un moment…",
+	"welcome_claim": "Despeses a mitges,\ncomptes clars.",
+	"welcome_start": "Comença",
+	"welcome_demo_group": "Cap de setmana a la platja",
+	"welcome_demo_me": "Laia",
+	"welcome_demo_other": "Marc",
+	"welcome_demo_dinner": "Sopar a la platja",
+	"welcome_demo_fuel": "Benzina",
+	"login_email_title": "Entra amb el teu correu",
+	"login_email_label": "El teu correu",
+	"login_email_placeholder": "tu@correu.cat",
+	"login_email_submit": "Continua",
+	"login_email_hint": "T'arribarà un codi.",
+	"login_email_hint_named": "Entra amb el teu correu. T'arribarà un codi.",
+	"login_hello": "Hola, {name}",
+	"login_code_title": "Escriu el codi",
+	"login_code_label": "Codi",
+	"login_code_submit": "Entra",
+	"login_code_sent": "L'hem enviat a {email}. Si no el veus, mira al correu brossa.",
+	"login_notice_title": "Avís",
+	"login_bad_email": "Aquest correu no és vàlid",
+	"login_bad_code": "Aquest codi no és correcte. Torna-ho a provar",
+	"login_failed": "No s'ha pogut connectar. Comprova la connexió i torna-ho a provar",
+	"login_offline": "No s'ha pogut connectar. Comprova la connexió",
+	"logout": "Tanca la sessió",
+	"logout_title": "Vols tancar la sessió?",
+	"logout_unsent": "Es perdran els canvis sense enviar ({count})",
+	"account_title": "El teu compte",
+	"account_name": "El teu nom als grups nous",
+	"account_theme": "Tema",
+	"theme_auto": "Automàtic",
+	"theme_light": "Clar",
+	"theme_dark": "Fosc",
+	"account_delete": "Elimina el compte",
+	"account_deleting": "S'està eliminant…",
+	"account_deleted": "El teu compte s'ha eliminat",
+	"account_delete_title": "Vols eliminar el teu compte?",
+	"account_delete_text": "No es pot desfer.",
+	"account_delete_text_groups": "No es pot desfer. Als grups amb més gent, les teves despeses es queden amb el teu nom, sense el teu correu.",
+	"account_fate_give": "Se'l queda {name}",
+	"account_fate_give_someone": "Se'l queda una altra persona del grup",
+	"account_fate_leave": "Surts del grup",
+	"account_fate_delete": "S'esborra",
+	"account_owed": "Et deuen {amount}",
+	"account_owes": "Deus {amount}",
+	"account_offline": "Per eliminar el teu compte cal internet.",
+	"error_offline": "No hi ha connexió. Comprova que tens internet i torna-ho a provar.",
+	"error_session": "La sessió ha caducat. Tanca-la, torna a entrar i prova-ho de nou.",
+	"error_unknown": "Alguna cosa ha fallat. Torna-ho a provar d'aquí a un moment.",
+	"install_title": "Instal·la l'app",
+	"install_text": "Com una app més, també sense connexió.",
+	"install_action": "Instal·la l'app",
+	"install_ios_share": "Toca **Comparteix**.",
+	"install_ios_add": "Tria **Afegeix a la pantalla d'inici**.",
+	"install_menu": "Al menú del navegador, tria **Instal·la** o **Afegeix a la pantalla d'inici**.",
+	"sync_local": "Mode local",
+	"sync_local_text": "Les dades només són en aquest dispositiu",
+	"sync_no_seat": "El teu usuari no té plaça activa: no se sincronitza res",
+	"sync_no_seat_text": "Avisa qui administra l'app",
+	"sync_unsent": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 canvi sense enviar",
+				"n=other": "{count} canvis sense enviar"
+			}
+		}
+	],
+	"sync_sending": "S'està enviant…",
+	"sync_will_send": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "S'enviarà quan torni la connexió",
+				"n=other": "S'enviaran quan torni la connexió"
+			}
+		}
+	],
+	"sync_offline": "Sense connexió",
+	"sync_offline_text": "Pots continuar apuntant despeses",
+	"sync_failed": "Ara no es pot sincronitzar",
+	"sync_failed_text": "Es tornarà a provar",
+	"update_available": "Hi ha una versió nova",
+	"update_action": "Actualitza",
+	"update_running": "S'està actualitzant…",
+	"home_no_expenses": "Encara sense despeses",
+	"home_settled": "Estàs en paus",
+	"home_spent": "{amount} gastats",
+	"home_invite": "**{inviter}** et convida a **{group}**",
+	"home_invite_someone": "Algú",
+	"home_invite_a_group": "un grup",
+	"home_invite_this_group": "aquest grup",
+	"home_reject": "Rebutja",
+	"home_reject_title": "Vols rebutjar la invitació a {group}?",
+	"home_reject_text": "Per entrar més endavant, t'hauran de tornar a convidar.",
+	"home_join": "Uneix-m'hi",
+	"home_more_people": "i {count} més",
+	"home_none_active": "No tens grups actius",
+	"home_none_active_text": "Crea'n un de nou o recupera'n un dels arxivats.",
+	"home_first": "Crea el teu primer grup",
+	"home_first_text": "Apunteu qui paga què i oblideu-vos de fer comptes.",
+	"home_archived": "Arxivats ({count})",
+	"group_create": "Crea un grup",
+	"expense_add": "Afegeix una despesa",
+	"expense_untitled": "Despesa",
+	"expenses_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 despesa",
+				"n=other": "{count} despeses"
+			}
+		}
+	],
+	"person_you": "{name} (tu)",
+	"person_unknown": "?",
+	"you": "Tu",
+	"action_invite": "Convida",
+	"action_delete": "Elimina",
+	"action_undo": "Desfés",
+	"back_to": "Torna a {place}",
+	"back_to_group": "Torna al grup",
+	"back_groups": "Grups",
+	"group_tab_expenses": "Despeses",
+	"group_tab_balances": "Comptes",
+	"group_tab_settings": "Ajustos",
+	"group_sections": "Seccions del grup",
+	"group_missing": "No trobo aquest grup",
+	"group_missing_text": "Pot ser que encara no s'hagi sincronitzat en aquest mòbil o que et falti acceptar la invitació.",
+	"group_archived": "Grup arxivat",
+	"group_archived_text": "És només de lectura.",
+	"group_restore": "Recupera",
+	"hero_label": "Resum",
+	"hero_spent": "Gastat entre tots",
+	"hero_owes_you": "{name} et deu",
+	"hero_you_owe": "Deus a {name}",
+	"hero_owed": "Et deuen",
+	"hero_owe": "Deus",
+	"hero_expenses": "Despeses del grup",
+	"hero_see": "Mira en què",
+	"reminder_many": "En falten {count}",
+	"reminder_one": "Falta {name}",
+	"reminder_close": "No m'ho recordis més",
+	"reminder_label": "Convida a {group}",
+	"reminder_title": "Convida la teva gent",
+	"reminder_text": "Perquè vegin les despeses i apuntin les seves.",
+	"repeating_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 despesa es repeteix",
+				"n=other": "{count} despeses es repeteixen"
+			}
+		}
+	],
+	"repeating_next_on": "Següent: {title}, {date}",
+	"repeating_next_day": "Següent: {title}, {day}",
+	"every_day": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada dia",
+				"n=other": "cada {count} dies"
+			}
+		}
+	],
+	"every_week": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada setmana",
+				"n=other": "cada {count} setmanes"
+			}
+		}
+	],
+	"every_month": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada mes",
+				"n=other": "cada {count} mesos"
+			}
+		}
+	],
+	"every_year": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada any",
+				"n=other": "cada {count} anys"
+			}
+		}
+	],
+	"unit_day": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "dia",
+				"n=other": "dies"
+			}
+		}
+	],
+	"unit_week": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "setmana",
+				"n=other": "setmanes"
+			}
+		}
+	],
+	"unit_month": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "mes",
+				"n=other": "mesos"
+			}
+		}
+	],
+	"unit_year": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "any",
+				"n=other": "anys"
+			}
+		}
+	],
+	"repeat_no_payer": "Tria qui paga",
+	"repeat_stopped": "Ja no es repeteix",
+	"repeat_next": "La següent s'apuntarà sola: {date}.",
+	"repeat_next_short_months": "La següent s'apuntarà sola: {date}. Els mesos més curts, l'últim dia.",
+	"repeat_weekday_date": "{weekday} {date}",
+	"repeat_change_payer": "paga {name}",
+	"repeat_change_split": "amb un altre repartiment",
+	"day_today": "Avui",
+	"day_yesterday": "Ahir",
+	"the_one_of_day": "{day}",
+	"the_one_of_date": "{date}",
+	"balances_title": "Per quedar en paus",
+	"balances_pays": "**{from}** paga a **{to}**",
+	"balances_you_pay": "**Tu** pagues a **{to}**",
+	"balances_pays_you": "**{from}** et paga",
+	"balances_mark": "Marca com a pagat: {from} a {to}, {amount}",
+	"balances_paid": "Pagat",
+	"balances_settle": "Salda els deutes",
+	"balances_other_payment": "Un altre pagament",
+	"balances_add_payment": "Apunta un pagament",
+	"balances_settle_title": "Vols saldar tots els deutes?",
+	"balances_settle_text": "S'apuntaran aquests pagaments amb data d'avui:",
+	"debt_pays": "{from} paga {amount} a {to}",
+	"debt_you_pay": "Tu pagues {amount} a {to}",
+	"debt_pays_you": "{from} et paga {amount}",
+	"payment_added": "Pagament apuntat",
+	"payments_added": "{count} pagaments apuntats",
+	"balances_each": "Com va cadascú",
+	"balances_even": "Esteu en paus",
+	"balances_even_text": "Ningú deu res a ningú.",
+	"balances_empty": "Encara no hi ha comptes per fer",
+	"balances_empty_text": "Quan apuntis despeses, aquí veuràs qui paga a qui.",
+	"balances_empty_archived": "Aquest grup no va arribar a tenir despeses.",
+	"search_open": "Cerca despeses",
+	"search_short": "Cerca",
+	"search_title": "Cerca a {group}",
+	"search_payer": "Qui ha pagat",
+	"search_all": "Tothom",
+	"search_none": "No hi ha cap despesa així",
+	"search_none_text": "Prova amb una altra paraula.",
+	"search_none_filter": "Prova amb una altra paraula o treu el filtre.",
+	"search_clear": "Esborra el text",
+	"paid_by_you": "Has pagat tu",
+	"paid_by": "Ha pagat {name}",
+	"payment_you_paid": "Has pagat a {name}",
+	"payment_paid_you": "{name} t'ha pagat",
+	"payment_paid": "{from} ha pagat a {to}",
+	"payment": "Pagament",
+	"expense_repeats": "Es repeteix",
+	"expense_your_share": "La teva part",
+	"expense_not_in": "No hi participes",
+	"list_empty_archived": "No té despeses",
+	"list_empty": "Apunta la primera despesa",
+	"list_empty_text": "Digues qui ha pagat i Divydoo fa els comptes.",
+	"list_empty_waiting": "No cal esperar que entrin.",
+	"list_older_months": "Mesos anteriors",
+	"list_older_years": "Anys anteriors",
+	"share_accounts": "Comparteix els comptes",
+	"share_summary": "Resum",
+	"share_summary_text": "Qui paga a qui i el total",
+	"share_detailed": "Resum i despeses",
+	"share_detailed_text": "Amb la llista de despeses i pagaments",
+	"share_copied": "Comptes copiats",
+	"share_failed": "No s'ha pogut compartir",
+	"shared_date": "Comptes a {date}",
+	"shared_debts": "Per quedar en paus:",
+	"shared_spent": "Gastat: {amount}",
+	"shared_expense": "{title}, {amount} (ha pagat {name})",
+	"shared_payment": "{from} ha pagat {amount} a {to}",
+	"summary_empty": "Quan hi hagi despeses, aquí veuràs on van els diners.",
+	"summary_period": "Període",
+	"summary_all": "Des del principi",
+	"summary_what": "En què",
+	"summary_who": "Qui",
+	"summary_paid": "Ha posat",
+	"summary_share": "Li toca",
+	"summary_note": "Només compta les despeses, no els pagaments entre vosaltres.",
+	"delete_expense_title": "Vols eliminar {title}?",
+	"delete_expense_untitled": "Vols eliminar aquesta despesa?",
+	"delete_expense_text": "S'eliminarà per a tot el grup i canviaran els comptes. No es pot desfer.",
+	"delete_expense_text_repeats": "Deixarà de repetir-se. S'eliminarà per a tot el grup i canviaran els comptes. No es pot desfer.",
+	"delete_expense": "Elimina la despesa",
+	"delete_expense_repeats": "Aquesta despesa es repeteix",
+	"delete_expense_one": "Elimina només aquesta",
+	"delete_expense_all": "Aquesta, i que no es repeteixi més",
+	"delete_payment_title": "Vols eliminar aquest pagament?",
+	"delete_payment_text": "S'eliminarà per a tot el grup i el deute tornarà a aparèixer. No es pot desfer.",
+	"delete_payment": "Elimina el pagament",
+	"action_save": "Desa",
+	"action_remove": "Treu",
+	"error_save": "No s'ha desat: {reason}",
+	"amount_label": "Import",
+	"amount_label_in": "Import ({currency})",
+	"amount_hint": "Escriu un import, per exemple {example}.",
+	"amount_hint_in": "Escriu quant és en {currency}, per exemple {example}.",
+	"amount_too_big": "És massa gran: {digits} xifres com a màxim.",
+	"amount_unclear": "Aquest import no s'entén. Prova amb {example}.",
+	"field_date": "Data",
+	"date_missing": "Tria una data.",
+	"expense_new": "Nova despesa",
+	"expense_edit": "Edita la despesa",
+	"expense_save": "Desa la despesa",
+	"expense_missing": "No trobo aquesta despesa.",
+	"expense_title": "Concepte",
+	"expense_title_placeholder": "Sopar, compra, regal…",
+	"expense_note": "Nota",
+	"expense_add_note": "Afegeix una nota",
+	"expense_currency": "Moneda: {currency}. Canvia",
+	"expense_repeats_every": "Es repeteix {every}",
+	"expense_go_last": "Ves a l'última ({which})",
+	"expense_is_last": "**Aquesta és l'última despesa ({day})**\nPer aturar-la, apaga «Es repeteix».",
+	"expense_added": "Despesa apuntada",
+	"expenses_added": "{count} despeses apuntades",
+	"expenses_filled": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Una altra despesa apuntada",
+				"n=other": "{count} despeses més apuntades"
+			}
+		}
+	],
+	"expense_needs_group": "Per apuntar una despesa cal un grup.",
+	"split_title": "Pagament i repartiment",
+	"split_detail": "Repartiment",
+	"split_payer": "Paga",
+	"split_how": "Es reparteix",
+	"split_equal": "Iguals",
+	"split_shares": "Per parts",
+	"split_exact": "Exacte",
+	"split_you_pay": "Pagues tu",
+	"split_pays": "Paga {name}",
+	"split_each_own": "Cadascú el seu",
+	"split_nobody": "Falta triar entre qui",
+	"split_only_you": "Només per a tu",
+	"split_only": "Només per a {name}",
+	"split_half": "A mitges",
+	"split_all": "Entre els {count}",
+	"split_some": "Entre {count} de {total}",
+	"split_between": "Entre {names}",
+	"you_in_list": "tu",
+	"split_shares_of": "Parts per a {name}",
+	"split_less": "Treu una part a {name}",
+	"split_more": "Suma una part a {name}",
+	"split_shares_help": "Si algú ve en parella, compta com a 2. Amb 0, no hi participa.",
+	"split_missing": "Falten {amount}",
+	"split_extra": "Sobren {amount}",
+	"split_missing_error": "Falten {amount}: les parts han de sumar el total.",
+	"split_extra_error": "Sobren {amount}: les parts han de sumar el total.",
+	"split_pick_someone": "Tria almenys una persona.",
+	"rate_in": "Import en {currency}",
+	"rate_unknown": "No hi ha canvi per a {currency}: escriu-lo tu.",
+	"rate_back": "Torna a {amount}",
+	"rate_is": "Són {amount}",
+	"rate_fix": "Corregeix",
+	"rate_fix_label": "Corregeix l'import en {currency}",
+	"rate_of_day": "{day}",
+	"rate_of_date": "{date}",
+	"repeat_every": "Cada",
+	"repeat_unit": "Unitat",
+	"repeat_day": "El dia",
+	"repeat_fill": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Apunta també la que falta fins avui",
+				"n=other": "Apunta també les {count} que falten fins avui"
+			}
+		}
+	],
+	"repeat_who": "Qui paga les següents",
+	"repeat_choose": "Tria algú",
+	"repeat_gone": "{name} ja no és al grup. Fins que no triïs, no se n'apunten més.",
+	"repeat_alone": "No queda ningú amb qui compartir-la, així que no se n'apunten més.",
+	"repeat_following": "**Les següents:** {change}",
+	"repeat_every_error": "Escriu un número de l'1 al 99.",
+	"since_text": "Has canviat l'import, qui paga o el repartiment.",
+	"since_label": "A quines ho canviem?",
+	"since_all": "Aquesta i les següents",
+	"since_next": "Només les següents",
+	"since_this": "Només aquesta",
+	"include_title": "Vols incloure {name} en les que es repeteixen?",
+	"include_text": "El que toca a cadascú, des de la següent:",
+	"include_exact": "Repartiment exacte: canvia'l a la despesa",
+	"include_shares": "Per parts: a {name}, {amount}",
+	"include_done": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "{name} entra en una despesa que es repeteix",
+				"n=other": "{name} entra en {count} despeses que es repeteixen"
+			}
+		}
+	],
+	"include_failed": "No s'ha pogut incloure",
+	"include_later": "Ara no",
+	"include_action": "Inclou",
+	"payment_edit": "Edita el pagament",
+	"payment_save": "Desa el pagament",
+	"payment_missing": "No trobo aquest pagament.",
+	"payment_from": "Paga",
+	"payment_to": "Rep",
+	"payment_debt": "El deute és de {amount}.",
+	"payment_left": "Quedaran {amount} per pagar.",
+	"payment_more": "Són {amount} més del que devia.",
+	"payment_all": "Paga-ho tot",
+	"payment_alone": "Per apuntar un pagament cal una altra persona al grup.",
+	"category": "Categoria",
+	"category_manual": "Triada a mà",
+	"category_auto": "Automàtica",
+	"category_custom": "Personalitzades",
+	"category_new_short": "Nova",
+	"category_back_auto": "Torna a l'automàtica",
+	"category_new": "Nova categoria",
+	"category_edit": "Edita {name}",
+	"category_name_missing": "Posa-li un nom.",
+	"category_exists": "Ja existeix «{name}».",
+	"category_placeholder": "Crossfit, nens, obres…",
+	"category_create": "Crea la categoria",
+	"categories_custom": "Categories personalitzades",
+	"category_delete_title": "Vols eliminar la categoria {name}?",
+	"category_delete_text": "Les seves despeses ({count}) no s'eliminen.",
+	"category_delete_unused": "Cap despesa la fa servir.",
+	"category_delete_auto": "Tria automàticament",
+	"category_delete": "Elimina la categoria",
+	"category_food": "Àpats",
+	"category_drinks": "Begudes",
+	"category_groceries": "Súper",
+	"category_transport": "Transport",
+	"category_home": "Casa",
+	"category_plug": "Factures",
+	"category_bed": "Allotjament",
+	"category_travel": "Viatges",
+	"category_gift": "Regals",
+	"category_ticket": "Oci",
+	"category_dumbbell": "Esport",
+	"category_screen": "Subscripcions",
+	"category_shopping": "Botigues",
+	"category_health": "Salut",
+	"category_pets": "Mascotes",
+	"category_other": "Altres",
+	"currency": "Moneda",
+	"currency_search": "Moneda o país",
+	"currency_none": "No trobo aquesta moneda. Prova amb el país.",
+	"currency_common": "Més utilitzades",
+	"currency_all": "Totes",
+	"currency_alias_eur": "Holanda",
+	"currency_alias_gbp": "Anglaterra, Escòcia, Gal·les",
+	"currency_alias_usd": "EUA, Estats Units",
+	"field_name": "Nom",
+	"field_group": "Grup",
+	"error_delete": "No s'ha pogut eliminar: {reason}",
+	"action_restore": "Recupera",
+	"group_new": "Grup nou",
+	"group_name": "Nom del grup",
+	"group_name_placeholder": "Sopars dels dijous",
+	"group_name_missing": "Posa un nom al grup.",
+	"group_look": "Icona i color",
+	"group_look_manual": "Triats a mà",
+	"group_look_auto": "Automàtics",
+	"group_my_name": "El teu nom",
+	"group_my_name_missing": "Escriu el teu nom.",
+	"group_known": "Gent dels teus grups",
+	"group_known_text": "Se'ls envia una invitació en crear el grup.",
+	"group_others": "Altres persones, separades per comes",
+	"group_others_more": "Algú més, separat per comes",
+	"group_others_missing": "Afegeix almenys una altra persona.",
+	"group_others_long": "Cada nom, amb {max} lletres com a màxim. Falta una coma?",
+	"group_create_failed": "No s'ha pogut crear: {reason}",
+	"look_color": "Color",
+	"look_icon": "Icona",
+	"color_red": "Vermell",
+	"color_orange": "Taronja",
+	"color_amber": "Groc",
+	"color_lime": "Llima",
+	"color_green": "Verd",
+	"color_teal": "Turquesa",
+	"color_blue": "Blau",
+	"color_violet": "Violeta",
+	"color_purple": "Morat",
+	"color_pink": "Rosa",
+	"color_brown": "Marró",
+	"color_gray": "Gris",
+	"settings_group": "Grup",
+	"settings_rename": "Canvia el nom",
+	"settings_look": "Canvia la icona i el color",
+	"settings_currency_fixed": "{currency}. Ja no es pot canviar: hi ha moviments.",
+	"settings_currency_late": "Algú acaba d'apuntar alguna cosa: la moneda ja no es pot canviar.",
+	"settings_archive": "Arxiva el grup",
+	"archive_title": "Vols arxivar amb deutes pendents?",
+	"archive_text": "Ningú podrà marcar-los com a pagats mentre estigui arxivat:",
+	"archive_action": "Arxiva",
+	"debt_owes": "{from} deu {amount} a {to}",
+	"group_delete": "Elimina el grup",
+	"group_delete_text": "S'eliminarà per a totes les persones del grup, amb tots els moviments. No es pot desfer.",
+	"group_delete_text_debts": "S'eliminarà per a totes les persones del grup, amb tots els moviments. No es pot desfer. Encara hi ha deutes sense saldar.",
+	"group_leave": "Surt del grup",
+	"group_leave_title": "Vols sortir de {group}?",
+	"group_leave_text": "Deixaràs de veure'l. Les teves despeses es queden per als altres. Per tornar, t'hauran de convidar una altra vegada.",
+	"group_leave_text_owed": "Et deuen {amount}. El deute continuarà apuntat. Per tornar, t'hauran de convidar una altra vegada.",
+	"group_leave_text_owes": "Deus {amount}. El deute continuarà apuntat. Per tornar, t'hauran de convidar una altra vegada.",
+	"group_leave_first_owed": "Et deuen {amount}. Saldeu-ho abans de sortir.",
+	"group_leave_first_owes": "Deus {amount}. Saldeu-ho abans de sortir.",
+	"group_leave_failed": "No has pogut sortir: {reason}.",
+	"people_title": "Persones",
+	"people_add": "Afegeix una persona",
+	"person_gone": "Ja no és al grup",
+	"person_not_invited": "Sense convidar",
+	"person_admin": "Admin · {email}",
+	"person_rejected": "Ha rebutjat la invitació",
+	"person_invited": "Invitació enviada",
+	"person_restore": "Recupera {name}",
+	"person_add": "Afegeix",
+	"person_known": "Dels teus altres grups",
+	"person_add_invite": "Afegeix i convida",
+	"person_add_invite_label": "Afegeix i convida {name}",
+	"person_repeated": "Nom repetit. Com li diem?",
+	"person_add_failed": "No s'ha pogut afegir: {reason}.",
+	"person_name_missing": "Escriu un nom.",
+	"person_name_gone": "{name} ja va ser al grup: pots recuperar-lo a la llista.",
+	"person_name_taken": "Ja hi ha algú amb aquest nom.",
+	"email_bad": "Escriu un correu vàlid, per exemple ana@exemple.cat.",
+	"email_taken": "Aquest correu ja és de {name}.",
+	"email_missing": "Escriu el seu correu.",
+	"person_email": "Correu per a {name}",
+	"person_invited_with": "Convidat amb {email}",
+	"person_is_admin": "Admin",
+	"person_is_admin_text": "Gestiona el grup",
+	"person_cancel_invite": "Cancel·la la invitació",
+	"person_remove": "Elimina del grup",
+	"admin_title": "Vols fer admin a {name}?",
+	"admin_text": "Podrà afegir, convidar i treure gent, canviar el grup i arxivar-lo. No podrà eliminar-lo ni nomenar admins.",
+	"admin_action": "Fes admin",
+	"cancel_invite_title": "Vols cancel·lar la invitació a {name}?",
+	"cancel_invite_text": "{email} ja no podrà entrar. Després pots convidar aquesta persona amb un altre correu.",
+	"remove_link_note": "L'enllaç d'invitació deixarà de funcionar.",
+	"remove_owed": "A {name} li deuen {amount}. Saldeu-ho abans d'eliminar.",
+	"remove_owes": "{name} deu {amount}. Saldeu-ho abans d'eliminar.",
+	"remove_title": "Vols eliminar {name} del grup?",
+	"remove_text_history": "Les seves despeses es queden, però no sortirà en les noves. Pots recuperar aquesta persona quan vulguis.",
+	"remove_text": "No té despeses ni pagaments.",
+	"invite_failed": "No s'ha pogut convidar: {reason}.",
+	"reason_same_name": "ja hi ha algú que es diu {name}",
+	"reason_email_taken": "aquest correu ja és de {name}",
+	"reason_pending": "té comptes pendents",
+	"reason_your_group": "el grup és teu",
+	"reason_you_pending": "tens comptes pendents",
+	"invite_only_admin": "Només pot convidar un admin del grup.",
+	"invite_link_text": "Amb l'enllaç, cadascú tria el seu nom i entra.",
+	"invite_link": "Enllaç",
+	"invite_qr": "QR",
+	"invite_by_email": "O per correu",
+	"invite_email_text": "Els arribarà un correu i entraran ja amb el seu nom.",
+	"field_email": "Correu",
+	"invite_send": "Envia la invitació",
+	"invite_send_many": "Envia {count} invitacions",
+	"invite_sent": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Invitació enviada",
+				"n=other": "{count} invitacions enviades"
+			}
+		}
+	],
+	"invite_all_done": "Ja has convidat per correu tot el grup.",
+	"invite_missing": "Escriu almenys un correu.",
+	"link_cancel": "Anul·la l'enllaç",
+	"link_cancel_title": "Vols anul·lar l'enllaç?",
+	"link_cancel_text": "Ningú més podrà entrar-hi. Qui ja és dins es queda. En compartir-lo una altra vegada se'n crea un de nou.",
+	"link_offline": "Cal connexió per compartir l'enllaç",
+	"link_text": "Entra a {group}:",
+	"link_copied": "Enllaç copiat",
+	"qr_offline": "Cal connexió per convidar amb QR",
+	"qr_failed": "No s'ha pogut crear el QR",
+	"qr_text": "Que l'escanegin amb la càmera.",
+	"qr_label": "Codi QR per entrar al grup",
+	"join_in": "Ja ets a",
+	"join_invites": "{name} et convida a",
+	"join_invited": "Et conviden a",
+	"join_were_invited": "T'han convidat a",
+	"join_a_group": "un grup",
+	"join_more": "{count} més",
+	"join_entering_as": "Entrant com a {name}…",
+	"join_who": "Qui ets?",
+	"join_taken": "Ja és dins",
+	"join_not_listed": "No hi surts? Demana a {name} que t'afegeixi.",
+	"join_not_listed_someone": "No hi surts? Demana a qui t'ha convidat que t'afegeixi.",
+	"join_as": "Entraràs com a {email}.",
+	"join_failed": "No s'ha pogut obrir",
+	"join_retry": "Torna-ho a provar",
+	"join_opening": "S'està obrint la invitació…",
+	"join_entering": "Entrant…",
+	"link_bad": "Aquest enllaç ja no funciona. Demana'n un de nou a qui te'l va enviar.",
+	"link_bad_person": "Aquest nom ja no és al grup. Tria'n un altre.",
+	"link_taken": "Algú ja ha entrat amb aquest nom. Tria'n un altre.",
+	"link_session": "La sessió ha caducat. Tanca-la, torna a entrar i obre l'enllaç de nou.",
+	"link_error": "No s'ha pogut obrir. Torna-ho a provar d'aquí a un moment.",
+	"invited_almost": "Ja gairebé està",
+	"invited_slow": "Ja ets dins, però el grup triga a carregar. Comprova que tens internet.",
+	"invited_gone": "Aquesta invitació ja no val",
+	"invited_gone_text": "Pot ser que l'hagin cancel·lat. Demana que et tornin a convidar.",
+	"go_groups": "Ves als meus grups",
+	"go_app": "Ves a Divydoo",
+	"invited_enter": "Entra per unir-t'hi",
+	"invited_code_here": "T'enviem un codi a aquest correu",
+	"invited_sending": "S'està enviant…",
+	"invited_send": "Envia'm el codi",
+	"invited_enter_email": "Entra amb el meu correu",
+	"invited_no_passwords": "Sense contrasenyes ni registres.",
+	"invited_which_email": "Fes servir el correu on t'ha arribat la invitació.",
+	"invited_other": "Has entrat amb un altre compte",
+	"invited_for_this": "La invitació és per a aquest correu",
+	"invited_your_account": "El teu compte en aquest navegador",
+	"invited_change": "Canvia de compte",
+	"invited_keep": "Continua amb el meu",
+	"home_screen_title": "Posa'l a la pantalla d'inici",
+	"home_screen_text": "S'obre com una app més, i pots apuntar despeses sense connexió.",
+	"home_screen_share": "Toca **Comparteix**",
+	"home_screen_add": "Tria **Afegeix a la pantalla d'inici**",
+	"home_screen_open": "Obre-la i entra amb el teu correu",
+	"home_screen_have": "Ja tens l'app? Obre-la: {group} ja hi és.",
+	"home_screen_install": "Instal·la Divydoo",
+	"home_screen_later": "Ara no, ves al grup",
+	"page_missing": "Aquesta pàgina no existeix",
+	"page_missing_text": "Pot ser que l'enllaç estigui incomplet.",
+	"page_failed": "Alguna cosa ha fallat",
+	"page_failed_text": "Torna-ho a provar d'aquí a un moment.",
+	"category_delete_where": "A quina categoria passem les seves despeses?",
+	"group_others_placeholder": "Berta, Carla",
+	"account_language": "Idioma",
+	"language_auto": "Automàtic"
+}

@@ -38,6 +38,12 @@ Para los **gastos en otra moneda** hace falta `OPENEXCHANGERATES_APP_ID`, el App
 
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
+## Idiomas
+
+Los textos están en `messages/`, un archivo por idioma, y en el código se usan como `m.clave()` ([Paraglide](https://paraglidejs.com)). Si falta una clave en un idioma, sale en inglés. Para añadir otro: su archivo, su código en `project.inlang/settings.json` y su nombre y formato en `src/lib/locale.ts`. Al arrancar o compilar se generan solos en `src/lib/paraglide`; también con `npm run messages`.
+
+El idioma es el del sistema, o el elegido en «Tu cuenta». Las partes en `**negrita**` las pinta `Rich.svelte`.
+
 ## Emails
 
 El de invitación y el del código para entrar están en `dexie-cloud/email-templates`. Publicarlos pide un plan de pago de Dexie Cloud y un servidor SMTP propio, que se configura en su panel. Van a la base de datos de `dexie-cloud.json`, así que hay que hacerlo en cada una:

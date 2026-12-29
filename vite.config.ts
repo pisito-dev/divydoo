@@ -87,6 +87,7 @@ export default defineConfig(({ mode }) => {
 		],
 		test: {
 			include: ['src/**/*.test.ts'],
+			setupFiles: ['src/test-setup.ts'],
 			// Los tests van sin servidor, aunque haya una URL en .env
 			env: { VITE_DEXIE_CLOUD_URL: '' }
 		}

@@ -1,8 +1,10 @@
 {
 	"$schema": "https://inlang.com/schema/project-settings",
-	"baseLocale": "es",
+	"baseLocale": "en",
 	"locales": [
-		"es"
+		"en",
+		"es",
+		"ca"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"

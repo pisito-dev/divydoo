@@ -12,6 +12,7 @@
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { changeScreen } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import type { LayoutProps } from './$types';
@@ -30,6 +31,7 @@
 	onNavigate(changeScreen);
 
 	onMount(() => {
+		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector
 		watchUpdates();
 		db.open()
 			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))
