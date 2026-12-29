@@ -230,7 +230,8 @@
 	const rateDay = $derived.by(() => {
 		if (kept?.manual) return 'puesto a mano';
 		if (kept || !$day) return '';
-		if ($day.id === today()) return new Date($day.at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+		// Pasada la medianoche, el último aún puede llevar la fecha de ayer.
+		if ($day.id === today() || Date.now() - $day.at < 3 * 3_600_000) return '';
 		const label = dayLabel($day.id).toLowerCase();
 		return `${/^\d/.test(label) ? 'del' : 'de'} ${label}`;
 	});
