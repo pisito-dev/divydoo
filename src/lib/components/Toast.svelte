@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { float } from '#lib/motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 </script>
 
 <div class="region" role="status">
 	{#if toast.current}
-		<div class="toast">
+		<div class="toast" transition:float>
 			<span class="grow">{toast.current.text}</span>
 			{#if toast.current.undo}<button onclick={toast.undo}>Deshacer</button>{/if}
 		</div>

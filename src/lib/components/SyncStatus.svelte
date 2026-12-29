@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { db, syncEnabled, watchPending } from '#lib/data.ts';
+	import { makeRoom } from '#lib/motion.ts';
 
 	const pending = watchPending();
 	const sync = db.cloud.syncState;
@@ -36,7 +37,7 @@
 
 <div role="status">
 	{#if lines.length}
-		<div class="bar small">
+		<div class="bar small" transition:makeRoom>
 			{#each lines as line}<p>{line}</p>{/each}
 		</div>
 	{/if}

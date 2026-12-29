@@ -12,7 +12,7 @@
 	import { originalOf } from '#lib/rates.ts';
 	import { stoppedBy } from '#lib/repeat.js';
 	import { stoppedText } from '#lib/repeat-text.ts';
-	import { arrive, slideRow } from '#lib/row-motion.ts';
+	import { arrive, makeRoom } from '#lib/motion.ts';
 	import CategoryTile from './CategoryTile.svelte';
 	import CountedMoney from './CountedMoney.svelte';
 	import Icon from './Icon.svelte';
@@ -116,7 +116,7 @@
 
 {#snippet rows(month: string)}
 	{#each months.get(month) ?? [] as entry (entry.id)}
-		<li transition:slideRow={{ still: Boolean(found) }} {@attach arrive(entry.id)}>
+		<li transition:makeRoom={{ still: Boolean(found) }} {@attach arrive(entry.id)}>
 			<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
 				{#if entry.kind === 'expenses'}
 					<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?buscar' : ''}">

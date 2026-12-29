@@ -1,10 +1,13 @@
-import { slide } from 'svelte/transition';
+import { fly, slide } from 'svelte/transition';
 import { prefersReducedMotion } from 'svelte/motion';
 import { countFromZero } from './count.svelte.ts';
 
-/** Una fila que aparece o se va con la lista ya a la vista: se abre hueco o lo cierra. */
-export const slideRow = (row: Element, { still = false } = {}) =>
+/** Lo que aparece o se va entre otras cosas, como una fila o una franja: se abre hueco o lo cierra. */
+export const makeRoom = (row: Element, { still = false } = {}) =>
 	slide(row, { duration: still || prefersReducedMotion.current ? 0 : 180 });
+
+/** Lo que flota por encima: sube al llegar y baja al irse. */
+export const float = (element: Element) => fly(element, { y: 24, duration: prefersReducedMotion.current ? 0 : 180 });
 
 /** Lo recién apuntado, hasta que la lista lo enseña. */
 let added = '';

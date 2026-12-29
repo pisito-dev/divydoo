@@ -1,6 +1,7 @@
 <!-- Recuerda al admin que aún hay gente sin invitar. Grande si el grupo no tiene gastos. -->
 <script lang="ts">
 	import type { Group, Person } from '#lib/db.ts';
+	import { makeRoom } from '#lib/motion.ts';
 	import Avatar from './Avatar.svelte';
 
 	interface Props {
@@ -27,7 +28,7 @@
 	<button class="link close" aria-label="No recordármelo más" onclick={onclose}>×</button>
 {/snippet}
 
-<section class={{ compact }} aria-label="Invitar a {group.name}">
+<section class={{ compact }} aria-label="Invitar a {group.name}" transition:makeRoom>
 	{#if compact}
 		{@render faces()}
 		<span class="who">{text}</span>

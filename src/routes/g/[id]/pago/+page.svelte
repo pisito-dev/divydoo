@@ -10,7 +10,7 @@
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { reveal } from '#lib/folded-months.svelte.ts';
 	import { hasHistory, present } from '#lib/people.ts';
-	import { markAdded } from '#lib/row-motion.ts';
+	import { markAdded } from '#lib/motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	// ?editar= abre un pago ya apuntado.

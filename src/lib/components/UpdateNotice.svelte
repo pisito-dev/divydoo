@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { makeRoom } from '#lib/motion.ts';
 	import { update } from '#lib/update.svelte.ts';
 </script>
 
 {#if update.available}
-	<div role="status">
+	<div role="status" transition:makeRoom>
 		<span>Hay una versión nueva</span>
 		<button disabled={update.applying} onclick={() => update.apply()}>{update.applying ? 'Actualizando…' : 'Actualizar'}</button>
 	</div>
