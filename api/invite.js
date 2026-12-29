@@ -14,7 +14,7 @@ import { configOf, database, reply } from './_dexie.js';
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
-/** Lo mismo que `guestPermissions` en src/lib/data.ts. Hay un test que lo comprueba. */
+/** Lo mismo que `guestPermissions` en src/lib/data/access.ts. Hay un test que lo comprueba. */
 export const permissions = { manage: ['expenses', 'payments', 'categories'] };
 
 class Refused extends Error {

@@ -1,0 +1,139 @@
+/** Las personas de un grupo y sus invitaciones. */
+import { liveQuery } from 'dexie';
+import { getTiedRealmId } from 'dexie-cloud-addon';
+import type { Group, Person } from '../db';
+import { computeBalances } from '../balances';
+import { emailKey, hasHistory, sameName } from '../people';
+import { db, sharedTables, childOf, historyOf } from './base';
+import { isMine, saveLeavers, leftGroups, setLeftGroups } from './members';
+import { isOwner, guestPermissions, adminPermissions } from './access';
+import { share, cancelInviteCode } from './share';
+
+export interface Contact {
+	name: string;
+	email: string;
+}
+
+/** Personas con email de cualquiera de tus grupos, una vez cada una y con su nombre más reciente. */
+export const watchContacts = () =>
+	liveQuery(async () => {
+		const people = await db.people.filter((p) => Boolean(p.email)).toArray();
+		people.sort((a, b) => a.createdAt - b.createdAt);
+		const byEmail = new Map(people.map((p) => [emailKey(p.email), p.name]));
+		return [...byEmail]
+			.map(([email, name]): Contact => ({ email, name }))
+			.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+	});
+
+/** Una persona eres tú si está ligada al email con el que has entrado. */
+export const isMe = (person: Person, email?: string) =>
+	Boolean(email) && emailKey(person.email) === emailKey(email);
+
+export const addPerson = (group: Group, name: string) =>
+	db.people.add({ ...childOf(group), name, email: '' });
+
+export const renamePerson = (personId: string, name: string) => db.people.update(personId, { name });
+
+/** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. Devuelve su id. */
+export const addContact = (group: Group, contact: Contact) =>
+	db.transaction('rw', sharedTables(), async () => {
+		await saveLeavers(group.id);
+		const namesakes = await db.people.where({ groupId: group.id }).filter((p) => sameName(p.name, contact.name)).toArray();
+		const free = namesakes.find((p) => !p.email);
+		if (!free && namesakes.length) throw new Error(`ya hay alguien que se llama ${contact.name}`);
+		const id = free?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
+		await restorePerson(id);
+		await invite(group, (await db.people.get(id))!, contact.email);
+		return id;
+	});
+
+/** Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es. */
+export async function invite(group: Group, person: Person, address: string) {
+	const email = emailKey(address);
+	const realmId = getTiedRealmId(group.id);
+	const groupId = group.id;
+	const me = db.cloud.currentUser.value;
+	await db.transaction(
+		'rw',
+		sharedTables(),
+		async () => {
+			const taken = await db.people.where({ groupId }).filter((p) => emailKey(p.email) === email).first();
+			if (taken && taken.id !== person.id) throw new Error(`ese email ya es de ${taken.name}`);
+			await db.people.update(person.id, { email });
+			if (email === emailKey(me.email)) return; // eres tú: ya tienes acceso
+
+			await share(group);
+			await db.members.add({
+				realmId,
+				email,
+				name: person.name,
+				invite: true,
+				permissions: guestPermissions
+			});
+		}
+	);
+}
+
+/** Varias invitaciones a la vez: o salen todas, o ninguna. */
+export const inviteAll = (group: Group, invitations: { person: Person; email: string }[]) =>
+	db.transaction('rw', sharedTables(), async () => {
+		for (const { person, email } of invitations) await invite(group, person, email);
+	});
+
+/** Nombra o quita un admin, entre quienes ya tienen invitación o están dentro. */
+export const setAdmin = (group: Group, person: Person, admin: boolean) =>
+	db.members
+		.where({ realmId: getTiedRealmId(group.id) })
+		.filter((member) => emailKey(member.email) === emailKey(person.email))
+		.modify({ permissions: admin ? adminPermissions : guestPermissions });
+
+/**
+ * Quita el acceso, pero la persona sigue en la lista con sus gastos. Anula también el enlace
+ * de invitación: si no, podría volver a entrar con él.
+ */
+export const revoke = (group: Group, person: Person) =>
+	db.transaction('rw', db.groups, db.people, db.members, async () => {
+		if ((await db.groups.get(group.id))?.inviteCode) await cancelInviteCode(group.id);
+		const email = emailKey(person.email);
+		await db.members
+			.where({ realmId: getTiedRealmId(group.id) })
+			.filter((member) => emailKey(member.email) === email)
+			.delete();
+		await db.people.update(person.id, { email: '' });
+	});
+
+/**
+ * Saca a alguien del grupo. Si tiene gastos o pagos, se conserva su nombre para que las
+ * cuentas cuadren, y se le puede recuperar.
+ */
+export const removePerson = (group: Group, person: Person) =>
+	db.transaction('rw', sharedTables(), async () => {
+		const { expenses, payments } = await historyOf(group.id);
+		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Error('tiene cuentas pendientes');
+		if (person.email) await revoke(group, person);
+		if (hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
+		else await db.people.delete(person.id);
+	});
+
+export const restorePerson = (personId: string) =>
+	db.transaction('rw', sharedTables(), async () => {
+		const person = await db.people.get(personId);
+		if (person) await saveLeavers(person.groupId);
+		await db.people.update(personId, { leftAt: 0 });
+	});
+
+/**
+ * Salir por tu cuenta: borras tu acceso y el servidor quita el grupo de tus dispositivos.
+ * Quien creó el grupo no puede, porque nadie podría eliminarlo ni nombrar admins. Con cuentas
+ * pendientes solo se puede si está archivado, porque ahí ya no hay forma de saldarlas.
+ */
+export const leaveGroup = (group: Group, me?: Person) =>
+	db.transaction('rw', sharedTables(), async () => {
+		if (isOwner(group, db.cloud.currentUserId)) throw new Error('el grupo es tuyo');
+		if (me && !(await db.groups.get(group.id))?.archivedAt) {
+			const { expenses, payments } = await historyOf(group.id);
+			if (computeBalances([me.id], expenses, payments).get(me.id)) throw new Error('tienes cuentas pendientes');
+		}
+		setLeftGroups([...new Set([...leftGroups(), group.id])]);
+		await db.members.where({ realmId: getTiedRealmId(group.id) }).filter(isMine).delete();
+	});
