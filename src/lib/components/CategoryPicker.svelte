@@ -62,18 +62,17 @@
 			<fieldset>
 				<legend class="hidden">Categoría</legend>
 				<div class="grid">
-					{#each catalog.all as category (category.id)}{@render option(category)}{/each}
+					{#each catalog.common as category (category.id)}{@render option(category)}{/each}
+				</div>
+				<!-- Para elegir da igual si ya es del grupo o de otro de los tuyos. -->
+				<p class="custom">Personalizadas</p>
+				<div class="grid">
+					{#each [...catalog.custom, ...others] as category (category.id)}{@render option(category)}{/each}
 					<button type="button" class="new" onclick={() => (creating = true)}>
 						<span class="cross" aria-hidden="true">+</span>
 						Nueva
 					</button>
 				</div>
-				{#if others.length}
-					<p class="others">De tus otros grupos</p>
-					<div class="grid">
-						{#each others as category (category.id)}{@render option(category)}{/each}
-					</div>
-				{/if}
 				{#if chosen}
 					<button type="button" class="link" onclick={() => choose('')}>Volver a la automática</button>
 				{/if}
@@ -139,7 +138,7 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.others {
+	.custom {
 		margin: 0.9rem 0.25rem 0.4rem;
 		font-weight: 650;
 		color: var(--muted);

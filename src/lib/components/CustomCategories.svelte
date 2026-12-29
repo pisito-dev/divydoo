@@ -50,7 +50,7 @@
 	}
 </script>
 
-<h2>Categorías propias</h2>
+<h2>Categorías personalizadas</h2>
 <ul class="list">
 	{#each categories as category (category.id)}
 		<li>

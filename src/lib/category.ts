@@ -135,6 +135,10 @@ export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[
 
 	return {
 		all,
+		/** Las de serie, que son las mismas en todos los grupos. */
+		common: all.filter(({ id }) => id in builtIn),
+		/** Las creadas por el grupo. */
+		custom: all.filter(({ id }) => !(id in builtIn)),
 		guess,
 		get: (id: string) => byId.get(id),
 		/** La elegida a mano manda. Si era una que se ha borrado, se vuelve a deducir. */
