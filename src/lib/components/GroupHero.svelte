@@ -6,6 +6,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
+	import LogoHalves from './LogoHalves.svelte';
 
 	interface Props {
 		/** Para que los importes suban o bajen cuando cambian. El de ejemplo no lo lleva. */
@@ -39,13 +40,8 @@
 
 <section aria-label={m.hero_label()} style={colorStyle(color)}>
 	<div class="main">
-		<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina. -->
-		<svg viewBox="8 6 184 188" aria-hidden="true">
-			<g transform="rotate(12 100 100)">
-				<path d="M96 13a78 78 0 0 0 0 156z" fill="#fff" opacity="0.16" />
-				<path d="M104 31a78 78 0 0 1 0 156z" fill="var(--mint)" />
-			</g>
-		</svg>
+		<!-- La mitad verde queda fuera del alcance del importe, para que siempre se lea. -->
+		<LogoHalves top="-5rem" right="-4rem" />
 		<p class={['heading', { alone: !amount }]}>{heading}</p>
 		{#if amount}<p class="amount num">{formatMoney(Math.abs(balanceNow.current), currency)}</p>{/if}
 		{#if mine.length > 1}
@@ -77,14 +73,6 @@
 		isolation: isolate;
 		overflow: hidden;
 		padding: 1.2rem 1.25rem;
-	}
-	.main svg {
-		position: absolute;
-		z-index: -1;
-		/* La mitad verde queda fuera del alcance del importe, para que siempre se lea. */
-		top: -5rem;
-		right: -4rem;
-		width: 10.5rem;
 	}
 	p {
 		margin: 0;

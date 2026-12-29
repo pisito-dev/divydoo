@@ -8,6 +8,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';
+	import LogoHalves from './LogoHalves.svelte';
 
 	interface Props {
 		group: Invitation['group'];
@@ -32,13 +33,7 @@
 </script>
 
 <section style={colorStyle(look.color)}>
-	<!-- Las dos mitades del logo, asomando por la esquina. -->
-	<svg viewBox="8 6 184 188" aria-hidden="true">
-		<g transform="rotate(12 100 100)">
-			<path d="M96 13a78 78 0 0 0 0 156z" fill="#fff" opacity="0.16" />
-			<path d="M104 31a78 78 0 0 1 0 156z" fill="var(--mint)" />
-		</g>
-	</svg>
+	<LogoHalves top="-4rem" right="-3.4rem" />
 	<CategoryTile category={look} />
 	<p class="heading">{heading}</p>
 	<h1>{group.name}</h1>
@@ -62,13 +57,6 @@
 		border-radius: 22px;
 		background: var(--cat-card);
 		color: #fff;
-	}
-	svg {
-		position: absolute;
-		z-index: -1;
-		top: -4rem;
-		right: -3.4rem;
-		width: 10.5rem;
 	}
 	p {
 		margin: 0;
