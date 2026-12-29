@@ -1,5 +1,5 @@
 /**
- * Entrar en un grupo con su enlace. Es lo único de la app que corre en un servidor (Vercel):
+ * Entrar en un grupo con su enlace. Corre en un servidor (Vercel) porque
  * Dexie Cloud solo deja dar acceso sin invitar por email con la clave de la base de datos.
  *
  * Esa clave lo puede todo, así que aquí no se devuelve nada que no haga falta, y solo se
@@ -9,8 +9,10 @@
  *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
  */
 
-/** @typedef {{ url: string, id: string, secret: string }} Config */
-/** @typedef {Record<string, any>} Row */
+import { configOf, database, reply } from './_dexie.js';
+
+/** @typedef {import('./_dexie.js').Config} Config */
+/** @typedef {import('./_dexie.js').Row} Row */
 
 /** Lo mismo que `guestPermissions` en src/lib/data.ts. Hay un test que lo comprueba. */
 export const permissions = { manage: ['expenses', 'payments', 'categories'] };
@@ -32,57 +34,6 @@ function sameCode(a, b) {
 	let difference = 0;
 	for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
 	return difference === 0;
-}
-
-/** @type {{ token: string, until: number, url: string } | undefined} */
-let session;
-
-/** @param {Config} config */
-async function serverToken({ url, id, secret }) {
-	if (session && session.url === url && session.until > Date.now()) return session.token;
-	const response = await fetch(`${url}/token`, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({
-			grant_type: 'client_credentials',
-			scopes: ['ACCESS_DB', 'GLOBAL_READ', 'GLOBAL_WRITE'],
-			client_id: id,
-			client_secret: secret
-		})
-	});
-	if (!response.ok) throw new Error(`Dexie Cloud /token: ${response.status}`);
-	const { accessToken } = await response.json();
-	// Dura una hora. Se renueva antes para no apurar.
-	session = { token: accessToken, until: Date.now() + 45 * 60_000, url };
-	return accessToken;
-}
-
-/** @param {Config} config */
-function database(config) {
-	/** @param {string} method @param {string} path @param {unknown} [body] */
-	async function call(method, path, body) {
-		const response = await fetch(`${config.url}/all/${path}`, {
-			method,
-			headers: {
-				Authorization: `Bearer ${await serverToken(config)}`,
-				...(body ? { 'Content-Type': 'application/json' } : {})
-			},
-			body: body ? JSON.stringify(body) : undefined
-		});
-		if (response.status === 404 && method === 'GET') return undefined;
-		if (!response.ok) throw new Error(`Dexie Cloud ${method} ${path.split(/[/?]/)[0]}: ${response.status}`);
-		return method === 'GET' ? response.json() : undefined;
-	}
-	return {
-		/** @param {string} table @param {string} id @returns {Promise<Row | undefined>} */
-		get: (table, id) => call('GET', `${table}/${encodeURIComponent(id)}`),
-		/** @param {string} table @param {string} realmId @returns {Promise<Row[]>} */
-		list: async (table, realmId) => (await call('GET', `${table}?realmId=${encodeURIComponent(realmId)}`)) ?? [],
-		/** Reemplaza la fila entera. @param {string} table @param {Row} row */
-		put: (table, row) => call('POST', table, [row]),
-		/** @param {string} table @param {string} id */
-		remove: (table, id) => call('DELETE', `${table}/${encodeURIComponent(id)}`)
-	};
 }
 
 /**
@@ -168,21 +119,10 @@ async function handle(config, request) {
 	return { joined: person.id };
 }
 
-/** @param {number} status @param {unknown} body */
-const reply = (status, body) =>
-	new Response(JSON.stringify(body), {
-		status,
-		headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-	});
-
 /** @param {Request} request @param {Record<string, string | undefined>} env */
 export async function respond(request, env) {
-	const config = {
-		url: (env.VITE_DEXIE_CLOUD_URL ?? '').replace(/\/$/, ''),
-		id: env.DEXIE_CLOUD_CLIENT_ID ?? '',
-		secret: env.DEXIE_CLOUD_CLIENT_SECRET ?? ''
-	};
-	if (!config.url || !config.id || !config.secret) return reply(503, { error: 'config' });
+	const config = configOf(env);
+	if (!config) return reply(503, { error: 'config' });
 	try {
 		return reply(200, await handle(config, request));
 	} catch (cause) {

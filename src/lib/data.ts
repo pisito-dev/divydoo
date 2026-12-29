@@ -218,7 +218,7 @@ export const setArchived = (groupId: string, archived: boolean) =>
 
 export type ExpenseInput = Pick<
 	Expense,
-	'title' | 'category' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date'
+	'title' | 'category' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date' | 'series' | 'repeat'
 >;
 
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
@@ -291,6 +291,21 @@ export const deleteCategory = (id: string, move?: { expenses: string[]; to: stri
 	});
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
+
+/** El anterior de su serie, que es quien seguiría repitiéndose si este se elimina. */
+export const previousInSeries = (expense: Expense, expenses: Expense[]) =>
+	expenses
+		.filter((e) => e.series && e.series === expense.series && e.id !== expense.id)
+		.sort((a, b) => b.date.localeCompare(a.date))[0] as Expense | undefined;
+
+/** Borra este, pero no los siguientes: la repetición pasa al anterior, con la misma fecha. */
+export const deleteOnlyThis = (expense: Expense) =>
+	db.transaction('rw', db.expenses, async () => {
+		const saved = await db.expenses.get(expense.id);
+		const previous = previousInSeries(expense, await db.expenses.where({ groupId: expense.groupId }).toArray());
+		if (saved?.repeat && previous) await db.expenses.update(previous.id, { repeat: saved.repeat });
+		await db.expenses.delete(expense.id);
+	});
 export const deletePayment = (id: string) => db.payments.delete(id);
 export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 

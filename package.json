@@ -15,6 +15,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest run",
+		"repeat": "node --env-file=.env scripts/repeat.js",
 		"backup": "mkdir -p backups && npx dexie-cloud export backups/divydoo-$(date +%F).zip"
 	},
 	"devDependencies": {

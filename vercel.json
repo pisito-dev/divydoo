@@ -3,6 +3,7 @@
 	"framework": null,
 	"buildCommand": "npm run build",
 	"outputDirectory": "build",
+	"crons": [{ "path": "/api/repeat", "schedule": "0 3 * * *" }],
 	"rewrites": [{ "source": "/((?!_app/|api/).*)", "destination": "/index.html" }],
 	"headers": [
 		{

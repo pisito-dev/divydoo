@@ -30,7 +30,11 @@ export default defineConfig(({ mode }) => {
 	// La clave se queda en el servidor. A la app solo le llega si existe, para enseñar el enlace.
 	const inviteLink = Boolean(env.DEXIE_CLOUD_CLIENT_ID && env.DEXIE_CLOUD_CLIENT_SECRET);
 	return {
-		define: { __INVITE_LINK__: JSON.stringify(inviteLink) },
+		define: {
+			__INVITE_LINK__: JSON.stringify(inviteLink),
+			// En local no hay tarea nocturna, pero se puede lanzar con `npm run repeat`.
+			__REPEATS__: JSON.stringify(inviteLink && Boolean(env.CRON_SECRET || !env.VERCEL))
+		},
 		plugins: [
 			localApi(env),
 			sveltekit({

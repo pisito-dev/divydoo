@@ -291,6 +291,7 @@
 									<span class="grow">Admin<span class="sub">Gestiona el grupo</span></span>
 									<!-- Se marca cuando cambian los permisos, no al pulsar: antes se pregunta. -->
 									<input
+										class="switch"
 										type="checkbox"
 										role="switch"
 										checked={named(person)}
@@ -425,27 +426,6 @@
 	}
 	.admin .sub {
 		font-weight: 400;
-	}
-	.admin input {
-		appearance: none;
-		flex: none;
-		width: 3rem;
-		height: 1.75rem;
-		margin: 0;
-		border-radius: 999px;
-		/* La bolita es el propio fondo: así no hace falta otro elemento. */
-		background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.75rem 100% no-repeat var(--muted);
-		cursor: pointer;
-		transition: background-position 0.2s;
-	}
-	.admin input:checked {
-		background-position: right;
-		background-color: var(--brand);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.admin input {
-			transition: none;
-		}
 	}
 	.sent {
 		margin: 0;

@@ -1,0 +1,135 @@
+import { expect, it, vi } from 'vitest';
+import { plan, respond } from '../../api/repeat.js';
+import { firstDate, nextDate, type Rule } from './repeat.js';
+
+const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
+
+it.each([
+	['cada 10 días', rule(10, 'day'), '2026-12-29', '2027-01-08'],
+	['cada mes, el 1', rule(1, 'month', 1), '2026-12-29', '2027-01-01'],
+	['uno por mes, aunque el día quede cerca', rule(1, 'month', 5), '2026-12-01', '2027-01-05'],
+	['cada 2 meses', rule(2, 'month', 15), '2026-12-15', '2027-02-15'],
+	['el 31, en un mes corto', rule(1, 'month', 31), '2027-01-31', '2027-02-28'],
+	['y luego vuelve al 31', rule(1, 'month', 31), '2027-02-28', '2027-03-31'],
+	['cada 2 semanas, el viernes', rule(2, 'week', 5), '2026-12-25', '2027-01-08'],
+	['de domingo a lunes', rule(1, 'week', 1), '2026-12-27', '2026-12-28'],
+	['cada año, desde un 29 de febrero', rule(1, 'year', 29), '2028-02-29', '2029-02-28']
+])('%s', (_, r, from, to) => expect(nextDate(r, from)).toBe(to));
+
+it('si el gasto es antiguo, el siguiente es el primero después de hoy', () => {
+	expect(firstDate(rule(1, 'month', 10), '2026-09-10', '2026-12-29')).toBe('2027-01-10');
+	expect(firstDate(rule(1, 'day'), '2026-12-28', '2026-12-29')).toBe('2026-12-30');
+});
+
+const netflix = (extra: object = {}) => ({
+	id: 'n',
+	groupId: 'g',
+	realmId: 'rlm~g',
+	owner: 'ana@x.com',
+	title: 'Netflix',
+	date: '2026-12-01',
+	createdAt: 1,
+	paidBy: 'a',
+	splitMode: 'equal',
+	splits: { a: 501, b: 500 },
+	series: 's',
+	repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01' },
+	...extra
+});
+const world = (expenses: object[], extra: object = {}) => ({
+	groups: [{ id: 'g', realmId: 'rlm~g' }],
+	people: [
+		{ id: 'a', groupId: 'g', email: 'ana@x.com' },
+		{ id: 'b', groupId: 'g', email: '' }
+	],
+	members: [{ realmId: 'rlm~g', email: 'ana@x.com' }],
+	expenses,
+	...extra
+});
+/** Lo que queda en la base de datos después de una noche. */
+function night(data: ReturnType<typeof world>, today: string) {
+	const { rows, added } = plan(data, today);
+	const byId = new Map(data.expenses.map((e: any) => [e.id, e]));
+	for (const row of rows) byId.set(row.id, row);
+	return { added, data: { ...data, expenses: [...byId.values()] }, all: [...byId.values()] as any[] };
+}
+
+it('no hace nada antes de tiempo', () => {
+	expect(plan(world([netflix(), netflix({ id: 'x', repeat: null })]), '2026-12-31')).toEqual({ rows: [], added: 0 });
+});
+
+it('apunta el siguiente y le pasa la repetición', () => {
+	const { all, added } = night(world([netflix()]), '2027-01-01');
+	expect(added).toBe(1);
+	expect(all.find((e) => e.id === 'n').repeat).toBeNull();
+	expect(all.find((e) => e.id === 's-2027-01-01')).toMatchObject({
+		title: 'Netflix',
+		date: '2027-01-01',
+		groupId: 'g',
+		realmId: 'rlm~g',
+		series: 's',
+		// El céntimo que sobra pasa a la otra persona, y el total no cambia.
+		splits: { a: 500, b: 501 },
+		repeat: { every: 1, unit: 'month', day: 1, next: '2027-02-01' }
+	});
+});
+
+it('si falló varias noches, apunta lo que falta, y repetir la llamada no duplica', () => {
+	const first = night(world([netflix()]), '2027-03-10');
+	expect(first.all.map((e) => e.date).sort()).toEqual(['2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01']);
+	expect(first.all.filter((e) => e.repeat).map((e) => e.date)).toEqual(['2027-03-01']);
+	expect(night(first.data, '2027-03-10').added).toBe(0);
+});
+
+it('si se guardó el nuevo pero no el anterior, o un móvil sin conexión lo revivió, se arregla solo', () => {
+	const { data } = night(world([netflix()]), '2027-01-01');
+	const broken = { ...data, expenses: data.expenses.map((e: any) => (e.id === 'n' ? netflix() : e)) };
+	const fixed = night(broken, '2027-01-02');
+	expect(fixed.added).toBe(0);
+	expect(fixed.all.filter((e) => e.repeat).map((e) => e.id)).toEqual(['s-2027-01-01']);
+});
+
+it('en un grupo archivado se salta las fechas sin apuntar nada', () => {
+	const archived = world([netflix()], { groups: [{ id: 'g', realmId: 'rlm~g', archivedAt: 5 }] });
+	const { all, added } = night(archived, '2027-03-10');
+	expect(added).toBe(0);
+	expect(all[0].repeat.next).toBe('2027-04-01');
+});
+
+it.each([
+	['se ha eliminado a alguien', { people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt: 5 }] }],
+	['alguien ha salido', { people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', email: 'bea@x.com' }] }]
+])('se para si %s', (_, change) => {
+	const { all, added } = night(world([netflix()], change), '2027-01-01');
+	expect(added).toBe(0);
+	expect(all).toHaveLength(1);
+	expect(all[0].repeat).toBeNull();
+});
+
+it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {
+	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+	const bad = [
+		netflix({ id: '1', repeat: { every: 0, unit: 'day', day: 1, next: '2026-01-01' } }),
+		netflix({ id: '2', series: '2', repeat: { every: 1, unit: 'month', day: 1, next: '2026-99-99' } }),
+		netflix({ id: '3', series: '3', splits: undefined }),
+		netflix({ id: '4', series: '4', realmId: 'rlm~otro' })
+	];
+	const many = netflix({ id: '5', series: '5', repeat: { every: 1, unit: 'day', day: 1, next: '2000-01-01' } });
+	const { rows, added } = plan(world([...bad, many, netflix()]), '2027-01-01');
+	expect(added).toBe(61);
+	expect(rows.some((r) => r.id === 's-2027-01-01')).toBe(true);
+	log.mockRestore();
+});
+
+it('solo responde a quien trae el secreto', async () => {
+	const env = { VITE_DEXIE_CLOUD_URL: 'https://db', DEXIE_CLOUD_CLIENT_ID: 'i', DEXIE_CLOUD_CLIENT_SECRET: 's' };
+	const ask = (secret: string, e: object) => respond(new Request('https://d', { headers: { authorization: secret } }), e as typeof env);
+	const calls = vi.fn(async (url: string) => (url.endsWith('/token') ? Response.json({ accessToken: 't' }) : Response.json([])));
+	vi.stubGlobal('fetch', calls);
+	expect((await ask('Bearer undefined', env)).status).toBe(503);
+	expect((await ask('Bearer otro', { ...env, CRON_SECRET: 'x' })).status).toBe(401);
+	expect(calls).not.toHaveBeenCalled();
+	const ok = await ask('Bearer x', { ...env, CRON_SECRET: 'x' });
+	expect([ok.status, await ok.json()]).toEqual([200, { added: 0 }]);
+	vi.unstubAllGlobals();
+});

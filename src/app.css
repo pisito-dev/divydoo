@@ -252,6 +252,28 @@ input[type='radio'] {
 	flex-wrap: wrap;
 	gap: 0.6rem;
 }
+/* Una casilla con role="switch". */
+input.switch {
+	appearance: none;
+	flex: none;
+	width: 3rem;
+	height: 1.75rem;
+	margin: 0;
+	border-radius: 999px;
+	/* La bolita es el propio fondo: así no hace falta otro elemento. */
+	background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.75rem 100% no-repeat var(--muted);
+	cursor: pointer;
+	transition: background-position 0.2s;
+}
+input.switch:checked {
+	background-position: right;
+	background-color: var(--brand);
+}
+@media (prefers-reduced-motion: reduce) {
+	input.switch {
+		transition: none;
+	}
+}
 /* En formularios: borrar a la izquierda; cancelar y la acción principal, a la derecha. */
 .actions.end {
 	align-items: center;

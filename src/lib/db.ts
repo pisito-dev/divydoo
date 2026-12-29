@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import dexieCloud from 'dexie-cloud-addon';
 import type { Splits } from './balances';
 import type { Category } from './category';
+import type { Repeat } from './repeat.js';
 
 /** `realmId` y `owner` los rellena Dexie Cloud: el realm es lo que se comparte. */
 interface Synced {
@@ -44,6 +45,10 @@ export interface Expense extends Synced {
 	shares?: Record<string, number>;
 	date: string; // AAAA-MM-DD
 	createdAt: number;
+	/** Lo que tienen en común un gasto que se repite y los que han salido de él. */
+	series?: string;
+	/** Solo en el último de la serie: los siguientes los apunta api/repeat.js. null: ya no se repite. */
+	repeat?: Repeat | null;
 }
 export interface Payment extends Synced {
 	groupId: string;

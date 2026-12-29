@@ -12,6 +12,7 @@ import {
 	db,
 	deleteCategory,
 	deleteExpense,
+	deleteOnlyThis,
 	deleteGroup,
 	deletePayments,
 	cancelInviteCode,
@@ -312,4 +313,17 @@ it('nombra y quita admins sin dar permiso para eliminar el grupo', async () => {
 	expect((await members()).find((m) => m.email === person.email)?.permissions?.manage).not.toContain('groups');
 	await setAdmin(group, person, false);
 	expect(await asBea()).toBe(false);
+});
+
+it('al eliminar solo uno que se repite, sigue repitiéndose el anterior', async () => {
+	const id = await createGroup('Casa', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana] = await db.people.where({ groupId: id }).toArray();
+	const input = { title: 'Netflix', paidBy: ana.id, splits: { [ana.id]: 700 }, splitMode: 'equal' as const, series: 's' };
+	const repeat = { every: 1, unit: 'month' as const, day: 1, next: '2027-03-01' };
+	await addExpense(group, 'r1', { ...input, date: '2027-01-01', repeat: null });
+	await addExpense(group, 'r2', { ...input, date: '2027-02-01', repeat });
+	await deleteOnlyThis((await db.expenses.get('r2'))!);
+	expect(await db.expenses.get('r2')).toBeUndefined();
+	expect((await db.expenses.get('r1'))!.repeat).toEqual(repeat);
 });

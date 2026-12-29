@@ -2,13 +2,19 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
+	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
+	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
+	import { defaultDay, firstDate, type Repeat } from '#lib/repeat.js';
+	import { draftOf, everyText, ruleOf, sameRule } from '#lib/repeat-text.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { focusField } from '#lib/focus.ts';
 	import FieldError from './FieldError.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
+	import Icon from './Icon.svelte';
+	import RepeatField from './RepeatField.svelte';
 
 	const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
@@ -20,12 +26,14 @@
 		expense?: Expense;
 		/** Gasto del que copiar los datos para apuntar otro igual, con fecha de hoy. */
 		template?: Expense;
+		/** El que lleva la repetición de su serie, si no es este. */
+		repeating?: Expense;
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
 		lastShares?: Record<string, number>;
 		catalog: Catalog;
 		onsave: (input: ExpenseInput) => Promise<unknown>;
 	}
-	let { group, people, id, expense, template, lastShares, catalog, onsave }: Props = $props();
+	let { group, people, id, expense, template, repeating, lastShares, catalog, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
 	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
@@ -92,6 +100,25 @@
 		date && date !== today() ? `${capitalize(dayLabel(date))} · ${splitText}` : splitText
 	);
 
+	const savedRepeat = untrack(() => expense?.repeat);
+	let repeatDraft = $state(draftOf(savedRepeat));
+	const repeatError = $derived(
+		tried && repeatDraft.on && !ruleOf(repeatDraft, 1) ? 'Escribe un número del 1 al 99.' : ''
+	);
+	const repeat = $derived.by((): Repeat | undefined => {
+		const from = date || today();
+		const rule = repeatDraft.on ? ruleOf(repeatDraft, defaultDay(from, repeatDraft.unit)) : undefined;
+		if (!rule) return undefined;
+		return { ...rule, next: savedRepeat && sameRule(rule, savedRepeat) ? savedRepeat.next : firstDate(rule, from, today()) };
+	});
+	/** Solo si ha cambiado: mientras se edita, el servidor puede haber apuntado ya el siguiente. */
+	const repeatChange = () => {
+		if (repeating || !repeatsEnabled) return {};
+		if (!repeat) return savedRepeat ? { repeat: null } : {};
+		if (sameRule(repeat, savedRepeat)) return {};
+		return { repeat, series: (savedRepeat && expense?.series) || crypto.randomUUID() };
+	};
+
 	const amount = $derived(parseMoney(amountText, currency));
 	const parts = $derived(
 		Object.fromEntries(
@@ -142,6 +169,7 @@
 				mode === 'exact' ? `part-${badPart ?? people.find((p) => !parts[p.id])?.id ?? first}` : `split-${first}`
 			);
 		}
+		if (repeatError) return focusField('repeat-every');
 		saving = true;
 		try {
 			localStorage.setItem(`payer:${group.id}`, paidBy);
@@ -149,7 +177,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {} });
+			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {}, ...repeatChange() });
 		} catch (cause) {
 			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -261,6 +289,20 @@
 			</div>
 		</details>
 	</div>
+
+	{#if repeatsEnabled}
+		{#if repeating?.repeat}
+			<div class="list">
+				<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: repeating.id })}>
+					<span class="tile"><Icon name="repeat" /></span>
+					<span class="grow">Se repite {everyText(repeating.repeat)}<span class="sub">Se cambia en el último</span></span>
+					<span class="muted"><Icon name="chevron-right" /></span>
+				</a>
+			</div>
+		{:else}
+			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} />
+		{/if}
+	{/if}
 
 	{#if showNote}
 		<div class="field">

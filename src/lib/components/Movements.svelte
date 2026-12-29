@@ -3,8 +3,9 @@
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { deleteExpense, deletePayment } from '#lib/data.ts';
+	import { deletePayment } from '#lib/data.ts';
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
+	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import CategoryTile from './CategoryTile.svelte';
@@ -34,6 +35,7 @@
 				category: catalog.of(e),
 				title: e.title || 'Gasto',
 				note: e.note,
+				repeats: Boolean(e.repeat),
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
 				amount: totalOf(e.splits),
 				share: me ? (e.splits[me.id] ?? 0) : undefined
@@ -66,16 +68,18 @@
 	const money = (amount: number) => formatMoney(amount, group.currency);
 
 	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
-	async function remove({ kind, id, title }: (typeof all)[number]) {
-		const expense = kind === 'expenses';
+	async function remove({ kind, id }: (typeof all)[number]) {
+		if (kind === 'expenses') {
+			const expense = expenses.find((e) => e.id === id);
+			if (expense) await askDeleteExpense(expense, expenses);
+			return;
+		}
 		const yes = await confirmAction({
-			title: expense ? `¿Eliminar ${title}?` : '¿Eliminar este pago?',
-			text: expense
-				? 'Se eliminará para todo el grupo y cambiarán los saldos. No se puede deshacer.'
-				: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
-			action: expense ? 'Eliminar gasto' : 'Eliminar pago'
+			title: '¿Eliminar este pago?',
+			text: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
+			action: 'Eliminar pago'
 		});
-		if (yes) await (expense ? deleteExpense(id) : deletePayment(id));
+		if (yes) await deletePayment(id);
 	}
 </script>
 
@@ -94,7 +98,7 @@
 					{#if entry.kind === 'expenses'}
 						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 							<CategoryTile category={entry.category} />
-							<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
+							<span class="grow"><strong>{entry.title}</strong>{#if entry.repeats}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span>{/if}<br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
 								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 							>
 							<span class="end num">
@@ -149,6 +153,17 @@
 		line-clamp: 2;
 		overflow: hidden;
 		font-style: italic;
+	}
+	.repeats {
+		display: inline-block;
+		margin-left: 0.35rem;
+		color: var(--muted);
+		vertical-align: -0.15em;
+	}
+	.repeats :global(svg) {
+		width: 1rem;
+		height: 1rem;
+		stroke-width: 2;
 	}
 	.end {
 		text-align: right;
