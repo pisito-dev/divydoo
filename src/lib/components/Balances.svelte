@@ -104,8 +104,6 @@
 		</div>
 	{/if}
 
-	{@render share()}
-
 	<h2>Cómo va cada uno</h2>
 	<ul class="list">
 		{#each present(people, (id) => Boolean(balances.get(id))) as person (person.id)}
@@ -124,6 +122,7 @@
 			</li>
 		{/each}
 	</ul>
+	{@render share()}
 {:else}
 	<div class="empty">
 		<div class="mark"><Logo /></div>
@@ -140,7 +139,7 @@
 
 <style>
 	.share {
-		margin-top: 0.7rem;
+		margin-top: 1.4rem;
 	}
 	.more {
 		display: flex;
