@@ -10,24 +10,13 @@
  *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
  */
 
-import { configOf, database, reply } from './_dexie.js';
+import { answer, database, isInside, normalize, Refused, whoIs } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
 /** Lo mismo que `guestPermissions` en src/lib/data/access.ts. Hay un test que lo comprueba. */
 export const permissions = { manage: ['expenses', 'payments', 'categories'] };
-
-class Refused extends Error {
-	/** @param {number} status @param {string} reason */
-	constructor(status, reason) {
-		super(reason);
-		this.status = status;
-	}
-}
-
-/** @param {unknown} email */
-const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 
 /** @param {string} a @param {string} b */
 function sameCode(a, b) {
@@ -36,24 +25,6 @@ function sameCode(a, b) {
 	for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
 	return difference === 0;
 }
-
-/**
- * Quién hace la petición, según Dexie Cloud. Nunca según lo que diga el navegador.
- * @param {Config} config @param {Request} request
- */
-async function whoIs(config, request) {
-	const authorization = request.headers.get('authorization') ?? '';
-	if (!/^Bearer \S+$/.test(authorization)) throw new Refused(401, 'login');
-	const response = await fetch(`${config.url}/token/validate`, {
-		headers: { Authorization: authorization, Origin: request.headers.get('origin') ?? '' }
-	});
-	const { valid, claims } = response.ok ? await response.json() : { valid: false, claims: undefined };
-	if (valid !== true || typeof claims?.sub !== 'string' || !claims.sub) throw new Refused(401, 'login');
-	return { userId: claims.sub, email: normalize(claims.email ?? claims.sub), name: claims.name };
-}
-
-/** @param {Row} member */
-const isInside = (member) => Boolean(member.userId || member.accepted);
 
 /** @param {Config} config @param {Request} request */
 async function handle(config, request) {
@@ -125,18 +96,7 @@ async function handle(config, request) {
 }
 
 /** @param {Request} request @param {Record<string, string | undefined>} env */
-export async function respond(request, env) {
-	const config = configOf(env);
-	if (!config) return reply(503, { error: 'config' });
-	try {
-		return reply(200, await handle(config, request));
-	} catch (cause) {
-		if (cause instanceof Refused) return reply(cause.status, { error: cause.message });
-		// El mensaje solo lleva la ruta y el código de estado: ni claves ni datos.
-		console.error('invite', cause instanceof Error ? cause.message : cause);
-		return reply(502, { error: 'server' });
-	}
-}
+export const respond = (request, env) => answer('invite', handle, request, env);
 
 /** @param {Request} request */
 export const POST = (request) => respond(request, process.env);

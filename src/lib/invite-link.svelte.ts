@@ -1,4 +1,5 @@
 import { db, syncEnabled } from './data';
+import { freshToken } from './session';
 import type { Look } from './look';
 
 /** Lo pone vite.config.ts: si el servidor tiene la clave que hace falta para usar enlaces. */
@@ -55,13 +56,7 @@ export const openEmailed = (groupId: string, email: string) => ask<Invitation>({
 export const isGone = (failure: unknown) => failure instanceof Error && failure.cause === 'link';
 
 export async function acceptInvitation(groupId: string, code: string, personId: string) {
-	let user = db.cloud.currentUser.value;
-	// La sesión dura poco y la renueva la sincronización.
-	if ((user.accessTokenExpiration?.getTime() ?? Infinity) < Date.now() + 60_000) {
-		await db.cloud.sync({ purpose: 'pull', wait: true });
-		user = (await db.table('$logins').get(user.userId!)) ?? user;
-	}
-	await ask({ groupId, code, personId }, user.accessToken);
+	await ask({ groupId, code, personId }, await freshToken());
 	// Ya hay acceso: se trae el grupo. Si esto falla, llegará en la siguiente sincronización.
 	await db.cloud.sync({ purpose: 'pull', wait: true }).catch(() => {});
 }

@@ -1,7 +1,14 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { deleteAccount, whatWillHappen } from '#lib/account.ts';
+	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { db, syncEnabled } from '#lib/data.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
+	import { linksEnabled } from '#lib/invite-link.svelte.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { modal } from '#lib/modal.ts';
@@ -23,6 +30,36 @@
 	function logout() {
 		open = false;
 		void db.cloud.logout();
+	}
+
+	/** Qué se está haciendo para eliminar la cuenta. */
+	let removing = $state<'' | 'asking' | 'deleting'>('');
+	let failure = $state('');
+
+	async function remove() {
+		failure = '';
+		removing = 'asking';
+		try {
+			const lines = await whatWillHappen();
+			const yes = await confirmAction({
+				title: '¿Eliminar tu cuenta?',
+				text: lines.length
+					? 'No se puede deshacer. En los grupos con más gente, tus gastos se quedan con tu nombre, sin tu email.'
+					: 'No se puede deshacer.',
+				lines,
+				action: 'Eliminar cuenta'
+			});
+			if (!yes) return;
+			removing = 'deleting';
+			await deleteAccount();
+			open = false;
+			await goto(resolve('/'));
+			toast.show('Tu cuenta se ha eliminado');
+		} catch (cause) {
+			failure = reasonOf(cause);
+		} finally {
+			removing = '';
+		}
 	}
 </script>
 
@@ -77,6 +114,12 @@
 
 		{#if email}
 			<button class="link logout" onclick={logout}>Cerrar sesión</button>
+			{#if linksEnabled}
+				<button class="link error logout" disabled={Boolean(removing)} onclick={remove}>
+					{removing === 'asking' ? 'Un momento…' : removing ? 'Eliminando…' : 'Eliminar cuenta'}
+				</button>
+				{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
+			{/if}
 		{/if}
 	</dialog>
 {/if}

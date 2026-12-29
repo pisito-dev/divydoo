@@ -64,6 +64,8 @@ export function database(config) {
 		get: (table, id) => call('GET', `${table}/${encodeURIComponent(id)}`),
 		/** @param {string} table @param {string} realmId @returns {Promise<Row[]>} */
 		list: async (table, realmId) => (await call('GET', `${table}?realmId=${encodeURIComponent(realmId)}`)) ?? [],
+		/** Las filas de cualquier grupo con ese valor. @param {string} table @param {string} key @param {string} value @returns {Promise<Row[]>} */
+		where: async (table, key, value) => (await call('GET', `${table}?${key}=${encodeURIComponent(value)}`)) ?? [],
 		/** La tabla entera, de todos los grupos. @param {string} table @returns {Promise<Row[]>} */
 		all: async (table) => (await call('GET', table)) ?? [],
 		/** Reemplaza las filas enteras. @param {string} table @param {Row[]} rows */
@@ -81,7 +83,65 @@ export function database(config) {
 			});
 			if (!response.ok) throw new Error(`Dexie Cloud /import: ${response.status}`);
 		},
+		/** Borra la cuenta y todo lo que era solo suyo. @param {string} userId */
+		removeUser: async (userId) => {
+			const response = await fetch(`${config.url}/users/${encodeURIComponent(userId)}`, {
+				method: 'DELETE',
+				headers: { Authorization: `Bearer ${await serverToken(config)}` }
+			});
+			if (!response.ok && response.status !== 404) throw new Error(`Dexie Cloud DELETE users: ${response.status}`);
+		},
 		/** @param {string} table @param {string} id */
 		remove: (table, id) => call('DELETE', `${table}/${encodeURIComponent(id)}`)
 	};
+}
+
+/** Un «no» con su motivo, para que la app sepa explicarlo. */
+export class Refused extends Error {
+	/** @param {number} status @param {string} reason */
+	constructor(status, reason) {
+		super(reason);
+		this.status = status;
+	}
+}
+
+/** @param {unknown} email */
+export const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
+
+/**
+ * Quién hace la petición, según Dexie Cloud. Nunca según lo que diga el navegador.
+ * @param {Config} config @param {Request} request
+ */
+export async function whoIs(config, request) {
+	const authorization = request.headers.get('authorization') ?? '';
+	if (!/^Bearer \S+$/.test(authorization)) throw new Refused(401, 'login');
+	const response = await fetch(`${config.url}/token/validate`, {
+		headers: { Authorization: authorization, Origin: request.headers.get('origin') ?? '' }
+	});
+	const { valid, claims } = response.ok ? await response.json() : { valid: false, claims: undefined };
+	if (valid !== true || typeof claims?.sub !== 'string' || !claims.sub) throw new Refused(401, 'login');
+	return { userId: claims.sub, email: normalize(claims.email ?? claims.sub), name: claims.name };
+}
+
+/** Si ya ha entrado, y no solo está invitado. @param {Row} member */
+export const isInside = (member) => Boolean(member.userId || member.accepted);
+
+/**
+ * Lo que rodea a cada función: sin configurar contesta 503, y si algo falla no cuenta el qué.
+ * @param {string} name
+ * @param {(config: Config, request: Request) => Promise<unknown>} handle
+ * @param {Request} request
+ * @param {Record<string, string | undefined>} env
+ */
+export async function answer(name, handle, request, env) {
+	const config = configOf(env);
+	if (!config) return reply(503, { error: 'config' });
+	try {
+		return reply(200, await handle(config, request));
+	} catch (cause) {
+		if (cause instanceof Refused) return reply(cause.status, { error: cause.message });
+		// El mensaje solo lleva la ruta y el código de estado: ni claves ni datos.
+		console.error(name, cause instanceof Error ? cause.message : cause);
+		return reply(502, { error: 'server' });
+	}
 }

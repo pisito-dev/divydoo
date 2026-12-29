@@ -30,7 +30,7 @@ Se entra sin contraseña, con un código que llega por correo.
 - El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`: sin ella, la compilación en Vercel falla.
 - Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`, sin barra al final.
 
-Para **invitar con un enlace** hacen falta dos variables más, `DEXIE_CLOUD_CLIENT_ID` y `DEXIE_CLOUD_CLIENT_SECRET`, que están en `dexie-cloud.key`. Dan acceso a toda la base de datos: solo las usan las funciones de `api/`, en el servidor. Sin ellas, la app funciona igual y solo se invita por email.
+Para **invitar con un enlace** y para que cada cual pueda **eliminar su cuenta** hacen falta dos variables más, `DEXIE_CLOUD_CLIENT_ID` y `DEXIE_CLOUD_CLIENT_SECRET`, que están en `dexie-cloud.key`. Dan acceso a toda la base de datos: solo las usan las funciones de `api/`, en el servidor. Sin ellas, la app funciona igual y solo se invita por email.
 
 Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada hora, según `schedules` en `vercel.json`. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
 
