@@ -381,7 +381,7 @@
 	"summary_paid": "Ha posat",
 	"summary_share": "Li toca",
 	"summary_note": "Només compta les despeses, no els pagaments entre vosaltres.",
-	"delete_expense_title": "Vols eliminar {title}?",
+	"delete_title": "Vols eliminar {title}?",
 	"delete_expense_untitled": "Vols eliminar aquesta despesa?",
 	"delete_expense_text": "S'eliminarà per a tot el grup i canviaran els comptes. No es pot desfer.",
 	"delete_expense_text_repeats": "Deixarà de repetir-se. S'eliminarà per a tot el grup i canviaran els comptes. No es pot desfer.",

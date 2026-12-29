@@ -381,7 +381,7 @@
 	"summary_paid": "Paid",
 	"summary_share": "Share",
 	"summary_note": "Only counts expenses, not payments between you.",
-	"delete_expense_title": "Delete {title}?",
+	"delete_title": "Delete {title}?",
 	"delete_expense_untitled": "Delete this expense?",
 	"delete_expense_text": "It will be deleted for the whole group and the balances will change. This can't be undone.",
 	"delete_expense_text_repeats": "It will stop repeating. It will be deleted for the whole group and the balances will change. This can't be undone.",

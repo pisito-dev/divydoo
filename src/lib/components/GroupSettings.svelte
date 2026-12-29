@@ -45,7 +45,7 @@
 
 	async function remove() {
 		const yes = await confirmAction({
-			title: m.delete_expense_title({ title: group.name }),
+			title: m.delete_title({ title: group.name }),
 			text: debts.length ? m.group_delete_text_debts() : m.group_delete_text(),
 			action: m.group_delete()
 		});

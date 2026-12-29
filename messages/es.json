@@ -381,7 +381,7 @@
 	"summary_paid": "Ha puesto",
 	"summary_share": "Le toca",
 	"summary_note": "Solo cuenta los gastos, no los pagos entre vosotros.",
-	"delete_expense_title": "¿Eliminar {title}?",
+	"delete_title": "¿Eliminar {title}?",
 	"delete_expense_untitled": "¿Eliminar este gasto?",
 	"delete_expense_text": "Se eliminará para todo el grupo y cambiarán las cuentas. No se puede deshacer.",
 	"delete_expense_text_repeats": "Dejará de repetirse. Se eliminará para todo el grupo y cambiarán las cuentas. No se puede deshacer.",

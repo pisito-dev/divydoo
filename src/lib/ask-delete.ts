@@ -6,7 +6,7 @@ import type { Expense } from './db';
 /** Las dos preguntan y eliminan. Devuelven false si se cancela. */
 export async function askDeleteExpense(expense: Expense, expenses: Expense[]): Promise<boolean> {
 	const question = {
-		title: expense.title ? m.delete_expense_title({ title: expense.title }) : m.delete_expense_untitled(),
+		title: expense.title ? m.delete_title({ title: expense.title }) : m.delete_expense_untitled(),
 		text: m.delete_expense_text(),
 		action: m.delete_expense()
 	};
