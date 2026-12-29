@@ -53,25 +53,26 @@ const builtInColors: Record<BuiltIn, ColorName> = {
 	other: 'gray'
 };
 
+/** En los tres idiomas a la vez: en un grupo, cada persona apunta en el suyo. Sin acentos. */
 const words: [BuiltIn, string][] = [
-	['food', 'cena cenita comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar glovo'],
-	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca'],
-	['groceries', 'super supermercado mercadona lidl aldi consum carrefour bonpreu caprabo eroski condis alcampo hipercor ahorramas compra fruta fruteria pan panaderia mercado carne carniceria pescado'],
-	['transport', 'taxi uber cabify gasolina benzina diesel parking aparcamiento peaje tren metro bus autobus coche furgoneta billete ferry barco bici moto patinete renfe ave bolt freenow blablacar multa'],
-	['bed', 'hotel hostal airbnb apartamento camping alojamiento albergue'],
-	['travel', 'viaje vuelo avion aeropuerto maleta crucero visado vueling ryanair viatge vol'],
-	['home', 'alquiler piso casa limpieza lavanderia mueble ikea lloguer reforma fontanero'],
-	['plug', 'factura recibo luz agua gas butano electricidad calefaccion internet wifi fibra telefono comunidad seguro impuesto ibi basura llum aigua'],
-	['gift', 'regalo cumple cumpleanos flor regal boda'],
-	['ticket', 'entrada cine concierto teatro museo escape karting festival bolera excursion parque ocio'],
-	['dumbbell', 'deporte gimnasio gym crossfit yoga pilates partido futbol padel tenis piscina surf buceo esqui ski forfait escalada rocodromo entreno'],
-	['screen', 'netflix spotify hbo disney suscripcion prime youtube icloud juego'],
-	['shopping', 'ropa zapato zapatilla camiseta tienda libro souvenir amazon zara decathlon sabata'],
-	['health', 'farmacia medico dentista pastilla optica fisio'],
-	['pets', 'perro gato veterinario pienso mascota gos']
+	['food', 'cena cenita comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar glovo aperitivo postre tarta bocata menjar apat berenar entrepa gelat postres pastis food meal dinner lunch breakfast supper snack restaurant takeaway sandwich cake dessert'],
+	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca refresco zumo beguda vi suc refresc drink beer wine coffee tea pub juice club'],
+	['groceries', 'super supermercado mercadona lidl aldi consum carrefour bonpreu caprabo eroski condis alcampo hipercor ahorramas compra fruta fruteria pan panaderia mercado carne carniceria pescado verdura supermercat fruita forn pa carn carnisseria peix peixateria mercat queviure grocery supermarket bread bakery fruit vegetable meat butcher market tesco sainsbury asda walmart'],
+	['transport', 'taxi uber cabify gasolina benzina diesel parking aparcamiento peaje tren metro bus autobus coche furgoneta billete ferry barco bici moto patinete renfe ave bolt freenow blablacar multa bicicleta tranvia cotxe aparcament peatge tramvia vaixell bitllet petrol fuel car cab train tram bike motorbike scooter boat toll subway underground'],
+	['bed', 'hotel hostal airbnb apartamento camping alojamiento albergue booking allotjament apartament alberg accommodation apartment hostel'],
+	['travel', 'viaje vuelo avion aeropuerto maleta crucero visado vueling ryanair viatge vol avio aeroport creuer visat equipatge trip travel flight plane airport luggage suitcase cruise'],
+	['home', 'alquiler piso casa limpieza lavanderia mueble ikea lloguer reforma fontanero hogar mudanza pis neteja bugaderia moble lampista mudanca rent house flat cleaning cleaner laundry furniture plumber'],
+	['plug', 'factura recibo luz agua gas butano electricidad calefaccion internet wifi fibra telefono comunidad seguro impuesto ibi basura llum aigua electricitat calefaccio telefon comunitat asseguranca impost rebut escombraries bill electricity water heating phone insurance tax'],
+	['gift', 'regalo cumple cumpleanos flor regal boda aniversario aniversari casament gift present birthday anniversary flower wedding'],
+	['ticket', 'entrada cine concierto teatro museo escape karting festival bolera excursion parque ocio cinema concert teatre museu excursio parc oci ticket movie film theatre theater museum zoo show park leisure'],
+	['dumbbell', 'deporte gimnasio gym crossfit yoga pilates partido futbol padel tenis piscina surf buceo esqui ski forfait escalada rocodromo entreno esport gimnas partit tennis rocodrom entrenament sport football soccer swimming pool match climbing'],
+	['screen', 'netflix spotify hbo disney suscripcion prime youtube icloud juego subscripcio joc subscription game'],
+	['shopping', 'ropa zapato zapatilla camiseta tienda libro souvenir amazon zara decathlon sabata roba samarreta botiga llibre shopping clothes clothing shoe shirt shop store book'],
+	['health', 'farmacia medico dentista pastilla optica fisio medicina metge optic medicament pharmacy doctor dentist medicine physio'],
+	['pets', 'perro gato veterinario pienso mascota gos gat veterinari pinso dog cat vet pet']
 ];
 /** Dicen poco por sí solas: «Alquiler del coche» es transporte, y «Compra de ropa», tiendas. */
-const vague = new Set('alquiler lloguer compra seguro factura recibo multa'.split(' '));
+const vague = new Set('alquiler lloguer rent compra shopping seguro asseguranca insurance factura bill recibo rebut multa ticket'.split(' '));
 const lookup = new Map(words.flatMap(([category, list]) => list.split(' ').map((w) => [w, category])));
 
 const normalize = (title: string) =>
@@ -81,6 +82,15 @@ const normalize = (title: string) =>
 		.replace(/[\u0300-\u036f]/g, '')
 		.split(/[^a-z0-9]+/)
 		.filter(Boolean);
+
+/** Tal cual y sus posibles singulares: cenas, flores, cerveses, groceries. */
+const singulars = (word: string) => [
+	word,
+	word.replace(/s$/, ''),
+	word.replace(/es$/, ''),
+	word.replace(/es$/, 'a'),
+	word.replace(/ies$/, 'y')
+];
 
 /** Para saber si dos se llaman igual, sin contar mayúsculas ni acentos. Si solo hay emojis, tal cual. */
 export const nameKey = (name: string) => normalize(name).join(' ') || name.trim().toLowerCase();
@@ -128,7 +138,7 @@ export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[
 		});
 		if (named) return byId.get(named.id) ?? other;
 		const found = tokens
-			.map((token) => [token, token.replace(/s$/, ''), token.replace(/es$/, '')].find((word) => lookup.has(word)))
+			.map((token) => singulars(token).find((word) => lookup.has(word)))
 			.filter((word) => word !== undefined);
 		const word = found.find((word) => !vague.has(word)) ?? found[0];
 		return byId.get(lookup.get(word ?? '') ?? '') ?? other;
