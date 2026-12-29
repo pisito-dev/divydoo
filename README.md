@@ -32,7 +32,7 @@ Se entra sin contraseña, con un código que llega por correo.
 
 Para **invitar con un enlace** hacen falta dos variables más, `DEXIE_CLOUD_CLIENT_ID` y `DEXIE_CLOUD_CLIENT_SECRET`, que están en `dexie-cloud.key`. Dan acceso a toda la base de datos: solo las usan las funciones de `api/`, en el servidor. Sin ellas, la app funciona igual y solo se invita por email.
 
-Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada hora. En `vercel.json` son 24 tareas diarias y no una cada hora porque el plan gratuito no deja que una misma se lance más de una vez al día. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
+Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada hora, según `schedules` en `vercel.json`. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
 
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
