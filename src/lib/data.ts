@@ -2,7 +2,7 @@
  * Único punto de acceso a los datos. Las pantallas no tocan Dexie directamente,
  * así que cambiar de proveedor de sincronización solo afecta a este archivo y a db.ts.
  */
-import { liveQuery } from 'dexie';
+import { liveQuery, type EntityTable } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import { today } from './dates';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
@@ -17,12 +17,24 @@ const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || 
 export const syncEnabled = Boolean(databaseUrl);
 export const db = new DivydooDB(databaseUrl);
 
+/** Lo que hay dentro de un grupo. */
+const childTables = (): EntityTable<{ id: string; groupId: string; realmId?: string }, 'id'>[] => [
+	db.people,
+	db.expenses,
+	db.payments,
+	db.categories
+];
 /** Todo lo que se toca al compartir un grupo. */
-const sharedTables = () => [db.groups, db.people, db.expenses, db.payments, db.categories, db.realms, db.members];
+const sharedTables = () => [db.groups, ...childTables(), db.realms, db.members];
 
 const base = () => ({ id: crypto.randomUUID() as string, createdAt: Date.now() });
-/** Los hijos heredan el realm del grupo para que los vea todo el grupo. */
-const inherit = (group: Group) => (group.realmId ? { realmId: group.realmId } : {});
+/** Lo que lleva todo lo de un grupo. Con su mismo realm, para que lo vean todos. */
+const childOf = (group: Group) => ({ ...base(), groupId: group.id, ...(group.realmId ? { realmId: group.realmId } : {}) });
+
+const historyOf = async (groupId: string) => ({
+	expenses: await db.expenses.where({ groupId }).toArray(),
+	payments: await db.payments.where({ groupId }).toArray()
+});
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
 
@@ -180,9 +192,8 @@ export async function createGroup(
 		await db.groups.add(group);
 		await db.people.bulkAdd(
 			[myName, ...others].map((personName, i) => ({
-				...base(),
+				...childOf(group),
 				createdAt: group.createdAt + i,
-				groupId: group.id,
 				name: personName,
 				email: i === 0 && me.isLoggedIn ? emailKey(me.email) : ''
 			}))
@@ -193,7 +204,7 @@ export async function createGroup(
 }
 
 export const addPerson = (group: Group, name: string) =>
-	db.people.add({ ...base(), ...inherit(group), groupId: group.id, name, email: '' });
+	db.people.add({ ...childOf(group), name, email: '' });
 
 export const renamePerson = (personId: string, name: string) => db.people.update(personId, { name });
 
@@ -236,14 +247,7 @@ export type ExpenseInput = Pick<
 >;
 
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
-	db.expenses.add({
-		...input,
-		...inherit(group),
-		id,
-		createdAt: Date.now(),
-		groupId: group.id,
-		currency: group.currency
-	});
+	db.expenses.add({ ...input, ...childOf(group), id, currency: group.currency });
 
 export const updateExpense = (id: string, input: ExpenseInput) => db.expenses.update(id, { ...input });
 
@@ -292,29 +296,17 @@ export const fillSeries = (id: string) =>
 
 export type PaymentInput = Pick<Payment, 'from' | 'to' | 'amount' | 'date'>;
 
-export const addPayment = (group: Group, input: PaymentInput) =>
-	db.payments.add({
-		...base(),
-		...inherit(group),
-		...input,
-		groupId: group.id,
-		currency: group.currency
-	});
-
 /** Apunta varios pagos a la vez: o todos, o ninguno. Devuelve sus ids. */
 export async function addPayments(group: Group, inputs: PaymentInput[]): Promise<string[]> {
-	const payments = inputs.map((input) => ({
-		...base(),
-		...inherit(group),
-		...input,
-		groupId: group.id,
-		currency: group.currency
-	}));
+	const payments = inputs.map((input) => ({ ...input, ...childOf(group), currency: group.currency }));
 	await db.transaction('rw', db.payments, () => db.payments.bulkAdd(payments));
 	return payments.map((payment) => payment.id);
 }
+export const addPayment = async (group: Group, input: PaymentInput) => (await addPayments(group, [input]))[0];
 
 export const updatePayment = (id: string, input: PaymentInput) => db.payments.update(id, { ...input });
+export const deletePayment = (id: string) => db.payments.delete(id);
+export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 
 /**
  * Borra el grupo para todos, sin vuelta atrás. Al borrar el realm, el servidor quita
@@ -322,10 +314,7 @@ export const updatePayment = (id: string, input: PaymentInput) => db.payments.up
  */
 export const deleteGroup = (groupId: string) =>
 	db.transaction('rw', sharedTables(), async () => {
-		await db.expenses.where({ groupId }).delete();
-		await db.payments.where({ groupId }).delete();
-		await db.categories.where({ groupId }).delete();
-		await db.people.where({ groupId }).delete();
+		for (const table of childTables()) await table.where({ groupId }).delete();
 		await db.groups.delete(groupId);
 		await db.realms.delete(getTiedRealmId(groupId));
 	});
@@ -333,7 +322,7 @@ export const deleteGroup = (groupId: string) =>
 export type CategoryInput = Pick<CustomCategory, 'name' | 'icon' | 'color'>;
 
 export const addCategory = (group: Group, input: CategoryInput) =>
-	db.categories.add({ ...base(), ...inherit(group), ...input, groupId: group.id });
+	db.categories.add({ ...input, ...childOf(group) });
 
 /** Las de tus demás grupos, las haya creado quien sea. De las que se llaman igual, la más nueva. */
 export const watchOtherCategories = (groupId: string) =>
@@ -409,8 +398,6 @@ export const deleteOnlyThis = (expense: Expense) =>
 		}
 		await db.expenses.delete(expense.id);
 	});
-export const deletePayment = (id: string) => db.payments.delete(id);
-export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);
 
 // Compartir ------------------------------------------------------------------
 
@@ -468,10 +455,7 @@ async function share(group: Group) {
 		permissions: { manage: '*' }
 	});
 	await db.groups.update(groupId, { realmId });
-	await db.people.where({ groupId }).modify({ realmId });
-	await db.expenses.where({ groupId }).modify({ realmId });
-	await db.payments.where({ groupId }).modify({ realmId });
-	await db.categories.where({ groupId }).modify({ realmId });
+	for (const table of childTables()) await table.where({ groupId }).modify({ realmId });
 }
 
 /** El código del enlace de invitación. Se crea la primera vez que se comparte. */
@@ -537,8 +521,7 @@ export const revoke = (group: Group, person: Person) =>
  */
 export const removePerson = (group: Group, person: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
-		const expenses = await db.expenses.where({ groupId: group.id }).toArray();
-		const payments = await db.payments.where({ groupId: group.id }).toArray();
+		const { expenses, payments } = await historyOf(group.id);
 		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Error('tiene cuentas pendientes');
 		if (person.email) await revoke(group, person);
 		if (hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
@@ -561,8 +544,7 @@ export const leaveGroup = (group: Group, me?: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
 		if (isOwner(group, db.cloud.currentUserId)) throw new Error('el grupo es tuyo');
 		if (me && !(await db.groups.get(group.id))?.archivedAt) {
-			const expenses = await db.expenses.where({ groupId: group.id }).toArray();
-			const payments = await db.payments.where({ groupId: group.id }).toArray();
+			const { expenses, payments } = await historyOf(group.id);
 			if (computeBalances([me.id], expenses, payments).get(me.id)) throw new Error('tienes cuentas pendientes');
 		}
 		setLeftGroups([...new Set([...leftGroups(), group.id])]);
