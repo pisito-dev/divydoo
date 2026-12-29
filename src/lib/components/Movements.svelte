@@ -85,7 +85,7 @@
 
 {#snippet payment(entry: (typeof all)[number])}
 	<span class="tile"><Icon name="payment" /></span>
-	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span></span>
+	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
 	<strong class="num">{money(entry.amount)}</strong>
 {/snippet}
 
@@ -98,7 +98,7 @@
 					{#if entry.kind === 'expenses'}
 						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 							<CategoryTile category={entry.category} />
-							<span class="grow"><strong>{entry.title}</strong>{#if entry.repeats}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span>{/if}<br /><span class="small muted">{entry.detail} · {dayLabel(entry.date)}</span>
+							<span class="grow"><strong>{entry.title}</strong>{#if entry.repeats}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span>{/if}<br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
 								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 							>
 							<span class="end num">

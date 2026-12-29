@@ -6,8 +6,8 @@ const shift = (date: string, days: number) => {
 	return d.toISOString().slice(0, 10);
 };
 
-/** "Hoy", "Ayer", "26 dic" o, si es de otro año, "26 dic 2025". */
-export function dayLabel(date: string): string {
+/** "Hoy", "Ayer", "26 dic" o, si es de otro año, "26 dic 2025". Con `short`, siempre sin el año. */
+export function dayLabel(date: string, short = false): string {
 	const now = today();
 	if (date === now) return 'Hoy';
 	if (date === shift(now, -1)) return 'Ayer';
@@ -15,7 +15,7 @@ export function dayLabel(date: string): string {
 	return new Date(`${date}T12:00`).toLocaleDateString('es-ES', {
 		day: 'numeric',
 		month: 'short',
-		...(sameYear ? {} : { year: 'numeric' })
+		...(sameYear || short ? {} : { year: 'numeric' })
 	});
 }
 
