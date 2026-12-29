@@ -227,6 +227,10 @@ form {
 	grid-template-columns: minmax(0, 1fr);
 	gap: 0.35rem;
 }
+/* Lo que va debajo de un campo, a la altura de lo escrito en él: su borde y su relleno. */
+.under {
+	padding-inline: calc(0.9rem + 1px);
+}
 ::placeholder {
 	color: light-dark(#6b6b6b, #978dc0);
 	opacity: 1; /* Firefox lo aclara */

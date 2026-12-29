@@ -7,7 +7,7 @@
 	let { id, text }: { id: string; text?: string } = $props();
 </script>
 
-{#if text}<p {id} class="error small" role="alert">{text}</p>{/if}
+{#if text}<p {id} class="error small under" role="alert">{text}</p>{/if}
 
 <style>
 	p {

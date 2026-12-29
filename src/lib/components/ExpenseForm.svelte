@@ -359,18 +359,18 @@
 				{#if automatic}
 					<button
 						type="button"
-						class="link back"
+						class="link back under"
 						onclick={() => {
 							totalText = undefined;
 							forgetKept = Boolean(kept?.manual);
 						}}>Volver al cambio del día: {formatMoney(automatic, home)}</button
 					>
 				{:else if !rate}
-					<p id="total-help" class="small muted">Aún no hay cambio para esta moneda.</p>
+					<p id="total-help" class="small muted under">Aún no hay cambio para esta moneda.</p>
 				{/if}
 			</div>
 		{:else if foreign && rate}
-			<div class="converted">
+			<div class="converted under">
 				<p>
 					{#if amount}<strong class="num">{formatMoney(total ?? 0, home)}</strong>{/if}
 					<span class="small muted num">{rateText(rate, currency, home)}{rateDay ? ` · ${rateDay}` : ''}</span>
@@ -473,10 +473,10 @@
 						{/each}
 					</ul>
 					{#if mode === 'shares'}
-						<p class="small muted">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
+						<p class="small muted under">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
 					{/if}
 					{#if mode === 'exact' && amount && remaining !== 0 && !splitError}
-						<p class="small muted">
+						<p class="small muted under">
 							{remaining > 0 ? 'Faltan' : 'Sobran'}
 							{formatMoney(Math.abs(remaining), currency)}
 						</p>
@@ -562,8 +562,6 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
-		/* A la altura de lo escrito en el campo. */
-		padding-inline: 0.95rem;
 		margin-top: 0.15rem;
 	}
 	.converted p,
@@ -588,7 +586,6 @@
 		justify-self: start;
 		min-height: 2.75rem;
 		margin-block: -0.5rem;
-		padding-inline: 0.95rem;
 		font-size: 0.95rem;
 	}
 	details {
@@ -672,7 +669,7 @@
 		margin-top: 0.5rem;
 	}
 	.part-error {
-		padding: 0 0.82rem 0.7rem;
+		padding-bottom: 0.7rem;
 		text-align: right;
 	}
 	.stepper {

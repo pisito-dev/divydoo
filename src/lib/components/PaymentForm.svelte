@@ -86,7 +86,7 @@
 		<label for="amount">Importe ({currency})</label>
 		<input id="amount" class="amount num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={Boolean(amountError)} aria-describedby="amount-error hint" bind:value={amountText} />
 		<FieldError id="amount-error" text={amountError} />
-		<p class="small muted">
+		<p class="small muted under">
 			<span id="hint" aria-live="polite">{hint}</span>
 			{#if debt && amount !== debt.amount}
 				<button type="button" class="link all" onclick={() => (amountText = toInput(debt.amount, currency))}>Pagar todo</button>

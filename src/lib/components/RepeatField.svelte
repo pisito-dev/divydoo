@@ -86,10 +86,10 @@
 				</div>
 			{/if}
 			{#if gone && !payer}
-				<p class="small error">{gone.name} ya no está en el grupo. Hasta que elijas, no se apuntan más.</p>
+				<p class="small error under">{gone.name} ya no está en el grupo. Hasta que elijas, no se apuntan más.</p>
 			{:else if alone}
-				<p class="small error">No queda nadie con quien compartirlo, así que no se apuntan más.</p>
-			{:else if repeat}<p class="small muted" aria-live="polite">{nextText(repeat, today())}</p>{/if}
+				<p class="small error under">No queda nadie con quien compartirlo, así que no se apuntan más.</p>
+			{:else if repeat}<p class="small muted under" aria-live="polite">{nextText(repeat, today())}</p>{/if}
 			{#if change}
 				<div class="change">
 					<p class="small"><strong>Los siguientes:</strong> {change}</p>
