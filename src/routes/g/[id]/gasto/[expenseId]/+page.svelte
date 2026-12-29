@@ -20,11 +20,13 @@
 	const expense = $derived($data?.expenses.find((e) => e.id === expenseId));
 	/** Si ya salió el siguiente, la repetición la lleva ese. */
 	const repeating = $derived($data?.expenses.find((e) => e.repeat && e.series === expense?.series && e.id !== expenseId));
-	const back = () => goto(resolve('/g/[id]', { id }), { replace: true });
+	/** Si se abrió desde el buscador, se vuelve a lo encontrado. */
+	const group = $derived(resolve('/g/[id]', { id }) + (page.url.searchParams.has('buscar') ? '?buscar' : ''));
+	const back = () => goto(group, { replace: true });
 </script>
 
 <main>
-	<BackLink href={resolve('/g/[id]', { id })} group={$data?.group} />
+	<BackLink href={group} group={$data?.group} />
 	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
 	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
 	{#if expense?.repeat && page.url.searchParams.has('ultimo')}

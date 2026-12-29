@@ -7,6 +7,7 @@
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
 	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
+	import { highlight } from '#lib/search.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { stoppedBy } from '#lib/repeat.js';
 	import { stoppedText } from '#lib/repeat-text.ts';
@@ -26,12 +27,15 @@
 		nameOf: (id: string) => string;
 		/** Quienes ya no están en el grupo. */
 		gone?: Set<string>;
+		/** Al buscar, los gastos que se enseñan y las palabras que se señalan. `expenses` sigue llevando todos. */
+		found?: Expense[];
+		words?: string[];
 	}
-	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set() }: Props = $props();
+	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set(), found, words = [] }: Props = $props();
 
 	const all = $derived(
 		[
-			...expenses.map((e) => ({
+			...(found ?? expenses).map((e) => ({
 				kind: 'expenses' as const,
 				id: e.id,
 				date: e.date,
@@ -88,11 +92,13 @@
 	}
 </script>
 
+{#snippet marked(text: string)}{#each highlight(text, words) as part}{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{/snippet}
+
 <!-- La marca va pegada a la última palabra, para que no caiga sola a otra línea. -->
 {#snippet repeated(title: string)}
 	{const cut = $derived(title.lastIndexOf(' ') + 1)}
-	{title.slice(0, cut)}<span class={{ together: title.length - cut < 20 }}
-		>{title.slice(cut)}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span></span
+	{@render marked(title.slice(0, cut))}<span class={{ together: title.length - cut < 20 }}
+		>{@render marked(title.slice(cut))}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span></span
 	>
 {/snippet}
 
@@ -109,11 +115,11 @@
 			<li>
 				<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
 					{#if entry.kind === 'expenses'}
-						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
+						<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?buscar' : ''}">
 							<CategoryTile category={entry.category} />
-							<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{entry.title}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
+							<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{@render marked(entry.title)}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
 								{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]}</span>{/if}
-								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
+								{#if entry.note}<span class="note small muted">{@render marked(entry.note)}</span>{/if}</span
 							>
 							<span class="end num">
 								<strong>{money(entry.amount)}</strong>
@@ -185,6 +191,11 @@
 		width: 1rem;
 		height: 1rem;
 		stroke-width: 2;
+	}
+	mark {
+		border-radius: 3px;
+		background: light-dark(#ffe08a, #6b5200);
+		color: var(--ink);
 	}
 	.end {
 		text-align: right;

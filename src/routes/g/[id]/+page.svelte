@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { flushSync } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
@@ -13,7 +15,9 @@
 	import InviteReminder from '#lib/components/InviteReminder.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import RepeatingList from '#lib/components/RepeatingList.svelte';
+	import Search, { clearSearch } from '#lib/components/Search.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -52,15 +56,41 @@
 	const gone = $derived(new Set(people.filter((p) => p.leftAt).map((p) => p.id)));
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
 	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
+
+	const groupUrl = $derived(resolve('/g/[id]', { id }));
+	let opening = $state(false);
+	let search = $state<Search>();
+	const searching = $derived(opening || page.url.searchParams.has('buscar'));
+	async function openSearch() {
+		clearSearch(id);
+		// Se dibuja ya, sin esperar a la dirección: el iPhone solo saca el teclado durante el toque.
+		opening = true;
+		flushSync();
+		search?.focus();
+		await goto(`${groupUrl}?buscar`, { reset: false, state: { searching: true } });
+		opening = false;
+	}
+	function closeSearch() {
+		if (page.state.searching) history.back();
+		else void goto(groupUrl, { replace: true });
+	}
 </script>
 
 <main>
-	<BackLink href={resolve('/')} label="Grupos" />
+	{#if !group || !searching}<BackLink href={resolve('/')} label="Grupos" />{/if}
 	{#if $data && !group}
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
+	{:else if group && searching}
+		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} oncancel={closeSearch} />
 	{:else if group}
-		<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
+		<div class="top">
+			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
+			<!-- Con pocos se ven todos de un vistazo. -->
+			{#if tab === 'gastos' && expenses.length >= 10}
+				<button class="link" aria-label="Buscar gastos" onclick={openSearch}><Icon name="search" /></button>
+			{/if}
+		</div>
 		{#if group.archivedAt}<ArchivedNotice {group} members={$data?.members} />{/if}
 
 		<nav aria-label="Secciones del grupo">
@@ -114,6 +144,18 @@
 <style>
 	h1 {
 		margin-top: 0.6rem;
+	}
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.top button {
+		flex: none;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		margin: 0.6rem -0.4rem 0 0;
 	}
 	.title {
 		display: flex;
