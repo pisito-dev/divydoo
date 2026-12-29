@@ -154,11 +154,10 @@
 		{#if open}<ul class="inside">{@render inside(period)}</ul>{/if}
 	</li>
 {/snippet}
-{#snippet foldedMonth(month: string)}
-	{@render fold(month, monthLabel(month), [month], rows)}
-{/snippet}
-{#snippet foldedYear(year: string)}
-	{#each folds.older.find(([y]) => y === year)?.[1] ?? [] as month (month)}{@render foldedMonth(month)}{/each}
+{#snippet monthsOf(year: string)}
+	{#each folds.older.find(([y]) => y === year)?.[1] ?? [] as month (month)}
+		{@render fold(month, monthLabel(month).split(' ')[0], [month], rows)}
+	{/each}
 {/snippet}
 
 {#each folds.shown as month (month)}
@@ -175,11 +174,16 @@
 		{/if}
 	</div>
 {/each}
-{#if folds.recent.length || folds.older.length}
-	<h2>Antes</h2>
+{#if folds.recent.length}
+	<h2>Meses anteriores</h2>
 	<ul class="list">
-		{#each folds.recent as month (month)}{@render foldedMonth(month)}{/each}
-		{#each folds.older as [year, months] (year)}{@render fold(year, year, months, foldedYear)}{/each}
+		{#each folds.recent as month (month)}{@render fold(month, monthLabel(month), [month], rows)}{/each}
+	</ul>
+{/if}
+{#if folds.older.length}
+	<h2>Años anteriores</h2>
+	<ul class="list">
+		{#each folds.older as [year, months] (year)}{@render fold(year, year, months, monthsOf)}{/each}
 	</ul>
 {/if}
 
@@ -230,6 +234,11 @@
 	}
 	.inside > :global(li) {
 		border-top: 1px solid var(--line);
+	}
+	/* Los meses de un año, dentro de él. */
+	.inside button.row {
+		padding-left: 2rem;
+		background: var(--bg);
 	}
 	.end {
 		text-align: right;
