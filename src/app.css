@@ -502,10 +502,24 @@ dialog {
 	background: var(--surface);
 	color: var(--ink);
 }
-dialog::backdrop {
+dialog::backdrop,
+.leaving-veil {
 	background: rgb(20 14 43 / 0.45);
 	-webkit-backdrop-filter: blur(6px);
 	backdrop-filter: blur(6px);
+}
+/* La copia que se apaga al cerrar una ventana: donde estaba la de verdad. */
+.leaving-veil {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+}
+dialog.leaving[open] {
+	position: fixed;
+	inset: 0;
+	z-index: 101;
+	margin: auto;
+	animation: none;
 }
 dialog h2 {
 	margin: 0;
@@ -524,6 +538,18 @@ dialog > .actions button {
 		opacity: 0.3;
 	}
 }
+@keyframes screen {
+	from {
+		opacity: 0;
+		transform: translateX(1.5rem);
+	}
+}
+@keyframes screen-out {
+	to {
+		opacity: 0;
+		transform: translateX(1.5rem);
+	}
+}
 @keyframes rise {
 	from {
 		opacity: 0.3;
@@ -531,10 +557,26 @@ dialog > .actions button {
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	:root:not(.returning) :is(main, .appear) {
-		animation: fade 0.12s var(--snap);
+	/* De una pantalla a otra. Al entrar, la nueva llega por encima; al volver, se aparta la de antes. */
+	::view-transition {
+		pointer-events: none;
 	}
-	dialog[open] {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	::view-transition-new(root) {
+		animation: screen 0.2s var(--snap);
+	}
+	:root.back::view-transition-new(root) {
+		animation: none;
+	}
+	:root.back::view-transition-old(root) {
+		z-index: 1;
+		animation: screen-out 0.2s var(--snap) forwards;
+	}
+	dialog[open]:not(.leaving) {
 		animation: rise 0.15s var(--snap);
 	}
 	dialog::backdrop {

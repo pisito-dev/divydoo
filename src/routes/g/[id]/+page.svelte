@@ -24,6 +24,7 @@
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
+	import { enter } from '#lib/screens.ts';
 
 	const tabs = [
 		['gastos', 'Gastos'],
@@ -68,6 +69,7 @@
 		opening = true;
 		flushSync();
 		search?.focus();
+		enter('.appear');
 		await goto(`${groupUrl}?buscar`, { reset: false });
 		opening = false;
 	}
@@ -79,7 +81,7 @@
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group && searching}
-		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} />
+		<div class="appear"><Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} /></div>
 	{:else if group}
 		<div class="top">
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
@@ -101,7 +103,7 @@
 			{/each}
 		</nav>
 
-		<!-- Al cambiar de pestaña se crea de nuevo, y así entra con el mismo fundido que una pantalla. -->
+		<!-- Al cambiar de pestaña se crea de nuevo: lo anima `changeScreen`. -->
 		{#key tab}
 			<div class="appear">
 				{#if tab === 'gastos'}

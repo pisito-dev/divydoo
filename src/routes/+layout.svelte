@@ -12,6 +12,7 @@
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
+	import { changeScreen } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import type { LayoutProps } from './$types';
 
@@ -24,10 +25,7 @@
 	const user = db.cloud.currentUser;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
-	// Al volver con el gesto del móvil, la pantalla ya viene deslizándose: no se le suma otro efecto.
-	onNavigate(({ type }) => {
-		document.documentElement.classList.toggle('returning', type === 'popstate');
-	});
+	onNavigate(changeScreen);
 
 	onMount(() => {
 		watchUpdates();
