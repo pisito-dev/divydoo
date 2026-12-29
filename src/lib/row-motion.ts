@@ -1,5 +1,6 @@
 import { slide } from 'svelte/transition';
 import { prefersReducedMotion } from 'svelte/motion';
+import { countFromZero } from './count.svelte.ts';
 
 /** Una fila que aparece o se va con la lista ya a la vista: se abre hueco o lo cierra. */
 export const slideRow = (row: Element, { still = false } = {}) =>
@@ -9,6 +10,7 @@ export const slideRow = (row: Element, { still = false } = {}) =>
 let added = '';
 export function markAdded(id: string) {
 	added = id;
+	countFromZero(id, `${id}:share`);
 	// Por si no se vuelve a la lista: que no se mueva mucho después sin venir a cuento.
 	setTimeout(() => added === id && (added = ''), 3000);
 }

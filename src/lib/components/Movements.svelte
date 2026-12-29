@@ -14,6 +14,7 @@
 	import { stoppedText } from '#lib/repeat-text.ts';
 	import { arrive, slideRow } from '#lib/row-motion.ts';
 	import CategoryTile from './CategoryTile.svelte';
+	import CountedMoney from './CountedMoney.svelte';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
 	import SwipeRow from './SwipeRow.svelte';
@@ -110,7 +111,7 @@
 {#snippet payment(entry: (typeof all)[number])}
 	<span class="tile"><Icon name="payment" /></span>
 	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
-	<strong class="num">{money(entry.amount)}</strong>
+	<strong class="num"><CountedMoney id={entry.id} value={entry.amount} currency={group.currency} /></strong>
 {/snippet}
 
 {#snippet rows(month: string)}
@@ -125,10 +126,10 @@
 							{#if entry.note}<span class="note small muted">{@render marked(entry.note)}</span>{/if}</span
 						>
 						<span class="end num">
-							<strong>{money(entry.amount)}</strong>
+							<strong><CountedMoney id={entry.id} value={entry.amount} currency={group.currency} /></strong>
 							{#if entry.original}<br /><span class="small muted">{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
 							{#if entry.share !== undefined}
-								<br /><span class="small muted">{entry.share ? `Tu parte ${money(entry.share)}` : 'No participas'}</span>
+								<br /><span class="small muted">{#if entry.share}Tu parte <CountedMoney id="{entry.id}:share" value={entry.share} currency={group.currency} />{:else}No participas{/if}</span>
 							{/if}
 						</span>
 					</a>
