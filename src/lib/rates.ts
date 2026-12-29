@@ -43,7 +43,8 @@ export const rateOf = (amount: number, currency: string, total: number, home: st
 /** "1 EUR = 57,58 EGP". Si saldría un número muy pequeño, al revés: "1 EUR = 172,40 JPY". */
 export function rateText(rate: number, currency: string, home: string): string {
 	const [one, other, value] = rate < 0.1 ? [currency, home, 1 / rate] : [home, currency, rate];
-	const digits = value < 1 ? 4 : 2;
+	// Con "1,07", la cuenta hecha a mano no daría lo mismo.
+	const digits = value < 10 ? 4 : 2;
 	const number = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: digits }).format(value);
 	return `1 ${one} = ${number} ${other}`;
 }

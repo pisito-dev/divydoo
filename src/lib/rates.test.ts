@@ -21,6 +21,7 @@ it('sin el cambio de alguna de las dos, no se inventa nada', () => {
 it('lo cuenta con un número que se entienda', () => {
 	expect(rateText(57.578, 'EGP', 'EUR')).toBe('1 EUR = 57,58 EGP');
 	expect(rateText(0.86432, 'GBP', 'EUR')).toBe('1 EUR = 0,8643 GBP');
+	expect(rateText(1.06639, 'USD', 'EUR')).toBe('1 EUR = 1,0664 USD');
 	expect(rateText(0.0058, 'EUR', 'JPY')).toBe('1 EUR = 172,41 JPY');
 });
 
