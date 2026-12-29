@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { allCurrencies, commonCurrencies, currencyOf, findCurrencies, type Currency } from '#lib/currencies.ts';
 	import { modal } from '#lib/modal.ts';
+	import CurrencyTile from './CurrencyTile.svelte';
 	import Icon from './Icon.svelte';
 	import SearchBox from './SearchBox.svelte';
 
@@ -22,7 +23,7 @@
 {#snippet option(currency: Currency, country?: string)}
 	<li>
 		<button type="button" class="row" aria-current={currency.code === value ? 'true' : undefined} onclick={() => onchoose(currency.code)}>
-			<span class={['tile', { long: currency.symbol.length > 2 }]} aria-hidden="true">{currency.symbol}</span>
+			<CurrencyTile symbol={currency.symbol} />
 			<span class="grow">{currency.name}<span class="sub">{currency.code}{country ? ` · ${country}` : ''}</span></span>
 			{#if currency.code === value}<span class="chosen"><Icon name="check" /></span>{/if}
 		</button>
@@ -71,14 +72,6 @@
 	.chosen {
 		flex: none;
 		color: var(--brand);
-	}
-	.tile {
-		background: var(--tint);
-		color: var(--ink);
-		font-weight: 700;
-	}
-	.tile.long {
-		font-size: 0.8rem;
 	}
 	/* Alto fijo: si no, al buscar cambiaría de tamaño con cada letra. */
 	dialog {

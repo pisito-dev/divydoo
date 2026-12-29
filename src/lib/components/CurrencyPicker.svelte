@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { currencyOf } from '#lib/currencies.ts';
 	import CurrencyDialog from './CurrencyDialog.svelte';
+	import CurrencyTile from './CurrencyTile.svelte';
 	import Icon from './Icon.svelte';
 
 	let { value = $bindable() }: { value: string } = $props();
@@ -19,7 +20,7 @@
 		aria-describedby="currency-caption"
 		onclick={() => (open = true)}
 	>
-		<span class={['tile', { long: current.symbol.length > 2 }]} aria-hidden="true">{current.symbol}</span>
+		<CurrencyTile symbol={current.symbol} />
 		<span class="grow">{current.name}<span class="sub">{current.code}</span></span>
 		<span class="muted"><Icon name="chevron-right" /></span>
 	</button>
@@ -45,13 +46,5 @@
 		font-weight: 400;
 		line-height: 1.25;
 		text-align: left;
-	}
-	.tile {
-		background: var(--tint);
-		color: var(--ink);
-		font-weight: 700;
-	}
-	.tile.long {
-		font-size: 0.8rem;
 	}
 </style>
