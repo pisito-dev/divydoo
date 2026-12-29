@@ -37,3 +37,7 @@ export const install = {
 		await prompt?.prompt();
 	}
 };
+
+/** En el navegador de un móvil que la puede instalar: ahí merece la pena contar cómo. */
+export const suggestInstall = () =>
+	!installed && (isIos || (install.available && matchMedia('(pointer: coarse)').matches));

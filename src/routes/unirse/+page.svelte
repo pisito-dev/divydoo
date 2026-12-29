@@ -11,7 +11,7 @@
 	import { db } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
-	import { install, installed, isIos } from '#lib/install.svelte.ts';
+	import { suggestInstall } from '#lib/install.svelte.ts';
 	import { acceptInvitation, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
 
 	const user = db.cloud.currentUser;
@@ -26,7 +26,6 @@
 	let entering = $state(false);
 	/** Ya está dentro, pero en el navegador del móvil: se le cuenta cómo tener la app. */
 	let joined = $state(false);
-	const canInstall = () => !installed && (isIos || (install.available && matchMedia('(pointer: coarse)').matches));
 	const openGroup = () => goto(group, { replace: true });
 
 	async function load() {
@@ -71,7 +70,7 @@
 		joining.name = '';
 		try {
 			await acceptInvitation(groupId, code, chosen.id);
-			if (canInstall()) joined = true;
+			if (suggestInstall()) joined = true;
 			else await openGroup();
 		} catch (cause) {
 			await load(); // por si alguien ha ocupado ese nombre mientras
