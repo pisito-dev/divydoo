@@ -309,16 +309,9 @@
 	dialog {
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1rem 1.1rem 1.1rem;
-		color: var(--ink);
-		background: var(--surface);
-		border: 1px solid var(--edge);
-		border-radius: 22px;
 	}
 	dialog[open] {
 		animation: rise 0.2s ease-out;
-	}
-	dialog::backdrop {
-		background: #140e2b99;
 	}
 	.top {
 		display: flex;
@@ -327,7 +320,6 @@
 		gap: 0.5rem;
 	}
 	h2 {
-		margin: 0;
 		font-size: 1.2rem;
 	}
 	.top button {
@@ -345,14 +337,6 @@
 	}
 	input {
 		background: var(--bg);
-	}
-	.hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 	.code {
 		text-align: center;

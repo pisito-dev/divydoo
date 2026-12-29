@@ -39,10 +39,6 @@
 <style>
 	.total {
 		margin: 0.8rem 0;
-		font-size: 2.6rem;
-		line-height: 1.1;
-		font-weight: 800;
-		letter-spacing: -0.02em;
 	}
 	.note {
 		margin-top: 1rem;

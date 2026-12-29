@@ -390,7 +390,7 @@
 				{#if manual && automatic}
 					<button
 						type="button"
-						class="link"
+						class="link tight"
 						onclick={() => {
 							totalText = undefined;
 							forgetKept = Boolean(kept?.manual);
@@ -427,7 +427,7 @@
 
 				<fieldset>
 					<legend>Se reparte</legend>
-					<div class="modes">
+					<div class="segmented">
 						<label><input type="radio" value="equal" bind:group={mode} onchange={() => (base = 'equal')} />Iguales</label>
 						<label><input type="radio" value="shares" bind:group={mode} onchange={() => (base = 'shares')} />Por partes</label>
 						<label><input type="radio" value="exact" bind:group={mode} />Exacto</label>
@@ -533,13 +533,6 @@
 {/if}
 
 <style>
-	.caption {
-		font-weight: 650;
-	}
-	.amount {
-		font-size: 1.8rem;
-		font-weight: 700;
-	}
 	.with {
 		position: relative;
 	}
@@ -571,13 +564,8 @@
 		gap: 0.6rem;
 		margin: 0;
 	}
-	/* Se puede tocar con holgura sin agrandar la línea, para que nada salte al salir. */
 	.converted button {
-		min-height: 0;
-		margin-block: -0.7rem;
-		padding: 0.7rem 0;
-		font-size: inherit;
-		line-height: inherit;
+		padding-inline: 0;
 	}
 	summary {
 		padding-inline: 0.9rem; /* a la altura de lo escrito en los campos */
@@ -590,42 +578,8 @@
 		padding: 0.9rem 0.9rem 1rem;
 		border-top: 1px solid var(--line);
 	}
-	/* Las tres formas, en una fila, como el selector de tema. */
-	.modes {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.25rem;
+	.segmented {
 		margin: 0.4rem 0 0.8rem;
-		padding: 0.25rem;
-		border-radius: var(--radius);
-		background: var(--tint);
-	}
-	.modes label {
-		position: relative;
-		display: grid;
-		place-items: center;
-		min-height: 2.75rem;
-		border-radius: 11px;
-		font-size: 0.9rem;
-		text-align: center;
-		cursor: pointer;
-	}
-	.modes input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.modes label:has(:checked) {
-		background: light-dark(#ffffff, #5a49b5);
-		color: light-dark(#5b36d6, #ffffff);
-	}
-	.modes label:has(:focus-visible) {
-		outline: 3px solid var(--brand);
-		outline-offset: 2px;
 	}
 	li .row {
 		font-weight: 500;

@@ -124,9 +124,6 @@
 </main>
 
 <style>
-	h1 {
-		margin-top: 0.3rem;
-	}
 	.link-button {
 		display: flex;
 		gap: 0.5rem;

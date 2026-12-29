@@ -87,17 +87,11 @@
 		max-height: none;
 		padding: 1rem 0 0;
 		overflow: hidden;
-		border: 1px solid var(--edge);
-		border-radius: 22px;
 		background: var(--bg);
-		color: var(--ink);
 	}
 	dialog[open] {
 		display: flex;
 		flex-direction: column;
-	}
-	dialog::backdrop {
-		background: #140e2b99;
 	}
 	.top {
 		display: flex;
@@ -106,7 +100,6 @@
 		padding-inline: 1rem;
 	}
 	h2 {
-		margin: 0;
 		font-size: 1.35rem;
 		outline: none;
 	}

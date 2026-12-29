@@ -125,14 +125,6 @@
 	.archived {
 		margin-top: 1.2rem;
 	}
-	.archived ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.archived li {
-		border-top: 1px solid var(--line);
-	}
 	header {
 		display: flex;
 		align-items: center;

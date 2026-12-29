@@ -37,9 +37,6 @@
 {/if}
 
 <style>
-	.caption {
-		font-weight: 650;
-	}
 	.current {
 		justify-content: flex-start;
 		gap: 0.75rem;

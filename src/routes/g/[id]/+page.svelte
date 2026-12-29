@@ -90,7 +90,7 @@
 		</div>
 		{#if group.archivedAt}<ArchivedNotice {group} members={$data?.members} />{/if}
 
-		<nav aria-label="Secciones del grupo">
+		<nav class="segmented" aria-label="Secciones del grupo">
 			{#each tabs as [key, label] (key)}
 				<a
 					href="{resolve('/g/[id]', { id })}?ver={key}"
@@ -163,24 +163,6 @@
 		min-width: 0;
 	}
 	nav {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.25rem;
 		margin-top: 1rem;
-		padding: 0.25rem;
-		border-radius: var(--radius);
-		background: var(--tint);
-	}
-	nav a {
-		display: grid;
-		place-items: center;
-		min-height: 2.75rem;
-		border-radius: 11px;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	nav a[aria-current] {
-		background: light-dark(#ffffff, #5a49b5);
-		color: light-dark(#5b36d6, #ffffff);
 	}
 </style>

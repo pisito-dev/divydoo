@@ -41,9 +41,3 @@
 		<a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a>
 	{/if}
 </main>
-
-<style>
-	h1 {
-		margin-top: 0.3rem;
-	}
-</style>

@@ -51,7 +51,7 @@
 
 		<fieldset>
 			<legend>Tema</legend>
-			<div class="themes">
+			<div class="segmented">
 				{#each themes as [value, label] (value)}
 					<label><input type="radio" name="theme" {value} bind:group={theme.current} />{label}</label>
 				{/each}
@@ -98,13 +98,6 @@
 	dialog {
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1rem 1.1rem 1.1rem;
-		border: 1px solid var(--edge);
-		border-radius: 22px;
-		background: var(--surface);
-		color: var(--ink);
-	}
-	dialog::backdrop {
-		background: rgb(20 14 43 / 0.55);
 	}
 	.top {
 		display: flex;
@@ -113,7 +106,6 @@
 		margin-bottom: 1rem;
 	}
 	h2 {
-		margin: 0;
 		font-size: 1.2rem;
 	}
 	.close {
@@ -122,41 +114,8 @@
 		margin: -0.6rem -0.6rem -0.6rem 0;
 		font-size: 1.6rem;
 	}
-	.themes {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.25rem;
+	.segmented {
 		margin-top: 0.4rem;
-		padding: 0.25rem;
-		border-radius: var(--radius);
-		background: var(--tint);
-	}
-	.themes label {
-		position: relative;
-		display: grid;
-		place-items: center;
-		min-height: 2.75rem;
-		border-radius: 11px;
-		font-size: 0.9rem;
-		color: var(--ink);
-		cursor: pointer;
-	}
-	.themes input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-	.themes label:has(:checked) {
-		background: light-dark(#ffffff, #5a49b5);
-		color: light-dark(#5b36d6, #ffffff);
-	}
-	.themes label:has(:focus-visible) {
-		outline: 3px solid var(--brand);
-		outline-offset: 2px;
 	}
 	section {
 		margin-top: 1.2rem;

@@ -91,7 +91,7 @@
 		<p class="small muted under">
 			<span id="hint" aria-live="polite">{hint}</span>
 			{#if debt && amount !== debt.amount}
-				<button type="button" class="link all" onclick={() => (amountText = toInput(debt.amount, currency))}>Pagar todo</button>
+				<button type="button" class="link tight" onclick={() => (amountText = toInput(debt.amount, currency))}>Pagar todo</button>
 			{/if}
 		</p>
 	</div>
@@ -106,23 +106,11 @@
 </form>
 
 <style>
-	/* Se puede tocar con holgura sin agrandar la línea, para que nada salte al quitarse. */
-	.all {
-		min-height: 0;
-		margin-block: -0.7rem;
-		padding-block: 0.7rem;
-		font-size: inherit;
-		line-height: inherit;
-	}
 	.pair {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		align-items: start;
 		gap: 0.75rem;
-	}
-	.amount {
-		font-size: 1.8rem;
-		font-weight: 700;
 	}
 	#hint {
 		margin: 0;

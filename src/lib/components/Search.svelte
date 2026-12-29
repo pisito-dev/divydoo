@@ -90,14 +90,6 @@
 {/if}
 
 <style>
-	.hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
 	form {
 		display: block;
 		margin: 0.5rem 0 0;

@@ -75,14 +75,6 @@
 	details {
 		margin-top: 1rem;
 	}
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	li {
-		border-top: 1px solid var(--line);
-	}
 	.sub.error {
 		color: var(--minus);
 	}

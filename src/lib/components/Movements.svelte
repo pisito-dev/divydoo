@@ -150,12 +150,6 @@
 		color: var(--muted);
 	}
 	.tile {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 2.6rem;
-		height: 2.6rem;
-		border-radius: 12px;
 		background: light-dark(#e6f3ee, #24413a);
 		color: light-dark(#3b7a66, #9fcfbf);
 	}

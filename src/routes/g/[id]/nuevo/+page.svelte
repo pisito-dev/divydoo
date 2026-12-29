@@ -14,9 +14,3 @@
 	<h1>Nuevo gasto</h1>
 	<NewExpense groupId={id} />
 </main>
-
-<style>
-	h1 {
-		margin-top: 0.3rem;
-	}
-</style>

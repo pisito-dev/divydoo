@@ -39,20 +39,10 @@
 	dialog {
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1.2rem;
-		border: 1px solid var(--edge);
-		border-radius: 22px;
-		background: var(--surface);
-		color: var(--ink);
 		text-align: center;
 	}
-	dialog::backdrop {
-		background: rgb(20 14 43 / 0.55);
-	}
 	h2 {
-		margin: 0;
-		color: var(--ink);
 		font-size: 1.3rem;
-		overflow-wrap: anywhere;
 	}
 	/* Siempre negro sobre blanco, también en oscuro: es como mejor lo leen las cámaras. */
 	.code {

@@ -81,9 +81,6 @@
 </div>
 
 <style>
-	.caption {
-		font-weight: 650;
-	}
 	summary {
 		font-weight: 400;
 		line-height: 1.25;
@@ -95,7 +92,6 @@
 	fieldset {
 		padding: 0.6rem;
 	}
-	.hidden,
 	input[type='radio'] {
 		position: absolute;
 		width: 1px;

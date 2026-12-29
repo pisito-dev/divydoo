@@ -62,9 +62,6 @@
 </main>
 
 <style>
-	h1 {
-		margin-top: 0.3rem;
-	}
 	button {
 		margin-top: 1rem;
 	}

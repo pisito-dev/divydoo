@@ -86,9 +86,6 @@
 	.jumped p {
 		margin: 0;
 	}
-	h1 {
-		margin-top: 0.3rem;
-	}
 	button {
 		margin-top: 1rem;
 	}

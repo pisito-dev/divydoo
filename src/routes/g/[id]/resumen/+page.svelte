@@ -81,18 +81,11 @@
 </main>
 
 <style>
-	h1 {
-		margin-top: 0.3rem;
-	}
 	.period {
 		margin-top: 1rem;
 	}
 	.total {
 		margin: 1rem 0 0;
-		font-size: 2.6rem;
-		line-height: 1.1;
-		font-weight: 800;
-		letter-spacing: -0.02em;
 	}
 	.line {
 		display: grid;

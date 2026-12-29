@@ -80,22 +80,9 @@
 </dialog>
 
 <style>
-	dialog {
-		width: min(24rem, calc(100vw - 2rem));
-		padding: 1.4rem 1.3rem 1.3rem;
-		border: 1px solid var(--edge);
-		border-radius: 22px;
-		background: var(--surface);
-		color: var(--ink);
-	}
-	dialog::backdrop {
-		background: rgb(20 14 43 / 0.55);
-	}
 	h2 {
-		margin: 0;
 		font-size: 1.35rem;
 		line-height: 1.15;
-		overflow-wrap: anywhere;
 	}
 	p {
 		margin: 0.6rem 0 0.9rem;
@@ -111,11 +98,5 @@
 		display: block;
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
-	}
-	.actions {
-		margin-top: 1.2rem;
-	}
-	.actions button {
-		flex: 1 1 auto;
 	}
 </style>
