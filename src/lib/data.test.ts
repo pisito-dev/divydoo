@@ -28,6 +28,7 @@ import {
 	isAdmin,
 	setAdmin,
 	setArchived,
+	setCurrency,
 	watchGroup,
 	watchGroups,
 	renameGroup,
@@ -187,6 +188,23 @@ it('cambia el nombre del grupo, compartido o no', async () => {
 	await renameGroup((await db.groups.get(id))!, 'Después');
 	expect((await db.groups.get(id))!.name).toBe('Después');
 	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');
+});
+
+it('la moneda solo se cambia mientras no hay nada apuntado', async () => {
+	const id = await createGroup('Moneda', 'EUR', 'Alba', ['Mati']);
+	const currency = async () => (await db.groups.get(id))!.currency;
+	const [a, b] = (await db.people.where({ groupId: id }).toArray()).map((p) => p.id);
+	expect(await setCurrency(id, 'EGP')).toBe(true);
+	const group = (await db.groups.get(id))!;
+	await addPayment(group, { from: a, to: b, amount: 100, date: today() });
+	expect(await setCurrency(id, 'USD')).toBe(false);
+	await db.payments.where({ groupId: id }).delete();
+	await addExpense(group, 'moneda', { title: '', paidBy: a, splits: { [a]: 100 }, splitMode: 'equal', date: today() });
+	expect(await setCurrency(id, 'USD')).toBe(false);
+	expect(await currency()).toBe('EGP');
+	await deleteExpense('moneda');
+	expect(await setCurrency(id, 'USD')).toBe(true);
+	expect(await currency()).toBe('USD');
 });
 
 it('eliminar a alguien no descuadra las cuentas', async () => {

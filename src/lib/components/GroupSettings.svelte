@@ -3,13 +3,15 @@
 	import { resolve } from '$app/paths';
 	import type { Paid } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { deleteGroup, leaveGroup, renameGroup, setArchived, setGroupLook } from '#lib/data.ts';
+	import { currencyOf } from '#lib/currencies.ts';
+	import { deleteGroup, leaveGroup, renameGroup, setArchived, setCurrency, setGroupLook } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import CategoryTile from './CategoryTile.svelte';
+	import CurrencyDialog from './CurrencyDialog.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 	import LookPicker from './LookPicker.svelte';
@@ -34,6 +36,9 @@
 	let name = $state('');
 	/** Lo que se está eligiendo. Vacío, el selector está cerrado. */
 	let look = $state<ReturnType<typeof groupLook>>();
+	let choosingCurrency = $state(false);
+	const currency = $derived(currencyOf(group.currency));
+	const empty = $derived(!expenses.length && !payments.length);
 	let message = $state('');
 	let leaveError = $state('');
 
@@ -104,6 +109,12 @@
 		}
 	}
 
+	async function changeCurrency(code: string) {
+		choosingCurrency = false;
+		message = '';
+		if (!(await setCurrency(group.id, code))) message = 'Alguien acaba de apuntar algo: la moneda ya no se puede cambiar.';
+	}
+
 	async function archive() {
 		const { id } = group;
 		if (debts.length) {
@@ -120,6 +131,11 @@
 		toast.show('Grupo archivado', () => setArchived(id, false));
 	}
 </script>
+
+{#snippet money(note?: string)}
+	<span class={['tile', 'symbol', { long: currency.symbol.length > 2 }]} aria-hidden="true">{currency.symbol}</span>
+	<span class="grow">Moneda<span class="small muted note">{currency.name}{note}</span></span>
+{/snippet}
 
 <h2>Grupo</h2>
 <ul class="list">
@@ -160,6 +176,16 @@
 		</li>
 	{/if}
 	<li>
+		{#if admin && !group.archivedAt && empty}
+			<button class="row" aria-haspopup="dialog" onclick={() => (choosingCurrency = true)}>
+				{@render money()}
+				<span class="muted"><Icon name="chevron-right" /></span>
+			</button>
+		{:else}
+			<div class="row">{@render money(admin && !group.archivedAt ? '. Ya no se puede cambiar: hay movimientos.' : '')}</div>
+		{/if}
+	</li>
+	<li>
 		<ShareAccounts {group} {expenses} {payments} {debts} {nameOf} />
 	</li>
 	{#if admin && !group.archivedAt}
@@ -172,6 +198,9 @@
 	{/if}
 </ul>
 <p role="status">{message}</p>
+{#if choosingCurrency}
+	<CurrencyDialog value={group.currency} onchoose={changeCurrency} onclose={() => (choosingCurrency = false)} />
+{/if}
 {#if owner}
 	<button class="link error delete" onclick={remove}>Eliminar grupo</button>
 {:else}
@@ -190,6 +219,17 @@
 	.inline {
 		display: flex;
 		gap: 0.6rem;
+	}
+	.symbol {
+		background: var(--tint);
+		color: var(--ink);
+		font-weight: 700;
+	}
+	.symbol.long {
+		font-size: 0.8rem;
+	}
+	.note {
+		display: block;
 	}
 	.leave-error {
 		text-align: center;

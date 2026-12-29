@@ -224,6 +224,14 @@ export const renameGroup = (group: Group, name: string) =>
 
 export const setGroupLook = (group: Group, { icon, color }: Look) => db.groups.update(group.id, { icon, color });
 
+/** Solo en un grupo vacío: lo apuntado está en la de antes. Devuelve si se ha podido. */
+export const setCurrency = (groupId: string, currency: string) =>
+	db.transaction('rw', db.groups, db.expenses, db.payments, async () => {
+		if ((await db.expenses.where({ groupId }).count()) || (await db.payments.where({ groupId }).count())) return false;
+		await db.groups.update(groupId, { currency });
+		return true;
+	});
+
 export const setArchived = (groupId: string, archived: boolean) =>
 	db.groups.update(groupId, { archivedAt: archived ? Date.now() : 0 });
 
