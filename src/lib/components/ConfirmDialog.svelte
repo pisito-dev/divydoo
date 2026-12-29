@@ -24,6 +24,13 @@
 				{#each question.lines as line, i (i)}<li>{line}</li>{/each}
 			</ul>
 		{/if}
+		{#if question.items?.length}
+			<ul class="items">
+				{#each question.items as { name, text }, i (i)}
+					<li><strong>{name}</strong><span class="sub">{text}</span></li>
+				{/each}
+			</ul>
+		{/if}
 		{#if question.choice}
 			<label class="choice">
 				{question.choice.label}
@@ -65,5 +72,17 @@
 		background: light-dark(#b92546, #ff8fa5);
 		border-color: transparent;
 		color: light-dark(#ffffff, #140e2b);
+	}
+	.items {
+		border: 1px solid var(--line);
+		border-radius: 14px;
+	}
+	.items li {
+		margin: 0;
+		padding: 0.6rem 0.85rem;
+		overflow-wrap: anywhere;
+	}
+	.items li + li {
+		border-top: 1px solid var(--line);
 	}
 </style>

@@ -40,13 +40,13 @@
 		failure = '';
 		removing = 'asking';
 		try {
-			const lines = await whatWillHappen();
+			const items = await whatWillHappen();
 			const yes = await confirmAction({
 				title: '¿Eliminar tu cuenta?',
-				text: lines.length
+				text: items.length
 					? 'No se puede deshacer. En los grupos con más gente, tus gastos se quedan con tu nombre, sin tu email.'
 					: 'No se puede deshacer.',
-				lines,
+				items,
 				action: 'Eliminar cuenta'
 			});
 			if (!yes) return;

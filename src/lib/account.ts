@@ -37,21 +37,21 @@ async function pendingIn(groupId: string) {
 	if (!group || !me) return '';
 	const { expenses, payments } = await historyOf(groupId);
 	const balance = computeBalances([me.id], expenses, payments).get(me.id) ?? 0;
-	return balance ? ` ${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}.` : '';
+	return balance ? ` · ${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}` : '';
 }
 
 const what = ({ fate, to }: Fate) =>
-	({ give: `se lo queda ${to || 'otra persona del grupo'}.`, leave: 'sales del grupo.', delete: 'se borra.' })[fate];
+	({ give: `Se lo queda ${to || 'otra persona del grupo'}`, leave: 'Sales del grupo', delete: 'Se borra' })[fate];
 
-/** Una línea por grupo. Antes se envía lo que falte, para que el servidor lo sepa todo. */
-export async function whatWillHappen(): Promise<string[]> {
+/** Grupo a grupo. Antes se envía lo que falte, para que el servidor lo sepa todo. */
+export async function whatWillHappen(): Promise<{ name: string; text: string }[]> {
 	if (!navigator.onLine) throw new Error('Para eliminar tu cuenta hace falta internet.');
 	await db.cloud.sync({ purpose: 'push', wait: true });
 	const { groups } = await ask<{ groups: Fate[] }>({});
 	const order = ['give', 'leave', 'delete'];
 	groups.sort((a, b) => order.indexOf(a.fate) - order.indexOf(b.fate) || a.name.localeCompare(b.name));
 	return Promise.all(
-		groups.map(async (group) => `${group.name}: ${what(group)}${group.fate === 'delete' ? '' : await pendingIn(group.id)}`)
+		groups.map(async (group) => ({ name: group.name, text: what(group) + (group.fate === 'delete' ? '' : await pendingIn(group.id)) }))
 	);
 }
 

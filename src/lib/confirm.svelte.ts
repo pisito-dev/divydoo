@@ -3,6 +3,8 @@ interface Question {
 	text: string;
 	/** Detalle en líneas, si hace falta ver a qué afecta. */
 	lines?: string[];
+	/** Lo mismo, cuando cada línea trata de algo con nombre. */
+	items?: { name: string; text: string }[];
 	/** Lo que dice el botón que lo hace: «Borrar gasto», no «Aceptar». */
 	action: string;
 	/** Por defecto el botón va en rojo. Con false, no borra nada y va en el color normal. */
