@@ -280,7 +280,7 @@
 						<label for="new-name">Nombre</label>
 						<div class="inline">
 							<input id="new-name" autocomplete="off" aria-invalid={Boolean(newNameError)} aria-describedby="new-name-error" bind:value={newName} />
-							<button>Guardar</button>
+							<button disabled={newName.trim() === person.name}>Guardar</button>
 						</div>
 						<FieldError id="new-name-error" text={newNameError} />
 					</div>

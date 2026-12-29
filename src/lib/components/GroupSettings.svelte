@@ -152,7 +152,7 @@
 						<label for="group-name">Nombre del grupo</label>
 						<div class="inline">
 							<input id="group-name" autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
-							<button>Guardar</button>
+							<button disabled={name.trim() === group.name}>Guardar</button>
 						</div>
 						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />
 					</div>
