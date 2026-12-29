@@ -1,0 +1,55 @@
+<!-- El formulario de un gasto nuevo en un grupo, y lo que pasa al guardarlo. -->
+<script lang="ts" module>
+	import type { ExpenseDraft } from './ExpenseForm.svelte';
+	export type { ExpenseDraft };
+</script>
+
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { createCatalog } from '#lib/category.ts';
+	import { addExpense, deleteExpense, fillSeries, watchGroup } from '#lib/data.ts';
+	import { rememberGroup } from '#lib/last-group.ts';
+	import { present } from '#lib/people.ts';
+	import { toast } from '#lib/toast.svelte.ts';
+	import ArchivedNotice from './ArchivedNotice.svelte';
+	import ExpenseForm from './ExpenseForm.svelte';
+
+	/** `from`: lo escrito antes de cambiar de grupo. */
+	let { groupId, from }: { groupId: string; from?: ExpenseDraft } = $props();
+
+	const data = $derived(watchGroup(groupId));
+	const lastShares = $derived(
+		$data?.expenses
+			.filter((e) => e.splitMode === 'shares')
+			.sort((a, b) => b.createdAt - a.createdAt)[0]?.shares
+	);
+	const expenseId = crypto.randomUUID();
+	let form = $state<ExpenseForm>();
+	export const draft = () => form?.draft();
+</script>
+
+{#if $data?.group?.archivedAt}
+	<ArchivedNotice group={$data.group} members={$data.members} />
+{:else if $data?.group}
+	{const group = $derived($data.group)}
+	<ExpenseForm
+		bind:this={form}
+		{group}
+		{from}
+		people={present($data.people)}
+		id={expenseId}
+		{lastShares}
+		catalog={createCatalog($data.categories, $data.expenses)}
+		onsave={async (input, fill) => {
+			await addExpense(group, expenseId, input);
+			rememberGroup(group.id);
+			const filled = fill ? await fillSeries(expenseId) : undefined;
+			toast.show(filled?.count ? `${filled.count + 1} gastos apuntados` : 'Gasto apuntado', async () => {
+				await filled?.undo();
+				await deleteExpense(expenseId);
+			});
+			await goto(resolve('/g/[id]', { id: group.id }), { replace: true });
+		}}
+	/>
+{/if}

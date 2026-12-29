@@ -1,3 +1,17 @@
+<script lang="ts" module>
+	/** Lo que vale igual en otro grupo. Quién paga y el reparto no: la gente es otra. */
+	export interface ExpenseDraft {
+		title: string;
+		amountText: string;
+		/** Solo si hay importe: que no pase de euros a libras sin que nadie lo toque. */
+		currency?: string;
+		category: string;
+		note: string;
+		date: string;
+		repeat: RepeatDraft;
+	}
+</script>
+
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
@@ -9,7 +23,7 @@
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { defaultDay, firstDate, missingDates, nextOf, sameMoney, stoppedBy, type Money, type Repeat } from '#lib/repeat.js';
-	import { draftOf, everyText, ruleOf, sameRule } from '#lib/repeat-text.ts';
+	import { draftOf, everyText, ruleOf, sameRule, type RepeatDraft } from '#lib/repeat-text.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { convert, originalOf, rateBetween, rateOf, rateText, type Original } from '#lib/rates.ts';
 	import { confirmChoice } from '#lib/confirm.svelte.ts';
@@ -26,6 +40,8 @@
 		/** Id del gasto: decide a quién le toca el céntimo que sobra. */
 		id: string;
 		expense?: Expense;
+		/** Lo escrito antes de cambiar de grupo. */
+		from?: ExpenseDraft;
 		/** El que lleva la repetición de su serie, si no es este. */
 		repeating?: Expense;
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
@@ -34,7 +50,7 @@
 		/** `fill`: apuntar también los que faltan hasta hoy. */
 		onsave: (input: ExpenseInput, fill: boolean) => Promise<unknown>;
 	}
-	let { group, people, id, expense, repeating, lastShares, catalog, onsave }: Props = $props();
+	let { group, people, id, expense, from, repeating, lastShares, catalog, onsave }: Props = $props();
 
 	/** La del grupo: en ella se guardan las partes y se llevan los saldos. */
 	const home = untrack(() => group.currency);
@@ -49,22 +65,22 @@
 	const original = initial && !fixedCurrency ? originalOf(initial, totalOf(initial.splits)) : undefined;
 	const lastCurrency = untrack(() => localStorage.getItem(`currency:${group.id}`));
 	/** En la que se escribe el gasto. */
-	let currency = $state(initial ? (original?.currency ?? home) : (lastCurrency ?? home));
+	let currency = $state(untrack(() => (initial ? (original?.currency ?? home) : (from?.currency ?? lastCurrency ?? home))));
 	let choosingCurrency = $state(false);
 	const foreign = $derived(currency !== home);
 
-	let title = $state(initial?.title ?? '');
+	let title = $state(untrack(() => initial?.title ?? from?.title ?? ''));
 	let amountText = $state(
-		untrack(() => (initial ? toInput(original?.amount ?? totalOf(initial.splits), currency) : ''))
+		untrack(() => (initial ? toInput(original?.amount ?? totalOf(initial.splits), currency) : (from?.amountText ?? '')))
 	);
 	/** Cuánto es en la moneda del grupo, si se escribe a mano. */
 	let totalText = $state<string>();
 	/** Se ha preferido el cambio del día al que se puso a mano. */
 	let forgetKept = $state(false);
-	let category = $state(initial?.category ?? '');
-	let note = $state(initial?.note ?? '');
-	let showNote = $state(Boolean(initial?.note));
-	let date = $state(initial?.date ?? today());
+	let category = $state(untrack(() => initial?.category ?? from?.category ?? ''));
+	let note = $state(untrack(() => initial?.note ?? from?.note ?? ''));
+	let showNote = $state(untrack(() => Boolean(note)));
+	let date = $state(untrack(() => initial?.date ?? from?.date ?? today()));
 	let paidBy = $state(
 		untrack(() => initial?.paidBy ?? me ?? people.find((p) => p.id === lastPayer)?.id ?? people[0]?.id ?? '')
 	);
@@ -105,7 +121,7 @@
 	);
 	let amountInput: HTMLInputElement | undefined;
 	onMount(() => {
-		if (!initial) amountInput?.focus();
+		if (!initial && !from) amountInput?.focus();
 	});
 
 	const payerText = $derived(
@@ -123,7 +139,16 @@
 	});
 
 	const savedRepeat = untrack(() => expense?.repeat);
-	let repeatDraft = $state(draftOf(savedRepeat));
+	let repeatDraft = $state(untrack(() => (from ? { ...from.repeat, on: from.repeat.on && !foreign } : draftOf(savedRepeat))));
+	export const draft = (): ExpenseDraft => ({
+		title,
+		amountText,
+		currency: amountText.trim() ? currency : undefined,
+		category,
+		note,
+		date,
+		repeat: $state.snapshot(repeatDraft)
+	});
 	const repeatError = $derived(
 		tried && repeatDraft.on && !ruleOf(repeatDraft, 1) ? 'Escribe un número del 1 al 99.' : ''
 	);

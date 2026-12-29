@@ -1,0 +1,49 @@
+<!-- Añadir un gasto desde la portada: como el de cada grupo, pero eligiendo en cuál. -->
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import BackLink from '#lib/components/BackLink.svelte';
+	import GroupPicker from '#lib/components/GroupPicker.svelte';
+	import NewExpense, { type ExpenseDraft } from '#lib/components/NewExpense.svelte';
+	import { watchGroups } from '#lib/data.ts';
+	import { suggestedGroup } from '#lib/last-group.ts';
+
+	const groups = watchGroups();
+	const open = $derived(($groups ?? []).filter(({ group }) => !group.archivedAt));
+	/** El que se propuso al llegar: que no cambie solo si entra algo de otro grupo mientras se escribe. */
+	let first = $state('');
+	$effect(() => {
+		if (!first) first = suggestedGroup(open)?.group.id ?? '';
+	});
+	let chosen = $state('');
+	const id = $derived(open.find(({ group }) => group.id === (chosen || first))?.group.id);
+
+	let form = $state<NewExpense>();
+	let draft = $state.raw<ExpenseDraft>();
+	function choose(groupId: string) {
+		draft = form?.draft() ?? draft;
+		chosen = groupId;
+	}
+</script>
+
+<main>
+	<BackLink href={resolve('/')} label="Grupos" />
+	<h1>Nuevo gasto</h1>
+	{#if id}
+		{#if open.length > 1}
+			<GroupPicker groups={open.map(({ group }) => group)} value={id} onchoose={choose} />
+		{/if}
+		<!-- La gente es otra: se empieza otro formulario, con lo que se pueda aprovechar del anterior. -->
+		{#key id}
+			<NewExpense bind:this={form} groupId={id} from={draft} />
+		{/key}
+	{:else if $groups}
+		<p>Para apuntar un gasto hace falta un grupo.</p>
+		<a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a>
+	{/if}
+</main>
+
+<style>
+	h1 {
+		margin-top: 0.3rem;
+	}
+</style>

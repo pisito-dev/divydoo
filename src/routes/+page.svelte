@@ -84,6 +84,16 @@
 			</div>
 		{/each}
 
+		{#if active.length}
+			<div class="list">
+				<a class="row new" href={resolve('/grupo-nuevo')}>
+					<span class="tile new"><Icon name="plus" /></span>
+					<span class="grow">Crear grupo</span>
+					<Icon name="chevron-right" />
+				</a>
+			</div>
+		{/if}
+
 		{#if archived.length}
 			<details class="list archived">
 				<summary class="row">
@@ -100,7 +110,14 @@
 		{/if}
 	{/if}
 
-	<div class="dock"><a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a></div>
+	<!-- Lo de cada día es apuntar un gasto; crear un grupo, de vez en cuando. -->
+	<div class="dock">
+		{#if active.length}
+			<a class="button primary" href={resolve('/nuevo')}>Añadir gasto</a>
+		{:else}
+			<a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a>
+		{/if}
+	</div>
 </main>
 
 <style>

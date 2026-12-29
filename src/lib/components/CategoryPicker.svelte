@@ -18,10 +18,9 @@
 	let open = $state(false);
 	let creating = $state(false);
 	const known = $derived(watchOtherCategories(group.id));
-	const others = $derived(
-		($known ?? []).filter(({ name }) => !catalog.named(name)).map((category) => ({ ...category, color: category.color ?? 'violet' }))
-	);
-	const chosen = $derived(catalog.get(value) ?? others.find(({ id }) => id === value));
+	const foreign = $derived(($known ?? []).map((category) => ({ ...category, color: category.color ?? 'violet' })));
+	const others = $derived(foreign.filter(({ name }) => !catalog.named(name)));
+	const chosen = $derived(catalog.get(value) ?? foreign.find(({ id }) => id === value));
 	const current = $derived(chosen ?? catalog.guess(title));
 
 	function choose(id: string) {
