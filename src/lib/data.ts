@@ -7,6 +7,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
 import type { Look } from './look';
 import { computeBalances } from './balances';
+import { withPerson } from './include';
 import { hasHistory, hasLeft, sameName } from './people';
 import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
 
@@ -193,7 +194,7 @@ export const addPerson = (group: Group, name: string) =>
 
 export const renamePerson = (personId: string, name: string) => db.people.update(personId, { name });
 
-/** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. */
+/** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. Devuelve su id. */
 export const addContact = (group: Group, contact: Contact) =>
 	db.transaction('rw', sharedTables(), async () => {
 		await saveLeavers(group.id);
@@ -203,6 +204,7 @@ export const addContact = (group: Group, contact: Contact) =>
 		const id = free?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
 		await restorePerson(id);
 		await invite(group, (await db.people.get(id))!, contact.email);
+		return id;
 	});
 
 /** También el del realm, que es el que sale en los emails de invitación. */
@@ -335,6 +337,22 @@ export const deleteCategory = (id: string, move?: { expenses: string[]; to: stri
 	});
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
+
+/** Mete a alguien en los siguientes de cada uno. Los ya apuntados no cambian. Devuelve cómo deshacerlo. */
+export const includeInRepeats = (personId: string, expenseIds: string[]) =>
+	db.transaction('rw', db.expenses, async () => {
+		const before: [string, Expense['repeat']][] = [];
+		for (const expense of await db.expenses.bulkGet(expenseIds)) {
+			const then = expense?.repeat && withPerson(expense, personId);
+			if (!expense?.repeat || !then) continue;
+			before.push([expense.id, expense.repeat]);
+			await db.expenses.update(expense.id, { repeat: { ...expense.repeat, then } });
+		}
+		return () =>
+			db.transaction('rw', db.expenses, async () => {
+				for (const [id, repeat] of before) await db.expenses.update(id, { repeat });
+			});
+	});
 
 /** El anterior de su serie, que es quien seguiría repitiéndose si este se elimina. */
 export const previousInSeries = (expense: Expense, expenses: Expense[]) =>

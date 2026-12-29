@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it, vi } from 'vitest';
 import { computeBalances, simplifyDebts, totalOf } from './balances';
+import type { Expense } from './db';
 import {
 	addCategory,
 	addContact,
@@ -14,6 +15,7 @@ import {
 	deleteExpense,
 	deleteOnlyThis,
 	fillSeries,
+	includeInRepeats,
 	deleteGroup,
 	deletePayments,
 	cancelInviteCode,
@@ -379,4 +381,24 @@ it('al rellenar no cobra a quien se ha ido, y el siguiente nunca es uno ya apunt
 	// Pagaba quien se ha ido, y no se ha elegido a nadie.
 	await addExpense(group, 'j', { ...input, paidBy: bea.id, series: 'j', repeat });
 	expect((await fillSeries('j')).count).toBe(0);
+});
+
+it('incluye a alguien nuevo en los siguientes, sin tocar lo apuntado', async () => {
+	const id = await createGroup('Nueva', 'EUR', 'Ana', ['Bea', 'Eva']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea, eva] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	const base = { title: 'x', paidBy: ana.id, date: '2027-01-01', splits: { [ana.id]: 451, [bea.id]: 450 } };
+	const repeat = { every: 1, unit: 'month' as const, day: 1, next: '2027-02-01' };
+	await addExpense(group, 'i1', { ...base, splitMode: 'equal', series: 'i1', repeat });
+	await addExpense(group, 'i2', { ...base, splits: { [ana.id]: 600, [bea.id]: 300 }, splitMode: 'shares', shares: { [ana.id]: 2, [bea.id]: 1 }, series: 'i2', repeat });
+	await addExpense(group, 'i3', { ...base, splitMode: 'exact', series: 'i3', repeat });
+	const undo = await includeInRepeats(eva.id, ['i1', 'i2', 'i3']);
+	const [a, b, c] = (await db.expenses.bulkGet(['i1', 'i2', 'i3'])) as Expense[];
+	expect(a.splits).toEqual(base.splits);
+	expect(totalOf(a.repeat!.then!.splits!)).toBe(901);
+	expect(Object.keys(a.repeat!.then!.splits!).sort()).toEqual([ana.id, bea.id, eva.id].sort());
+	expect(b.repeat!.then).toMatchObject({ splits: { [ana.id]: 450, [bea.id]: 225, [eva.id]: 225 }, shares: { [ana.id]: 2, [bea.id]: 1, [eva.id]: 1 } });
+	expect(c.repeat).toEqual(repeat);
+	await undo();
+	expect((await db.expenses.get('i1'))!.repeat).toEqual(repeat);
 });

@@ -96,7 +96,7 @@
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
 		{:else}
-			<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} />
+			<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
 
 			{#if !group.archivedAt}
 				<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />

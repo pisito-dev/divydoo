@@ -18,12 +18,15 @@
 	} from '#lib/data.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
+	import type { Catalog } from '#lib/category.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { repeatsWithout } from '#lib/include.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { emailErrors, hasHistory, sameName } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
+	import IncludeDialog from './IncludeDialog.svelte';
 
 	interface Props {
 		group: Group;
@@ -36,8 +39,9 @@
 		balances: Map<string, number>;
 		expenses: Expense[];
 		payments: Payment[];
+		catalog: Catalog;
 	}
-	let { group, people, admin, owner, inviteUrl, balances, expenses, payments }: Props = $props();
+	let { group, people, admin, owner, inviteUrl, balances, expenses, payments, catalog }: Props = $props();
 
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
@@ -121,8 +125,25 @@
 		const trimmed = name.trim();
 		name = '';
 		triedName = false;
-		await addPerson(group, trimmed);
-		focusField('person'); // por si hay que añadir a más gente
+		const id = await addPerson(group, trimmed);
+		if (!askToInclude(id, trimmed)) focusField('person'); // por si hay que añadir a más gente
+	}
+
+	/** Quien acaba de entrar, mientras se pregunta si va en los gastos que se repiten. */
+	let joining = $state<Pick<Person, 'id' | 'name'>>();
+	function askToInclude(id: string, name: string) {
+		if (!repeatsWithout(id, expenses).length) return false;
+		joining = { id, name };
+		return true;
+	}
+	function doneIncluding() {
+		joining = undefined;
+		if (adding) focusField('person');
+	}
+
+	async function restore(person: Person) {
+		await restorePerson(person.id);
+		askToInclude(person.id, person.name);
 	}
 
 	async function addKnown(contact: Contact) {
@@ -135,8 +156,9 @@
 			return focusField('clash-name');
 		}
 		try {
-			await addContact(group, contact);
+			const id = await addContact(group, contact);
 			clash = '';
+			askToInclude(id, contact.name);
 		} catch (cause) {
 			message = `No se ha podido añadir: ${cause instanceof Error ? cause.message : cause}.`;
 		}
@@ -248,7 +270,7 @@
 				<div class="row">
 					{@render who(person)}
 					{#if person.leftAt && admin}
-						<button class="link" aria-label="Recuperar a {person.name}" onclick={() => restorePerson(person.id)}>Recuperar</button>
+						<button class="link" aria-label="Recuperar a {person.name}" onclick={() => restore(person)}>Recuperar</button>
 					{/if}
 				</div>
 			{/if}
@@ -380,6 +402,10 @@
 	{/if}
 </ul>
 {#if message}<p class="error" role="alert">{message}</p>{/if}
+
+{#if joining}
+	<IncludeDialog person={joining} {group} {people} {expenses} {catalog} onclose={doneIncluding} />
+{/if}
 
 <style>
 	.invite {
