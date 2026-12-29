@@ -9,6 +9,7 @@
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { stoppedBy } from '#lib/repeat.js';
+	import { stoppedText } from '#lib/repeat-text.ts';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
@@ -111,7 +112,7 @@
 						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 							<CategoryTile category={entry.category} />
 							<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{entry.title}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
-								{#if entry.stopped}<span class="stopped small">{entry.stopped === 'payer' ? 'Elige quién paga' : 'Ya no se repite'}</span>{/if}
+								{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]}</span>{/if}
 								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 							>
 							<span class="end num">

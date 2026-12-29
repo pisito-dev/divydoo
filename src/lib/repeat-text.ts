@@ -11,6 +11,9 @@ export const weekdays = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 /** "cada mes", "cada 2 semanas" */
 export const everyText = ({ every, unit }: Rule) => `cada ${every === 1 ? units[unit][0] : `${every} ${units[unit][1]}`}`;
 
+/** Lo que se ve en las listas cuando no se puede apuntar el siguiente. */
+export const stoppedText = { payer: 'Elige quién paga', alone: 'Ya no se repite' };
+
 /** "El siguiente se apuntará solo el viernes 8 de enero." Con el año si queda a más de uno. */
 export function nextText({ next, unit, day }: Repeat, today: string): string {
 	const far = Number(next.slice(0, 4)) - Number(today.slice(0, 4)) > 1 || (next.slice(0, 4) !== today.slice(0, 4) && next.slice(5) >= today.slice(5));

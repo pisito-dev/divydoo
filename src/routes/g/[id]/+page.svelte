@@ -13,6 +13,7 @@
 	import InviteReminder from '#lib/components/InviteReminder.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
+	import RepeatingList from '#lib/components/RepeatingList.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -90,6 +91,7 @@
 					}}
 				/>
 			{/if}
+			{#if !group.archivedAt}<RepeatingList {group} {expenses} {catalog} {gone} />{/if}
 			<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} {gone} />
 		{:else if tab === 'saldos'}
 			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
