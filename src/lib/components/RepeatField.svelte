@@ -20,15 +20,17 @@
 		/** Quien pagó este, si ya no está: hay que elegir quién paga los siguientes. */
 		gone?: Person;
 		people: Person[];
+		/** En qué serán distintos los siguientes. */
+		change: string;
 		/** Los demás del reparto se han ido. */
 		alone: boolean;
 	}
-	let { draft = $bindable(), date, repeat, error, missing, gone, people, alone }: Props = $props();
+	let { draft = $bindable(), date, repeat, error, missing, gone, people, change, alone }: Props = $props();
 
 	const day = $derived(draft.day ?? defaultDay(date || today(), draft.unit));
 	const setDay = (value: number) => (draft.day = value);
 	/** Vacío si aún no se ha elegido, o si esa persona también se ha ido. */
-	const payer = $derived(present(people).find((p) => p.id === draft.paidBy)?.id ?? '');
+	const payer = $derived(present(people).find((p) => p.id === draft.then?.paidBy)?.id ?? '');
 	const many = $derived(draft.every.trim() !== '1');
 
 	/** El 15 del mes no dice nada de una semana: al cambiar, vuelve a seguir a la fecha. */
@@ -77,7 +79,7 @@
 			{#if gone}
 				<div class="field">
 					<label for="repeat-payer">Quién paga los siguientes</label>
-					<select id="repeat-payer" bind:value={() => payer, (value) => (draft.paidBy = value)}>
+					<select id="repeat-payer" bind:value={() => payer, (value) => (draft.then = { ...draft.then, paidBy: value })}>
 						{#if !payer}<option value="">Elige a alguien</option>{/if}
 						{#each present(people) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 					</select>
@@ -88,6 +90,12 @@
 			{:else if alone}
 				<p class="small error">No queda nadie con quien compartirlo, así que no se apuntan más.</p>
 			{:else if repeat}<p class="small muted" aria-live="polite">{nextText(repeat, today())}</p>{/if}
+			{#if change}
+				<div class="change">
+					<p class="small"><strong>Los siguientes:</strong> {change}</p>
+					<button type="button" class="link" onclick={() => (draft.then = undefined)}>Quitar</button>
+				</div>
+			{/if}
 		</div>
 	{/if}
 </div>
@@ -115,6 +123,15 @@
 		min-height: 2.75rem;
 		font-weight: 500;
 		cursor: pointer;
+	}
+	.change {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		padding: 0.3rem 0.3rem 0.3rem 0.8rem;
+		border-radius: var(--radius);
+		background: var(--tint);
 	}
 	p {
 		margin: 0;

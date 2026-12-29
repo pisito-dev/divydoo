@@ -7,7 +7,7 @@
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { stoppedBy, type Repeat } from '#lib/repeat.js';
+	import { nextOf, stoppedBy, type Repeat } from '#lib/repeat.js';
 	import { everyText, stoppedText } from '#lib/repeat-text.ts';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
@@ -63,7 +63,7 @@
 							{#if stopped}<span class="sub error">{stoppedText[stopped]}</span>
 							{:else}<span class="sub">{sentence(everyText(expense.repeat))} · {next.short}</span>{/if}
 						</span>
-						<strong class="num">{formatMoney(totalOf(expense.splits), group.currency)}</strong>
+						<strong class="num">{formatMoney(totalOf(nextOf(expense).splits), group.currency)}</strong>
 						<span class="muted"><Icon name="chevron-right" /></span>
 					</a>
 				</li>

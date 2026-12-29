@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { plan, respond } from '../../api/repeat.js';
-import { firstDate, missingDates, nextDate, splitAmong, stoppedBy, type Rule } from './repeat.js';
+import { firstDate, missingDates, nextDate, sameMoney, splitAmong, stoppedBy, type Rule } from './repeat.js';
 
 const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
 
@@ -142,7 +142,7 @@ it('al repartir entre los que quedan se respeta cómo se repartía', () => {
 it('si se va quien pagaba, espera a que se elija a otra persona', () => {
 	const gone = world([trio({ paidBy: 'b' })], threePeople({ leftAt: 5 }));
 	expect(plan(gone, '2027-02-01')).toEqual({ rows: [], added: 0 });
-	const fixed = night({ ...gone, expenses: [trio({ paidBy: 'b', repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', paidBy: 'c' } })] }, '2027-02-01');
+	const fixed = night({ ...gone, expenses: [trio({ paidBy: 'b', repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', then: { paidBy: 'c' } } })] }, '2027-02-01');
 	expect(fixed.added).toBe(2);
 	// Quién pagó el de antes no cambia: descuadraría los saldos.
 	expect(fixed.all.sort((x, y) => x.date.localeCompare(y.date)).map((e) => e.paidBy)).toEqual(['b', 'c', 'c']);
@@ -166,6 +166,27 @@ it('no se para si el siguiente cae en su propia fecha', () => {
 	const first = night(world([self]), '2027-01-01');
 	expect([first.added, first.all[0].repeat.next]).toEqual([0, '2027-02-01']);
 	expect(night(first.data, '2027-02-01').added).toBe(1);
+});
+
+it('los cambios de los siguientes no tocan el que ya está, y se aplican una vez', () => {
+	const then = { splits: { a: 400, b: 601 }, splitMode: 'exact', paidBy: 'b', id: 'x', groupId: 'otro', realmId: 'rlm~otro', title: 'otro' };
+	const { all } = night(world([netflix({ repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', then } })]), '2027-02-01');
+	expect(all.find((e) => e.id === 'n')).toMatchObject({ splits: { a: 501, b: 500 }, paidBy: 'a', splitMode: 'equal' });
+	const next = all.filter((e) => e.id !== 'n');
+	expect(next).toHaveLength(2);
+	// De lo demás no se fía: con el id o el grupo de otro se podría escribir donde no toca.
+	for (const e of next) expect(e).toMatchObject({ splits: { a: 400, b: 601 }, paidBy: 'b', splitMode: 'exact', groupId: 'g', realmId: 'rlm~g', title: 'Netflix' });
+	expect(next.find((e) => e.repeat).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
+});
+
+it('sabe si se paga igual, sin contar a quién le toca el céntimo', () => {
+	const m = (splits: Record<string, number>, extra = {}) => ({ paidBy: 'a', splitMode: 'equal' as const, splits, ...extra });
+	expect(sameMoney(m({ a: 501, b: 500 }), m({ a: 500, b: 501 }))).toBe(true);
+	expect(sameMoney(m({ a: 501, b: 500 }), m({ a: 502, b: 500 }))).toBe(false);
+	expect(sameMoney(m({ a: 500, b: 500 }), m({ a: 500, c: 500 }))).toBe(false);
+	expect(sameMoney(m({ a: 500, b: 500 }), m({ a: 500, b: 500 }, { paidBy: 'b' }))).toBe(false);
+	const exact = { splitMode: 'exact' as const };
+	expect(sameMoney(m({ a: 501, b: 500 }, exact), m({ a: 500, b: 501 }, exact))).toBe(false);
 });
 
 it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {

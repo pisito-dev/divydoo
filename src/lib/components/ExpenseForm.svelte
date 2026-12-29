@@ -7,9 +7,10 @@
 	import { theOneOf } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
-	import { defaultDay, firstDate, missingDates, stoppedBy, type Repeat } from '#lib/repeat.js';
+	import { defaultDay, firstDate, missingDates, nextOf, sameMoney, stoppedBy, type Money, type Repeat } from '#lib/repeat.js';
 	import { draftOf, everyText, ruleOf, sameRule } from '#lib/repeat-text.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { confirmChoice } from '#lib/confirm.svelte.ts';
 	import { focusField } from '#lib/focus.ts';
 	import FieldError from './FieldError.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
@@ -102,7 +103,7 @@
 		if (!rule) return undefined;
 		return {
 			...rule,
-			...(repeatDraft.paidBy && gone ? { paidBy: repeatDraft.paidBy } : {}),
+			...(repeatDraft.then ? { then: $state.snapshot(repeatDraft.then) } : {}),
 			// Si se retrasa la fecha más allá del siguiente, ese ya no toca.
 			next: savedRepeat && sameRule(rule, savedRepeat) && savedRepeat.next > from ? savedRepeat.next : firstDate(rule, from, today())
 		};
@@ -110,12 +111,36 @@
 	const gone = $derived(people.find((p) => p.id === paidBy && p.leftAt));
 	const missing = $derived(repeat ? missingDates(repeat, date || today(), today()).length : 0);
 	/** Solo si ha cambiado: mientras se edita, el servidor puede haber apuntado ya el siguiente. */
-	const repeatChange = () => {
+	const repeatChange = (then = repeat?.then) => {
 		if (repeating || !repeatsEnabled) return {};
 		if (!repeat) return savedRepeat ? { repeat: null } : {};
-		if (sameRule(repeat, savedRepeat) && repeat.paidBy === savedRepeat?.paidBy && repeat.next === savedRepeat?.next) return {};
-		return { repeat, series: (savedRepeat && expense?.series) || crypto.randomUUID() };
+		const same = JSON.stringify(then) === JSON.stringify(savedRepeat?.then);
+		if (same && sameRule(repeat, savedRepeat) && repeat.next === savedRepeat?.next) return {};
+		const { then: _, ...rest } = repeat;
+		return { repeat: then ? { ...rest, then } : rest, series: (savedRepeat && expense?.series) || crypto.randomUUID() };
 	};
+	/** Sube el alquiler, o este mes es distinto: sin preguntar, se cambiaría también lo ya cerrado. */
+	async function askSince(money: Money, saved: Money) {
+		const since = await confirmChoice({
+			title: 'Este gasto se repite',
+			text: 'Has cambiado el importe, quién paga o el reparto.',
+			choice: {
+				label: '¿A cuáles se lo cambiamos?',
+				options: [
+					{ value: 'all', label: 'Este y los siguientes' },
+					{ value: 'next', label: 'Solo los siguientes' },
+					{ value: 'this', label: 'Solo este' }
+				]
+			},
+			action: 'Guardar',
+			danger: false
+		});
+		// Si quien paga ya no está, lo elegido para los siguientes se conserva.
+		const payer = gone && repeat?.then?.paidBy ? { paidBy: repeat.then.paidBy } : undefined;
+		if (since === 'next') return { money: saved, then: { ...money, ...payer } };
+		if (since === 'this') return { money, then: { ...saved, ...repeat?.then } };
+		return since ? { money, then: payer } : undefined;
+	}
 
 	const amount = $derived(parseMoney(amountText, currency));
 	const parts = $derived(
@@ -143,7 +168,20 @@
 	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
 	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
 	const badPart = $derived(mode === 'exact' ? people.find((p) => parts[p.id] === null)?.id : undefined);
-	const alone = $derived(stoppedBy({ paidBy, splits, repeat }, (id) => !people.find((p) => p.id === id)?.leftAt) === 'alone');
+	/** En qué serán distintos los siguientes: "950,00 €, paga Mati". */
+	const change = $derived.by(() => {
+		const now: Money = { paidBy, splitMode: mode, splits, shares };
+		const next = nextOf({ ...now, repeat });
+		if (!repeat?.then || sameMoney(now, next)) return '';
+		const total = totalOf(next.splits);
+		const said = [
+			total !== totalOf(splits) && formatMoney(total, currency),
+			next.paidBy !== paidBy && !gone && `paga ${people.find((p) => p.id === next.paidBy)?.name ?? '¿?'}`
+		].filter(Boolean);
+		if (!said.length && !gone) said.push('con otro reparto');
+		return said.join(', ');
+	});
+	const alone = $derived(stoppedBy({ paidBy, splitMode: mode, splits, repeat }, (id) => !people.find((p) => p.id === id)?.leftAt) === 'alone');
 	const splitError = $derived.by(() => {
 		if (!tried || badPart) return '';
 		if (mode !== 'exact') return Object.keys(splits).length ? '' : 'Elige al menos a una persona.';
@@ -166,6 +204,17 @@
 			);
 		}
 		if (repeatError) return focusField('repeat-every');
+		let money: Money = { paidBy, splitMode: mode, splits, ...(mode === 'shares' ? { shares: { ...shares } } : {}) };
+		let then = repeat?.then;
+		if (expense && savedRepeat && repeat && !repeating) {
+			const saved: Money = { paidBy: expense.paidBy, splitMode: expense.splitMode, splits: expense.splits, ...(expense.splitMode === 'shares' ? { shares: expense.shares } : {}) };
+			if (sameMoney(money, saved)) money = saved;
+			else {
+				const answer = await askSince(money, saved);
+				if (!answer) return;
+				({ money, then } = answer);
+			}
+		}
 		saving = true;
 		try {
 			localStorage.setItem(`payer:${group.id}`, paidBy);
@@ -173,7 +222,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), category, note: note.trim(), paidBy, date, splitMode: mode, splits, shares: mode === 'shares' ? { ...shares } : {}, ...repeatChange() }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
+			await onsave({ title: title.trim(), category, note: note.trim(), date, shares: {}, ...money, ...repeatChange(then) }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
 		} catch (cause) {
 			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -294,7 +343,7 @@
 				</a>
 			</div>
 		{:else}
-			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {alone} />
+			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {alone} {change} />
 		{/if}
 	{/if}
 

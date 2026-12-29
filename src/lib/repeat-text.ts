@@ -1,4 +1,4 @@
-import { isRule, weekday, type Repeat, type Rule, type Unit } from './repeat.js';
+import { isRule, weekday, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
 
 export const units: Record<Unit, [one: string, many: string]> = {
 	day: ['día', 'días'],
@@ -31,11 +31,11 @@ export interface RepeatDraft {
 	day?: number;
 	/** Apuntar también los que habrían salido desde la fecha del gasto hasta hoy. */
 	fill?: boolean;
-	/** Quién paga los siguientes, si quien pagó este ya no está. */
-	paidBy?: string;
+	/** Lo que cambia solo en los siguientes. */
+	then?: Partial<Money>;
 }
 export const draftOf = (repeat?: Repeat | null): RepeatDraft =>
-	repeat ? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day, paidBy: repeat.paidBy } : { on: false, every: '1', unit: 'month' };
+	repeat ? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day, then: repeat.then } : { on: false, every: '1', unit: 'month' };
 
 /** Undefined si lo escrito no vale. */
 export function ruleOf({ every, unit, day }: RepeatDraft, fallback: number): Rule | undefined {

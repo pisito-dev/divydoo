@@ -8,10 +8,12 @@
  * `day` es el día del mes (1-31), o de la semana (1 lunes, 7 domingo) si va por semanas.
  * @typedef {{ every: number, unit: Unit, day: number }} Rule
  */
+/** Lo que se puede cambiar solo para los siguientes, sin tocar el que ya está apuntado. */
+/** @typedef {{ paidBy: string, splitMode: 'equal' | 'shares' | 'exact', splits: Record<string, number>, shares?: Record<string, number> }} Money */
 /**
- * `next` es la fecha del siguiente, AAAA-MM-DD. `paidBy`, quién paga a partir de ese si no es
- * quien pagó este: hace falta cuando esa persona deja el grupo.
- * @typedef {Rule & { next: string, paidBy?: string }} Repeat
+ * `next` es la fecha del siguiente, AAAA-MM-DD. `then`, lo que cambia a partir de ese: sirve
+ * cuando sube el alquiler o cuando deja el grupo quien pagaba.
+ * @typedef {Rule & { next: string, then?: Partial<Money> }} Repeat
  */
 
 export const MAX_EVERY = 99;
@@ -105,17 +107,43 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 }
 
 /**
+ * Cómo será el siguiente. De `then` solo se coge lo que toca: lo escribe la app de cualquiera.
+ * @template {Money & { repeat?: { then?: Partial<Money> } | null }} T @param {T} expense @returns {T}
+ */
+export function nextOf(expense) {
+	const { paidBy, splitMode, splits, shares } = { ...expense, ...expense.repeat?.then };
+	return { ...expense, paidBy, splitMode, splits, ...(shares ? { shares } : {}) };
+}
+
+/** @param {Record<string, number>} splits */
+const people = (splits) => Object.keys(splits).filter((id) => splits[id]).sort().join();
+/** @param {Record<string, number>} splits */
+const total = (splits) => Object.values(splits).reduce((sum, part) => sum + part, 0);
+
+/**
+ * Si se paga y se reparte igual. A quién le toca el céntimo que sobra no cuenta.
+ * @param {Money} a @param {Money} b
+ */
+export function sameMoney(a, b) {
+	if (a.paidBy !== b.paidBy || a.splitMode !== b.splitMode || total(a.splits) !== total(b.splits)) return false;
+	if (people(a.splits) !== people(b.splits)) return false;
+	if (a.splitMode === 'equal') return true;
+	const [x, y] = a.splitMode === 'shares' ? [a.shares ?? {}, b.shares ?? {}] : [a.splits, b.splits];
+	return Object.keys({ ...x, ...y }).every((id) => (x[id] || 0) === (y[id] || 0));
+}
+
+/**
  * Por qué no se pueden apuntar más, si se ha ido gente: `payer`, no está quien paga; `alone`, no
  * queda nadie con quien compartirlo. La app lo enseña en la lista: nada se para sin que se vea.
- * @param {{ paidBy: string, splits: Record<string, number>, repeat?: { paidBy?: string } | null }} expense
+ * @param {Money & { repeat?: { then?: Partial<Money> } | null }} expense
  * @param {(id: string) => boolean} isIn @returns {'payer' | 'alone' | undefined}
  */
-export function stoppedBy({ paidBy, splits, repeat }, isIn) {
-	const payer = repeat?.paidBy ?? paidBy;
-	if (!isIn(payer)) return 'payer';
+export function stoppedBy(expense, isIn) {
+	const { paidBy, splits } = nextOf(expense);
+	if (!isIn(paidBy)) return 'payer';
 	const ids = Object.keys(splits).filter((id) => splits[id]);
 	const stay = ids.filter(isIn);
-	return stay.length < ids.length && stay.every((id) => id === payer) ? 'alone' : undefined;
+	return stay.length < ids.length && stay.every((id) => id === paidBy) ? 'alone' : undefined;
 }
 
 /** @param {any} rule @returns {rule is Rule} */

@@ -6,7 +6,7 @@
  * le pasa la repetición. Vercel puede saltarse una noche o llamar dos veces: por eso se apunta
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
-import { firstDate, isRepeat, nextDate, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
+import { firstDate, isRepeat, nextDate, nextOf, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
 import { configOf, database, reply } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -60,34 +60,33 @@ export function plan({ groups, people, members, expenses }, today) {
 			rows.push({ ...expense, repeat: { ...repeat, next: firstDate(repeat, repeat.next, today) } });
 			return;
 		}
-		const paidBy = repeat.paidBy ?? expense.paidBy;
 		// A quien ya no está no se le sigue cobrando: lo pagan entre los que quedan.
-		const left = Object.keys(expense.splits).some((id) => expense.splits[id] && !isIn(id, group));
-		const among = left ? splitAmong(/** @type {any} */ (expense), (id) => isIn(id, group)) : undefined;
+		/** @type {Row} */
+		let last = nextOf(/** @type {any} */ (expense));
+		const left = Object.keys(last.splits).some((id) => last.splits[id] && !isIn(id, group));
+		if (left) last = { ...last, ...splitAmong(/** @type {any} */ (last), (id) => isIn(id, group)) };
 
 		/** @type {Row[]} */
 		const chain = [expense];
-		for (let last = expense; last.repeat?.next <= today && chain.length <= MAX; last = chain[0]) {
-			const date = last.repeat.next;
+		for (let date = repeat.next; date <= today && chain.length <= MAX; date = nextDate(repeat, date)) {
 			const id = repeatId(series, date);
 			if (id === expense.id) {
 				// Es él mismo: se le ha cambiado la repetición donde aún era el día de antes.
-				chain[0] = { ...last, repeat: { ...last.repeat, next: nextDate(repeat, date) } };
+				chain[0] = { ...expense, repeat: { ...repeat, next: nextDate(repeat, date) } };
 				continue;
 			}
-			chain[0] = { ...last, repeat: null };
+			chain[0] = { ...chain[0], repeat: null };
 			if (known.has(id)) break; // ya se apuntó, y la repetición la lleva ese u otro posterior
 			known.add(id);
-			chain.unshift({
+			last = {
 				...last,
 				id,
 				date,
 				createdAt: Date.now() + chain.length,
-				splits: splitsOfNext(/** @type {any} */ (last)),
-				...(chain.length === 1 ? among : undefined),
-				paidBy,
+				splits: left && chain.length === 1 ? last.splits : splitsOfNext(/** @type {any} */ (last)),
 				repeat: { every: repeat.every, unit: repeat.unit, day: repeat.day, next: nextDate(repeat, date) }
-			});
+			};
+			chain.unshift(last);
 		}
 		added += chain.length - 1;
 		rows.push(...chain);

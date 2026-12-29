@@ -8,7 +8,7 @@ import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment,
 import type { Look } from './look';
 import { computeBalances } from './balances';
 import { hasHistory, hasLeft, sameName } from './people';
-import { firstDate, missingDates, repeatId, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
+import { firstDate, missingDates, nextOf, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -249,8 +249,9 @@ export const fillSeries = (id: string) =>
 		const people = withLeavers(await db.people.where({ groupId: expense.groupId }).toArray(), group ? await membersOf(group) : []);
 		const isIn = (id: string) => people.some((p) => p.id === id && !p.leftAt);
 		if (stoppedBy(expense, isIn)) return nothing;
-		const left = Object.keys(expense.splits).some((id) => expense.splits[id] && !isIn(id));
-		const among = left ? splitAmong(expense, isIn) : undefined;
+		const start = nextOf(expense);
+		const left = Object.keys(start.splits).some((id) => start.splits[id] && !isIn(id));
+		const among = left ? splitAmong(start, isIn) : undefined;
 		const siblings = (await db.expenses.where({ groupId: expense.groupId }).toArray()).filter((e) => e.series === series);
 		const taken = new Set(siblings.map((e) => e.date));
 		// A uno que apuntó el servidor se le puede haber cambiado la fecha: su id sigue siendo de la de antes.
@@ -258,8 +259,8 @@ export const fillSeries = (id: string) =>
 		const idFor = (date: string) => (ids.has(repeatId(series, date)) ? crypto.randomUUID() : repeatId(series, date));
 		const added: Expense[] = [];
 		for (const date of missingDates(repeat, expense.date, today()).filter((d) => !taken.has(d))) {
-			const last = added.at(-1) ?? expense;
-			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), ...(added.length ? {} : among), paidBy: repeat.paidBy ?? expense.paidBy, repeat: null });
+			const last = added.at(-1) ?? start;
+			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), ...(added.length ? {} : among), repeat: null });
 		}
 		if (added.length) {
 			// Si aún no ha pasado la tarea de esta noche, el siguiente es uno de los que se acaban de apuntar.
@@ -348,7 +349,13 @@ export const deleteOnlyThis = (expense: Expense) =>
 	db.transaction('rw', db.expenses, async () => {
 		const saved = await db.expenses.get(expense.id);
 		const previous = previousInSeries(expense, await db.expenses.where({ groupId: expense.groupId }).toArray());
-		if (saved?.repeat && previous) await db.expenses.update(previous.id, { repeat: saved.repeat });
+		if (saved?.repeat && previous) {
+			// Los siguientes iban a ser como este, no como el anterior.
+			const { paidBy, splitMode, splits, shares } = nextOf(saved);
+			const { then: _, ...repeat } = saved.repeat;
+			const then = { paidBy, splitMode, splits, ...(shares ? { shares } : {}) };
+			await db.expenses.update(previous.id, { repeat: sameMoney(then, previous) ? repeat : { ...repeat, then } });
+		}
 		await db.expenses.delete(expense.id);
 	});
 export const deletePayment = (id: string) => db.payments.delete(id);
