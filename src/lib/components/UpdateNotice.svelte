@@ -5,7 +5,7 @@
 {#if update.available}
 	<div role="status">
 		<span>Hay una versión nueva</span>
-		<button onclick={() => update.apply()}>Actualizar</button>
+		<button disabled={update.applying} onclick={() => update.apply()}>{update.applying ? 'Actualizando…' : 'Actualizar'}</button>
 	</div>
 {/if}
 

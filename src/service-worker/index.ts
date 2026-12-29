@@ -12,7 +12,10 @@ const FILES = [
 
 self.addEventListener('install', (event) => {
 	if (dev) return void self.skipWaiting(); // en desarrollo no se cachea nada
-	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([SHELL, ...FILES])));
+	// `reload` se salta la caché del navegador: con una portada vieja, la versión nueva buscaría
+	// archivos que ya no existen.
+	const files = [SHELL, ...FILES].map((url) => new Request(url, { cache: 'reload' }));
+	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files)));
 });
 
 // La app lo pide al pulsar «Actualizar» (src/lib/update.svelte.ts).
