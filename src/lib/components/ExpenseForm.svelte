@@ -554,6 +554,9 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
+		/* A la altura de lo escrito en el campo. */
+		padding-inline: 0.95rem;
+		margin-top: 0.15rem;
 	}
 	.converted p,
 	.total p {
@@ -562,8 +565,11 @@
 	.converted strong {
 		margin-right: 0.35rem;
 	}
+	/* Se puede tocar con holgura sin separar la línea del campo. */
 	.converted button {
 		min-height: 2.75rem;
+		margin-block: -0.6rem;
+		padding-inline: 0;
 	}
 	.total {
 		display: grid;
