@@ -3,8 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
-	import { today } from '#lib/data.ts';
-	import { dayLabel } from '#lib/dates.ts';
+	import { dayLabel, today } from '#lib/dates.ts';
 	import type { Expense, Group } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { nextOf, stoppedBy, type Repeat } from '#lib/repeat.js';

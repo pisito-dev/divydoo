@@ -2,9 +2,10 @@
 	import { resolveText } from 'dexie-cloud-addon';
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import { db, today } from '#lib/data.ts';
+	import { db } from '#lib/data.ts';
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
 	import { createCatalog } from '#lib/category.ts';
+	import { today } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { joining } from '#lib/invite-link.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';

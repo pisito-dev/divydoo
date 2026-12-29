@@ -1,4 +1,8 @@
-import { today } from './data';
+/** La de aquí, no la de Londres: AAAA-MM-DD. */
+export function today(): string {
+	const now = new Date();
+	return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
 
 const shift = (date: string, days: number) => {
 	const d = new Date(`${date}T12:00Z`);

@@ -16,10 +16,10 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { currencyOf } from '#lib/currencies.ts';
-	import { adoptCategory, db, isMe, today, watchRates, type ExpenseInput } from '#lib/data.ts';
+	import { adoptCategory, db, isMe, watchRates, type ExpenseInput } from '#lib/data.ts';
 	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
-	import { dayLabel, theOneOf } from '#lib/dates.ts';
+	import { dayLabel, theOneOf, today } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';

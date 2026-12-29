@@ -4,6 +4,7 @@
  */
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
+import { today } from './dates';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
 import { nameKey } from './category';
 import type { Look } from './look';
@@ -22,11 +23,6 @@ const sharedTables = () => [db.groups, db.people, db.expenses, db.payments, db.c
 const base = () => ({ id: crypto.randomUUID() as string, createdAt: Date.now() });
 /** Los hijos heredan el realm del grupo para que los vea todo el grupo. */
 const inherit = (group: Group) => (group.realmId ? { realmId: group.realmId } : {});
-
-export function today(): string {
-	const now = new Date();
-	return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
 

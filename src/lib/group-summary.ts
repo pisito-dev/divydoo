@@ -1,5 +1,5 @@
 import { totalOf, type Paid } from './balances';
-import { today } from './data';
+import { today } from './dates';
 import type { Expense, Group, Payment } from './db';
 import { formatMoney } from './money';
 

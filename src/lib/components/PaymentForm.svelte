@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { Paid } from '#lib/balances.ts';
-	import { today, type PaymentInput } from '#lib/data.ts';
+	import { type PaymentInput } from '#lib/data.ts';
+	import { today } from '#lib/dates.ts';
 	import type { Group, Payment, Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';

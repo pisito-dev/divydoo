@@ -2,7 +2,8 @@
 	import type { Paid } from '#lib/balances.ts';
 	import { resolve } from '$app/paths';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { addPayment, addPayments, deletePayment, deletePayments, today } from '#lib/data.ts';
+	import { addPayment, addPayments, deletePayment, deletePayments } from '#lib/data.ts';
+	import { today } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';

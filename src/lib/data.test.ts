@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it, vi } from 'vitest';
 import { computeBalances, simplifyDebts, totalOf } from './balances';
+import { today } from './dates';
 import type { Expense } from './db';
 import {
 	addCategory,
@@ -37,7 +38,6 @@ import {
 	revoke,
 	updateExpense,
 	upgradeOldData,
-	today,
 	updatePayment
 } from './data';
 
