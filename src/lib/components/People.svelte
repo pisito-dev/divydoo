@@ -21,6 +21,7 @@
 	import type { Catalog } from '#lib/category.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { repeatsWithout } from '#lib/include.ts';
+	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { emailErrors, hasHistory, sameName } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
@@ -279,7 +280,7 @@
 					<div class="field">
 						<label for="new-name">Nombre</label>
 						<div class="inline">
-							<input id="new-name" autocomplete="off" aria-invalid={Boolean(newNameError)} aria-describedby="new-name-error" bind:value={newName} />
+							<input id="new-name" maxlength={MAX_PERSON_NAME} autocomplete="off" aria-invalid={Boolean(newNameError)} aria-describedby="new-name-error" bind:value={newName} />
 							<button disabled={newName.trim() === person.name}>Guardar</button>
 						</div>
 						<FieldError id="new-name-error" text={newNameError} />
@@ -353,7 +354,7 @@
 						<div class="field">
 							<label for="person">Nombre</label>
 							<div class="inline">
-								<input id="person" autocomplete="off" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
+								<input id="person" maxlength={MAX_PERSON_NAME} autocomplete="off" aria-invalid={Boolean(nameError)} aria-describedby="person-error" bind:value={name} />
 								<button class="primary">Añadir</button>
 							</div>
 							<FieldError id="person-error" text={nameError} />
@@ -376,7 +377,7 @@
 											<div class="field">
 												<label for="clash-name">Nombre repetido. ¿Cómo le llamamos?</label>
 												<div class="inline">
-													<input id="clash-name" autocomplete="off" aria-invalid={Boolean(clashError)} aria-describedby="clash-name-error" bind:value={clashName} />
+													<input id="clash-name" maxlength={MAX_PERSON_NAME} autocomplete="off" aria-invalid={Boolean(clashError)} aria-describedby="clash-name-error" bind:value={clashName} />
 													<button class="primary">Añadir</button>
 												</div>
 												<FieldError id="clash-name-error" text={clashError} />

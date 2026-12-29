@@ -7,6 +7,7 @@
 	import { deleteGroup, leaveGroup, renameGroup, setArchived, setCurrency, setGroupLook } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { MAX_GROUP_NAME } from '#lib/limits.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -149,7 +150,7 @@
 					<div class="field">
 						<label for="group-name">Nombre del grupo</label>
 						<div class="inline">
-							<input id="group-name" autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
+							<input id="group-name" maxlength={MAX_GROUP_NAME} autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
 							<button disabled={name.trim() === group.name}>Guardar</button>
 						</div>
 						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />

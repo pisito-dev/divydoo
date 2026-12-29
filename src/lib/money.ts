@@ -1,3 +1,5 @@
+import { MAX_DIGITS } from './limits';
+
 /** Todo el dinero se guarda en enteros, en la unidad mínima de la moneda (céntimos en EUR). */
 
 const LOCALE = 'es-ES';
@@ -50,6 +52,11 @@ export function parseMoney(text: string, currency: string): number | null {
 		fraction = match[3] ?? '';
 	}
 	if (fraction.length > d) return null;
+	if (whole.replace(/^0+/, '').length > MAX_DIGITS) return null;
 	const value = Number(whole + fraction.padEnd(d, '0'));
 	return Number.isSafeInteger(value) ? value : null;
 }
+
+/** Qué decir de un importe que no vale. `hint` es lo que se pide si no es por grande. */
+export const amountProblem = (text: string, hint = 'Escribe un importe, por ejemplo 12,50.') =>
+	text.replace(/^0+|[.,]\d{0,2}$|\D/g, '').length > MAX_DIGITS ? `Es demasiado grande: ${MAX_DIGITS} cifras como mucho.` : hint;

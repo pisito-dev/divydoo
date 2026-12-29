@@ -24,7 +24,8 @@
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { defaultDay, firstDate, missingDates, nextOf, sameMoney, stoppedBy, type Money, type Repeat } from '#lib/repeat.js';
 	import { draftOf, everyText, ruleOf, sameRule, type RepeatDraft } from '#lib/repeat-text.ts';
-	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { MAX_TITLE } from '#lib/limits.ts';
+	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { convert, originalOf, rateBetween, rateOf, rateText, type Original } from '#lib/rates.ts';
 	import { confirmChoice } from '#lib/confirm.svelte.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -263,7 +264,7 @@
 				? splitEvenly(total, Object.keys(equalSplits), id)
 				: splitByShares(total, mode === 'shares' ? shares : splits, id)
 	);
-	const totalError = $derived(tried && amount && foreign && !total ? `Escribe cuánto es en ${home}, por ejemplo ${toInput(1250, home)}.` : '');
+	const totalError = $derived(tried && amount && foreign && !total ? amountProblem(totalText ?? '', `Escribe cuánto es en ${home}, por ejemplo ${toInput(1250, home)}.`) : '');
 	const rateDay = $derived.by(() => {
 		if (manual || kept || !$day) return '';
 		// Pasada la medianoche, el último aún puede llevar la fecha de ayer.
@@ -294,7 +295,7 @@
 		};
 	}
 
-	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
+	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
 	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
 	const badPart = $derived(mode === 'exact' ? people.find((p) => parts[p.id] === null)?.id : undefined);
 	/** En qué serán distintos los siguientes: "950,00 €, paga Mati". */
@@ -400,7 +401,7 @@
 	{/if}
 	<div class="field">
 		<label for="title">Concepto</label>
-		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
+		<input id="title" maxlength={MAX_TITLE} autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
 	</div>
 	<div class="field">
 		<label for="date">Fecha</label>

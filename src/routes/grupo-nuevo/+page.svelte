@@ -10,6 +10,7 @@
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
 	import { sameName } from '#lib/people.ts';
+	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 
@@ -57,9 +58,12 @@
 	});
 	const nameError = $derived(tried && !name.trim() ? 'Ponle un nombre al grupo.' : '');
 	const myNameError = $derived(tried && !myName.trim() ? 'Escribe tu nombre.' : '');
-	const namesError = $derived(
-		tried && !others.length && !invited.length ? 'Añade al menos a otra persona.' : ''
-	);
+	const namesError = $derived.by(() => {
+		if (!tried) return '';
+		if (!others.length && !invited.length) return 'Añade al menos a otra persona.';
+		// Un campo con varios nombres no se puede limitar mientras se escribe.
+		return others.some((n) => n.length > MAX_PERSON_NAME) ? `Cada nombre, con ${MAX_PERSON_NAME} letras como mucho. ¿Falta una coma?` : '';
+	});
 
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
@@ -88,7 +92,7 @@
 	<form onsubmit={create}>
 		<div class="field">
 			<label for="name">Nombre del grupo</label>
-			<input id="name" autocomplete="off" placeholder="Cenas de los jueves" aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
+			<input id="name" maxlength={MAX_GROUP_NAME} autocomplete="off" placeholder="Cenas de los jueves" aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
 			<FieldError id="name-error" text={nameError} />
 		</div>
 		<details class="list">
@@ -109,7 +113,7 @@
 		</details>
 		<div class="field">
 			<label for="my-name">Tu nombre</label>
-			<input id="my-name" autocomplete="given-name" aria-invalid={Boolean(myNameError)} aria-describedby="my-name-error" bind:value={myName} />
+			<input id="my-name" maxlength={MAX_PERSON_NAME} autocomplete="given-name" aria-invalid={Boolean(myNameError)} aria-describedby="my-name-error" bind:value={myName} />
 			<FieldError id="my-name-error" text={myNameError} />
 		</div>
 		{#if contacts.length}
@@ -128,6 +132,7 @@
 									<label for="alias-{contact.email}">Nombre repetido. ¿Cómo le llamamos?</label>
 									<input
 										id="alias-{contact.email}"
+										maxlength={MAX_PERSON_NAME}
 										autocomplete="off"
 										aria-invalid={Boolean(aliasErrors[contact.email])}
 										aria-describedby="alias-{contact.email}-error"

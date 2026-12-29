@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeBalances, simplifyDebts, splitByShares, splitEvenly, totalOf } from './balances';
-import { formatMoney, parseMoney, toInput } from './money';
+import { amountProblem, formatMoney, parseMoney, toInput } from './money';
 
 describe('splitEvenly', () => {
 	it('reparte 10 € entre 3 sin perder el céntimo', () => {
@@ -116,5 +116,19 @@ describe('importes', () => {
 	});
 	it('ida y vuelta', () => {
 		for (const n of [1, 99, 100, 1999, 123456]) expect(parseMoney(toInput(n, 'EUR'), 'EUR')).toBe(n);
+	});
+});
+
+describe('tope de los importes', () => {
+	it('acepta 9 cifras y ninguna más, sin contar decimales ni puntos', () => {
+		expect(parseMoney('999.999.999,99', 'EUR')).toBe(99_999_999_999);
+		expect(parseMoney('0999999999', 'EUR')).toBe(99_999_999_900);
+		expect(parseMoney('1000000000', 'EUR')).toBeNull();
+		expect(parseMoney('1.000.000.000', 'JPY')).toBeNull();
+	});
+	it('dice si es por grande o porque no se entiende', () => {
+		expect(amountProblem('1.000.000.000,50')).toContain('demasiado grande');
+		expect(amountProblem('999.999.999,99')).not.toContain('demasiado grande');
+		for (const text of ['', '0', 'x', '12,5,']) expect(amountProblem(text)).toContain('Escribe un importe');
 	});
 });

@@ -3,6 +3,7 @@
 	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
+	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { modal } from '#lib/modal.ts';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
@@ -45,7 +46,7 @@
 
 		<div class="field name">
 			<label for="default-name">Tu nombre en grupos nuevos</label>
-			<input id="default-name" autocomplete="given-name" bind:value={name} oninput={() => setMyName(name)} />
+			<input id="default-name" maxlength={MAX_PERSON_NAME} autocomplete="given-name" bind:value={name} oninput={() => setMyName(name)} />
 		</div>
 
 		<fieldset>

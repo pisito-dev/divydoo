@@ -4,7 +4,7 @@
 	import { today, type PaymentInput } from '#lib/data.ts';
 	import type { Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
-	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import FieldError from './FieldError.svelte';
 
 	interface Props {
@@ -47,7 +47,7 @@
 		from = id;
 	}
 
-	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
+	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
 
 	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
 
