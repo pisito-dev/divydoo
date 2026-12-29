@@ -1,3 +1,5 @@
+import { fadeOut } from './leaving-dialog';
+
 /**
  * Abre la ventana y deja cerrarla tocando fuera, que es lo mismo que pulsar Escape: quien no
  * quiera cerrarse, que lo pare en `oncancel`. (`closedby` lo hace solo, pero no en todos los móviles.)
@@ -17,9 +19,14 @@ export function modal(dialog: HTMLDialogElement) {
 		if (!started || !isOutside(event)) return;
 		if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
 	};
+	/** Por dónde iba cada lista de dentro: al cerrarse ya no se puede preguntar. */
+	const scrolled = new Map<Element, number>();
+	const scroll = ({ target }: Event) => target instanceof Element && scrolled.set(target, target.scrollTop);
+	dialog.addEventListener('scroll', scroll, true);
 	dialog.addEventListener('pointerdown', down);
 	dialog.addEventListener('click', click);
 	return () => {
+		fadeOut(dialog, scrolled);
 		dialog.removeEventListener('pointerdown', down);
 		dialog.removeEventListener('click', click);
 	};
