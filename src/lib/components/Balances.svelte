@@ -3,12 +3,13 @@
 	import { resolve } from '$app/paths';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { addPayment, addPayments, deletePayment, deletePayments, today } from '#lib/data.ts';
-	import type { Group, Person } from '#lib/db.ts';
+	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import Avatar from './Avatar.svelte';
 	import Logo from './Logo.svelte';
+	import ShareAccounts from './ShareAccounts.svelte';
 
 	interface Props {
 		group: Group;
@@ -16,10 +17,14 @@
 		balances: Map<string, number>;
 		debts: Paid[];
 		me?: Person;
-		/** Si ya hay algún gasto o pago. */
-		started: boolean;
+		expenses: Expense[];
+		payments: Payment[];
+		/** Su nombre de verdad, también el tuyo: es el que sale en lo que se comparte. */
+		fullNameOf: (id: string) => string;
 	}
-	let { group, people, balances, debts, me, started }: Props = $props();
+	let { group, people, balances, debts, me, expenses, payments, fullNameOf }: Props = $props();
+
+	const started = $derived(expenses.length + payments.length > 0);
 
 	const byId = $derived(new Map(people.map((p) => [p.id, p])));
 	const max = $derived(Math.max(1, ...[...balances.values()].map(Math.abs)));
@@ -64,6 +69,12 @@
 	}
 </script>
 
+{#snippet share()}
+	<ul class="list share">
+		<li><ShareAccounts {group} {expenses} {payments} {debts} nameOf={fullNameOf} /></li>
+	</ul>
+{/snippet}
+
 {#if debts.length}
 	<h2>Para quedar en paz</h2>
 	<ul class="list">
@@ -92,6 +103,8 @@
 			<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
 		</div>
 	{/if}
+
+	{@render share()}
 
 	<h2>Cómo va cada uno</h2>
 	<ul class="list">
@@ -122,9 +135,13 @@
 			<a class="button other" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar un pago</a>
 		{/if}
 	</div>
+	{#if started}{@render share()}{/if}
 {/if}
 
 <style>
+	.share {
+		margin-top: 0.7rem;
+	}
 	.more {
 		display: flex;
 		gap: 0.6rem;

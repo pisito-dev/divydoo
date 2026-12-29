@@ -14,7 +14,6 @@
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 	import LookPicker from './LookPicker.svelte';
-	import ShareAccounts from './ShareAccounts.svelte';
 
 	interface Props {
 		group: Group;
@@ -183,9 +182,6 @@
 		{:else}
 			<div class="row">{@render money(admin && !group.archivedAt ? '. Ya no se puede cambiar: hay movimientos.' : '')}</div>
 		{/if}
-	</li>
-	<li>
-		<ShareAccounts {group} {expenses} {payments} {debts} {nameOf} />
 	</li>
 	{#if admin && !group.archivedAt}
 		<li>

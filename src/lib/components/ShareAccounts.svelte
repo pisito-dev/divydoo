@@ -1,4 +1,4 @@
-<!-- Fila de Ajustes que manda las cuentas del grupo por un chat. Antes pregunta si con los gastos o sin ellos. -->
+<!-- Fila que manda las cuentas del grupo por un chat. Antes pregunta si con los gastos o sin ellos. -->
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
 	import type { Expense, Group, Payment } from '#lib/db.ts';

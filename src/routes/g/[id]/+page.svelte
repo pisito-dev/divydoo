@@ -124,7 +124,7 @@
 			{#if !group.archivedAt}<RepeatingList {group} {expenses} {catalog} {gone} />{/if}
 			<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} {gone} />
 		{:else if tab === 'saldos'}
-			<Balances {group} {people} {balances} {debts} {me} started={expenses.length + payments.length > 0} />
+			<Balances {group} {people} {balances} {debts} {me} {expenses} {payments} fullNameOf={nameOf} />
 		{:else}
 			<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
 
