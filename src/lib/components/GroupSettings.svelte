@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { totalOf, type Paid } from '#lib/balances.ts';
+	import type { Paid } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { deleteGroup, leaveGroup, renameGroup, setArchived, setGroupLook } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
@@ -13,6 +13,7 @@
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 	import LookPicker from './LookPicker.svelte';
+	import ShareAccounts from './ShareAccounts.svelte';
 
 	interface Props {
 		group: Group;
@@ -70,32 +71,6 @@
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
 			leaveError = `No has podido salir: ${cause instanceof Error ? cause.message : cause}.`;
-		}
-	}
-
-	/** Salvavidas: una copia legible para mandarla por el chat. */
-	async function share() {
-		const text = [
-			group.name,
-			'',
-			...expenses
-				.toSorted((a, b) => a.date.localeCompare(b.date))
-				.map((e) => `${e.date}  ${e.title || 'Gasto'}: ${formatMoney(totalOf(e.splits), group.currency)} (pagó ${nameOf(e.paidBy)})`),
-			...payments.map((p) => `${p.date}  ${nameOf(p.from)} pagó ${formatMoney(p.amount, group.currency)} a ${nameOf(p.to)}`),
-			'',
-			...(debts.length
-				? debts.map((d) => `${nameOf(d.from)} debe ${formatMoney(d.amount, group.currency)} a ${nameOf(d.to)}`)
-				: ['Estáis en paz'])
-		].join('\n');
-		message = '';
-		try {
-			if (navigator.share) await navigator.share({ title: group.name, text });
-			else {
-				await navigator.clipboard.writeText(text);
-				message = 'Resumen copiado.';
-			}
-		} catch (cause) {
-			if (!(cause instanceof Error && cause.name === 'AbortError')) message = 'No se ha podido compartir.';
 		}
 	}
 
@@ -185,10 +160,7 @@
 		</li>
 	{/if}
 	<li>
-		<button class="row" onclick={share}>
-			<span class="tile"><Icon name="share" /></span>
-			<span class="grow">Compartir resumen</span>
-		</button>
+		<ShareAccounts {group} {expenses} {payments} {debts} {nameOf} />
 	</li>
 	{#if admin && !group.archivedAt}
 		<li>
