@@ -413,10 +413,6 @@
 		gap: 0.7rem;
 		padding: 0 0.82rem 0.8rem;
 	}
-	.inline {
-		display: flex;
-		gap: 0.6rem;
-	}
 	/* En su propio recuadro, para que se vea que son de esta persona y no de la lista. */
 	.options {
 		margin: 0 0.82rem 0.82rem;

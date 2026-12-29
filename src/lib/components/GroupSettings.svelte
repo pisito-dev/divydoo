@@ -216,10 +216,6 @@
 	.list form.panel {
 		padding-top: 0.2rem;
 	}
-	.inline {
-		display: flex;
-		gap: 0.6rem;
-	}
 	.symbol {
 		background: var(--tint);
 		color: var(--ink);

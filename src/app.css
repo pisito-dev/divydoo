@@ -230,6 +230,19 @@ form {
 	grid-template-columns: minmax(0, 1fr);
 	gap: 0.35rem;
 }
+/* Un campo con su botón al lado. Los botones, igual de anchos: así los campos acaban a la vez. */
+.inline {
+	display: flex;
+	gap: 0.6rem;
+}
+.inline > input {
+	flex: 1;
+	min-width: 0;
+}
+.inline > button {
+	flex: none;
+	min-width: 6.6rem;
+}
 /* Lo que va debajo de un campo, a la altura de lo escrito en él: su borde y su relleno. */
 .under {
 	padding-inline: calc(0.9rem + 1px);
