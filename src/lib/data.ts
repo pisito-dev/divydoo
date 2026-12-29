@@ -243,13 +243,15 @@ export const fillSeries = (id: string) =>
 		const expense = await db.expenses.get(id);
 		const { repeat, series } = expense ?? {};
 		if (!expense || !repeat || !series) return { count: 0, undo: async () => {} };
-		const taken = new Set(
-			(await db.expenses.where({ groupId: expense.groupId }).toArray()).filter((e) => e.series === series).map((e) => e.date)
-		);
+		const siblings = (await db.expenses.where({ groupId: expense.groupId }).toArray()).filter((e) => e.series === series);
+		const taken = new Set(siblings.map((e) => e.date));
+		// A uno que apuntó el servidor se le puede haber cambiado la fecha: su id sigue siendo de la de antes.
+		const ids = new Set(siblings.map((e) => e.id));
+		const idFor = (date: string) => (ids.has(repeatId(series, date)) ? crypto.randomUUID() : repeatId(series, date));
 		const added: Expense[] = [];
 		for (const date of missingDates(repeat, expense.date, today()).filter((d) => !taken.has(d))) {
 			const last = added.at(-1) ?? expense;
-			added.push({ ...last, id: repeatId(series, date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), repeat: null });
+			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), repeat: null });
 		}
 		if (added.length) {
 			added[added.length - 1].repeat = repeat;

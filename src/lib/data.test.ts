@@ -350,3 +350,14 @@ it('apunta los que faltan hasta hoy, y se puede deshacer', async () => {
 	await undo();
 	expect((await rows()).map((e) => [e.id, e.repeat])).toEqual([['f', repeat]]);
 });
+
+it('rellena aunque el último lo apuntara el servidor y se le haya atrasado la fecha', async () => {
+	const id = await createGroup('Atrasado', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana] = await db.people.where({ groupId: id }).toArray();
+	const day = (n: number) => new Date(Date.parse(`${today()}T12:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+	const input = { title: 'Pan', paidBy: ana.id, splits: { [ana.id]: 50 }, splitMode: 'equal' as const, series: 'w' };
+	await addExpense(group, `w-${today()}`, { ...input, date: day(-2), repeat: { every: 1, unit: 'day', day: 1, next: day(1) } });
+	expect((await fillSeries(`w-${today()}`)).count).toBe(2);
+	expect((await db.expenses.where({ groupId: id }).toArray()).map((e) => e.date).sort()).toEqual([day(-2), day(-1), day(0)]);
+});
