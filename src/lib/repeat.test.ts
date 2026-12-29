@@ -1,6 +1,12 @@
 import { expect, it, vi } from 'vitest';
-import { plan, respond } from '../../api/repeat.js';
+import { plan as changes, respond, run } from '../../api/repeat.js';
 import { firstDate, missingDates, nextDate, sameMoney, splitAmong, stoppedBy, type Rule } from './repeat.js';
+
+/** Todo lo que se guardaría, junto. */
+function plan(...args: Parameters<typeof changes>) {
+	const all = changes(...args);
+	return { rows: all.flatMap((c) => c.rows), added: all.reduce((sum, c) => sum + c.added, 0) };
+}
 
 const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
 
@@ -214,5 +220,31 @@ it('solo responde a quien trae el secreto', async () => {
 	expect(calls).not.toHaveBeenCalled();
 	const ok = await ask('Bearer x', { ...env, CRON_SECRET: 'x' });
 	expect([ok.status, await ok.json()]).toEqual([200, { added: 0 }]);
+	vi.unstubAllGlobals();
+});
+
+it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
+	const config = { url: 'https://db', id: 'i', secret: 's' };
+	const tables: Record<string, any[]> = world([netflix(), netflix({ id: 'm', series: 'm' }), netflix({ id: 'z', series: 'z' })]);
+	let read = false;
+	vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+		const [, table, id] = url.split('/').slice(3).map(decodeURIComponent);
+		if (url.endsWith('/token')) return Response.json({ accessToken: 't' });
+		if (init?.method === 'POST') {
+			for (const row of JSON.parse(String(init.body))) tables[table] = [...tables[table].filter((r) => r.id !== row.id), row];
+			return Response.json({});
+		}
+		if (!id) return Response.json(tables[table]);
+		// Justo después de leerlo todo: a uno le cambian el importe y a otro lo borran.
+		if (!read) tables.expenses = tables.expenses.filter((e) => e.id !== 'z').map((e) => (e.id === 'm' ? { ...e, splits: { a: 1, b: 1 } } : e));
+		read = true;
+		const row = tables[table].find((r) => r.id === id);
+		return row ? Response.json(Object.fromEntries(Object.entries(row).reverse())) : new Response('', { status: 404 });
+	});
+	expect(await run(config, '2027-01-01')).toBe(1);
+	expect(tables.expenses.map((e) => e.id).sort()).toEqual(['m', 'n', 's-2027-01-01']);
+	// La siguiente vez, el que cambió sale ya con lo nuevo.
+	expect(await run(config, '2027-01-01')).toBe(1);
+	expect(tables.expenses.find((e) => e.id === 'm-2027-01-01').splits).toEqual({ a: 1, b: 1 });
 	vi.unstubAllGlobals();
 });

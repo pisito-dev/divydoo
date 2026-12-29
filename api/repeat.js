@@ -22,17 +22,17 @@ const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCa
 export const todayInSpain = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
 
 /**
- * Las filas que hay que guardar. Primero lo nuevo: si se corta a medias, nada se pierde.
+ * Lo que hay que guardar por cada gasto: `rows`, con lo nuevo primero por si se corta a medias, y
+ * `before`, cómo estaba, para comprobar justo antes de guardar que nadie lo ha tocado.
  * @param {{ groups: Row[], people: Row[], members: Row[], expenses: Row[] }} data
  * @param {string} today
- * @returns {{ rows: Row[], added: number }}
+ * @returns {{ before: Row, rows: Row[], added: number }[]}
  */
 export function plan({ groups, people, members, expenses }, today) {
 	const groupOf = new Map(groups.map((g) => [g.id, g]));
 	const known = new Set(expenses.map((e) => e.id));
-	/** @type {Row[]} */
-	const rows = [];
-	let added = 0;
+	/** @type {{ before: Row, rows: Row[], added: number }[]} */
+	const changes = [];
 
 	/** Lo mismo que `hasLeft` en src/lib/people.ts. @param {string} id @param {Row} group */
 	const isIn = (id, group) => {
@@ -57,7 +57,8 @@ export function plan({ groups, people, members, expenses }, today) {
 		if (stopped === 'payer' && !group.archivedAt) return;
 		if (stopped || group.archivedAt) {
 			// Se salta: si vuelve la gente o se recupera el grupo, no se apuntan de golpe los de en medio.
-			rows.push({ ...expense, repeat: { ...repeat, next: firstDate(repeat, repeat.next, today) } });
+			const next = firstDate(repeat, repeat.next, today);
+			changes.push({ before: expense, rows: [{ ...expense, repeat: { ...repeat, next } }], added: 0 });
 			return;
 		}
 		// A quien ya no está no se le sigue cobrando: lo pagan entre los que quedan.
@@ -88,8 +89,7 @@ export function plan({ groups, people, members, expenses }, today) {
 			};
 			chain.unshift(last);
 		}
-		added += chain.length - 1;
-		rows.push(...chain);
+		changes.push({ before: expense, rows: chain, added: chain.length - 1 });
 	}
 
 	for (const expense of expenses) {
@@ -100,7 +100,15 @@ export function plan({ groups, people, members, expenses }, today) {
 			console.error('repeat: gasto con datos que no se entienden');
 		}
 	}
-	return { rows, added };
+	return changes;
+}
+
+/** Sin contar el orden de los campos. @param {unknown} a @param {unknown} b @returns {boolean} */
+function same(a, b) {
+	if (a === b) return true;
+	if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+	const [x, y] = [/** @type {Row} */ (a), /** @type {Row} */ (b)];
+	return Object.keys({ ...x, ...y }).every((key) => same(x[key], y[key]));
 }
 
 /** Devuelve cuántos ha apuntado. @param {Config} config @param {string} [today] */
@@ -109,8 +117,14 @@ export async function run(config, today = todayInSpain()) {
 	const [groups, people, members, expenses] = await Promise.all(
 		['groups', 'people', 'members', 'expenses'].map((table) => db.all(table))
 	);
-	const { rows, added } = plan({ groups, people, members, expenses }, today);
-	if (rows.length) await db.put('expenses', ...rows);
+	let added = 0;
+	for (const change of plan({ groups, people, members, expenses }, today)) {
+		// Guardar reemplaza la fila entera: si alguien la ha cambiado o borrado mientras tanto, se
+		// perdería. Se deja para la próxima vez.
+		if (!same(await db.get('expenses', change.before.id), change.before)) continue;
+		await db.put('expenses', ...change.rows);
+		added += change.added;
+	}
 	return added;
 }
 
