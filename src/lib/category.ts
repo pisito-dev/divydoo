@@ -69,6 +69,8 @@ const words: [BuiltIn, string][] = [
 	['health', 'farmacia medico dentista pastilla optica fisio'],
 	['pets', 'perro gato veterinario pienso mascota gos']
 ];
+/** Dicen poco por sí solas: «Alquiler del coche» es transporte, y «Compra de ropa», tiendas. */
+const vague = new Set('alquiler lloguer compra seguro factura recibo multa'.split(' '));
 const lookup = new Map(words.flatMap(([category, list]) => list.split(' ').map((w) => [w, category])));
 
 const normalize = (title: string) =>
@@ -121,11 +123,11 @@ export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[
 			return parts.length > 0 && parts.every((part) => tokens.includes(part));
 		});
 		if (named) return byId.get(named.id) ?? other;
-		for (const token of tokens) {
-			const found = lookup.get(token) ?? lookup.get(token.replace(/s$/, '')) ?? lookup.get(token.replace(/es$/, ''));
-			if (found) return byId.get(found) ?? other;
-		}
-		return other;
+		const found = tokens
+			.map((token) => [token, token.replace(/s$/, ''), token.replace(/es$/, '')].find((word) => lookup.has(word)))
+			.filter((word) => word !== undefined);
+		const word = found.find((word) => !vague.has(word)) ?? found[0];
+		return byId.get(lookup.get(word ?? '') ?? '') ?? other;
 	}
 
 	return {
