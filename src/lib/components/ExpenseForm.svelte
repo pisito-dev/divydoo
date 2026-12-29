@@ -61,11 +61,17 @@
 			);
 		})
 	);
+	/** Lo escrito a mano en «Exacto». Quien no está aquí se lleva lo que quede. */
 	let exact = $state<Record<string, string>>(
-		initial?.splitMode === 'exact'
-			? Object.fromEntries(Object.entries(initial.splits).map(([k, v]) => [k, toInput(v, currency)]))
-			: {}
+		untrack(() =>
+			initial?.splitMode === 'exact'
+				? Object.fromEntries(people.map((p) => [p.id, initial.splits[p.id] ? toInput(initial.splits[p.id], currency) : '']))
+				: {}
+		)
 	);
+	/** El último reparto elegido que no sea «Exacto»: de ahí parten los que no se han escrito. */
+	let base = $state<'equal' | 'shares'>(initial?.splitMode === 'shares' ? 'shares' : 'equal');
+	const weightOf = (personId: string) => (base === 'shares' ? shares[personId] : Number(included[personId]));
 	let tried = $state(false);
 	let failure = $state('');
 	let saving = $state(false);
@@ -147,11 +153,16 @@
 	}
 
 	const amount = $derived(parseMoney(amountText, currency));
-	const parts = $derived(
-		Object.fromEntries(
-			people.map((p) => [p.id, exact[p.id]?.trim() ? parseMoney(exact[p.id], currency) : 0])
-		)
+	/** Lo escrito, en céntimos. Null si no se entiende. */
+	const written = $derived(
+		Object.fromEntries(Object.entries(exact).map(([id, text]) => [id, text.trim() ? parseMoney(text, currency) : 0]))
 	);
+	/** Lo que queda del total, entre los que no se han escrito. */
+	const rest = $derived.by(() => {
+		const left = (amount ?? 0) - Object.values(written).reduce<number>((sum, part) => sum + (part ?? 0), 0);
+		return splitByShares(Math.max(0, left), Object.fromEntries(people.filter((p) => !(p.id in exact)).map((p) => [p.id, weightOf(p.id)])), id);
+	});
+	const parts = $derived(Object.fromEntries(people.map((p) => [p.id, p.id in written ? written[p.id] : (rest[p.id] ?? 0)])));
 	const equalSplits = $derived(
 		splitEvenly(amount ?? 0, people.filter((p) => included[p.id]).map((p) => p.id), id)
 	);
@@ -271,8 +282,8 @@
 				<fieldset>
 					<legend>Se reparte</legend>
 					<div class="modes">
-						<label><input type="radio" value="equal" bind:group={mode} />Iguales</label>
-						<label><input type="radio" value="shares" bind:group={mode} />Por partes</label>
+						<label><input type="radio" value="equal" bind:group={mode} onchange={() => (base = 'equal')} />Iguales</label>
+						<label><input type="radio" value="shares" bind:group={mode} onchange={() => (base = 'shares')} />Por partes</label>
 						<label><input type="radio" value="exact" bind:group={mode} />Exacto</label>
 					</div>
 					<ul class="list">
@@ -311,7 +322,7 @@
 								{:else}
 									<div class="row">
 										<label class="grow" for="part-{person.id}">{person.name}</label>
-										<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" bind:value={exact[person.id]} />
+										<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" onfocus={(event) => event.currentTarget.select()} bind:value={() => exact[person.id] ?? (rest[person.id] ? toInput(rest[person.id], currency) : ''), (text) => (exact[person.id] = text)} />
 									</div>
 									{#if tried && badPart === person.id}
 										<div class="part-error">
