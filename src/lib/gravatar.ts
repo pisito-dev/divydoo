@@ -1,3 +1,5 @@
+import { emailKey } from './people';
+
 const urls = new Map<string, Promise<string>>();
 
 /**
@@ -5,7 +7,7 @@ const urls = new Map<string, Promise<string>>();
  * Si no hay foto responde 404, y se quedan las iniciales.
  */
 export function gravatarUrl(email: string): Promise<string> {
-	const key = email.trim().toLowerCase();
+	const key = emailKey(email);
 	let url = urls.get(key);
 	if (!url) {
 		url = crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)).then((digest) => {

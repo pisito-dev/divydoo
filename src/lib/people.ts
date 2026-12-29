@@ -3,6 +3,9 @@ import type { Expense, Payment, Person } from './db';
 type Spent = Pick<Expense, 'paidBy' | 'splits'>;
 type Moved = Pick<Payment, 'from' | 'to'>;
 
+/** Para comparar emails: cada uno puede haberlo escrito a su manera. */
+export const emailKey = (email = '') => email.trim().toLowerCase();
+
 /** Si sale en algún gasto o pago: borrarla descuadraría las cuentas. */
 export const hasHistory = (personId: string, expenses: Spent[], payments: Moved[]) =>
 	expenses.some((e) => e.paidBy === personId || personId in e.splits) ||
@@ -17,8 +20,8 @@ export const present = (people: Person[], needed: (personId: string) => boolean 
  * nota en que tiene email pero ya no es miembro. Recibe los emails de los miembros.
  */
 export function hasLeft(person: Pick<Person, 'email'>, memberEmails: string[]): boolean {
-	const email = person.email?.trim().toLowerCase();
-	return Boolean(email) && memberEmails.length > 0 && !memberEmails.includes(email!);
+	const email = emailKey(person.email);
+	return Boolean(email) && memberEmails.length > 0 && !memberEmails.includes(email);
 }
 
 /** Quienes siguen en el grupo y no tienen acceso ni invitación. */
@@ -35,9 +38,9 @@ const isEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email);
  */
 export function emailErrors(emails: Record<string, string>, people: Person[]): Record<string, string> {
 	const errors: Record<string, string> = {};
-	const owner = new Map(people.filter((p) => p.email).map((p) => [p.email!.trim().toLowerCase(), p]));
+	const owner = new Map(people.filter((p) => p.email).map((p) => [emailKey(p.email), p]));
 	for (const person of people) {
-		const email = emails[person.id]?.trim().toLowerCase();
+		const email = emailKey(emails[person.id]);
 		if (!email) continue;
 		const other = owner.get(email);
 		if (!isEmail(email)) errors[person.id] = 'Escribe un email válido, por ejemplo ana@ejemplo.com.';

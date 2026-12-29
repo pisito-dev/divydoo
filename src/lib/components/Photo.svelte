@@ -1,11 +1,12 @@
 <!-- La foto de Gravatar, si la hay, encima de las iniciales. Quien la use tiene que ser relative. -->
 <script lang="ts">
 	import { gravatarUrl, withoutPhoto } from '#lib/gravatar.ts';
+	import { emailKey } from '#lib/people.ts';
 
 	let { email = '' }: { email?: string } = $props();
 
 	// Aparte, para no volver a pedirla cuando cambia otra cosa de la persona.
-	const key = $derived(email.trim().toLowerCase());
+	const key = $derived(emailKey(email));
 	let url = $state('');
 	$effect(() => {
 		url = '';

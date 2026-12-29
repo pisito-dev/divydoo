@@ -10,14 +10,14 @@
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
-	import { sameName } from '#lib/people.ts';
+	import { emailKey, sameName } from '#lib/people.ts';
 	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 
 	const known = watchContacts();
 	const user = db.cloud.currentUser;
-	const contacts = $derived(($known ?? []).filter((c) => c.email !== $user.email?.toLowerCase()));
+	const contacts = $derived(($known ?? []).filter((c) => c.email !== emailKey($user.email)));
 
 	let name = $state('');
 	let currency = $state('EUR');

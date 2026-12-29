@@ -9,7 +9,7 @@ import { nameKey } from './category';
 import type { Look } from './look';
 import { computeBalances } from './balances';
 import { withPerson } from './include';
-import { hasHistory, hasLeft, sameName } from './people';
+import { emailKey, hasHistory, hasLeft, sameName } from './people';
 import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
@@ -37,19 +37,19 @@ type Member = Awaited<ReturnType<typeof membersOf>>[number];
 
 const isMine = (member: Member) => {
 	const { userId, email } = db.cloud.currentUser.value;
-	return member.userId === userId || (Boolean(email) && normalize(member.email) === normalize(email));
+	return member.userId === userId || (Boolean(email) && emailKey(member.email) === emailKey(email));
 };
 
 /** Enseña como eliminados a los que han salido por su cuenta. */
 function withLeavers(people: Person[], members: Member[]): Person[] {
-	const emails = members.map((m) => normalize(m.email));
+	const emails = members.map((m) => emailKey(m.email));
 	return people.map((p) => (!p.leftAt && hasLeft(p, emails) ? { ...p, email: '', leftAt: 1 } : p));
 }
 
 /** Lo mismo, pero guardado: antes de volver a invitar a alguien hay que liberar su email. */
 async function saveLeavers(groupId: string) {
 	const group = await db.groups.get(groupId);
-	const emails = group ? (await membersOf(group)).map((m) => normalize(m.email)) : [];
+	const emails = group ? (await membersOf(group)).map((m) => emailKey(m.email)) : [];
 	await db.people
 		.where({ groupId })
 		.filter((p) => hasLeft(p, emails))
@@ -154,7 +154,7 @@ export const watchContacts = () =>
 	liveQuery(async () => {
 		const people = await db.people.filter((p) => Boolean(p.email)).toArray();
 		people.sort((a, b) => a.createdAt - b.createdAt);
-		const byEmail = new Map(people.map((p) => [normalize(p.email), p.name]));
+		const byEmail = new Map(people.map((p) => [emailKey(p.email), p.name]));
 		return [...byEmail]
 			.map(([email, name]): Contact => ({ email, name }))
 			.sort((a, b) => a.name.localeCompare(b.name, 'es'));
@@ -162,11 +162,9 @@ export const watchContacts = () =>
 
 // Escrituras -----------------------------------------------------------------
 
-const normalize = (email = '') => email.trim().toLowerCase();
-
 /** Una persona eres tú si está ligada al email con el que has entrado. */
 export const isMe = (person: Person, email?: string) =>
-	Boolean(email) && normalize(person.email) === normalize(email);
+	Boolean(email) && emailKey(person.email) === emailKey(email);
 
 /**
  * Quien crea el grupo queda ligado a su nombre desde el principio. A los contactos se les
@@ -190,7 +188,7 @@ export async function createGroup(
 				createdAt: group.createdAt + i,
 				groupId: group.id,
 				name: personName,
-				email: i === 0 && me.isLoggedIn ? normalize(me.email) : ''
+				email: i === 0 && me.isLoggedIn ? emailKey(me.email) : ''
 			}))
 		);
 		for (const contact of contacts) await addContact(group, contact);
@@ -446,7 +444,7 @@ export const isAdmin = (group: Group, userId?: string, members: Access[] = []) =
 export const setAdmin = (group: Group, person: Person, admin: boolean) =>
 	db.members
 		.where({ realmId: getTiedRealmId(group.id) })
-		.filter((member) => normalize(member.email) === normalize(person.email))
+		.filter((member) => emailKey(member.email) === emailKey(person.email))
 		.modify({ permissions: admin ? adminPermissions : guestPermissions });
 
 /** Todo sobre gastos, pagos y categorías, aunque sean de otros. El grupo y las personas, solo el admin. */
@@ -497,7 +495,7 @@ export const cancelInviteCode = (groupId: string) => db.groups.update(groupId, {
 
 /** Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es. */
 export async function invite(group: Group, person: Person, address: string) {
-	const email = normalize(address);
+	const email = emailKey(address);
 	const realmId = getTiedRealmId(group.id);
 	const groupId = group.id;
 	const me = db.cloud.currentUser.value;
@@ -505,10 +503,10 @@ export async function invite(group: Group, person: Person, address: string) {
 		'rw',
 		sharedTables(),
 		async () => {
-			const taken = await db.people.where({ groupId }).filter((p) => normalize(p.email) === email).first();
+			const taken = await db.people.where({ groupId }).filter((p) => emailKey(p.email) === email).first();
 			if (taken && taken.id !== person.id) throw new Error(`ese email ya es de ${taken.name}`);
 			await db.people.update(person.id, { email });
-			if (email === normalize(me.email)) return; // eres tú: ya tienes acceso
+			if (email === emailKey(me.email)) return; // eres tú: ya tienes acceso
 
 			await share(group);
 			await db.members.add({
@@ -529,10 +527,10 @@ export async function invite(group: Group, person: Person, address: string) {
 export const revoke = (group: Group, person: Person) =>
 	db.transaction('rw', db.groups, db.people, db.members, async () => {
 		if ((await db.groups.get(group.id))?.inviteCode) await cancelInviteCode(group.id);
-		const email = normalize(person.email);
+		const email = emailKey(person.email);
 		await db.members
 			.where({ realmId: getTiedRealmId(group.id) })
-			.filter((member) => normalize(member.email) === email)
+			.filter((member) => emailKey(member.email) === email)
 			.delete();
 		await db.people.update(person.id, { email: '' });
 	});

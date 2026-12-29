@@ -2,7 +2,7 @@
 	import {
 		addContact,
 		addPerson,
-			db,
+		db,
 		invite,
 		isMe,
 		isNamedAdmin,
@@ -24,7 +24,7 @@
 	import { repeatsWithout } from '#lib/include.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { emailErrors, hasHistory, sameName } from '#lib/people.ts';
+	import { emailErrors, emailKey, hasHistory, sameName } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -50,7 +50,7 @@
 	const known = watchContacts();
 	const suggestions = $derived(
 		($known ?? []).filter(
-			(c) => c.email !== $user.email?.toLowerCase() && !people.some((p) => p.email === c.email)
+			(c) => c.email !== emailKey($user.email) && !people.some((p) => p.email === c.email)
 		)
 	);
 	let name = $state('');
@@ -70,9 +70,8 @@
 
 	/** Dos personas con el mismo nombre no se distinguirían en los gastos. */
 	function checkName(text: string, personId = '') {
-		const key = text.trim().toLowerCase();
-		if (!key) return 'Escribe un nombre.';
-		const same = people.find((p) => p.id !== personId && p.name.toLowerCase() === key);
+		if (!text.trim()) return 'Escribe un nombre.';
+		const same = people.find((p) => p.id !== personId && sameName(p.name, text));
 		if (same?.leftAt) return `${same.name} ya estuvo en el grupo: puedes recuperarle en la lista.`;
 		return same ? 'Ya hay alguien con ese nombre.' : '';
 	}
@@ -84,11 +83,11 @@
 		return email.trim() ? (emailErrors({ [editing]: email }, people)[editing] ?? '') : 'Escribe su email.';
 	});
 
+	const memberOf = (person: Person) => $members?.find((m) => emailKey(m.email) === person.email);
 	const entered = (person: Person) => {
-		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
+		const member = memberOf(person);
 		return !member?.rejected && !(member?.invite && !member.accepted);
 	};
-	const memberOf = (person: Person) => $members?.find((m) => m.email?.toLowerCase() === person.email);
 	const named = (person: Person) => Boolean(person.email) && isNamedAdmin(memberOf(person) ?? {});
 	const created = (person: Person) => Boolean(person.email) && memberOf(person)?.permissions?.manage === '*';
 	/** A quien creó el grupo no se le puede sacar, y a un admin solo le saca quien lo creó. */
@@ -108,8 +107,7 @@
 	function status(person: Person) {
 		if (!person.email) return 'Sin invitar';
 		if (entered(person)) return named(person) ? `Admin · ${person.email}` : person.email;
-		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
-		return member?.rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
+		return memberOf(person)?.rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
 	}
 
 	function openAdd() {
