@@ -2,17 +2,15 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { askDeleteExpense, askDeletePayment } from '#lib/ask-delete.ts';
-	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { foldMonths, isOpen, toggle } from '#lib/folded-months.svelte.ts';
 	import { highlight } from '#lib/search.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { originalOf } from '#lib/rates.ts';
-	import { stoppedBy } from '#lib/repeat.js';
 	import { stoppedText } from '#lib/repeat-text.ts';
 	import { arrive, makeRoom } from '#lib/motion.ts';
+	import { byMonth, movementsOf, spentIn, type Movement } from '#lib/movements.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 	import CountedMoney from './CountedMoney.svelte';
@@ -37,63 +35,14 @@
 	}
 	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set(), found, words = [] }: Props = $props();
 
-	const all = $derived(
-		[
-			...(found ?? expenses).map((e) => ({
-				kind: 'expenses' as const,
-				id: e.id,
-				date: e.date,
-				createdAt: e.createdAt,
-				category: catalog.of(e),
-				title: e.title || m.expense_untitled(),
-				// Se lee dentro del gasto. Aquí, solo si explica por qué ha salido al buscar.
-				note: e.note && highlight(e.note, words).some((part) => part.hit) ? e.note : '',
-				repeats: Boolean(e.repeat),
-				stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
-				detail: e.paidBy === me?.id ? m.paid_by_you() : m.paid_by({ name: nameOf(e.paidBy) }),
-				amount: totalOf(e.splits),
-				original: originalOf(e, totalOf(e.splits)),
-				share: me ? (e.splits[me.id] ?? 0) : undefined
-			})),
-			...payments.map((p) => ({
-				kind: 'payments' as const,
-				id: p.id,
-				date: p.date,
-				createdAt: p.createdAt,
-				title:
-					p.from === me?.id
-						? m.payment_you_paid({ name: nameOf(p.to) })
-						: p.to === me?.id
-							? m.payment_paid_you({ name: nameOf(p.from) })
-							: m.payment_paid({ from: nameOf(p.from), to: nameOf(p.to) }),
-				detail: m.payment(),
-				amount: p.amount,
-				share: undefined
-			}))
-		].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
-	);
-	// Sin Map.groupBy: en iPhones algo antiguos no existe.
-	const months = $derived.by(() => {
-		const byMonth = new Map<string, typeof all>();
-		for (const entry of all) {
-			const month = entry.date.slice(0, 7);
-			const entries = byMonth.get(month);
-			if (entries) entries.push(entry);
-			else byMonth.set(month, [entry]);
-		}
-		return byMonth;
-	});
+	const months = $derived(byMonth(movementsOf(found ?? expenses, payments, { me, catalog, nameOf, gone, words })));
 	/** Al buscar se ve todo lo encontrado. */
 	const folds = $derived(found ? { shown: [...months.keys()], recent: [], older: [] } : foldMonths([...months.keys()]));
-	/** Lo gastado en esos meses. Los pagos no son gastos. */
-	const spent = (which: string[]) =>
-		which
-			.flatMap((month) => months.get(month) ?? [])
-			.reduce((sum, entry) => sum + (entry.kind === 'expenses' ? entry.amount : 0), 0);
+	const spent = (which: string[]) => spentIn(which.flatMap((month) => months.get(month) ?? []));
 	const money = (amount: number) => formatMoney(amount, group.currency);
 
 	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
-	async function remove({ kind, id }: (typeof all)[number]) {
+	async function remove({ kind, id }: Movement) {
 		if (kind === 'payments') return askDeletePayment(id);
 		const expense = expenses.find((e) => e.id === id);
 		if (expense) await askDeleteExpense(expense, expenses);
@@ -110,7 +59,7 @@
 	>
 {/snippet}
 
-{#snippet payment(entry: (typeof all)[number])}
+{#snippet payment(entry: Movement)}
 	<span class="tile"><Icon name="payment" /></span>
 	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
 	<strong class="num"><CountedMoney id={entry.id} value={entry.amount} currency={group.currency} /></strong>
