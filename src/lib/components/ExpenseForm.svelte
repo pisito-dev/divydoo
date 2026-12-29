@@ -112,6 +112,7 @@
 					)
 	);
 	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
+	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
 	const badPart = $derived(mode === 'exact' ? people.find((p) => parts[p.id] === null)?.id : undefined);
 	const splitError = $derived.by(() => {
 		if (!tried || badPart) return '';
@@ -126,6 +127,10 @@
 		failure = '';
 		tried = true;
 		if (!amount) return focusField('amount');
+		if (dateError) {
+			open = true;
+			return focusField('date');
+		}
 		if (badPart || splitError) {
 			open = true;
 			const first = people[0]?.id;
@@ -179,7 +184,8 @@
 					</div>
 					<div class="field">
 						<label for="date">Fecha</label>
-						<input id="date" type="date" required bind:value={date} />
+						<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
+						<FieldError id="date-error" text={dateError} />
 					</div>
 				</div>
 
@@ -316,6 +322,7 @@
 		border-bottom: 1px solid var(--line);
 		display: grid;
 		grid-template-columns: 1fr 1fr;
+		align-items: start;
 		gap: 0.75rem;
 	}
 	.pair > * {

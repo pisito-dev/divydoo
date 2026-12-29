@@ -49,14 +49,17 @@
 
 	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
 
+	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
+
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		failure = '';
 		tried = true;
 		if (!amount) return focusField('amount');
+		if (dateError) return focusField('date');
 		saving = true;
 		try {
-			await onsave({ from, to, amount, date: date || today() });
+			await onsave({ from, to, amount, date });
 		} catch (cause) {
 			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;
@@ -92,7 +95,8 @@
 	</div>
 	<div class="field">
 		<label for="date">Fecha</label>
-		<input id="date" type="date" required bind:value={date} />
+		<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
+		<FieldError id="date-error" text={dateError} />
 	</div>
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	{#if people.length < 2}<p class="small muted">Para apuntar un pago hace falta otra persona en el grupo.</p>{/if}
