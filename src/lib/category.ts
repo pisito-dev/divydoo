@@ -15,10 +15,12 @@ const builtIn = {
 	groceries: 'Súper',
 	transport: 'Transporte',
 	home: 'Casa',
+	plug: 'Facturas',
 	bed: 'Alojamiento',
 	travel: 'Viajes',
 	gift: 'Regalos',
 	ticket: 'Ocio',
+	dumbbell: 'Deporte',
 	screen: 'Suscripciones',
 	shopping: 'Tiendas',
 	health: 'Salud',
@@ -29,7 +31,7 @@ type BuiltIn = keyof typeof builtIn;
 
 /**
  * Hay más categorías que colores: se repiten en las que no suelen salir juntas. En una escapada,
- * el transporte y el hotel van con colores distintos.
+ * el transporte y el hotel van con colores distintos; en un piso, la casa y las facturas.
  */
 const builtInColors: Record<BuiltIn, ColorName> = {
 	food: 'orange',
@@ -37,10 +39,12 @@ const builtInColors: Record<BuiltIn, ColorName> = {
 	groceries: 'green',
 	transport: 'blue',
 	home: 'violet',
+	plug: 'amber',
 	bed: 'violet',
 	travel: 'teal',
 	gift: 'pink',
 	ticket: 'purple',
+	dumbbell: 'red',
 	screen: 'teal',
 	shopping: 'pink',
 	health: 'red',
@@ -49,18 +53,20 @@ const builtInColors: Record<BuiltIn, ColorName> = {
 };
 
 const words: [BuiltIn, string][] = [
-	['food', 'cena comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar'],
+	['food', 'cena cenita comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar glovo'],
 	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca'],
-	['groceries', 'super supermercado mercadona lidl aldi consum carrefour bonpreu caprabo compra fruta pan mercado carne pescado'],
-	['transport', 'taxi uber cabify gasolina benzina diesel parking aparcamiento peaje tren metro bus autobus coche billete ferry bici moto renfe ave'],
+	['groceries', 'super supermercado mercadona lidl aldi consum carrefour bonpreu caprabo eroski condis alcampo hipercor ahorramas compra fruta fruteria pan panaderia mercado carne carniceria pescado'],
+	['transport', 'taxi uber cabify gasolina benzina diesel parking aparcamiento peaje tren metro bus autobus coche furgoneta billete ferry barco bici moto patinete renfe ave bolt freenow blablacar multa'],
 	['bed', 'hotel hostal airbnb apartamento camping alojamiento albergue'],
-	['travel', 'viaje vuelo avion aeropuerto maleta crucero vueling ryanair viatge vol'],
-	['home', 'alquiler luz agua gas internet wifi piso casa limpieza mueble ikea lloguer llum aigua fibra comunidad'],
+	['travel', 'viaje vuelo avion aeropuerto maleta crucero visado vueling ryanair viatge vol'],
+	['home', 'alquiler piso casa limpieza lavanderia mueble ikea lloguer reforma fontanero'],
+	['plug', 'factura recibo luz agua gas butano electricidad calefaccion internet wifi fibra telefono comunidad seguro impuesto ibi basura llum aigua'],
 	['gift', 'regalo cumple cumpleanos flor regal boda'],
-	['ticket', 'entrada cine concierto teatro museo partido escape karting festival bolera excursion parque ocio'],
-	['screen', 'netflix spotify hbo disney suscripcion prime youtube juego'],
-	['shopping', 'ropa zapato zapatilla camiseta tienda libro amazon zara decathlon sabata'],
-	['health', 'farmacia medico dentista gimnasio pastilla optica fisio'],
+	['ticket', 'entrada cine concierto teatro museo escape karting festival bolera excursion parque ocio'],
+	['dumbbell', 'deporte gimnasio gym crossfit yoga pilates partido futbol padel tenis piscina surf buceo esqui ski forfait escalada rocodromo entreno'],
+	['screen', 'netflix spotify hbo disney suscripcion prime youtube icloud juego'],
+	['shopping', 'ropa zapato zapatilla camiseta tienda libro souvenir amazon zara decathlon sabata'],
+	['health', 'farmacia medico dentista pastilla optica fisio'],
 	['pets', 'perro gato veterinario pienso mascota gos']
 ];
 const lookup = new Map(words.flatMap(([category, list]) => list.split(' ').map((w) => [w, category])));
