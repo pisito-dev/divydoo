@@ -23,6 +23,7 @@ import {
 	leaveGroup,
 	isAdmin,
 	setAdmin,
+	setArchived,
 	watchGroup,
 	watchGroups,
 	renameGroup,
@@ -261,6 +262,14 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	await invite(group, await shown(), 'bea@example.com');
 	enter('bea@example.com');
 	expect(await seen()).toBe(true);
+
+	// Archivado no se puede saldar nada: deja salir aunque haya deudas.
+	await addExpense(group, 's2', { title: '', splitMode: 'equal', date: '2027-01-03', paidBy: ana.id, splits: { [bea.id]: 300 } });
+	const again = (await db.people.get(bea.id))!;
+	await expect(leaveGroup(group, again)).rejects.toThrow('pendientes');
+	await setArchived(id, true);
+	await leaveGroup(group, again);
+	expect(await seen()).toBe(false);
 
 	db.cloud.currentUser.next(original);
 	vi.unstubAllGlobals();

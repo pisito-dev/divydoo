@@ -437,12 +437,13 @@ export const restorePerson = (personId: string) =>
 
 /**
  * Salir por tu cuenta: borras tu acceso y el servidor quita el grupo de tus dispositivos.
- * Quien creó el grupo no puede, porque nadie podría eliminarlo ni nombrar admins.
+ * Quien creó el grupo no puede, porque nadie podría eliminarlo ni nombrar admins. Con cuentas
+ * pendientes solo se puede si está archivado, porque ahí ya no hay forma de saldarlas.
  */
 export const leaveGroup = (group: Group, me?: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
 		if (isOwner(group, db.cloud.currentUserId)) throw new Error('el grupo es tuyo');
-		if (me) {
+		if (me && !(await db.groups.get(group.id))?.archivedAt) {
 			const expenses = await db.expenses.where({ groupId: group.id }).toArray();
 			const payments = await db.payments.where({ groupId: group.id }).toArray();
 			if (computeBalances([me.id], expenses, payments).get(me.id)) throw new Error('tienes cuentas pendientes');

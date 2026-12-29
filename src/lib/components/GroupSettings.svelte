@@ -53,13 +53,15 @@
 
 	async function leave() {
 		leaveError = '';
-		if (balance) {
-			leaveError = `${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}. Saldadlo antes de salir.`;
+		const owed = balance ? `${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}.` : '';
+		// Archivado no se puede saldar nada: se avisa, pero no se deja a nadie atrapado.
+		if (owed && !group.archivedAt) {
+			leaveError = `${owed} Saldadlo antes de salir.`;
 			return;
 		}
 		const yes = await confirmAction({
 			title: `¿Salir de ${group.name}?`,
-			text: 'Dejarás de verlo. Tus gastos se quedan para los demás. Para volver, tendrán que invitarte otra vez.',
+			text: `${owed ? `${owed} La deuda seguirá apuntada.` : 'Dejarás de verlo. Tus gastos se quedan para los demás.'} Para volver, tendrán que invitarte otra vez.`,
 			action: 'Salir del grupo'
 		});
 		if (!yes) return;
