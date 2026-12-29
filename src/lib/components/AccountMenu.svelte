@@ -43,7 +43,7 @@
 		</div>
 
 		<div class="field name">
-			<label for="default-name">Tu nombre</label>
+			<label for="default-name">Tu nombre en grupos nuevos</label>
 			<input id="default-name" autocomplete="given-name" bind:value={name} oninput={() => setMyName(name)} />
 		</div>
 
