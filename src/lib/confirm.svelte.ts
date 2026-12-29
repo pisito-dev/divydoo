@@ -11,6 +11,8 @@ interface Question {
 	action: string;
 	/** Por defecto el botón va en rojo. Con false, no borra nada y va en el color normal. */
 	danger?: boolean;
+	/** Si tarda, se hace sin cerrar la ventana: ahí se ve la espera (`label`) y, si falla, el motivo. */
+	run?: { label: string; task: () => Promise<void> };
 	/** Algo que decidir antes de seguir. Sale elegida la primera opción. */
 	choice?: { label: string; options: { value: string; label: string }[] };
 }

@@ -1,11 +1,38 @@
 <script lang="ts">
 	import { confirmation } from '#lib/confirm.svelte.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { modal } from '#lib/modal.ts';
 	import CategoryTile from './CategoryTile.svelte';
 
 	const question = $derived(confirmation.current);
 	/** Vuelve a la primera opción con cada pregunta. */
 	let chosen = $derived(question?.choice?.options[0].value ?? '');
+	let running = $state(false);
+	let failure = $state('');
+
+	function cancel() {
+		if (running) return;
+		failure = '';
+		question?.answer();
+	}
+
+	async function accept() {
+		if (!question) return;
+		const { run, answer } = question;
+		if (run) {
+			running = true;
+			failure = '';
+			try {
+				await run.task();
+			} catch (cause) {
+				failure = reasonOf(cause);
+				return;
+			} finally {
+				running = false;
+			}
+		}
+		answer(chosen);
+	}
 </script>
 
 {#if question}
@@ -15,7 +42,7 @@
 		{@attach modal}
 		oncancel={(event) => {
 			event.preventDefault();
-			question.answer();
+			cancel();
 		}}
 	>
 		<h2 id="confirm-title">{question.title}</h2>
@@ -43,10 +70,13 @@
 				</select>
 			</label>
 		{/if}
+		{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 		<div class="actions">
 			<!-- Va antes que el que borra: pulsar Intro sin mirar no borra nada. -->
-			<button onclick={() => question.answer()}>Cancelar</button>
-			<button class={question.danger === false ? 'primary' : 'danger'} onclick={() => question.answer(chosen)}>{question.action}</button>
+			<button disabled={running} onclick={cancel}>Cancelar</button>
+			<button class={question.danger === false ? 'primary' : 'danger'} disabled={running} onclick={accept}>
+				{running ? question.run?.label : question.action}
+			</button>
 		</div>
 	</dialog>
 {/if}

@@ -32,33 +32,32 @@
 		void db.cloud.logout();
 	}
 
-	/** Qué se está haciendo para eliminar la cuenta. */
-	let removing = $state<'' | 'asking' | 'deleting'>('');
+	/** Mientras se pregunta al servidor qué pasará con cada grupo. */
+	let asking = $state(false);
 	let failure = $state('');
 
 	async function remove() {
 		failure = '';
-		removing = 'asking';
+		asking = true;
 		try {
 			const items = await whatWillHappen();
+			open = false; // una sola ventana: esta vuelve si se cancela
 			const yes = await confirmAction({
 				title: '¿Eliminar tu cuenta?',
 				text: items.length
 					? 'No se puede deshacer. En los grupos con más gente, tus gastos se quedan con tu nombre, sin tu email.'
 					: 'No se puede deshacer.',
 				items,
-				action: 'Eliminar cuenta'
+				action: 'Eliminar cuenta',
+				run: { label: 'Eliminando…', task: deleteAccount }
 			});
-			if (!yes) return;
-			removing = 'deleting';
-			await deleteAccount();
-			open = false;
+			if (!yes) return show();
 			await goto(resolve('/'));
 			toast.show('Tu cuenta se ha eliminado');
 		} catch (cause) {
 			failure = reasonOf(cause);
 		} finally {
-			removing = '';
+			asking = false;
 		}
 	}
 </script>
@@ -115,8 +114,8 @@
 		{#if email}
 			<button class="link logout" onclick={logout}>Cerrar sesión</button>
 			{#if linksEnabled}
-				<button class="link error logout" disabled={Boolean(removing)} onclick={remove}>
-					{removing === 'asking' ? 'Un momento…' : removing ? 'Eliminando…' : 'Eliminar cuenta'}
+				<button class="link error logout" disabled={asking} onclick={remove}>
+					{asking ? 'Un momento…' : 'Eliminar cuenta'}
 				</button>
 				{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 			{/if}
