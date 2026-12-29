@@ -49,7 +49,7 @@ npx dexie-cloud templates push
 
 El botón de la invitación abre `/invitacion` en la dirección escrita en `invite-body-html` y `invite-body-txt`: si cambia el dominio, hay que cambiarla ahí y volver a publicarlos.
 
-El nombre de quien ha creado el grupo sale solo en los que se comparten desde esta versión.
+A propósito, no llevan el nombre del grupo ni de quien invita: los escribe cualquiera, y servirían para mandar spam.
 
 ## Instalar en el móvil
 

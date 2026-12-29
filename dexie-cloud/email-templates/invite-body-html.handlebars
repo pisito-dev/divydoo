@@ -1,4 +1,4 @@
-{{!-- `realm.creator` lo guarda share(): Dexie solo sabe el email de quien invita. --}}
+{{!-- Sin el nombre del grupo ni de nadie: los escribe quien invita, y serviría para mandar spam con nuestra dirección. La página los enseña al abrirla. --}}
 <!doctype html>
 <html lang="es">
 <body style="margin:0;background:#f6f4fd">
@@ -8,12 +8,11 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px">
 <tr><td style="padding:0 4px 18px;font-size:20px;font-weight:800"><img src="https://raw.githubusercontent.com/pisito-dev/divydoo/main/static/icon-192.png" width="34" height="34" alt="" style="vertical-align:middle;border:0;border-radius:9px;margin-right:8px">Divydoo</td></tr>
 <tr><td bgcolor="#5b36d6" style="background:#5b36d6;border-radius:22px;padding:26px 24px;color:#ffffff">
-<p style="margin:0;font-size:17px;font-weight:600">Te invitan a</p>
-<p style="margin:2px 0 0;font-size:36px;line-height:1.15;font-weight:800">{{realm.name}}</p>
-{{#if realm.creator}}<p style="margin:6px 0 0;font-size:16px">Un grupo de {{realm.creator}}</p>{{/if}}
+<p style="margin:0;font-size:17px;font-weight:600">Te han invitado a</p>
+<p style="margin:2px 0 0;font-size:32px;line-height:1.15;font-weight:800">un grupo de gastos</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td bgcolor="#7ce8bd" style="background:#7ce8bd;border-radius:14px"><a href="https://divydoo-emra.vercel.app/invitacion#{{realm.realmId}}/{{recepient.email}}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#231653;text-decoration:none">Unirme al grupo</a></td></tr></table>
 </td></tr>
-<tr><td style="padding:22px 4px 0;font-size:16px;line-height:1.5">Divydoo apunta los gastos a medias y hace las cuentas. Entra con <strong>{{recepient.email}}</strong>: te llegará un código, sin contraseña.</td></tr>
+<tr><td style="padding:22px 4px 0;font-size:16px;line-height:1.5">Ábrelo para ver de qué grupo es y quién está. Divydoo apunta los gastos a medias y hace las cuentas. Entra con <strong>{{recepient.email}}</strong>: te llegará un código, sin contraseña.</td></tr>
 <tr><td style="padding:22px 4px 0;font-size:14px;line-height:1.5;color:#655a8a">Si no sabes de qué va esto, ignora este email.</td></tr>
 </table></td></tr></table>
 </body></html>

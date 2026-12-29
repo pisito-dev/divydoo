@@ -14,8 +14,7 @@
 	"realm": {
 		"realmId": "rlm~piso",
 		"represents": "un grupo de gastos",
-		"name": "Piso",
-		"creator": "Mati"
+		"name": "Piso"
 	},
 	"app": {
 		"name": "Divydoo",

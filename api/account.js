@@ -69,10 +69,9 @@ async function depart(db, user, { group, members, mine, heir }) {
 	const entered = mine.some(isInside);
 	if (heir) {
 		const realm = await db.get('realms', realmId);
-		const name = people.find((p) => normalize(p.email) === normalize(heir.email))?.name ?? '';
 		// Primero los permisos: si esto se corta aquí, el grupo sigue teniendo quien lo lleve.
 		await db.put('members', { ...heir, permissions: { manage: '*' } });
-		if (realm) await db.put('realms', { ...realm, owner, creator: name });
+		if (realm) await db.put('realms', { ...realm, owner });
 		await db.put('groups', { ...group, owner });
 	}
 	for (const table of CHILDREN) {
