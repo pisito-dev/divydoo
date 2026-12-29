@@ -45,7 +45,8 @@
 				createdAt: e.createdAt,
 				category: catalog.of(e),
 				title: e.title || 'Gasto',
-				note: e.note,
+				// Se lee dentro del gasto. Aquí, solo si explica por qué ha salido al buscar.
+				note: e.note && highlight(e.note, words).some((part) => part.hit) ? e.note : '',
 				repeats: Boolean(e.repeat),
 				stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
