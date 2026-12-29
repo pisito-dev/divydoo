@@ -3,6 +3,7 @@
 	import type { Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
+	import Icon from './Icon.svelte';
 
 	interface Props {
 		group: Group;
@@ -26,14 +27,14 @@
 
 <div class="field" role="group" aria-labelledby="category-caption">
 	<span id="category-caption" class="caption">Categoría</span>
-	<details bind:open>
-		<summary>
+	<details class="list" bind:open>
+		<summary class="row">
 			<CategoryTile category={current} />
 			<span class="grow name">
 				{current.name}<br />
 				<span class="small muted">{chosen ? 'Elegida a mano' : 'Automática'}</span>
 			</span>
-			<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
+			<span class="arrow muted"><Icon name="chevron-right" /></span>
 		</summary>
 		{#if creating}
 			<div class="creating">
@@ -72,27 +73,16 @@
 	.caption {
 		font-weight: 650;
 	}
-	details {
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
-	}
 	summary {
-		gap: 0.75rem;
-		padding: 0.5rem 0.9rem 0.5rem 0.6rem;
-		color: var(--ink);
-		list-style: none;
+		font-weight: 400;
 		line-height: 1.25;
 	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	.change {
-		color: var(--brand);
-		font-weight: 650;
+	fieldset,
+	.creating {
+		border-top: 1px solid var(--line);
 	}
 	fieldset {
-		padding: 0.3rem 0.6rem 0.7rem;
+		padding: 0.6rem;
 	}
 	.hidden,
 	input[type='radio'] {
@@ -103,7 +93,7 @@
 		opacity: 0;
 	}
 	.creating {
-		padding: 0.6rem 0.9rem 1rem;
+		padding: 0.9rem 0.82rem 1rem;
 	}
 	.name {
 		overflow-wrap: anywhere;

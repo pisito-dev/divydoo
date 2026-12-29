@@ -385,13 +385,10 @@
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<div class="field" role="group" aria-labelledby="split-caption">
 		<span id="split-caption" class="caption">Pago y reparto</span>
-		<details bind:open>
-			<summary>
-				<!-- Desplegado, el resumen repetiría lo que se está viendo debajo. -->
-				<span class="grow">
-					{#if !open}{payerText}<br /><span class="small muted">{splitText}</span>{/if}
-				</span>
-				<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
+		<details class="list" bind:open>
+			<summary class="row">
+				<span class="grow">{payerText}<br /><span class="small muted">{splitText}</span></span>
+				<span class="arrow muted"><Icon name="chevron-right" /></span>
 			</summary>
 			<div class="more">
 				<div class="field">
@@ -555,34 +552,16 @@
 		font-size: inherit;
 		line-height: inherit;
 	}
-	details {
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
-	}
 	summary {
-		gap: 0.75rem;
-		padding: 0.7rem 0.9rem;
-		color: var(--ink);
+		padding-inline: 0.9rem; /* a la altura de lo escrito en los campos */
+		font-weight: 400;
 		line-height: 1.3;
-		list-style: none;
-	}
-	summary::-webkit-details-marker {
-		display: none;
-	}
-	/* Abierto solo queda «Plegar»: que no ocupe como si hubiera resumen. */
-	details[open] > summary {
-		min-height: 2.75rem;
-		padding-block: 0;
-	}
-	.change {
-		color: var(--brand);
-		font-weight: 650;
 	}
 	.more {
 		display: grid;
 		gap: 1.2rem;
-		padding: 0.4rem 0.9rem 1rem;
+		padding: 0.9rem 0.9rem 1rem;
+		border-top: 1px solid var(--line);
 	}
 	/* Las tres formas, en una fila, como el selector de tema. */
 	.modes {
@@ -621,7 +600,7 @@
 		outline: 3px solid var(--brand);
 		outline-offset: 2px;
 	}
-	.row {
+	li .row {
 		font-weight: 500;
 	}
 	.go {
