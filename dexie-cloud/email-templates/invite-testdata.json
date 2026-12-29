@@ -19,7 +19,7 @@
 	},
 	"app": {
 		"name": "Divydoo",
-		"url": "https://divydoo.rincon.me",
+		"url": "https://example.com",
 		"isWebPage": true
 	},
 	"acceptUrl": "https://example.com/accept",
