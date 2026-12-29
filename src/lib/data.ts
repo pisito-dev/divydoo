@@ -7,7 +7,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
 import type { Look } from './look';
 import { computeBalances } from './balances';
-import { hasHistory, hasLeft } from './people';
+import { hasHistory, hasLeft, sameName } from './people';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -196,11 +196,10 @@ export const renamePerson = (personId: string, name: string) => db.people.update
 export const addContact = (group: Group, contact: Contact) =>
 	db.transaction('rw', sharedTables(), async () => {
 		await saveLeavers(group.id);
-		const sameName = await db.people
-			.where({ groupId: group.id })
-			.filter((p) => !p.email && p.name.toLowerCase() === contact.name.toLowerCase())
-			.first();
-		const id = sameName?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
+		const namesakes = await db.people.where({ groupId: group.id }).filter((p) => sameName(p.name, contact.name)).toArray();
+		const free = namesakes.find((p) => !p.email);
+		if (!free && namesakes.length) throw new Error(`ya hay alguien que se llama ${contact.name}`);
+		const id = free?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
 		await restorePerson(id);
 		await invite(group, (await db.people.get(id))!, contact.email);
 	});

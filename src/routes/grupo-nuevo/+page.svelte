@@ -8,6 +8,7 @@
 	import LookPicker from '#lib/components/LookPicker.svelte';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
+	import { sameName } from '#lib/people.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 
@@ -23,10 +24,31 @@
 	let myName = $state(getMyName());
 	let names = $state('');
 	let chosen = $state<string[]>([]);
+	/** Por email: el nombre de quien se llama igual que otra persona del grupo. */
+	let aliases = $state<Record<string, string>>({});
 	let tried = $state(false);
 	let failure = $state('');
 
-	const invited = $derived(contacts.filter((c) => chosen.includes(c.email)));
+	const picks = $derived(contacts.filter((c) => chosen.includes(c.email)));
+	/** Emails de quienes necesitan otro nombre: se llaman como tú o como alguien de más arriba. */
+	const clashes = $derived(
+		picks
+			.filter((c, i) => sameName(c.name, myName) || picks.slice(0, i).some((other) => sameName(other.name, c.name)))
+			.map((c) => c.email)
+	);
+	const invited = $derived(
+		picks.map((c) => (clashes.includes(c.email) ? { ...c, name: (aliases[c.email] ?? c.name).trim() } : c))
+	);
+	const aliasErrors = $derived.by(() => {
+		const errors: Record<string, string> = {};
+		if (!tried) return errors;
+		for (const { email, name } of invited.filter((c) => clashes.includes(c.email))) {
+			if (!name) errors[email] = 'Escribe un nombre.';
+			else if (sameName(name, myName) || invited.some((c) => c.email !== email && sameName(c.name, name)))
+				errors[email] = 'Ya hay alguien con ese nombre.';
+		}
+		return errors;
+	});
 	const others = $derived.by(() => {
 		const taken = [myName.trim(), ...invited.map((c) => c.name)].map((n) => n.toLowerCase());
 		const people = [...new Set(names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))];
@@ -44,6 +66,8 @@
 		tried = true;
 		if (nameError) return focusField('name');
 		if (myNameError) return focusField('my-name');
+		const wrong = clashes.find((email) => aliasErrors[email]);
+		if (wrong) return focusField(`alias-${wrong}`);
 		if (namesError) return focusField('names');
 		const me = myName.trim();
 		try {
@@ -98,6 +122,19 @@
 								<input type="checkbox" value={contact.email} bind:group={chosen} />
 								<span class="grow">{contact.name}<br /><span class="small muted email">{contact.email}</span></span>
 							</label>
+							{#if clashes.includes(contact.email)}
+								<div class="field alias">
+									<label for="alias-{contact.email}">Nombre repetido. ¿Cómo le llamamos?</label>
+									<input
+										id="alias-{contact.email}"
+										autocomplete="off"
+										aria-invalid={Boolean(aliasErrors[contact.email])}
+										aria-describedby="alias-{contact.email}-error"
+										bind:value={() => aliases[contact.email] ?? contact.name, (value) => (aliases[contact.email] = value)}
+									/>
+									<FieldError id="alias-{contact.email}-error" text={aliasErrors[contact.email] ?? ''} />
+								</div>
+							{/if}
 						</li>
 					{/each}
 				</ul>
@@ -127,6 +164,9 @@
 		display: grid;
 		gap: 1rem;
 		border-top: 1px solid var(--line);
+	}
+	.alias {
+		padding: 0 0.82rem 0.82rem;
 	}
 	.email {
 		font-weight: 400;

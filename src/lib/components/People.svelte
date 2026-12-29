@@ -20,7 +20,7 @@
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { emailErrors, hasHistory } from '#lib/people.ts';
+	import { emailErrors, hasHistory, sameName } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -55,6 +55,10 @@
 	let newName = $state('');
 	let adding = $state(false);
 	let message = $state('');
+	/** Email del contacto que se llama como alguien del grupo, mientras se le busca otro nombre. */
+	let clash = $state('');
+	let clashName = $state('');
+	let triedClash = $state(false);
 	let triedName = $state(false);
 	let triedEmail = $state(false);
 
@@ -67,6 +71,7 @@
 		return same ? 'Ya hay alguien con ese nombre.' : '';
 	}
 	const nameError = $derived(triedName ? checkName(name) : '');
+	const clashError = $derived(triedClash ? checkName(clashName) : '');
 	const newNameError = $derived(editing ? checkName(newName, editing) : '');
 	const emailError = $derived.by(() => {
 		if (!triedEmail) return '';
@@ -103,7 +108,7 @@
 
 	function openAdd() {
 		adding = true;
-		name = message = '';
+		name = message = clash = '';
 		triedName = false;
 		focusField('person');
 	}
@@ -122,11 +127,26 @@
 
 	async function addKnown(contact: Contact) {
 		message = '';
+		// Si ese nombre está en la lista sin email, es su sitio. Si es de otra persona, hace falta otro.
+		if (people.some((p) => p.email && sameName(p.name, contact.name))) {
+			clash = contact.email;
+			clashName = contact.name;
+			triedClash = false;
+			return focusField('clash-name');
+		}
 		try {
 			await addContact(group, contact);
+			clash = '';
 		} catch (cause) {
 			message = `No se ha podido añadir: ${cause instanceof Error ? cause.message : cause}.`;
 		}
+	}
+
+	async function addRenamed(event: SubmitEvent, contact: Contact) {
+		event.preventDefault();
+		triedClash = true;
+		if (clashError) return focusField('clash-name');
+		await addKnown({ ...contact, name: clashName.trim() });
 	}
 
 	/** Si no, quien sale podría volver a entrar con el enlace. */
@@ -318,11 +338,24 @@
 							{#each suggestions as contact (contact.email)}
 								<li>
 									<span class="grow">{contact.name}<span class="sub">{contact.email}</span></span>
-									<button
-										class="link"
-										aria-label="Añadir e invitar a {contact.name}"
-										onclick={() => addKnown(contact)}>Añadir e invitar</button
-									>
+									{#if clash !== contact.email}
+										<button
+											class="link"
+											aria-label="Añadir e invitar a {contact.name}"
+											onclick={() => addKnown(contact)}>Añadir e invitar</button
+										>
+									{:else}
+										<form class="clash" novalidate onsubmit={(event) => addRenamed(event, contact)}>
+											<div class="field">
+												<label for="clash-name">Nombre repetido. ¿Cómo le llamamos?</label>
+												<div class="inline">
+													<input id="clash-name" autocomplete="off" aria-invalid={Boolean(clashError)} aria-describedby="clash-name-error" bind:value={clashName} />
+													<button class="primary">Añadir</button>
+												</div>
+												<FieldError id="clash-name-error" text={clashError} />
+											</div>
+										</form>
+									{/if}
 								</li>
 							{/each}
 						</ul>
@@ -433,8 +466,13 @@
 	}
 	.known li {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem;
 		padding-top: 0.6rem;
+	}
+	.clash {
+		flex-basis: 100%;
+		margin: 0;
 	}
 </style>

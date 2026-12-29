@@ -104,6 +104,8 @@ it('los contactos se añaden ya invitados, sin duplicar nombres', async () => {
 	const invited = await db.members.where({ realmId: group.realmId! }).filter((m) => Boolean(m.invite)).toArray();
 	expect(invited.map((m) => m.email).sort()).toEqual(['bea@example.com', 'carla@example.com', 'dora@example.com']);
 	await expect(addContact(group, bea)).rejects.toThrow('Bea');
+	// Otra persona con el mismo nombre no se cuela.
+	await expect(addContact(group, { name: 'dora', email: 'otra@example.com' })).rejects.toThrow('ya hay alguien');
 	expect(await db.people.where({ groupId: id }).count()).toBe(4);
 });
 

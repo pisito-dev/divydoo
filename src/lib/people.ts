@@ -24,6 +24,9 @@ export function hasLeft(person: Pick<Person, 'email'>, memberEmails: string[]): 
 /** Quienes siguen en el grupo y no tienen acceso ni invitación. */
 export const notInvited = (people: Person[]) => people.filter((p) => !p.email && !p.leftAt);
 
+/** Para comparar nombres sin contar mayúsculas ni espacios. */
+export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 const isEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email);
 
 /**
