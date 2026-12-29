@@ -68,7 +68,7 @@
 					</select>
 				</div>
 			{/if}
-			{#if missing}
+			{#if missing && !alone && !(gone && !payer)}
 				<label class="fill">
 					<input type="checkbox" bind:checked={draft.fill} />
 					{missing === 1 ? 'Apuntar también el que falta hasta hoy' : `Apuntar también los ${missing} que faltan hasta hoy`}

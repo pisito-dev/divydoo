@@ -361,3 +361,20 @@ it('rellena aunque el último lo apuntara el servidor y se le haya atrasado la f
 	expect((await fillSeries(`w-${today()}`)).count).toBe(2);
 	expect((await db.expenses.where({ groupId: id }).toArray()).map((e) => e.date).sort()).toEqual([day(-2), day(-1), day(0)]);
 });
+
+it('al rellenar no cobra a quien se ha ido', async () => {
+	const id = await createGroup('Hoy', 'EUR', 'Ana', ['Bea', 'Caro']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea, caro] = await db.people.where({ groupId: id }).sortBy('createdAt');
+	const day = (n: number) => new Date(Date.parse(`${today()}T12:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+	const input = { title: 'Pan', splits: { [ana.id]: 100, [bea.id]: 100, [caro.id]: 100 }, splitMode: 'equal' as const, date: day(-2) };
+	const repeat = { every: 1, unit: 'day' as const, day: 1, next: day(0) };
+	await db.people.update(bea.id, { leftAt: 5 });
+	await addExpense(group, 'k', { ...input, paidBy: ana.id, series: 'k', repeat });
+	expect((await fillSeries('k')).count).toBe(2);
+	const added = (await db.expenses.where({ groupId: id }).toArray()).filter((e) => e.id !== 'k');
+	expect(added.map((e) => e.splits)).toEqual([{ [ana.id]: 150, [caro.id]: 150 }, { [ana.id]: 150, [caro.id]: 150 }]);
+	// Pagaba quien se ha ido, y no se ha elegido a nadie.
+	await addExpense(group, 'j', { ...input, paidBy: bea.id, series: 'j', repeat });
+	expect((await fillSeries('j')).count).toBe(0);
+});

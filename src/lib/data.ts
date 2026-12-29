@@ -8,7 +8,7 @@ import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment,
 import type { Look } from './look';
 import { computeBalances } from './balances';
 import { hasHistory, hasLeft, sameName } from './people';
-import { missingDates, repeatId, splitsOfNext } from './repeat.js';
+import { missingDates, repeatId, splitAmong, splitsOfNext, stoppedBy } from './repeat.js';
 
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
@@ -239,10 +239,18 @@ export const updateExpense = (id: string, input: ExpenseInput) => db.expenses.up
  * Los siguientes son cosa de api/repeat.js. Devuelve cómo deshacerlo y cuántos son.
  */
 export const fillSeries = (id: string) =>
-	db.transaction('rw', db.expenses, async () => {
+	db.transaction('rw', sharedTables(), async () => {
 		const expense = await db.expenses.get(id);
 		const { repeat, series } = expense ?? {};
-		if (!expense || !repeat || !series) return { count: 0, undo: async () => {} };
+		const nothing = { count: 0, undo: async () => {} };
+		if (!expense || !repeat || !series) return nothing;
+		// Igual que en el servidor: a quien ya no está no se le cobra, y sin quien pague no se apunta.
+		const group = await db.groups.get(expense.groupId);
+		const people = withLeavers(await db.people.where({ groupId: expense.groupId }).toArray(), group ? await membersOf(group) : []);
+		const isIn = (id: string) => people.some((p) => p.id === id && !p.leftAt);
+		if (stoppedBy(expense, isIn)) return nothing;
+		const left = Object.keys(expense.splits).some((id) => expense.splits[id] && !isIn(id));
+		const among = left ? splitAmong(expense, isIn) : undefined;
 		const siblings = (await db.expenses.where({ groupId: expense.groupId }).toArray()).filter((e) => e.series === series);
 		const taken = new Set(siblings.map((e) => e.date));
 		// A uno que apuntó el servidor se le puede haber cambiado la fecha: su id sigue siendo de la de antes.
@@ -251,10 +259,11 @@ export const fillSeries = (id: string) =>
 		const added: Expense[] = [];
 		for (const date of missingDates(repeat, expense.date, today()).filter((d) => !taken.has(d))) {
 			const last = added.at(-1) ?? expense;
-			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), repeat: null });
+			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), ...(added.length ? {} : among), paidBy: repeat.paidBy ?? expense.paidBy, repeat: null });
 		}
 		if (added.length) {
-			added[added.length - 1].repeat = repeat;
+			const { paidBy: _, ...rest } = repeat;
+			added[added.length - 1].repeat = rest;
 			await db.expenses.bulkAdd(added);
 			await db.expenses.update(id, { repeat: null });
 		}
