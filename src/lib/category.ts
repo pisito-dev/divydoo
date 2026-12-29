@@ -44,11 +44,11 @@ const builtInColors: Record<BuiltIn, ColorName> = {
 	travel: 'teal',
 	gift: 'pink',
 	ticket: 'purple',
-	dumbbell: 'red',
+	dumbbell: 'lime',
 	screen: 'teal',
 	shopping: 'pink',
 	health: 'red',
-	pets: 'pink',
+	pets: 'brown',
 	other: 'gray'
 };
 
