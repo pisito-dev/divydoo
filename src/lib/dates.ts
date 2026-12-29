@@ -19,6 +19,12 @@ export function dayLabel(date: string, short = false): string {
 	});
 }
 
+/** "el de hoy", "el del 26 dic" */
+export const theOneOf = (date: string) => {
+	const label = dayLabel(date);
+	return /^\d/.test(label) ? `el del ${label}` : `el de ${label.toLowerCase()}`;
+};
+
 /** "Diciembre" o, si es de otro año, "Diciembre de 2025". */
 export function monthLabel(month: string): string {
 	const text = new Date(`${month}-15T12:00`).toLocaleDateString('es-ES', {

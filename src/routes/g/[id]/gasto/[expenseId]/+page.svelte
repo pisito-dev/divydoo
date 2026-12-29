@@ -7,7 +7,9 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
+	import { theOneOf } from '#lib/dates.ts';
 	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -24,6 +26,13 @@
 <main>
 	<BackLink href={resolve('/g/[id]', { id })} group={$data?.group} />
 	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
+	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
+	{#if expense?.repeat && page.url.searchParams.has('ultimo')}
+		<div class="jumped" role="status">
+			<Icon name="repeat" />
+			<p><strong>Has pasado al último, {theOneOf(expense.date)}</strong><br />Para que no se repita más, apaga «Se repite».</p>
+		</div>
+	{/if}
 	{#if $data?.group?.archivedAt && expense}
 		<ExpenseDetail {expense} people={$data.people} category={createCatalog($data.categories, $data.expenses).of(expense)} />
 		<ArchivedNotice group={$data.group} members={$data.members} />
@@ -63,6 +72,19 @@
 </main>
 
 <style>
+	.jumped {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		margin: 0.8rem 0 1.2rem;
+		padding: 0.8rem 0.9rem;
+		border-radius: var(--radius);
+		background: var(--brand);
+		color: var(--on-brand);
+	}
+	.jumped p {
+		margin: 0;
+	}
 	h1 {
 		margin-top: 0.3rem;
 	}

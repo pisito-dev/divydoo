@@ -4,6 +4,7 @@
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
 	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
+	import { theOneOf } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { defaultDay, firstDate, missingDates, type Repeat } from '#lib/repeat.js';
@@ -284,9 +285,9 @@
 	{#if repeatsEnabled}
 		{#if repeating?.repeat}
 			<div class="list">
-				<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: repeating.id })}>
+				<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: repeating.id })}?ultimo">
 					<span class="tile"><Icon name="repeat" /></span>
-					<span class="grow">Se repite {everyText(repeating.repeat)}<span class="sub">Se cambia en el último</span></span>
+					<span class="grow">Se repite {everyText(repeating.repeat)}<span class="sub go">Ir al último, {theOneOf(repeating.date)}</span></span>
 					<span class="muted"><Icon name="chevron-right" /></span>
 				</a>
 			</div>
@@ -392,6 +393,10 @@
 	}
 	.row {
 		font-weight: 500;
+	}
+	.go {
+		color: var(--brand);
+		font-weight: 650;
 	}
 	.note {
 		justify-self: start;
