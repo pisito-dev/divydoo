@@ -45,7 +45,6 @@
 				}}
 			/>
 		{/key}
-		<a class="button wide repeat" href="{resolve('/g/[id]/nuevo', { id })}?repetir={expenseId}">Repetir gasto</a>
 		<button
 			class="link error wide"
 			onclick={async () => {
@@ -59,9 +58,6 @@
 </main>
 
 <style>
-	.repeat {
-		margin-top: 0.7rem;
-	}
 	h1 {
 		margin-top: 0.3rem;
 	}

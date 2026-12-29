@@ -24,8 +24,6 @@
 		/** Id del gasto: decide a quién le toca el céntimo que sobra. */
 		id: string;
 		expense?: Expense;
-		/** Gasto del que copiar los datos para apuntar otro igual, con fecha de hoy. */
-		template?: Expense;
 		/** El que lleva la repetición de su serie, si no es este. */
 		repeating?: Expense;
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
@@ -33,11 +31,11 @@
 		catalog: Catalog;
 		onsave: (input: ExpenseInput) => Promise<unknown>;
 	}
-	let { group, people, id, expense, template, repeating, lastShares, catalog, onsave }: Props = $props();
+	let { group, people, id, expense, repeating, lastShares, catalog, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
 	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
-	const initial = untrack(() => expense ?? template);
+	const initial = untrack(() => expense);
 	const lastPayer = untrack(() => localStorage.getItem(`payer:${group.id}`));
 	// Quien apunta suele ser quien paga. Si no sabemos quién es, el último que pagó.
 	const me = untrack(() => people.find((p) => isMe(p, db.cloud.currentUser.value.email))?.id);
@@ -47,9 +45,9 @@
 	let category = $state(initial?.category ?? '');
 	let note = $state(initial?.note ?? '');
 	let showNote = $state(Boolean(initial?.note));
-	let date = $state(untrack(() => expense?.date) ?? today());
+	let date = $state(initial?.date ?? today());
 	let paidBy = $state(
-		untrack(() => people.find((p) => p.id === initial?.paidBy)?.id ?? me ?? people.find((p) => p.id === lastPayer)?.id ?? people[0]?.id ?? '')
+		untrack(() => initial?.paidBy ?? me ?? people.find((p) => p.id === lastPayer)?.id ?? people[0]?.id ?? '')
 	);
 	let mode = $state<Expense['splitMode']>(initial?.splitMode ?? 'equal');
 	let included = $state<Record<string, boolean>>(
@@ -77,9 +75,7 @@
 	);
 	let amountInput: HTMLInputElement | undefined;
 	onMount(() => {
-		if (!expense) amountInput?.focus();
-		// Al repetir, el importe es lo que suele cambiar: se escribe encima.
-		if (template) amountInput?.select();
+		if (!initial) amountInput?.focus();
 	});
 
 	const payerText = $derived(
