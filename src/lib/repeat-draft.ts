@@ -24,7 +24,7 @@ export function ruleOf({ every, unit, day }: RepeatDraft, fallback: number): Rul
 	const rule = { every: /^\d+$/.test(every.trim()) ? Number(every) : 0, unit, day: day ?? fallback };
 	return isRule(rule) ? rule : undefined;
 }
-export const sameRule = (a?: Rule | null, b?: Rule | null) =>
+const sameRule = (a?: Rule | null, b?: Rule | null) =>
 	a?.every === b?.every && a?.unit === b?.unit && a?.day === b?.day;
 
 /** La repetición de un gasto de esa fecha. Undefined si está apagada o lo escrito no vale. */
