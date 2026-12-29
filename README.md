@@ -47,7 +47,7 @@ npx dexie-cloud templates test-send invite --to tu@email   # o: otp
 npx dexie-cloud templates push
 ```
 
-El botón de la invitación abre `/invitacion` en la dirección escrita en `invite-body-html` y `invite-body-txt`: si cambia el dominio, hay que cambiarla ahí y volver a publicarlos.
+El botón de la invitación abre `/invitation` en la dirección escrita en `invite-body-html` y `invite-body-txt`: si cambia el dominio, hay que cambiarla ahí y volver a publicarlos.
 
 A propósito, no llevan el nombre del grupo ni de quien invita: los escribe cualquiera, y servirían para mandar spam.
 
@@ -84,7 +84,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - **Gastos en otra moneda**: las partes se guardan siempre en la del grupo, así que los saldos no cambian. Lo que se pagó va aparte, en `original`, con el cambio de ese día (`src/lib/rates.ts`): al editarlo no se vuelve a calcular. El cambio se puede corregir a mano. Los que se repiten solo van en la moneda del grupo.
 - **Buscar**: la lupa sale en los grupos con 10 gastos o más. Busca al escribir en el concepto, la nota, la categoría y quién pagó (`src/lib/search.ts`). La pantalla se abre con `?buscar`.
 - **Fotos**: si el email de alguien tiene Gravatar, se usa esa foto en vez de sus iniciales (`src/lib/gravatar.ts`). A Gravatar le llega la huella del email.
-- **Enlace de invitación**: `/unirse#grupo.código`. Quien lo abre elige su nombre, entra con su email y `api/invite.js` le da acceso. También se puede enseñar como QR, que se dibuja en el móvil. Se anula desde la pantalla de invitar, y también al quitar el acceso a alguien.
+- **Enlace de invitación**: `/join#grupo.código`. Quien lo abre elige su nombre, entra con su email y `api/invite.js` le da acceso. También se puede enseñar como QR, que se dibuja en el móvil. Se anula desde la pantalla de invitar, y también al quitar el acceso a alguien.
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
 - **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.

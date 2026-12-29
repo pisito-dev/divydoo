@@ -63,7 +63,7 @@
 
 	{#if $groups}
 		{#each active as { group, people, balance, status } (group.id)}
-			<a class="card" href={resolve('/g/[id]', { id: group.id })}>
+			<a class="card" href={resolve('/groups/[id]/[[tab=tab]]', { id: group.id })}>
 				<span class="mark-tile"><CategoryTile category={groupLook(group)} /></span>
 				<strong class="name">{group.name}</strong>
 				<span class={['num', { plus: balance > 0, minus: balance < 0, muted: balance === 0 }]}>{status}</span>
@@ -87,7 +87,7 @@
 
 		{#if active.length}
 			<div class="list">
-				<a class="row new" href={resolve('/grupo-nuevo')}>
+				<a class="row new" href={resolve('/groups/new')}>
 					<span class="tile new"><Icon name="plus" /></span>
 					<span class="grow">Crear grupo</span>
 					<Icon name="chevron-right" />
@@ -104,7 +104,7 @@
 				</summary>
 				<ul>
 					{#each archived as { group } (group.id)}
-						<li><a class="row" href={resolve('/g/[id]', { id: group.id })}><CategoryTile category={groupLook(group)} />{group.name}</a></li>
+						<li><a class="row" href={resolve('/groups/[id]/[[tab=tab]]', { id: group.id })}><CategoryTile category={groupLook(group)} />{group.name}</a></li>
 					{/each}
 				</ul>
 			</details>
@@ -114,9 +114,9 @@
 	<!-- Lo de cada día es apuntar un gasto; crear un grupo, de vez en cuando. -->
 	<div class="dock">
 		{#if active.length}
-			<a class="button primary" href={resolve('/nuevo')} onclick={openKeyboard}>Añadir gasto</a>
+			<a class="button primary" href={resolve('/expenses/new')} onclick={openKeyboard}>Añadir gasto</a>
 		{:else}
-			<a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a>
+			<a class="button primary" href={resolve('/groups/new')}>Crear grupo</a>
 		{/if}
 	</div>
 </main>

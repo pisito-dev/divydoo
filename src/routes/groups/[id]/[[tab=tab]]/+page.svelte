@@ -25,15 +25,15 @@
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
 
 	const tabs = [
-		['gastos', 'Gastos'],
-		['saldos', 'Cuentas'],
-		['ajustes', 'Ajustes']
+		['', 'Gastos'],
+		['balances', 'Cuentas'],
+		['settings', 'Ajustes']
 	] as const;
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	const tab = $derived(tabs.find(([key]) => key === page.url.searchParams.get('ver'))?.[0] ?? 'gastos');
+	const tab = $derived(page.params.tab ?? '');
 
 	const group = $derived($data?.group);
 	const look = $derived(groupLook(group ?? { name: '' }));
@@ -57,13 +57,13 @@
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
 	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
 
-	const groupUrl = $derived(resolve('/g/[id]', { id }));
+	const groupUrl = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }));
 	let search = $state<Search>();
-	const searching = $derived(page.url.searchParams.has('buscar'));
+	const searching = $derived(page.url.searchParams.has('search'));
 	async function openSearch(event: MouseEvent) {
 		clearSearch(id);
 		openKeyboard(event, 'search', 'Buscar');
-		await goto(`${groupUrl}?buscar`, { reset: false });
+		await goto(`${groupUrl}?search`, { reset: false });
 		search?.focus();
 	}
 
@@ -80,7 +80,7 @@
 		<div class="top">
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
 			<!-- Con pocos se ven todos de un vistazo. -->
-			{#if tab === 'gastos' && expenses.length >= 10}
+			{#if !tab && expenses.length >= 10}
 				<button class="link" aria-label="Buscar gastos" onclick={openSearch}><Icon name="search" /></button>
 			{/if}
 		</div>
@@ -89,7 +89,7 @@
 		<nav class="segmented" aria-label="Secciones del grupo">
 			{#each tabs as [key, label] (key)}
 				<a
-					href="{resolve('/g/[id]', { id })}?ver={key}"
+					href={resolve('/groups/[id]/[[tab=tab]]', { id, tab: key || undefined })}
 					aria-current={tab === key ? 'page' : undefined}
 					data-sveltekit-replacestate
 					data-sveltekit-reset="false">{label}</a
@@ -100,16 +100,16 @@
 		<!-- Al cambiar de pestaña se crea de nuevo: lo anima `changeScreen`. -->
 		{#key tab}
 			<div class="appear">
-				{#if tab === 'gastos'}
+				{#if !tab}
 					{#if spent}
-						<GroupHero groupId={group.id} color={look.color} summaryUrl={resolve('/g/[id]/resumen', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
+						<GroupHero groupId={group.id} color={look.color} summaryUrl={resolve('/groups/[id]/summary', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
 					{/if}
 					{#if remind && group}
 						<InviteReminder
 							{group}
 							{people}
 							{missing}
-							href={resolve('/g/[id]/invitar', { id })}
+							href={resolve('/groups/[id]/invitations/new', { id })}
 							compact={expenses.length + payments.length > 0}
 							onclose={() => {
 								closeReminder(id, missingIds);
@@ -119,10 +119,10 @@
 					{/if}
 					{#if !group.archivedAt}<RepeatingList {group} {expenses} {catalog} {gone} />{/if}
 					<Movements waiting={remind} {catalog} {group} {expenses} {payments} {me} {nameOf} {gone} />
-				{:else if tab === 'saldos'}
+				{:else if tab === 'balances'}
 					<Balances {group} {people} {balances} {debts} {me} {expenses} {payments} fullNameOf={nameOf} />
 				{:else}
-					<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/g/[id]/invitar', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
+					<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/groups/[id]/invitations/new', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
 
 					{#if !group.archivedAt}
 						<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
@@ -133,8 +133,8 @@
 			</div>
 		{/key}
 
-		{#if tab !== 'ajustes' && !group.archivedAt}
-			<div class="dock"><a class="button primary" href={resolve('/g/[id]/nuevo', { id })} onclick={openKeyboard}>Añadir gasto</a></div>
+		{#if tab !== 'settings' && !group.archivedAt}
+			<div class="dock"><a class="button primary" href={resolve('/groups/[id]/expenses/new', { id })} onclick={openKeyboard}>Añadir gasto</a></div>
 		{/if}
 	{/if}
 </main>

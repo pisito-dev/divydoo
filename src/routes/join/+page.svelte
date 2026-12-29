@@ -1,4 +1,4 @@
-<!-- Donde lleva el enlace de invitación: /unirse#grupo.código -->
+<!-- Donde lleva el enlace de invitación: /join#grupo.código -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -16,7 +16,7 @@
 
 	const user = db.cloud.currentUser;
 	const [groupId = '', code = ''] = location.hash.slice(1).split('.');
-	const group = $derived(resolve('/g/[id]', { id: groupId }));
+	const group = $derived(resolve('/groups/[id]/[[tab=tab]]', { id: groupId }));
 
 	let invitation = $state.raw<Invitation>();
 	/** Sin email: el servidor no los da. */

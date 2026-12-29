@@ -55,7 +55,7 @@
 	<button type="button" class="chip" aria-pressed={payer === id} onclick={() => (last.payer = id)}>{label}</button>
 {/snippet}
 
-<BackLink href={resolve('/g/[id]', { id: group.id })} {group} />
+<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id: group.id })} {group} />
 <h1 class="hidden">Buscar en {group.name}</h1>
 <form
 	role="search"

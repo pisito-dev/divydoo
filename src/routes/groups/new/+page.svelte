@@ -80,7 +80,7 @@
 			const id = await createGroup(name.trim(), currency, me, others, invited, { ...picked });
 			// El primero que escribes queda por defecto; el de un grupo concreto no lo cambia.
 			if (!getMyName()) setMyName(me);
-			await goto(resolve('/g/[id]', { id }), { replace: true });
+			await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
 		} catch (cause) {
 			failure = `No se ha podido crear: ${reasonOf(cause)}`;
 		}

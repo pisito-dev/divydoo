@@ -1,5 +1,5 @@
 <!--
-	Donde lleva el botón del email de invitación: /invitacion#realm del grupo/email de quien la recibe.
+	Donde lleva el botón del email de invitación: /invitation#realm del grupo/email de quien la recibe.
 	La invitación es para ese email: con otro no se entra. Haber pulsado «Unirme» ya es aceptarla, así
 	que aquí no se pregunta otra vez.
 -->
@@ -39,7 +39,7 @@
 	/** Hasta que Dexie no pide el email no se sabe si hay sesión. */
 	let signedOut = $state(false);
 
-	const openGroup = () => goto(resolve('/g/[id]', { id: groupId }), { replace: true });
+	const openGroup = () => goto(resolve('/groups/[id]/[[tab=tab]]', { id: groupId }), { replace: true });
 	const invite = $derived(($invites ?? []).find((i) => i.realmId === realmId && i.invite && !i.accepted && !i.rejected));
 	const people = $derived<Person[]>(
 		$found?.group ? present($found.people) : (preview?.people ?? []).map(({ id, name }) => ({ id, name, groupId, createdAt: 0 }))

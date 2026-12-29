@@ -21,7 +21,7 @@
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	const back = $derived(resolve('/g/[id]', { id }));
+	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }));
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(notInvited(people));
 

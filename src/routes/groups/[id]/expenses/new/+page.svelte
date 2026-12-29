@@ -10,7 +10,7 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/g/[id]', { id })} group={$data?.group} />
+	<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id })} group={$data?.group} />
 	<h1>Nuevo gasto</h1>
 	<NewExpense groupId={id} />
 </main>

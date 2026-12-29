@@ -53,7 +53,7 @@
 				await filled?.undo();
 				await deleteExpense(expenseId);
 			});
-			await goto(resolve('/g/[id]', { id: group.id }), { replace: true });
+			await goto(resolve('/groups/[id]/[[tab=tab]]', { id: group.id }), { replace: true });
 		}}
 	/>
 {/if}

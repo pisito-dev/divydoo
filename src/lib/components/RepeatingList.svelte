@@ -55,7 +55,7 @@
 		<ul>
 			{#each items as { expense, title, stopped, next } (expense.id)}
 				<li>
-					<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: expense.id })}>
+					<a class="row" href={resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: expense.id })}>
 						<CategoryTile category={catalog.of(expense)} />
 						<span class="grow">
 							{title}

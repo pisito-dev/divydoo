@@ -21,7 +21,7 @@
 	/** Si ya salió el siguiente, la repetición la lleva ese. */
 	const repeating = $derived($data?.expenses.find((e) => e.repeat && e.series === expense?.series && e.id !== expenseId));
 	/** Si se abrió desde el buscador, se vuelve a lo encontrado. */
-	const group = $derived(resolve('/g/[id]', { id }) + (page.url.searchParams.has('buscar') ? '?buscar' : ''));
+	const group = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }) + (page.url.searchParams.has('search') ? '?search' : ''));
 	const back = () => goto(group, { replace: true });
 </script>
 
@@ -29,7 +29,7 @@
 	<BackLink href={group} group={$data?.group} />
 	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
 	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
-	{#if expense?.repeat && page.url.searchParams.has('ultimo')}
+	{#if expense?.repeat && page.url.searchParams.has('last')}
 		<div class="jumped" role="status">
 			<Icon name="repeat" />
 			<p><strong>Este es el último gasto ({dayLabel(expense.date).toLowerCase()})</strong><br />Para pararlo, apaga «Se repite».</p>

@@ -25,7 +25,7 @@
 	const user = db.cloud.currentUser;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
-	const inviting = $derived(page.route.id === '/unirse' || page.route.id === '/invitacion');
+	const inviting = $derived(page.route.id === '/join' || page.route.id === '/invitation');
 
 	onNavigate(changeScreen);
 

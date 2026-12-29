@@ -13,18 +13,18 @@
 	import { markAdded } from '#lib/motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
-	// ?editar= abre un pago ya apuntado.
+	// En payments/new se apunta uno; con otro id, se edita ese.
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	const editing = $derived(page.url.searchParams.get('editar'));
+	const editing = $derived(page.params.paymentId === 'new' ? '' : page.params.paymentId);
 	const payment = $derived($data?.payments.find((p) => p.id === editing));
 	const debts = $derived.by(() => {
 		if (!$data || editing) return [];
 		const { people, expenses, payments } = $data;
 		return simplifyDebts(computeBalances(people.map((p) => p.id), expenses, payments));
 	});
-	const back = $derived(`${resolve('/g/[id]', { id })}${editing ? '' : '?ver=saldos'}`);
+	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id, tab: editing ? undefined : 'balances' }));
 	const leave = () => goto(back, { replace: true });
 </script>
 

@@ -4,7 +4,9 @@ type OnNavigate = Parameters<Parameters<typeof onNavigate>[0]>[0];
 
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const depth = (url: URL) => url.pathname.split('/').filter(Boolean).length + Number(url.searchParams.has('buscar'));
+/** Las pestañas de un grupo son la misma pantalla. */
+const withoutTab = ({ pathname }: URL) => pathname.replace(/^(\/groups\/[^/]+)\/(balances|settings)$/, '$1');
+const depth = (url: URL) => withoutTab(url).split('/').filter(Boolean).length + Number(url.searchParams.has('search'));
 
 /** Lo que cambia sin salir de la pantalla: solo un fundido. */
 function fadeIn(selector: string) {
@@ -41,7 +43,7 @@ export function changeScreen(navigation: OnNavigate) {
 	const { from, to } = navigation;
 	if (!from || !to || reduced()) return;
 	// La búsqueda va en la misma dirección, pero es otra pantalla. Las pestañas no.
-	const screenOf = ({ pathname, searchParams }: URL) => pathname + searchParams.has('buscar');
+	const screenOf = (url: URL) => withoutTab(url) + url.searchParams.has('search');
 	if (screenOf(from.url) === screenOf(to.url)) return () => fadeIn('.appear');
 	// Con el gesto del móvil la pantalla ya viene deslizándose. Si el navegador no lo dice, se supone que sí en los táctiles.
 	if (navigation.type === 'popstate') {

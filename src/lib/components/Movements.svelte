@@ -120,7 +120,7 @@
 		<li transition:makeRoom={{ still: Boolean(found) }} {@attach arrive(entry.id)}>
 			<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
 				{#if entry.kind === 'expenses'}
-					<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?buscar' : ''}">
+					<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?search' : ''}">
 						<CategoryTile category={entry.category} />
 						<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{@render marked(entry.title)}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
 							{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]}</span>{/if}
@@ -138,7 +138,7 @@
 					{#if group.archivedAt}
 						<div class="row">{@render payment(entry)}</div>
 					{:else}
-						<a class="row" href="{resolve('/g/[id]/pago', { id: group.id })}?editar={entry.id}">{@render payment(entry)}</a>
+						<a class="row" href="{resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: entry.id })}">{@render payment(entry)}</a>
 					{/if}
 				{/if}
 			</SwipeRow>

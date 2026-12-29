@@ -101,7 +101,7 @@
 	{#if !group.archivedAt}
 		<div class="more">
 			{#if debts.length > 1}<button onclick={settleAll}>Saldar deudas</button>{/if}
-			<a class="button" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar otro pago</a>
+			<a class="button" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>Apuntar otro pago</a>
 		</div>
 	{/if}
 
@@ -132,7 +132,7 @@
 			{started ? 'Nadie debe nada a nadie.' : group.archivedAt ? 'Este grupo no llegó a tener gastos.' : 'Cuando apuntes gastos, aquí verás quién paga a quién.'}
 		</p>
 		{#if started && !group.archivedAt}
-			<a class="button other" href={resolve('/g/[id]/pago', { id: group.id })}>Apuntar un pago</a>
+			<a class="button other" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>Apuntar un pago</a>
 		{/if}
 	</div>
 	{#if started}{@render share()}{/if}

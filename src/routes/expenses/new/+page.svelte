@@ -38,6 +38,6 @@
 		{/key}
 	{:else if $groups}
 		<p>Para apuntar un gasto hace falta un grupo.</p>
-		<a class="button primary" href={resolve('/grupo-nuevo')}>Crear grupo</a>
+		<a class="button primary" href={resolve('/groups/new')}>Crear grupo</a>
 	{/if}
 </main>

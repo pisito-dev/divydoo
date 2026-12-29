@@ -32,7 +32,7 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/g/[id]', { id })} group={$data?.group} />
+	<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id })} group={$data?.group} />
 	<h1>Gastos del grupo</h1>
 	{#if $data && !expenses.length}
 		<p>Cuando haya gastos, aquí verás en qué se va el dinero.</p>

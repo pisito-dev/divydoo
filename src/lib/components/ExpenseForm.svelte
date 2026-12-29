@@ -290,7 +290,7 @@
 
 	{#if repeatsEnabled && repeating?.repeat}
 		<div class="list">
-			<a class="row" href="{resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: repeating.id })}?ultimo">
+			<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: repeating.id })}?last">
 				<span class="tile"><Icon name="repeat" /></span>
 				<span class="grow">
 					Se repite {everyText(repeating.repeat)}<span class="sub go">Ir al último, {theOneOf(repeating.date)}</span>

@@ -25,7 +25,7 @@ export const joining = $state<{ active: boolean; name: string; email?: string; s
 });
 
 /** El código va detrás de #, que el navegador no manda a ningún servidor ni guarda en registros. */
-export const inviteUrl = (groupId: string, code: string) => `${location.origin}/unirse#${groupId}.${code}`;
+export const inviteUrl = (groupId: string, code: string) => `${location.origin}/join#${groupId}.${code}`;
 
 const problems: Record<string, string> = {
 	link: 'Este enlace ya no vale. Pide uno nuevo a quien te lo mandó.',
