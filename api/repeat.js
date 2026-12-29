@@ -6,7 +6,7 @@
  * le pasa la repetición. Vercel puede saltarse una noche o llamar dos veces: por eso se apunta
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
-import { firstDate, isRepeat, nextDate, nextOf, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
+import { firstDate, isRepeat, nextDate, nextOf, passOn, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
 import { configOf, database, reply } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -18,17 +18,25 @@ const MAX = 60;
 /** @param {unknown} email */
 const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 
-/** El día que es para quien usa la app: el servidor va en UTC. */
-export const todayInSpain = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+const SPAIN = 'Europe/Madrid';
+
+/** Qué día es en esa zona horaria. Si no existe, el de España. @param {unknown} [zone] @returns {string} */
+export function todayIn(zone = SPAIN) {
+	try {
+		return new Intl.DateTimeFormat('en-CA', { timeZone: String(zone) }).format(new Date());
+	} catch {
+		return todayIn();
+	}
+}
 
 /**
  * Lo que hay que guardar por cada gasto: `rows`, con lo nuevo primero por si se corta a medias, y
  * `before`, cómo estaba, para comprobar justo antes de guardar que nadie lo ha tocado.
  * @param {{ groups: Row[], people: Row[], members: Row[], expenses: Row[] }} data
- * @param {string} today
+ * @param {(zone?: string) => string} todayIn
  * @returns {{ before: Row, rows: Row[], added: number }[]}
  */
-export function plan({ groups, people, members, expenses }, today) {
+export function plan({ groups, people, members, expenses }, todayIn) {
 	const groupOf = new Map(groups.map((g) => [g.id, g]));
 	const known = new Set(expenses.map((e) => e.id));
 	/** @type {{ before: Row, rows: Row[], added: number }[]} */
@@ -47,7 +55,9 @@ export function plan({ groups, people, members, expenses }, today) {
 	function advance(expense) {
 		const { repeat, series } = expense;
 		// Lo escribe la app de cualquiera del grupo: aquí no se da nada por bueno.
-		if (!isRepeat(repeat) || !series || repeat.next > today) return;
+		if (!isRepeat(repeat) || !series) return;
+		const today = todayIn(repeat.zone);
+		if (repeat.next > today) return;
 		const group = groupOf.get(expense.groupId);
 		if (!group || group.realmId !== expense.realmId) return;
 
@@ -85,7 +95,7 @@ export function plan({ groups, people, members, expenses }, today) {
 				date,
 				createdAt: Date.now() + chain.length,
 				splits: left && chain.length === 1 ? last.splits : splitsOfNext(/** @type {any} */ (last)),
-				repeat: { every: repeat.every, unit: repeat.unit, day: repeat.day, next: nextDate(repeat, date) }
+				repeat: passOn(repeat, nextDate(repeat, date))
 			};
 			chain.unshift(last);
 		}
@@ -111,14 +121,14 @@ function same(a, b) {
 	return Object.keys({ ...x, ...y }).every((key) => same(x[key], y[key]));
 }
 
-/** Devuelve cuántos ha apuntado. @param {Config} config @param {string} [today] */
-export async function run(config, today = todayInSpain()) {
+/** Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes. @param {Config} config @param {string} [date] */
+export async function run(config, date) {
 	const db = database(config);
 	const [groups, people, members, expenses] = await Promise.all(
 		['groups', 'people', 'members', 'expenses'].map((table) => db.all(table))
 	);
 	let added = 0;
-	for (const change of plan({ groups, people, members, expenses }, today)) {
+	for (const change of plan({ groups, people, members, expenses }, date ? () => date : todayIn)) {
 		// Guardar reemplaza la fila entera: si alguien la ha cambiado o borrado mientras tanto, se
 		// perdería. Se deja para la próxima vez.
 		if (!same(await db.get('expenses', change.before.id), change.before)) continue;

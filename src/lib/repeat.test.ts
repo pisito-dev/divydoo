@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'vitest';
-import { plan as changes, respond, run } from '../../api/repeat.js';
+import { plan as changes, respond, run, todayIn } from '../../api/repeat.js';
 import { firstDate, missingDates, nextDate, sameMoney, splitAmong, stoppedBy, type Rule } from './repeat.js';
 
 /** Todo lo que se guardaría, junto. */
-function plan(...args: Parameters<typeof changes>) {
-	const all = changes(...args);
+function plan(data: Parameters<typeof changes>[0], today: string | ((zone?: string) => string)) {
+	const all = changes(data, typeof today === 'string' ? () => today : today);
 	return { rows: all.flatMap((c) => c.rows), added: all.reduce((sum, c) => sum + c.added, 0) };
 }
 
@@ -247,4 +247,20 @@ it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
 	expect(await run(config, '2027-01-01')).toBe(1);
 	expect(tables.expenses.find((e) => e.id === 'm-2027-01-01').splits).toEqual({ a: 1, b: 1 });
 	vi.unstubAllGlobals();
+});
+
+it('el día empieza en la zona horaria de quien lo puso', () => {
+	vi.useFakeTimers({ toFake: ['Date'] });
+	const added = (zone?: string) => plan(world([netflix({ repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', ...(zone ? { zone } : {}) } })]), todayIn).added;
+	const at = (time: string) => {
+		vi.setSystemTime(new Date(time));
+		return { tokyo: added('Asia/Tokyo'), madrid: added('Europe/Madrid'), old: added(), bad: added('Marte/Olimpo'), york: added('America/New_York') };
+	};
+	expect(at('2026-12-31T14:50Z')).toEqual({ tokyo: 0, madrid: 0, old: 0, bad: 0, york: 0 });
+	expect(at('2026-12-31T15:10Z')).toEqual({ tokyo: 1, madrid: 0, old: 0, bad: 0, york: 0 });
+	expect(at('2026-12-31T23:10Z')).toEqual({ tokyo: 1, madrid: 1, old: 1, bad: 1, york: 0 });
+	expect(at('2027-01-01T05:10Z')).toEqual({ tokyo: 1, madrid: 1, old: 1, bad: 1, york: 1 });
+	const zoned = plan(world([netflix({ repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', zone: 'Asia/Tokyo' } })]), todayIn);
+	expect(zoned.rows.find((e) => e.repeat)!.repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-02-01', zone: 'Asia/Tokyo' });
+	vi.useRealTimers();
 });

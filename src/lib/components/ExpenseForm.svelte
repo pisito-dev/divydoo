@@ -101,11 +101,15 @@
 		const from = date || today();
 		const rule = repeatDraft.on ? ruleOf(repeatDraft, defaultDay(from, repeatDraft.unit)) : undefined;
 		if (!rule) return undefined;
+		const kept = savedRepeat && sameRule(rule, savedRepeat) ? savedRepeat : undefined;
+		// El día empieza cuando empieza para quien lo pone, esté donde esté.
+		const zone = kept ? kept.zone : Intl.DateTimeFormat().resolvedOptions().timeZone;
 		return {
 			...rule,
+			...(zone ? { zone } : {}),
 			...(repeatDraft.then ? { then: $state.snapshot(repeatDraft.then) } : {}),
 			// Si se retrasa la fecha más allá del siguiente, ese ya no toca.
-			next: savedRepeat && sameRule(rule, savedRepeat) && savedRepeat.next > from ? savedRepeat.next : firstDate(rule, from, today())
+			next: kept && kept.next > from ? kept.next : firstDate(rule, from, today())
 		};
 	});
 	const gone = $derived(people.find((p) => p.id === paidBy && p.leftAt));

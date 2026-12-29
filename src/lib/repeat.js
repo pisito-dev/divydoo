@@ -12,8 +12,9 @@
 /** @typedef {{ paidBy: string, splitMode: 'equal' | 'shares' | 'exact', splits: Record<string, number>, shares?: Record<string, number> }} Money */
 /**
  * `next` es la fecha del siguiente, AAAA-MM-DD. `then`, lo que cambia a partir de ese: sirve
- * cuando sube el alquiler o cuando deja el grupo quien pagaba.
- * @typedef {Rule & { next: string, then?: Partial<Money> }} Repeat
+ * cuando sube el alquiler o cuando deja el grupo quien pagaba. `zone`, la zona horaria de quien lo
+ * puso, que decide cuándo empieza ese día; sin ella, la de España.
+ * @typedef {Rule & { next: string, then?: Partial<Money>, zone?: string }} Repeat
  */
 
 export const MAX_EVERY = 99;
@@ -114,6 +115,9 @@ export function nextOf(expense) {
 	const { paidBy, splitMode, splits, shares } = { ...expense, ...expense.repeat?.then };
 	return { ...expense, paidBy, splitMode, splits, ...(shares ? { shares } : {}) };
 }
+
+/** La repetición que hereda el siguiente: lo de `then` ya se ha aplicado. @param {Repeat} repeat @param {string} next @returns {Repeat} */
+export const passOn = ({ every, unit, day, zone }, next) => ({ every, unit, day, ...(zone ? { zone } : {}), next });
 
 /** @param {Record<string, number>} splits */
 const people = (splits) => Object.keys(splits).filter((id) => splits[id]).sort().join();
