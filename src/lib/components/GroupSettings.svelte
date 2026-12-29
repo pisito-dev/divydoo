@@ -217,8 +217,6 @@
 		padding-top: 0.2rem;
 	}
 	.symbol {
-		background: var(--tint);
-		color: var(--ink);
 		font-weight: 700;
 	}
 	.symbol.long {
