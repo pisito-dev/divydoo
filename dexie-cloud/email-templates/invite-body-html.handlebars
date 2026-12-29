@@ -1,0 +1,19 @@
+{{!-- `realm.creator` lo guarda share(): Dexie solo sabe el email de quien invita. --}}
+<!doctype html>
+<html lang="es">
+<body style="margin:0;background:#f6f4fd">
+<div style="display:none;max-height:0;overflow:hidden">Entra y verás los gastos y quién debe a quién.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f4fd;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#231653">
+<tr><td align="center" style="padding:28px 16px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px">
+<tr><td style="padding:0 4px 18px;font-size:20px;font-weight:800"><img src="https://divydoo.rincon.me/icon-192.png" width="34" height="34" alt="" style="vertical-align:middle;border-radius:9px;margin-right:8px">Divydoo</td></tr>
+<tr><td bgcolor="#5b36d6" style="background:#5b36d6;border-radius:22px;padding:26px 24px;color:#ffffff">
+<p style="margin:0;font-size:17px;font-weight:600">Te invitan a</p>
+<p style="margin:2px 0 0;font-size:36px;line-height:1.15;font-weight:800">{{realm.name}}</p>
+{{#if realm.creator}}<p style="margin:6px 0 0;font-size:16px">Un grupo de {{realm.creator}}</p>{{/if}}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td bgcolor="#7ce8bd" style="background:#7ce8bd;border-radius:14px"><a href="{{acceptUrl}}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#231653;text-decoration:none">Unirme al grupo</a></td></tr></table>
+</td></tr>
+<tr><td style="padding:22px 4px 0;font-size:16px;line-height:1.5">Divydoo apunta los gastos a medias y hace las cuentas. Entra con <strong>{{recepient.email}}</strong>: te llegará un código, sin contraseña.</td></tr>
+<tr><td style="padding:22px 4px 0;font-size:14px;line-height:1.5;color:#655a8a">¿No sabes de qué va esto? Puedes <a href="{{rejectUrl}}" style="color:#5b36d6">rechazar la invitación</a> o ignorar este email.</td></tr>
+</table></td></tr></table>
+</body></html>

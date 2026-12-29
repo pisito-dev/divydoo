@@ -1,0 +1,27 @@
+{
+	"recepient": {
+		"name": "Nora",
+		"firstName": "Nora",
+		"lastName": "",
+		"email": "nora@example.com"
+	},
+	"invitor": {
+		"name": "mati@example.com",
+		"firstName": "mati@example.com",
+		"lastName": "",
+		"email": "mati@example.com"
+	},
+	"realm": {
+		"realmId": "rlm~piso",
+		"represents": "un grupo de gastos",
+		"name": "Piso",
+		"creator": "Mati"
+	},
+	"app": {
+		"name": "Divydoo",
+		"url": "https://divydoo.rincon.me",
+		"isWebPage": true
+	},
+	"acceptUrl": "https://example.com/accept",
+	"rejectUrl": "https://example.com/reject"
+}

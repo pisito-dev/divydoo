@@ -38,6 +38,17 @@ Para los **gastos en otra moneda** hace falta `OPENEXCHANGERATES_APP_ID`, el App
 
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
+## Emails
+
+El de invitación y el del código para entrar están en `dexie-cloud/email-templates`. Publicarlos pide un plan de pago de Dexie Cloud y un servidor SMTP propio, que se configura en su panel. Van a la base de datos de `dexie-cloud.json`, así que hay que hacerlo en cada una:
+
+```bash
+npx dexie-cloud templates test-send invite --to tu@email   # o: otp
+npx dexie-cloud templates push
+```
+
+El nombre de quien ha creado el grupo sale solo en los que se comparten desde esta versión.
+
 ## Instalar en el móvil
 
 Desde la versión publicada:
