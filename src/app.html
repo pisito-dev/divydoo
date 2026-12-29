@@ -29,6 +29,37 @@
 				window.installPrompt = event;
 			});
 		</script>
+		<style>
+			/* Mientras arranca: el fondo del tema, para que no salga en blanco, y el logo si tarda. */
+			html {
+				background: #f6f4fd;
+			}
+			html[data-theme='dark'] {
+				background: #140e2b;
+			}
+			@media (prefers-color-scheme: dark) {
+				html[data-theme='auto'] {
+					background: #140e2b;
+				}
+			}
+			#starting {
+				position: fixed;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				pointer-events: none;
+				animation: starting 0.25s 0.15s both;
+			}
+			#starting img {
+				width: 5rem;
+				height: 5rem;
+			}
+			@keyframes starting {
+				from {
+					opacity: 0;
+				}
+			}
+		</style>
 		<meta name="robots" content="noindex" />
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -36,6 +67,7 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="starting" aria-hidden="true"><img src="/favicon.svg" alt="" /></div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

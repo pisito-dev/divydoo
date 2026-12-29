@@ -26,6 +26,11 @@
 	const user = db.cloud.currentUser;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
+	const asking = db.cloud.userInteraction;
+	// El logo de app.html se quita cuando ya hay algo que enseñar.
+	$effect(() => {
+		if (ready || inviting || $asking) document.getElementById('starting')?.remove();
+	});
 	const inviting = $derived(page.route.id === '/join' || page.route.id === '/invitation');
 
 	onNavigate(changeScreen);
