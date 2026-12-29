@@ -41,6 +41,8 @@
 </script>
 
 <svelte:window onclickcapture={animateUnfold} />
+<!-- Sin nadie escuchando los toques, Safari no aplica los estilos de :active. -->
+<svelte:body ontouchstart={() => {}} />
 <svelte:head><title>Divydoo</title></svelte:head>
 <UpdateNotice />
 <SyncStatus />

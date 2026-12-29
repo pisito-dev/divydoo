@@ -540,6 +540,16 @@ dialog > .actions button {
 	dialog::backdrop {
 		animation: fade 0.15s var(--snap);
 	}
+	/* Los botones ceden un poco bajo el dedo. Las filas no: van de lado a lado y se vería el hueco. */
+	:is(button, .button, .card):not(.row) {
+		transition: scale 0.12s var(--snap);
+	}
+	:is(button, .button, .card):not(.row, :disabled):active {
+		scale: 0.96;
+	}
+	.card:not(.row):active {
+		scale: 0.98;
+	}
 	.segmented::before {
 		transition: transform 0.18s var(--snap);
 	}
