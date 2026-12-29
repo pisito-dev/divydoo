@@ -17,7 +17,15 @@ export function modal(dialog: HTMLDialogElement) {
 	const down = (event: PointerEvent) => (started = isOutside(event));
 	const click = (event: MouseEvent) => {
 		if (!started || !isOutside(event)) return;
-		if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+		dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+	};
+	/**
+	 * No se deja que la cierre el navegador: la quita al momento y avisa después, así que se vería
+	 * irse, volver y desvanecerse. Se avisa ya, y quien la abrió la quita mientras aún está a la vista.
+	 */
+	const cancel = (event: Event) => {
+		event.preventDefault();
+		dialog.dispatchEvent(new Event('close'));
 	};
 	/** Por dónde iba cada lista de dentro: al cerrarse ya no se puede preguntar. */
 	const scrolled = new Map<Element, number>();
@@ -25,9 +33,11 @@ export function modal(dialog: HTMLDialogElement) {
 	dialog.addEventListener('scroll', scroll, true);
 	dialog.addEventListener('pointerdown', down);
 	dialog.addEventListener('click', click);
+	dialog.addEventListener('cancel', cancel);
 	return () => {
 		fadeOut(dialog, scrolled);
 		dialog.removeEventListener('pointerdown', down);
 		dialog.removeEventListener('click', click);
+		dialog.removeEventListener('cancel', cancel);
 	};
 }
