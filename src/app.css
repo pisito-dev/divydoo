@@ -42,6 +42,7 @@
 html {
 	scrollbar-gutter: stable;
 	overflow-x: clip; /* las pantallas entran desde fuera */
+	-webkit-tap-highlight-color: transparent; /* el gris del iPhone al tocar: aquí ya responde cada botón */
 }
 body {
 	margin: 0;
@@ -165,6 +166,10 @@ button.row {
 	background: none;
 	font-weight: inherit;
 	text-align: left;
+}
+/* Lo que se nota al tocar una fila, que no se encoge como los botones. */
+:is(a, button).row:active {
+	background: var(--tint);
 }
 .list .row:focus-visible {
 	outline-offset: -3px; /* la lista recorta lo que sobresale */
@@ -578,8 +583,8 @@ dialog > .actions button {
 	::view-transition-new(root) {
 		/* El fundido va a ritmo constante: con la curva de lo demás se acabaría antes de verlo. */
 		animation:
-			fade-in 0.18s linear,
-			slide-in 0.25s var(--snap);
+			fade-in 0.18s linear both,
+			slide-in 0.25s var(--snap) both;
 	}
 	:root.back::view-transition-new(root) {
 		animation: none;
@@ -587,8 +592,8 @@ dialog > .actions button {
 	:root.back::view-transition-old(root) {
 		z-index: 1;
 		animation:
-			fade-out 0.18s linear forwards,
-			slide-out 0.25s var(--snap) forwards;
+			fade-out 0.18s linear both,
+			slide-out 0.25s var(--snap) both;
 	}
 	dialog[open]:not(.leaving) {
 		animation: rise 0.15s var(--snap);
