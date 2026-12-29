@@ -4,7 +4,8 @@
 	"buildCommand": "npm run build",
 	"outputDirectory": "build",
 	"schedules": {
-		"repeat": { "schedule": "0 * * * *", "path": "/api/repeat", "requestMethod": "GET" }
+		"repeat": { "schedule": "0 * * * *", "path": "/api/repeat", "requestMethod": "GET" },
+		"rates": { "schedule": "5 * * * *", "path": "/api/rates", "requestMethod": "GET" }
 	},
 	"rewrites": [{ "source": "/((?!_app/|api/).*)", "destination": "/index.html" }],
 	"headers": [

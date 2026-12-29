@@ -34,6 +34,8 @@ Para **invitar con un enlace** hacen falta dos variables más, `DEXIE_CLOUD_CLIE
 
 Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada hora, según `schedules` en `vercel.json`. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
 
+Para los **gastos en otra moneda** hace falta `OPENEXCHANGERATES_APP_ID`, el App ID de una cuenta gratuita de [openexchangerates.org](https://openexchangerates.org/signup/free), además de las tres de arriba. `api/rates.js` pide los cambios una vez por hora y los guarda donde los leen todos los móviles. Su plan gratis da 1000 consultas al mes: a una por hora no pasan de 744. Sin ella, hay que escribir a mano cuánto es en la moneda del grupo.
+
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
 ## Instalar en el móvil
@@ -54,6 +56,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`.
 - `npm run check`: tipos.
 - `npm run repeat`: apunta en la base de datos de `.env` los gastos que se repiten y ya tocan, como la tarea de cada hora. Con una fecha (`npm run repeat 2027-02-01`) hace como si fuera ese día.
+- `npm run rates`: guarda en la base de datos de `.env` los cambios de moneda, como la tarea de cada hora. `npm run dev` ya lo hace al arrancar. Gasta de las mismas consultas que la app publicada, así que tiene un tope de 100 al mes, y nunca más de una por hora.
 - `npm run backup`: exporta la base de datos a `backups/`. Guarda la copia en otro sitio.
 
 ## Decisiones

@@ -12,6 +12,9 @@ if (process.env.VERCEL && !process.env.VITE_DEXIE_CLOUD_URL) {
 const localApi = (env: Record<string, string>): Plugin => ({
 	name: 'local-api',
 	configureServer(server) {
+		// Aquí no hay tarea de cada hora: los cambios de moneda se piden al arrancar.
+		// Los tests también pasan por aquí, y no deben gastar consultas.
+		if (!process.env.VITEST) void server.ssrLoadModule('/scripts/rates.js').then(({ refresh }) => refresh(env)).then(console.log, (cause) => console.warn(`Cambios de moneda: ${cause.message}`));
 		server.middlewares.use('/api/invite', async (req, res) => {
 			const chunks: Uint8Array[] = [];
 			for await (const chunk of req) chunks.push(chunk as Uint8Array);
