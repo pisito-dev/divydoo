@@ -152,7 +152,7 @@
 		flex: none;
 		min-width: 2.75rem;
 		min-height: 2.75rem;
-		margin: 0.6rem -0.4rem 0 0;
+		margin: 0.525rem -0.4rem -0.075rem 0; /* a la altura del nombre, sin agrandar la fila */
 	}
 	.title {
 		display: flex;
