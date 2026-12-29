@@ -17,7 +17,7 @@
  * @typedef {Rule & { next: string, then?: Partial<Money>, zone?: string }} Repeat
  */
 
-export const MAX_EVERY = 99;
+const MAX_EVERY = 99;
 const DAY = 86_400_000;
 
 /** @param {string} date */
@@ -91,13 +91,13 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 	if (!ids.length) return null;
 	/** @param {string} id */
 	const weight = (id) => (splitMode === 'equal' ? 1 : splitMode === 'shares' ? shares?.[id] || 1 : splits[id]);
-	const total = Object.values(splits).reduce((sum, part) => sum + part, 0);
+	const whole = total(splits);
 	const all = ids.reduce((sum, id) => sum + weight(id), 0);
-	const parts = ids.map((id) => Math.floor((total * weight(id)) / all));
+	const parts = ids.map((id) => Math.floor((whole * weight(id)) / all));
 	// Los céntimos que sobran, de uno en uno, a quien más cerca se ha quedado del siguiente.
-	const extra = total - parts.reduce((sum, part) => sum + part, 0);
+	const extra = whole - parts.reduce((sum, part) => sum + part, 0);
 	ids
-		.map((id, i) => ({ i, rest: (total * weight(id)) % all }))
+		.map((id, i) => ({ i, rest: (whole * weight(id)) % all }))
 		.sort((a, b) => b.rest - a.rest)
 		.slice(0, extra)
 		.forEach(({ i }) => parts[i]++);

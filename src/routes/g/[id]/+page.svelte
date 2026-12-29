@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { computeBalances, simplifyDebts, totalOf } from '#lib/balances.ts';
+	import { computeBalances, simplifyDebts, spentIn } from '#lib/balances.ts';
 	import { createCatalog } from '#lib/category.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import Balances from '#lib/components/Balances.svelte';
@@ -52,7 +52,7 @@
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));
 	const debts = $derived(simplifyDebts(balances));
 	const catalog = $derived(createCatalog($data?.categories, expenses));
-	const spent = $derived(expenses.reduce((sum, e) => sum + totalOf(e.splits), 0));
+	const spent = $derived(spentIn(expenses));
 	const currency = $derived(group?.currency ?? 'EUR');
 	const gone = $derived(new Set(people.filter((p) => p.leftAt).map((p) => p.id)));
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));

@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { totalOf } from '#lib/balances.ts';
+	import { spentIn } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -48,7 +48,7 @@
 				matches(words, [e.title || 'Gasto', e.note, catalog.of(e).name, nameOf(e.paidBy)])
 		)
 	);
-	const total = $derived(found.reduce((sum, e) => sum + totalOf(e.splits), 0));
+	const total = $derived(spentIn(found));
 </script>
 
 {#snippet chip(id: string, label: string)}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { computeBalances, totalOf } from '#lib/balances.ts';
+	import { computeBalances, spentIn } from '#lib/balances.ts';
 	import AccountMenu from '#lib/components/AccountMenu.svelte';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -23,7 +23,7 @@
 			const balance = me
 				? (computeBalances(people.map((p) => p.id), expenses, payments).get(me.id) ?? 0)
 				: 0;
-			const spent = expenses.reduce((sum, e) => sum + totalOf(e.splits), 0);
+			const spent = spentIn(expenses);
 			const money = (n: number) => formatMoney(n, group.currency);
 			let status = 'Sin gastos todavía';
 			if (balance > 0) status = `Te deben ${money(balance)}`;

@@ -421,7 +421,7 @@ export const isOwner = (group: Group, userId?: string) => !group.owner || group.
  * Lo que puede un admin nombrado: gestionar personas, accesos y el aspecto del grupo. No
  * lleva permiso para eliminarlo, así que el servidor tampoco le deja.
  */
-export const adminPermissions = {
+const adminPermissions = {
 	manage: ['expenses', 'payments', 'categories', 'people', 'members'],
 	update: { groups: ['name', 'icon', 'color', 'archivedAt', 'inviteCode'], realms: ['name'] }
 };

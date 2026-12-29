@@ -1,4 +1,4 @@
-import { totalOf, type Paid } from './balances';
+import { spentIn, totalOf, type Paid } from './balances';
 import { today } from './dates';
 import type { Expense, Group, Payment } from './db';
 import { formatMoney } from './money';
@@ -19,7 +19,7 @@ interface Accounts {
 /** Las cuentas del grupo en texto, para mandarlas por un chat. Lo primero, quién paga a quién. */
 export function groupSummary({ group, expenses, payments, debts, nameOf, detailed }: Accounts): string {
 	const money = (amount: number) => formatMoney(amount, group.currency);
-	const spent = expenses.reduce((sum, expense) => sum + totalOf(expense.splits), 0);
+	const spent = spentIn(expenses);
 	// Del más nuevo al más antiguo, como en la app.
 	const movements = [
 		...expenses.map((e) => ({

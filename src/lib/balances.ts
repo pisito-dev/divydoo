@@ -14,6 +14,9 @@ export function totalOf(splits: Splits): number {
 	return Object.values(splits).reduce((sum, part) => sum + part, 0);
 }
 
+/** Lo gastado entre todos. */
+export const spentIn = (expenses: Pick<Spent, 'splits'>[]) => expenses.reduce((sum, { splits }) => sum + totalOf(splits), 0);
+
 function startAt(seed: string, length: number): number {
 	let hash = 0;
 	for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
