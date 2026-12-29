@@ -74,6 +74,11 @@ export function plan({ groups, people, members, expenses }, today) {
 		for (let last = expense; last.repeat?.next <= today && chain.length <= MAX; last = chain[0]) {
 			const date = last.repeat.next;
 			const id = repeatId(series, date);
+			if (id === expense.id) {
+				// Es él mismo: se le ha cambiado la repetición donde aún era el día de antes.
+				chain[0] = { ...last, repeat: { ...last.repeat, next: nextDate(repeat, date) } };
+				continue;
+			}
 			chain[0] = { ...last, repeat: null };
 			if (known.has(id)) break; // ya se apuntó, y la repetición la lleva ese u otro posterior
 			known.add(id);

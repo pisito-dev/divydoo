@@ -158,6 +158,13 @@ it('si solo queda quien paga, se para', () => {
 	expect(night(world([netflix({ splits: { a: 700 } })]), '2027-01-01').added).toBe(1);
 });
 
+it('no se para si el siguiente cae en su propia fecha', () => {
+	const self = netflix({ id: 's-2027-01-01', date: '2027-01-01' });
+	const first = night(world([self]), '2027-01-01');
+	expect([first.added, first.all[0].repeat.next]).toEqual([0, '2027-02-01']);
+	expect(night(first.data, '2027-02-01').added).toBe(1);
+});
+
 it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 	const bad = [
