@@ -67,18 +67,26 @@ export function changeScreen(navigation: OnNavigate) {
 /** El logo de app.html se funde con la app, que ya está debajo. */
 export function reveal() {
 	const cover = document.getElementById('starting');
-	if (!cover) return;
-	if (reduced()) return cover.remove();
-	if (cover.getAnimations().length) return; // ya se está yendo
-	cover.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => cover.remove();
+	if (!cover || cover.hidden || cover.getAnimations().length) return;
+	if (reduced()) return void (cover.hidden = true);
+	const leaving = cover.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-out' });
+	leaving.onfinish = () => (cover.hidden = true);
 }
 
-/** Recarga la app sin que la pantalla desaparezca de golpe. */
+/** Recarga la app con el logo a la vista de principio a fin: sale aquí y la página nueva ya empieza con él. */
 export async function reload() {
-	const fade = (element: Element, pseudoElement?: string) =>
-		element.animate({ opacity: [1, 0] }, { duration: 200, easing: 'ease-in', fill: 'forwards', pseudoElement });
-	// Las ventanas van en una capa aparte: no se van con la página.
-	const windows = [...document.querySelectorAll('dialog[open]')];
-	if (!reduced()) await Promise.all([fade(document.body), ...windows.flatMap((w) => [fade(w), fade(w, '::backdrop')])].map((a) => a.finished));
+	const cover = document.getElementById('starting');
+	if (cover) {
+		cover.hidden = false;
+		// Por encima también de las ventanas abiertas, que van en una capa aparte.
+		cover.popover = 'manual';
+		cover.showPopover?.();
+		if (!reduced()) await cover.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-out' }).finished;
+	}
+	try {
+		sessionStorage.setItem('reloading', '1');
+	} catch {
+		// Sin esto, el logo vuelve a aparecer poco a poco.
+	}
 	location.reload();
 }
