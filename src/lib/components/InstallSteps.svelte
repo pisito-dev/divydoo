@@ -6,7 +6,8 @@
 	let { group, email, onnext }: { group: string; email?: string; onnext: () => void } = $props();
 </script>
 
-<h2>Tenlo a mano en el móvil</h2>
+<h2>Ponlo en tu pantalla de inicio</h2>
+<p class="muted intro">Se abre como una app más, y puedes apuntar gastos sin conexión.</p>
 {#if isIos}
 	<ol class="list">
 		<li class="row"><b>1</b><span class="grow">Toca <strong>Compartir</strong></span><span class="muted"><Icon name="share" /></span></li>
@@ -15,12 +16,11 @@
 		</li>
 		<!-- En el iPhone, la app instalada no comparte la sesión con Safari. -->
 		<li class="row">
-			<b>3</b><span class="grow">Ábrela y entra con el mismo email{#if email}<span class="sub">{email}</span>{/if}</span>
+			<b>3</b><span class="grow">Ábrela y entra con tu email{#if email}<span class="sub">{email}</span>{/if}</span>
 		</li>
 	</ol>
-	<p class="small muted under">¿Ya la tenías? Ábrela desde la pantalla de inicio: {group} ya estará ahí.</p>
+	<p class="small muted under">¿Ya tienes la app? Ábrela: {group} ya está ahí.</p>
 {:else}
-	<p class="muted">Se abre como una app más y funciona sin conexión.</p>
 	<button
 		class="primary wide"
 		onclick={async () => {
@@ -29,9 +29,12 @@
 		}}>Instalar Divydoo</button
 	>
 {/if}
-<button class="wide" onclick={onnext}>Seguir en el navegador</button>
+<button class="wide" onclick={onnext}>Ahora no, ir al grupo</button>
 
 <style>
+	.intro {
+		margin: -0.3rem 0 0.8rem;
+	}
 	b {
 		flex: none;
 		display: grid;

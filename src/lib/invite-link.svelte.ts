@@ -15,8 +15,13 @@ export interface Invitation {
  * Lo que las pantallas de invitación piden a la ventana de entrar. Mientras estén abiertas
  * (`active`) no pregunta nada por su cuenta. En la del enlace espera a que se elija un nombre; en
  * la del correo, a `email`: el que hay que usar, o vacío si no se sabe.
+ * `sending` dice si se está pidiendo ese código.
  */
-export const joining = $state<{ active: boolean; name: string; email?: string }>({ active: false, name: '' });
+export const joining = $state<{ active: boolean; name: string; email?: string; sending: boolean }>({
+	active: false,
+	name: '',
+	sending: false
+});
 
 /** El código va detrás de #, que el navegador no manda a ningún servidor ni guarda en registros. */
 export const inviteUrl = (groupId: string, code: string) => `${location.origin}/unirse#${groupId}.${code}`;
@@ -38,11 +43,16 @@ async function ask<T>(body: object, token?: string): Promise<T> {
 		throw new Error('No hay conexión. Comprueba que tienes internet y prueba otra vez.');
 	}
 	const answer = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error(problems[answer.error] ?? 'No se ha podido abrir. Prueba otra vez en un momento.');
+	if (!response.ok) throw new Error(problems[answer.error] ?? 'No se ha podido abrir. Prueba otra vez en un momento.', { cause: answer.error });
 	return answer;
 }
 
 export const openInvitation = (groupId: string, code: string) => ask<Invitation>({ groupId, code });
+
+/** De qué grupo es la invitación que ha llegado por correo a ese email. */
+export const openEmailed = (groupId: string, email: string) => ask<Invitation>({ groupId, email });
+/** El servidor dice que ya no existe, y no que haya fallado la conexión. */
+export const isGone = (failure: unknown) => failure instanceof Error && failure.cause === 'link';
 
 export async function acceptInvitation(groupId: string, code: string, personId: string) {
 	let user = db.cloud.currentUser.value;

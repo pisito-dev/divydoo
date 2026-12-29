@@ -30,14 +30,14 @@
 
 	const copy: Record<string, { title: string; label: string; submit: string }> = {
 		email: { title: 'Entra con tu email', label: 'Tu email', submit: 'Continuar' },
-		otp: { title: 'Mira tu correo', label: 'Código que te hemos enviado', submit: 'Entrar' },
+		otp: { title: 'Escribe el código', label: 'Código', submit: 'Entrar' },
 		'logout-confirmation': { title: '¿Cerrar sesión?', label: '', submit: 'Cerrar sesión' },
 		'message-alert': { title: 'Aviso', label: '', submit: 'Aceptar' }
 	};
 
 	/** Dexie Cloud escribe en inglés. Un mensaje que no esté aquí se enseña tal cual. */
 	const messages: Record<string, string> = {
-		OTP_SENT: 'Enviado a {email}',
+		OTP_SENT: 'Te lo hemos enviado a {email}. Si no lo ves, mira en spam.',
 		INVALID_EMAIL: 'Ese email no es válido',
 		INVALID_OTP: 'Ese código no es correcto. Prueba otra vez',
 		LOGOUT_CONFIRMATION: 'Se perderán los cambios sin enviar ({numUnsyncedChanges})',
@@ -93,6 +93,7 @@
 			const mine = ++attempt;
 			void db.open().catch(() => {}).then(() => {
 				if (mine === attempt) held = undefined;
+				joining.sending = false;
 			});
 		}
 		(asking.onSubmit as (params: Record<string, string>) => void)(params);
@@ -108,9 +109,13 @@
 			joining.email = undefined;
 			started = true;
 			if (asking.type !== 'email' || !email) return;
-			values = { email }; // a la vista mientras se envía, y para corregirlo si no vale
+			joining.sending = true;
 			answer(asking, { email });
+			values = { email }; // para corregirlo si no vale
 		});
+	});
+	$effect(() => {
+		if ($interaction) joining.sending = false;
 	});
 </script>
 
@@ -121,7 +126,8 @@
 		<Welcome onstart={start} />
 	{/if}
 
-	{#if current !== home && (started || joining.name || type !== 'email')}
+	<!-- Mientras se envía, la espera se enseña en el botón de la invitación. -->
+	{#if current !== home && !joining.sending && (started || joining.name || type !== 'email')}
 		<dialog
 			aria-labelledby="login-title"
 			{@attach modal}

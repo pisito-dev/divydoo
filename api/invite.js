@@ -6,6 +6,7 @@
  * escribe después de comprobar el código del enlace y la sesión de quien entra.
  *
  *   { groupId, code }            -> nombre del grupo y de sus personas
+ *   { groupId, email }           -> lo mismo, si ese email está invitado: es lo que lleva el correo
  *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
  */
 
@@ -57,18 +58,22 @@ const isInside = (member) => Boolean(member.userId || member.accepted);
 /** @param {Config} config @param {Request} request */
 async function handle(config, request) {
 	/** @type {any} */
-	const { groupId, code, personId } = (await request.json().catch(() => undefined)) ?? {};
-	if (![groupId, code, personId ?? 'x'].every((v) => typeof v === 'string' && /^[\w-]{1,64}$/.test(v)))
+	const { groupId, code, personId, email } = (await request.json().catch(() => undefined)) ?? {};
+	// Con solo el email se puede mirar, nunca entrar: para eso hacen falta el código o la sesión.
+	const guest = code === undefined && personId === undefined ? normalize(email) : '';
+	if (![groupId, guest ? 'x' : code, personId ?? 'x'].every((v) => typeof v === 'string' && /^[\w-]{1,64}$/.test(v)))
 		throw new Refused(404, 'link');
 
 	const db = database(config);
 	const group = await db.get('groups', groupId);
 	// La misma respuesta si no existe, si se ha anulado o si el código no es ese: no da pistas.
-	if (!group?.inviteCode || !sameCode(group.inviteCode, code) || group.archivedAt) throw new Refused(404, 'link');
+	const open = guest || (group?.inviteCode && sameCode(group.inviteCode, code));
+	if (!group || !open || group.archivedAt) throw new Refused(404, 'link');
 	const realmId = `rlm~${groupId}`;
 	if (group.realmId !== realmId) throw new Refused(404, 'link');
 
 	const [rows, members] = await Promise.all([db.list('people', realmId), db.list('members', realmId)]);
+	if (guest && !members.some((m) => normalize(m.email) === guest)) throw new Refused(404, 'link');
 	/** @param {Row} person */
 	const memberOf = (person) => members.find((m) => normalize(m.email) === normalize(person.email));
 	const people = rows

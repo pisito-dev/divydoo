@@ -79,6 +79,17 @@ it('enseña los nombres, y nada de emails', async () => {
 	expect(writes).toEqual([]);
 });
 
+it('con el email de alguien invitado enseña lo mismo, pero no deja entrar', async () => {
+	const { status, body } = await call({ groupId: 'g1', email: ' Dora@x.com' });
+	expect(status).toBe(200);
+	expect(body).toEqual((await call(link)).body);
+	tables.groups[0].inviteCode = ''; // no depende del enlace
+	expect((await call({ groupId: 'g1', email: 'dora@x.com' })).status).toBe(200);
+	expect((await call({ groupId: 'g1', email: 'zoe@x.com' })).status).toBe(404);
+	expect((await call({ groupId: 'g1', email: 'dora@x.com', personId: 'Dora' }, 'dora@x.com')).status).toBe(404);
+	expect(writes).toEqual([]);
+});
+
 it.each([
 	['otro código', { ...link, code: 'd'.repeat(22) }],
 	['sin código', { groupId: 'g1' }],
