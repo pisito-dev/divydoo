@@ -1,0 +1,25 @@
+import { slide } from 'svelte/transition';
+import { prefersReducedMotion } from 'svelte/motion';
+
+/** Una fila que aparece o se va con la lista ya a la vista: se abre hueco o lo cierra. */
+export const slideRow = (row: Element, { still = false } = {}) =>
+	slide(row, { duration: still || prefersReducedMotion.current ? 0 : 180 });
+
+/** Lo recién apuntado, hasta que la lista lo enseña. */
+let added = '';
+export function markAdded(id: string) {
+	added = id;
+	// Por si no se vuelve a la lista: que no se mueva mucho después sin venir a cuento.
+	setTimeout(() => added === id && (added = ''), 3000);
+}
+/** Al volver a la lista se pinta entera de nuevo: solo se mueve la fila recién apuntada. */
+export const arrive = (id: string) => (row: HTMLElement) => {
+	if (id !== added) return;
+	added = '';
+	if (prefersReducedMotion.current) return;
+	// Un momento después de que entre la pantalla, o no daría tiempo a verlo.
+	row.animate(
+		{ height: ['0px', `${row.offsetHeight}px`], opacity: [0, 1], overflow: ['hidden', 'hidden'] },
+		{ duration: 250, delay: 120, fill: 'backwards', easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+	);
+};

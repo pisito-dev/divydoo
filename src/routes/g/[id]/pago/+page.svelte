@@ -8,7 +8,9 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
+	import { reveal } from '#lib/folded-months.svelte.ts';
 	import { hasHistory, present } from '#lib/people.ts';
+	import { markAdded } from '#lib/row-motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	// ?editar= abre un pago ya apuntado.
@@ -43,6 +45,8 @@
 				if (payment) await updatePayment(payment.id, input);
 				else {
 					const paymentId = await addPayment(group, input);
+					reveal(group.id, input.date);
+					markAdded(paymentId);
 					toast.show('Pago apuntado', () => deletePayment(paymentId));
 				}
 				await leave();

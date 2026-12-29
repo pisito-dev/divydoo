@@ -12,6 +12,7 @@
 	import { reveal } from '#lib/folded-months.svelte.ts';
 	import { rememberGroup } from '#lib/last-group.ts';
 	import { present } from '#lib/people.ts';
+	import { markAdded } from '#lib/row-motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import ArchivedNotice from './ArchivedNotice.svelte';
 	import ExpenseForm from './ExpenseForm.svelte';
@@ -46,6 +47,7 @@
 			await addExpense(group, expenseId, input);
 			rememberGroup(group.id);
 			reveal(group.id, input.date);
+			markAdded(expenseId);
 			const filled = fill ? await fillSeries(expenseId) : undefined;
 			toast.show(filled?.count ? `${filled.count + 1} gastos apuntados` : 'Gasto apuntado', async () => {
 				await filled?.undo();
