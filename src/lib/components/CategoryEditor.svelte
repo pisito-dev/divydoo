@@ -3,6 +3,7 @@
 	import type { ColorName } from '#lib/colors.ts';
 	import { addCategory, updateCategory } from '#lib/data.ts';
 	import type { CustomCategory, Group } from '#lib/db.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import type { IconName } from '#lib/icons.ts';
 	import { focusField } from '#lib/focus.ts';
 	import FieldError from './FieldError.svelte';
@@ -52,7 +53,7 @@
 				ondone(category.id);
 			} else ondone(await addCategory(group, { name: trimmed, icon, color }));
 		} catch (cause) {
-			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			failure = `No se ha guardado: ${reasonOf(cause)}`;
 			saving = false;
 		}
 	}

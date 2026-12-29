@@ -19,6 +19,7 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import type { Catalog } from '#lib/category.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { repeatsWithout } from '#lib/include.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
@@ -161,7 +162,7 @@
 			clash = '';
 			askToInclude(id, contact.name);
 		} catch (cause) {
-			message = `No se ha podido añadir: ${cause instanceof Error ? cause.message : cause}.`;
+			message = `No se ha podido añadir: ${reasonOf(cause)}.`;
 		}
 	}
 
@@ -190,7 +191,7 @@
 			await renamePerson(person.id, newName.trim());
 			editing = '';
 		} catch (cause) {
-			message = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}.`;
+			message = `No se ha guardado: ${reasonOf(cause)}.`;
 		}
 	}
 
@@ -216,7 +217,7 @@
 			await removePerson(group, person);
 			editing = '';
 		} catch (cause) {
-			removeError = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}.`;
+			removeError = `No se ha podido eliminar: ${reasonOf(cause)}.`;
 		}
 	}
 
@@ -240,7 +241,7 @@
 			email = editing = '';
 			triedEmail = false;
 		} catch (cause) {
-			message = `No se ha podido invitar: ${cause instanceof Error ? cause.message : cause}.`;
+			message = `No se ha podido invitar: ${reasonOf(cause)}.`;
 		}
 	}
 </script>

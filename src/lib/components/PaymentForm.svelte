@@ -3,6 +3,7 @@
 	import type { Paid } from '#lib/balances.ts';
 	import { today, type PaymentInput } from '#lib/data.ts';
 	import type { Group, Payment, Person } from '#lib/db.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import FieldError from './FieldError.svelte';
@@ -61,7 +62,7 @@
 		try {
 			await onsave({ from, to, amount, date });
 		} catch (cause) {
-			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			failure = `No se ha guardado: ${reasonOf(cause)}`;
 			saving = false;
 		}
 	}

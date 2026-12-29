@@ -21,6 +21,7 @@
 	import type { Catalog } from '#lib/category.ts';
 	import { dayLabel, theOneOf } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { defaultDay, firstDate, missingDates, nextOf, sameMoney, stoppedBy, type Money, type Repeat } from '#lib/repeat.js';
 	import { draftOf, everyText, ruleOf, sameRule, type RepeatDraft } from '#lib/repeat-text.ts';
@@ -356,7 +357,7 @@
 		try {
 			await onsave({ title: title.trim(), category: await adoptCategory(group, category), note: note.trim(), date, shares: {}, ...money, ...repeatChange(then), ...originalToSave() }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
 		} catch (cause) {
-			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			failure = `No se ha guardado: ${reasonOf(cause)}`;
 			saving = false;
 		}
 	}

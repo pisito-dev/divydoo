@@ -11,6 +11,7 @@
 	import ShowQr from '#lib/components/ShowQr.svelte';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { cancelInviteCode, db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { emailErrors, notInvited } from '#lib/people.ts';
@@ -64,7 +65,7 @@
 			await goto(back, { replace: true });
 			toast.show(count === 1 ? 'Invitación enviada' : `${count} invitaciones enviadas`);
 		} catch (cause) {
-			failure = `No se ha podido invitar: ${cause instanceof Error ? cause.message : cause}.`;
+			failure = `No se ha podido invitar: ${reasonOf(cause)}.`;
 		} finally {
 			sending = false;
 		}

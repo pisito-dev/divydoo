@@ -7,6 +7,7 @@
 	import FieldError from '#lib/components/FieldError.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
+	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
 	import { sameName } from '#lib/people.ts';
@@ -81,7 +82,7 @@
 			if (!getMyName()) setMyName(me);
 			await goto(resolve('/g/[id]', { id }), { replace: true });
 		} catch (cause) {
-			failure = `No se ha podido crear: ${cause instanceof Error ? cause.message : cause}`;
+			failure = `No se ha podido crear: ${reasonOf(cause)}`;
 		}
 	}
 </script>

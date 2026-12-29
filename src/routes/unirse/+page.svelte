@@ -9,6 +9,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import { db } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { acceptInvitation, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 
@@ -28,7 +29,7 @@
 		try {
 			invitation = await openInvitation(groupId, code);
 		} catch (cause) {
-			failure = cause instanceof Error ? cause.message : String(cause);
+			failure = reasonOf(cause);
 		}
 	}
 
@@ -68,7 +69,7 @@
 			await goto(group, { replace: true });
 		} catch (cause) {
 			await load(); // por si alguien ha ocupado ese nombre mientras
-			failure = cause instanceof Error ? cause.message : String(cause);
+			failure = reasonOf(cause);
 			chosen = undefined;
 			entering = false;
 		}

@@ -6,6 +6,7 @@
 	import { currencyOf } from '#lib/currencies.ts';
 	import { deleteGroup, leaveGroup, renameGroup, setArchived, setCurrency, setGroupLook } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { MAX_GROUP_NAME } from '#lib/limits.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -52,7 +53,7 @@
 			await deleteGroup(group.id);
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
-			message = `No se ha podido eliminar: ${cause instanceof Error ? cause.message : cause}`;
+			message = `No se ha podido eliminar: ${reasonOf(cause)}`;
 		}
 	}
 
@@ -74,7 +75,7 @@
 			await leaveGroup(group, me);
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
-			leaveError = `No has podido salir: ${cause instanceof Error ? cause.message : cause}.`;
+			leaveError = `No has podido salir: ${reasonOf(cause)}.`;
 		}
 	}
 
@@ -92,7 +93,7 @@
 			await renameGroup(group, name.trim());
 			renaming = false;
 		} catch (cause) {
-			message = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			message = `No se ha guardado: ${reasonOf(cause)}`;
 		}
 	}
 
@@ -104,7 +105,7 @@
 			await setGroupLook(group, look);
 			look = undefined;
 		} catch (cause) {
-			message = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
+			message = `No se ha guardado: ${reasonOf(cause)}`;
 		}
 	}
 
