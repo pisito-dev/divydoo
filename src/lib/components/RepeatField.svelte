@@ -2,7 +2,8 @@
 <script lang="ts">
 	import { today } from '#lib/dates.ts';
 	import { defaultDay, type Repeat, type Unit } from '#lib/repeat.js';
-	import { nextText, units, weekdays, type RepeatDraft } from '#lib/repeat-text.ts';
+	import type { RepeatDraft } from '#lib/repeat-draft.ts';
+	import { nextText, units, weekdays } from '#lib/repeat-text.ts';
 	import type { Person } from '#lib/db.ts';
 	import { present } from '#lib/people.ts';
 	import FieldError from './FieldError.svelte';

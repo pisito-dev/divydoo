@@ -1,4 +1,7 @@
-import { isRule, weekday, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
+import { totalOf } from './balances';
+import type { Person } from './db';
+import { formatMoney } from './money';
+import { nextOf, sameMoney, weekday, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
 
 export const units: Record<Unit, [one: string, many: string]> = {
 	day: ['día', 'días'],
@@ -22,24 +25,17 @@ export function nextText({ next, unit, day }: Repeat, today: string): string {
 	return `El siguiente se apuntará solo el ${name}${date}.${unit === 'month' && day > 28 ? ' En los meses más cortos, el último día.' : ''}`;
 }
 
-/** Lo que se ve en el formulario. `every` es texto porque se escribe a mano. */
-export interface RepeatDraft {
-	on: boolean;
-	every: string;
-	unit: Unit;
-	/** Vacío hasta que se elige: mientras tanto, sigue a la fecha del gasto. */
-	day?: number;
-	/** Apuntar también los que habrían salido desde la fecha del gasto hasta hoy. */
-	fill?: boolean;
-	/** Lo que cambia solo en los siguientes. */
-	then?: Partial<Money>;
+/** En qué serán distintos los siguientes: "950,00 €, paga Mati". Vacío si van a ser iguales. */
+export function changeText(now: Money, repeat: Repeat | undefined, currency: string, people: Person[]): string {
+	if (!repeat?.then) return '';
+	const next = nextOf({ ...now, repeat });
+	if (sameMoney(now, next)) return '';
+	const total = totalOf(next.splits);
+	const payerLeft = people.some((p) => p.id === now.paidBy && p.leftAt);
+	const said = [
+		total !== totalOf(now.splits) && formatMoney(total, currency),
+		next.paidBy !== now.paidBy && !payerLeft && `paga ${people.find((p) => p.id === next.paidBy)?.name ?? '¿?'}`
+	].filter(Boolean);
+	if (!said.length && !payerLeft) said.push('con otro reparto');
+	return said.join(', ');
 }
-export const draftOf = (repeat?: Repeat | null): RepeatDraft =>
-	repeat ? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day, then: repeat.then } : { on: false, every: '1', unit: 'month' };
-
-/** Undefined si lo escrito no vale. */
-export function ruleOf({ every, unit, day }: RepeatDraft, fallback: number): Rule | undefined {
-	const rule = { every: /^\d+$/.test(every.trim()) ? Number(every) : 0, unit, day: day ?? fallback };
-	return isRule(rule) ? rule : undefined;
-}
-export const sameRule = (a?: Rule | null, b?: Rule | null) => a?.every === b?.every && a?.unit === b?.unit && a?.day === b?.day;
