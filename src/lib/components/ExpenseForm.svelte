@@ -218,6 +218,14 @@
 		if (kept?.amount === amount) return kept.total;
 		return rate ? convert(amount, currency, home, rate) : null;
 	});
+	/** Lo que saldría sin escribirlo a mano. */
+	const automatic = $derived.by(() => {
+		if (!foreign || !amount) return 0;
+		const saved = kept?.manual ? undefined : kept;
+		if (saved?.amount === amount) return saved.total;
+		const auto = saved?.rate ?? rateBetween($day, home, currency);
+		return auto ? convert(amount, currency, home, auto) : 0;
+	});
 	/** Las partes en la moneda del grupo. En «Exacto», en proporción a lo escrito. */
 	const homeSplits = $derived(
 		!foreign || !total
@@ -346,20 +354,20 @@
 		{#if typing}
 			<div class="total">
 				<label for="total">¿Cuánto es en {home}?</label>
-				<div class="inline">
-					<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" bind:value={() => totalText ?? '', (text) => (totalText = text)} />
-					{#if rate}
-						<button
-							type="button"
-							onclick={() => {
-								totalText = undefined;
-								forgetKept = true;
-							}}>Usar el cambio</button
-						>
-					{/if}
-				</div>
+				<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" bind:value={() => totalText ?? '', (text) => (totalText = text)} />
 				<FieldError id="total-error" text={totalError} />
-				{#if !rate}<p id="total-help" class="small muted">Aún no hay cambio para esta moneda.</p>{/if}
+				{#if automatic}
+					<button
+						type="button"
+						class="link back"
+						onclick={() => {
+							totalText = undefined;
+							forgetKept = Boolean(kept?.manual);
+						}}>Volver al cambio del día: {formatMoney(automatic, home)}</button
+					>
+				{:else if !rate}
+					<p id="total-help" class="small muted">Aún no hay cambio para esta moneda.</p>
+				{/if}
 			</div>
 		{:else if foreign && rate}
 			<div class="converted">
@@ -576,16 +584,12 @@
 		gap: 0.35rem;
 		margin-top: 0.6rem;
 	}
-	.inline {
-		display: flex;
-		gap: 0.6rem;
-	}
-	.inline input {
-		flex: 1;
-		min-width: 0;
-	}
-	.inline button {
-		flex: none;
+	.back {
+		justify-self: start;
+		min-height: 2.75rem;
+		margin-block: -0.5rem;
+		padding-inline: 0.95rem;
+		font-size: 0.95rem;
 	}
 	details {
 		border: 1px solid var(--line);
