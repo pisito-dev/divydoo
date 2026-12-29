@@ -11,15 +11,13 @@
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import Rich from '#lib/components/Rich.svelte';
+	import Rich, { plain } from '#lib/components/Rich.svelte';
 	import { present } from '#lib/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();
 	const invites = db.cloud.invites;
 	const user = db.cloud.currentUser;
-	/** Lo que ha escrito alguien, sin lo que `Rich` entendería como negrita. */
-	const plain = (text: string) => text.replaceAll('**', '');
 
 	const cards = $derived(
 		($groups ?? []).map(({ group, people, expenses, payments }) => {

@@ -1,8 +1,8 @@
+import { LOCALE } from './locale';
 import { MAX_DIGITS } from './limits';
 
 /** Todo el dinero se guarda en enteros, en la unidad mínima de la moneda (céntimos en EUR). */
 
-const LOCALE = 'es-ES';
 
 /**
  * Van fijos: cada navegador tiene los suyos (la rupia pakistaní, 0 o 2) y el mismo importe se

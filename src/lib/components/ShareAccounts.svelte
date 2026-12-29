@@ -4,6 +4,7 @@
 	import type { Expense, Group, Payment } from '#lib/db.ts';
 	import { groupSummary } from '#lib/group-summary.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -25,17 +26,17 @@
 			if (navigator.share) await navigator.share({ title: group.name, text });
 			else {
 				await navigator.clipboard.writeText(text);
-				toast.show('Cuentas copiadas');
+				toast.show(m.share_copied());
 			}
 		} catch (cause) {
-			if (!(cause instanceof Error && cause.name === 'AbortError')) toast.show('No se ha podido compartir');
+			if (!(cause instanceof Error && cause.name === 'AbortError')) toast.show(m.share_failed());
 		}
 	}
 </script>
 
 <button class="row" aria-expanded={open} onclick={() => (open = !open)}>
 	<span class="tile"><Icon name="share" /></span>
-	<span class="grow">Compartir cuentas</span>
+	<span class="grow">{m.share_accounts()}</span>
 	<span class={['arrow', 'muted', { open }]}><Icon name="chevron-right" /></span>
 </button>
 
@@ -50,7 +51,7 @@
 
 {#if open}
 	<ul class="options">
-		{@render option('Resumen', 'Quién paga a quién y el total', false)}
-		{@render option('Resumen y gastos', 'Con la lista de gastos y pagos', true)}
+		{@render option(m.share_summary(), m.share_summary_text(), false)}
+		{@render option(m.share_detailed(), m.share_detailed_text(), true)}
 	</ul>
 {/if}

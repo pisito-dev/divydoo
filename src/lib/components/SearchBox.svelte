@@ -1,5 +1,6 @@
 <!-- Campo con lupa y, al escribir, una cruz para borrarlo. -->
 <script lang="ts">
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
 	let { value = $bindable(), label }: { value: string; label: string } = $props();
@@ -15,7 +16,7 @@
 		<button
 			type="button"
 			class="link"
-			aria-label="Borrar lo escrito"
+			aria-label={m.search_clear()}
 			onclick={() => {
 				value = '';
 				focus();

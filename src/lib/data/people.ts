@@ -1,4 +1,5 @@
 /** Las personas de un grupo y sus invitaciones. */
+import { LOCALE } from '../locale';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
@@ -22,7 +23,7 @@ export const watchContacts = () =>
 		const byEmail = new Map(people.map((p) => [emailKey(p.email), p.name]));
 		return [...byEmail]
 			.map(([email, name]): Contact => ({ email, name }))
-			.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+			.sort((a, b) => a.name.localeCompare(b.name, LOCALE));
 	});
 
 /** Una persona eres tú si está ligada al email con el que has entrado. */

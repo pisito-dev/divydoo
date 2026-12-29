@@ -7,9 +7,12 @@
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
+	import { monthLabel } from '#lib/dates.ts';
+	import { LOCALE } from '#lib/locale.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
 	import { summarize } from '#lib/summary.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
@@ -24,31 +27,27 @@
 	);
 	const money = (amount: number) => formatMoney(amount, $data?.group?.currency ?? 'EUR');
 	const percent = (amount: number) =>
-		(amount / summary.total).toLocaleString('es-ES', { style: 'percent', maximumFractionDigits: 0 });
-	const monthName = (value: string) => {
-		const text = new Date(`${value}-15T12:00`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-		return text[0].toUpperCase() + text.slice(1);
-	};
+		(amount / summary.total).toLocaleString(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
 </script>
 
 <main>
 	<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id })} group={$data?.group} />
-	<h1>Gastos del grupo</h1>
+	<h1>{m.hero_expenses()}</h1>
 	{#if $data && !expenses.length}
-		<p>Cuando haya gastos, aquí verás en qué se va el dinero.</p>
+		<p>{m.summary_empty()}</p>
 	{:else if $data}
 		{#if months.length > 1}
 			<div class="field period">
-				<label for="month">Periodo</label>
+				<label for="month">{m.summary_period()}</label>
 				<select id="month" bind:value={month}>
-					<option value="">Desde el principio</option>
-					{#each months as value (value)}<option {value}>{monthName(value)}</option>{/each}
+					<option value="">{m.summary_all()}</option>
+					{#each months as value (value)}<option {value}>{monthLabel(value, true)}</option>{/each}
 				</select>
 			</div>
 		{/if}
 		<p class="total num">{money(summary.total)}</p>
 
-		<h2>En qué</h2>
+		<h2>{m.summary_what()}</h2>
 		<ul class="list">
 			{#each summary.categories as [category, amount] (category.id)}
 				<li class="line" style={colorStyle(category.color)}>
@@ -62,21 +61,21 @@
 			{/each}
 		</ul>
 
-		<h2>Quién</h2>
+		<h2>{m.summary_who()}</h2>
 		<ul class="list">
 			{#each present(people, (id) => Boolean(summary.people.get(id)?.paid || summary.people.get(id)?.share)) as person (person.id)}
 				{const row = $derived(summary.people.get(person.id) ?? { paid: 0, share: 0 })}
 				<li class="row">
 					<Avatar {person} {people} />
-					<span class="grow">{person.name}{isMe(person, $user.email) ? ' (tú)' : ''}</span>
+					<span class="grow">{isMe(person, $user.email) ? m.person_you({ name: person.name }) : person.name}</span>
 					<span class="amounts num">
-						<span class="small muted">Ha puesto</span><strong>{money(row.paid)}</strong>
-						<span class="small muted">Le toca</span><span>{money(row.share)}</span>
+						<span class="small muted">{m.summary_paid()}</span><strong>{money(row.paid)}</strong>
+						<span class="small muted">{m.summary_share()}</span><span>{money(row.share)}</span>
 					</span>
 				</li>
 			{/each}
 		</ul>
-		<p class="small muted">Solo cuenta los gastos, no los pagos entre vosotros.</p>
+		<p class="small muted">{m.summary_note()}</p>
 	{/if}
 </main>
 

@@ -4,6 +4,7 @@
 	import { countTo } from '#lib/count.svelte.ts';
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -22,11 +23,11 @@
 
 	const mine = $derived(debts.filter((d) => d.from === me?.id || d.to === me?.id));
 	const heading = $derived.by(() => {
-		if (!me) return 'Gastado entre todos';
-		if (!balance) return 'Estás en paz';
+		if (!me) return m.hero_spent();
+		if (!balance) return m.home_settled();
 		// Con una sola persona, su nombre va en el título y el importe no se repite.
-		if (mine.length === 1) return balance > 0 ? `${nameOf(mine[0].from)} te debe` : `Debes a ${nameOf(mine[0].to)}`;
-		return balance > 0 ? 'Te deben' : 'Debes';
+		if (mine.length === 1) return balance > 0 ? m.hero_owes_you({ name: nameOf(mine[0].from) }) : m.hero_you_owe({ name: nameOf(mine[0].to) });
+		return balance > 0 ? m.hero_owed() : m.hero_owe();
 	});
 	const amount = $derived(!me ? spent : Math.abs(balance));
 	// svelte-ignore state_referenced_locally
@@ -36,7 +37,7 @@
 	];
 </script>
 
-<section aria-label="Resumen" style={colorStyle(color)}>
+<section aria-label={m.hero_label()} style={colorStyle(color)}>
 	<div class="main">
 		<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina. -->
 		<svg viewBox="8 6 184 188" aria-hidden="true">
@@ -57,7 +58,7 @@
 		{/if}
 	</div>
 	<a href={summaryUrl}>
-		<span class="grow">{me ? 'Gastos del grupo' : 'Ver en qué'}</span>
+		<span class="grow">{me ? m.hero_expenses() : m.hero_see()}</span>
 		{#if me}<strong class="num">{formatMoney(spentNow.current, currency)}</strong>{/if}
 		<Icon name="chevron-right" />
 	</a>

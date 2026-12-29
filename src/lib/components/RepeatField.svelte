@@ -3,7 +3,7 @@
 	import { today } from '#lib/dates.ts';
 	import { defaultDay, type Repeat, type Unit } from '#lib/repeat.js';
 	import type { RepeatDraft } from '#lib/repeat-draft.ts';
-	import { nextText, units, weekdays } from '#lib/repeat-text.ts';
+	import { nextText, unitName, units, weekdays } from '#lib/repeat-text.ts';
 	import type { Person } from '#lib/db.ts';
 	import { present } from '#lib/people.ts';
 	import FieldError from './FieldError.svelte';
@@ -54,7 +54,7 @@
 				<div class="every">
 					<input id="repeat-every" class="num" inputmode="numeric" autocomplete="off" maxlength="2" aria-invalid={Boolean(error)} aria-describedby="repeat-error" bind:value={draft.every} />
 					<select aria-label="Unidad" bind:value={() => draft.unit, setUnit}>
-						{#each Object.entries(units) as [value, names] (value)}<option {value}>{names[many ? 1 : 0]}</option>{/each}
+						{#each units as value (value)}<option {value}>{unitName(value, many ? 2 : 1)}</option>{/each}
 					</select>
 				</div>
 				<FieldError id="repeat-error" text={error} />

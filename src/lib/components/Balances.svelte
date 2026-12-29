@@ -8,8 +8,10 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import Logo from './Logo.svelte';
+	import Rich, { plain } from './Rich.svelte';
 	import ShareAccounts from './ShareAccounts.svelte';
 
 	interface Props {
@@ -29,8 +31,20 @@
 
 	const byId = $derived(new Map(people.map((p) => [p.id, p])));
 	const max = $derived(Math.max(1, ...[...balances.values()].map(Math.abs)));
-	const nameOf = (id: string) => (id === me?.id ? 'Tú' : (byId.get(id)?.name ?? '¿?'));
+	const nameOf = (id: string) => (id === me?.id ? m.you() : (byId.get(id)?.name ?? m.person_unknown()));
 	const money = (amount: number) => formatMoney(amount, group.currency);
+
+	function line({ from, to, amount: owed }: Paid) {
+		const amount = money(owed);
+		if (from === me?.id) return m.debt_you_pay({ to: nameOf(to), amount });
+		if (to === me?.id) return m.debt_pays_you({ from: nameOf(from), amount });
+		return m.debt_pays({ from: nameOf(from), to: nameOf(to), amount });
+	}
+	function whoPays(debt: Paid) {
+		const [from, to] = [plain(nameOf(debt.from)), plain(nameOf(debt.to))];
+		if (debt.from === me?.id) return m.balances_you_pay({ to });
+		return debt.to === me?.id ? m.balances_pays_you({ from }) : m.balances_pays({ from, to });
+	}
 
 	let saving = $state(false);
 
@@ -40,7 +54,7 @@
 		saving = true;
 		try {
 			const id = await addPayment(group, { ...debt, date: today() });
-			toast.show('Pago apuntado', () => deletePayment(id));
+			toast.show(m.payment_added(), () => deletePayment(id));
 		} finally {
 			saving = false;
 		}
@@ -50,20 +64,17 @@
 		// Lo que se ve en el popup es lo que se apunta, aunque llegue un cambio mientras tanto.
 		const shown = debts;
 		const yes = await confirmAction({
-			title: '¿Saldar todas las deudas?',
-			text: 'Se apuntarán estos pagos con fecha de hoy:',
-			lines: shown.map(
-				(d) =>
-					`${nameOf(d.from)} ${d.from === me?.id ? 'pagas' : 'paga'} ${money(d.amount)} a ${d.to === me?.id ? 'ti' : nameOf(d.to)}`
-			),
-			action: 'Saldar deudas',
+			title: m.balances_settle_title(),
+			text: m.balances_settle_text(),
+			lines: shown.map(line),
+			action: m.balances_settle(),
 			danger: false
 		});
 		if (!yes || saving) return;
 		saving = true;
 		try {
 			const ids = await addPayments(group, shown.map((d) => ({ ...d, date: today() })));
-			toast.show(`${ids.length} pagos apuntados`, () => deletePayments(ids));
+			toast.show(m.payments_added({ count: ids.length }), () => deletePayments(ids));
 		} finally {
 			saving = false;
 		}
@@ -77,22 +88,20 @@
 {/snippet}
 
 {#if debts.length}
-	<h2>Para quedar en paz</h2>
+	<h2>{m.balances_title()}</h2>
 	<ul class="list">
 		{#each debts as debt (debt.from + debt.to)}
 			{const from = $derived(byId.get(debt.from))}
 			<li class="row">
 				{#if from}<Avatar person={from} {people} />{/if}
 				<span class="grow">
-					<strong>{nameOf(debt.from)}</strong>
-					{debt.from === me?.id ? 'pagas' : 'paga'} a
-					<strong>{debt.to === me?.id ? 'ti' : nameOf(debt.to)}</strong>
+					<Rich text={whoPays(debt)} />
 					<br /><span class="num">{money(debt.amount)}</span>
 				</span>
 				{#if !group.archivedAt}
 					<button
-						aria-label="Marcar como pagado: {nameOf(debt.from)} a {nameOf(debt.to)}, {money(debt.amount)}"
-						onclick={() => settle(debt)}>Pagado</button
+						aria-label={m.balances_mark({ from: nameOf(debt.from), to: nameOf(debt.to), amount: money(debt.amount) })}
+						onclick={() => settle(debt)}>{m.balances_paid()}</button
 					>
 				{/if}
 			</li>
@@ -100,18 +109,18 @@
 	</ul>
 	{#if !group.archivedAt}
 		<div class="more">
-			{#if debts.length > 1}<button onclick={settleAll}>Saldar deudas</button>{/if}
-			<a class="button" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>Apuntar otro pago</a>
+			{#if debts.length > 1}<button onclick={settleAll}>{m.balances_settle()}</button>{/if}
+			<a class="button" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>{m.balances_other_payment()}</a>
 		</div>
 	{/if}
 
-	<h2>Cómo va cada uno</h2>
+	<h2>{m.balances_each()}</h2>
 	<ul class="list">
 		{#each present(people, (id) => Boolean(balances.get(id))) as person (person.id)}
 			{const value = $derived(balances.get(person.id) ?? 0)}
 			<li class="line">
 				<Avatar {person} {people} />
-				<span class="grow">{person.name}{person.id === me?.id ? ' (tú)' : ''}</span>
+				<span class="grow">{person.id === me?.id ? m.person_you({ name: person.name }) : person.name}</span>
 				<strong class={['num', { plus: value > 0, minus: value < 0 }]}>
 					{value > 0 ? '+' : ''}{money(value)}
 				</strong>
@@ -127,12 +136,12 @@
 {:else}
 	<div class="empty">
 		<div class="mark"><Logo /></div>
-		<p><strong>{started ? 'Estáis en paz' : 'Aún no hay cuentas que hacer'}</strong></p>
+		<p><strong>{started ? m.balances_even() : m.balances_empty()}</strong></p>
 		<p class="muted">
-			{started ? 'Nadie debe nada a nadie.' : group.archivedAt ? 'Este grupo no llegó a tener gastos.' : 'Cuando apuntes gastos, aquí verás quién paga a quién.'}
+			{started ? m.balances_even_text() : group.archivedAt ? m.balances_empty_archived() : m.balances_empty_text()}
 		</p>
 		{#if started && !group.archivedAt}
-			<a class="button other" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>Apuntar un pago</a>
+			<a class="button other" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>{m.balances_add_payment()}</a>
 		{/if}
 	</div>
 	{#if started}{@render share()}{/if}

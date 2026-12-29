@@ -3,6 +3,7 @@
 	import { colorStyle } from '#lib/colors.ts';
 	import type { Group } from '#lib/db.ts';
 	import { groupLook } from '#lib/look.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
 	// Con `group` vuelve a ese grupo; con `label`, a donde diga.
@@ -10,7 +11,7 @@
 	const look = $derived(groupLook(group ?? { name: '' }));
 </script>
 
-<a {href} style={label ? '--cat-ink: var(--brand)' : colorStyle(look.color)} aria-label={`Volver a ${label ?? group?.name ?? 'el grupo'}`}>
+<a {href} style={label ? '--cat-ink: var(--brand)' : colorStyle(look.color)} aria-label={(label ?? group?.name) ? m.back_to({ place: label ?? group?.name ?? '' }) : m.back_to_group()}>
 	<Icon name="chevron-left" />
 	{#if group}
 		<span class="mini"><Icon name={look.icon} /></span>

@@ -13,6 +13,7 @@
 	import { stoppedBy } from '#lib/repeat.js';
 	import { stoppedText } from '#lib/repeat-text.ts';
 	import { arrive, makeRoom } from '#lib/motion.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 	import CountedMoney from './CountedMoney.svelte';
 	import Icon from './Icon.svelte';
@@ -44,12 +45,12 @@
 				date: e.date,
 				createdAt: e.createdAt,
 				category: catalog.of(e),
-				title: e.title || 'Gasto',
+				title: e.title || m.expense_untitled(),
 				// Se lee dentro del gasto. Aquí, solo si explica por qué ha salido al buscar.
 				note: e.note && highlight(e.note, words).some((part) => part.hit) ? e.note : '',
 				repeats: Boolean(e.repeat),
 				stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
-				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
+				detail: e.paidBy === me?.id ? m.paid_by_you() : m.paid_by({ name: nameOf(e.paidBy) }),
 				amount: totalOf(e.splits),
 				original: originalOf(e, totalOf(e.splits)),
 				share: me ? (e.splits[me.id] ?? 0) : undefined
@@ -61,11 +62,11 @@
 				createdAt: p.createdAt,
 				title:
 					p.from === me?.id
-						? `Pagaste a ${nameOf(p.to)}`
+						? m.payment_you_paid({ name: nameOf(p.to) })
 						: p.to === me?.id
-							? `${nameOf(p.from)} te pagó`
-							: `${nameOf(p.from)} pagó a ${nameOf(p.to)}`,
-				detail: 'Pago',
+							? m.payment_paid_you({ name: nameOf(p.from) })
+							: m.payment_paid({ from: nameOf(p.from), to: nameOf(p.to) }),
+				detail: m.payment(),
 				amount: p.amount,
 				share: undefined
 			}))
@@ -105,7 +106,7 @@
 {#snippet repeated(title: string)}
 	{const cut = $derived(title.lastIndexOf(' ') + 1)}
 	{@render marked(title.slice(0, cut))}<span class={{ together: title.length - cut < 20 }}
-		>{@render marked(title.slice(cut))}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span></span
+		>{@render marked(title.slice(cut))}<span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span></span
 	>
 {/snippet}
 
@@ -130,7 +131,7 @@
 							<strong><CountedMoney id={entry.id} value={entry.amount} currency={group.currency} /></strong>
 							{#if entry.original}<br /><span class="small muted">{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
 							{#if entry.share !== undefined}
-								<br /><span class="small muted">{#if entry.share}Tu parte <CountedMoney id="{entry.id}:share" value={entry.share} currency={group.currency} />{:else}No participas{/if}</span>
+								<br /><span class="small muted">{#if entry.share}{m.expense_your_share()} <CountedMoney id="{entry.id}:share" value={entry.share} currency={group.currency} />{:else}{m.expense_not_in()}{/if}</span>
 							{/if}
 						</span>
 					</a>
@@ -159,7 +160,7 @@
 {/snippet}
 {#snippet monthsOf(year: string)}
 	{#each folds.older.find(([y]) => y === year)?.[1] ?? [] as month (month)}
-		{@render fold(month, monthLabel(month).split(' ')[0], [month], rows)}
+		{@render fold(month, monthLabel(month, false), [month], rows)}
 	{/each}
 {/snippet}
 
@@ -170,21 +171,21 @@
 	<div class="empty">
 		{#if !waiting}<div class="mark"><Logo /></div>{/if}
 		{#if group.archivedAt}
-			<p><strong>No tiene gastos</strong></p>
+			<p><strong>{m.list_empty_archived()}</strong></p>
 		{:else}
-			<p><strong>Apunta el primer gasto</strong></p>
-			<p class="muted">{waiting ? 'No hace falta esperar a que entren.' : 'Di quién ha pagado y Divydoo hace las cuentas.'}</p>
+			<p><strong>{m.list_empty()}</strong></p>
+			<p class="muted">{waiting ? m.list_empty_waiting() : m.list_empty_text()}</p>
 		{/if}
 	</div>
 {/each}
 {#if folds.recent.length}
-	<h2>Meses anteriores</h2>
+	<h2>{m.list_older_months()}</h2>
 	<ul class="list">
 		{#each folds.recent as month (month)}{@render fold(month, monthLabel(month), [month], rows)}{/each}
 	</ul>
 {/if}
 {#if folds.older.length}
-	<h2>Años anteriores</h2>
+	<h2>{m.list_older_years()}</h2>
 	<ul class="list">
 		{#each folds.older as [year, months] (year)}{@render fold(year, year, months, monthsOf)}{/each}
 	</ul>

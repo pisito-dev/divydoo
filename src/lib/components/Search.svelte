@@ -13,6 +13,7 @@
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { matches, wordsOf } from '#lib/search.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import BackLink from './BackLink.svelte';
 	import Movements from './Movements.svelte';
 	import SearchBox from './SearchBox.svelte';
@@ -45,7 +46,7 @@
 		expenses.filter(
 			(e) =>
 				(!payer || e.paidBy === payer) &&
-				matches(words, [e.title || 'Gasto', e.note, catalog.of(e).name, nameOf(e.paidBy)])
+				matches(words, [e.title || m.expense_untitled(), e.note, catalog.of(e).name, nameOf(e.paidBy)])
 		)
 	);
 	const total = $derived(spentIn(found));
@@ -56,7 +57,7 @@
 {/snippet}
 
 <BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id: group.id })} {group} />
-<h1 class="hidden">Buscar en {group.name}</h1>
+<h1 class="hidden">{m.search_title({ group: group.name })}</h1>
 <form
 	role="search"
 	onsubmit={(event) => {
@@ -65,24 +66,24 @@
 		input?.blur();
 	}}
 >
-	<SearchBox bind:this={input} bind:value={last.query} label="Buscar gastos" />
+	<SearchBox bind:this={input} bind:value={last.query} label={m.search_open()} />
 </form>
 
 {#if payers.length > 1}
-	<div class="chips" role="group" aria-label="Quién ha pagado">
-		{@render chip('', 'Todos')}
+	<div class="chips" role="group" aria-label={m.search_payer()}>
+		{@render chip('', m.search_all())}
 		{#each payers as person (person.id)}
-			{@render chip(person.id, person.id === me?.id ? 'Pagaste tú' : `Pagó ${person.name}`)}
+			{@render chip(person.id, person.id === me?.id ? m.paid_by_you() : m.paid_by({ name: person.name }))}
 		{/each}
 	</div>
 {/if}
 
 <p class="sum" role="status">
 	{#if found.length}
-		<span class="muted">{found.length === 1 ? '1 gasto' : `${found.length} gastos`}</span>
+		<span class="muted">{m.expenses_count({ count: found.length })}</span>
 		<strong class="num">{formatMoney(total, group.currency)}</strong>
 	{:else}
-		<span class="none"><strong>No hay ningún gasto así</strong><br /><span class="muted">Prueba con otra palabra{payer ? ' o quita el filtro' : ''}.</span></span>
+		<span class="none"><strong>{m.search_none()}</strong><br /><span class="muted">{payer ? m.search_none_filter() : m.search_none_text()}</span></span>
 	{/if}
 </p>
 {#if found.length}

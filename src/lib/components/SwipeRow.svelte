@@ -1,6 +1,7 @@
 <!-- Al deslizar la fila a la izquierda con el dedo asoma el botón de eliminar, como en las apps. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	/** Sin `ondelete`, la fila no se mueve. */
 	let { ondelete, children }: { ondelete?: () => unknown; children: Snippet } = $props();
@@ -74,7 +75,7 @@
 	onclickcapture={click}
 >
 	{#if offset || dragging}
-		<button class="delete" style:width="{WIDTH}px" onclick={remove}>Eliminar</button>
+		<button class="delete" style:width="{WIDTH}px" onclick={remove}>{m.action_delete()}</button>
 	{/if}
 	<div class={['over', { dragging }]} style:translate="{offset}px">{@render children()}</div>
 </div>

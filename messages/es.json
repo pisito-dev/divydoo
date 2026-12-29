@@ -118,5 +118,278 @@
 	"home_first_text": "Apuntad quién paga qué y olvidaos de hacer cuentas.",
 	"home_archived": "Archivados ({count})",
 	"group_create": "Crear grupo",
-	"expense_add": "Añadir gasto"
+	"expense_add": "Añadir gasto",
+	"expense_untitled": "Gasto",
+	"expenses_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 gasto",
+				"n=other": "{count} gastos"
+			}
+		}
+	],
+	"person_you": "{name} (tú)",
+	"person_unknown": "¿?",
+	"you": "Tú",
+	"action_invite": "Invitar",
+	"action_delete": "Eliminar",
+	"action_undo": "Deshacer",
+	"back_to": "Volver a {place}",
+	"back_to_group": "Volver al grupo",
+	"back_groups": "Grupos",
+	"group_tab_expenses": "Gastos",
+	"group_tab_balances": "Cuentas",
+	"group_tab_settings": "Ajustes",
+	"group_sections": "Secciones del grupo",
+	"group_missing": "No encuentro este grupo",
+	"group_missing_text": "Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.",
+	"group_archived": "Grupo archivado",
+	"group_archived_text": "Es de solo lectura.",
+	"group_restore": "Recuperar",
+	"hero_label": "Resumen",
+	"hero_spent": "Gastado entre todos",
+	"hero_owes_you": "{name} te debe",
+	"hero_you_owe": "Debes a {name}",
+	"hero_owed": "Te deben",
+	"hero_owe": "Debes",
+	"hero_expenses": "Gastos del grupo",
+	"hero_see": "Ver en qué",
+	"reminder_many": "{count} sin invitar",
+	"reminder_one": "{name}, sin invitar",
+	"reminder_close": "No recordármelo más",
+	"reminder_label": "Invitar a {group}",
+	"reminder_title": "Invita a tu gente",
+	"reminder_text": "Para que vean los gastos y apunten los suyos.",
+	"repeating_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 gasto se repite",
+				"n=other": "{count} gastos se repiten"
+			}
+		}
+	],
+	"repeating_next_on": "El siguiente, {title} el {date}",
+	"repeating_next_day": "El siguiente, {title} {day}",
+	"every_day": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada día",
+				"n=other": "cada {count} días"
+			}
+		}
+	],
+	"every_week": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada semana",
+				"n=other": "cada {count} semanas"
+			}
+		}
+	],
+	"every_month": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada mes",
+				"n=other": "cada {count} meses"
+			}
+		}
+	],
+	"every_year": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "cada año",
+				"n=other": "cada {count} años"
+			}
+		}
+	],
+	"unit_day": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "día",
+				"n=other": "días"
+			}
+		}
+	],
+	"unit_week": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "semana",
+				"n=other": "semanas"
+			}
+		}
+	],
+	"unit_month": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "mes",
+				"n=other": "meses"
+			}
+		}
+	],
+	"unit_year": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "año",
+				"n=other": "años"
+			}
+		}
+	],
+	"repeat_no_payer": "Elige quién paga",
+	"repeat_stopped": "Ya no se repite",
+	"repeat_next": "El siguiente se apuntará solo el {date}.",
+	"repeat_next_short_months": "El siguiente se apuntará solo el {date}. En los meses más cortos, el último día.",
+	"repeat_weekday_date": "{weekday} {date}",
+	"repeat_change_payer": "paga {name}",
+	"repeat_change_split": "con otro reparto",
+	"day_today": "Hoy",
+	"day_yesterday": "Ayer",
+	"the_one_of_day": "el de {day}",
+	"the_one_of_date": "el del {date}",
+	"balances_title": "Para quedar en paz",
+	"balances_pays": "**{from}** paga a **{to}**",
+	"balances_you_pay": "**Tú** pagas a **{to}**",
+	"balances_pays_you": "**{from}** paga a **ti**",
+	"balances_mark": "Marcar como pagado: {from} a {to}, {amount}",
+	"balances_paid": "Pagado",
+	"balances_settle": "Saldar deudas",
+	"balances_other_payment": "Apuntar otro pago",
+	"balances_add_payment": "Apuntar un pago",
+	"balances_settle_title": "¿Saldar todas las deudas?",
+	"balances_settle_text": "Se apuntarán estos pagos con fecha de hoy:",
+	"debt_pays": "{from} paga {amount} a {to}",
+	"debt_you_pay": "Tú pagas {amount} a {to}",
+	"debt_pays_you": "{from} paga {amount} a ti",
+	"payment_added": "Pago apuntado",
+	"payments_added": "{count} pagos apuntados",
+	"balances_each": "Cómo va cada uno",
+	"balances_even": "Estáis en paz",
+	"balances_even_text": "Nadie debe nada a nadie.",
+	"balances_empty": "Aún no hay cuentas que hacer",
+	"balances_empty_text": "Cuando apuntes gastos, aquí verás quién paga a quién.",
+	"balances_empty_archived": "Este grupo no llegó a tener gastos.",
+	"search_open": "Buscar gastos",
+	"search_short": "Buscar",
+	"search_title": "Buscar en {group}",
+	"search_payer": "Quién ha pagado",
+	"search_all": "Todos",
+	"search_none": "No hay ningún gasto así",
+	"search_none_text": "Prueba con otra palabra.",
+	"search_none_filter": "Prueba con otra palabra o quita el filtro.",
+	"search_clear": "Borrar lo escrito",
+	"paid_by_you": "Pagaste tú",
+	"paid_by": "Pagó {name}",
+	"payment_you_paid": "Pagaste a {name}",
+	"payment_paid_you": "{name} te pagó",
+	"payment_paid": "{from} pagó a {to}",
+	"payment": "Pago",
+	"expense_repeats": "Se repite",
+	"expense_your_share": "Tu parte",
+	"expense_not_in": "No participas",
+	"list_empty_archived": "No tiene gastos",
+	"list_empty": "Apunta el primer gasto",
+	"list_empty_text": "Di quién ha pagado y Divydoo hace las cuentas.",
+	"list_empty_waiting": "No hace falta esperar a que entren.",
+	"list_older_months": "Meses anteriores",
+	"list_older_years": "Años anteriores",
+	"share_accounts": "Compartir cuentas",
+	"share_summary": "Resumen",
+	"share_summary_text": "Quién paga a quién y el total",
+	"share_detailed": "Resumen y gastos",
+	"share_detailed_text": "Con la lista de gastos y pagos",
+	"share_copied": "Cuentas copiadas",
+	"share_failed": "No se ha podido compartir",
+	"shared_date": "Cuentas a {date}",
+	"shared_debts": "Para quedar en paz:",
+	"shared_spent": "Gastado: {amount}",
+	"shared_expense": "{title}, {amount} (pagó {name})",
+	"shared_payment": "{from} pagó {amount} a {to}",
+	"summary_empty": "Cuando haya gastos, aquí verás en qué se va el dinero.",
+	"summary_period": "Periodo",
+	"summary_all": "Desde el principio",
+	"summary_what": "En qué",
+	"summary_who": "Quién",
+	"summary_paid": "Ha puesto",
+	"summary_share": "Le toca",
+	"summary_note": "Solo cuenta los gastos, no los pagos entre vosotros.",
+	"delete_expense_title": "¿Eliminar {title}?",
+	"delete_expense_untitled": "¿Eliminar este gasto?",
+	"delete_expense_text": "Se eliminará para todo el grupo y cambiarán las cuentas. No se puede deshacer.",
+	"delete_expense_text_repeats": "Dejará de repetirse. Se eliminará para todo el grupo y cambiarán las cuentas. No se puede deshacer.",
+	"delete_expense": "Eliminar gasto",
+	"delete_expense_repeats": "Este gasto se repite",
+	"delete_expense_one": "Eliminar solo este",
+	"delete_expense_all": "Este, y que no se repita más",
+	"delete_payment_title": "¿Eliminar este pago?",
+	"delete_payment_text": "Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.",
+	"delete_payment": "Eliminar pago"
 }

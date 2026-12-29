@@ -23,11 +23,12 @@
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const tabs = [
-		['', 'Gastos'],
-		['balances', 'Cuentas'],
-		['settings', 'Ajustes']
+		['', m.group_tab_expenses()],
+		['balances', m.group_tab_balances()],
+		['settings', m.group_tab_settings()]
 	] as const;
 
 	const id = $derived(page.params.id ?? '');
@@ -55,14 +56,14 @@
 	const currency = $derived(group?.currency ?? 'EUR');
 	const gone = $derived(new Set(people.filter((p) => p.leftAt).map((p) => p.id)));
 	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
-	const nameOf = (personId: string) => names.get(personId) ?? '¿?';
+	const nameOf = (personId: string) => names.get(personId) ?? m.person_unknown();
 
 	const groupUrl = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }));
 	let search = $state<Search>();
 	const searching = $derived(page.url.searchParams.has('search'));
 	async function openSearch(event: MouseEvent) {
 		clearSearch(id);
-		openKeyboard(event, 'search', 'Buscar');
+		openKeyboard(event, 'search', m.search_short());
 		await goto(`${groupUrl}?search`, { reset: false });
 		search?.focus();
 	}
@@ -70,10 +71,10 @@
 </script>
 
 <main>
-	{#if !group || !searching}<BackLink href={resolve('/')} label="Grupos" />{/if}
+	{#if !group || !searching}<BackLink href={resolve('/')} label={m.back_groups()} />{/if}
 	{#if $data && !group}
-		<h1>No encuentro este grupo</h1>
-		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
+		<h1>{m.group_missing()}</h1>
+		<p>{m.group_missing_text()}</p>
 	{:else if group && searching}
 		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} />
 	{:else if group}
@@ -81,12 +82,12 @@
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
 			<!-- Con pocos se ven todos de un vistazo. -->
 			{#if !tab && expenses.length >= 10}
-				<button class="link" aria-label="Buscar gastos" onclick={openSearch}><Icon name="search" /></button>
+				<button class="link" aria-label={m.search_open()} onclick={openSearch}><Icon name="search" /></button>
 			{/if}
 		</div>
 		{#if group.archivedAt}<ArchivedNotice {group} members={$data?.members} />{/if}
 
-		<nav class="segmented" aria-label="Secciones del grupo">
+		<nav class="segmented" aria-label={m.group_sections()}>
 			{#each tabs as [key, label] (key)}
 				<a
 					href={resolve('/groups/[id]/[[tab=tab]]', { id, tab: key || undefined })}
@@ -134,7 +135,7 @@
 		{/key}
 
 		{#if tab !== 'settings' && !group.archivedAt}
-			<div class="dock"><a class="button primary" href={resolve('/groups/[id]/expenses/new', { id })} onclick={openKeyboard}>Añadir gasto</a></div>
+			<div class="dock"><a class="button primary" href={resolve('/groups/[id]/expenses/new', { id })} onclick={openKeyboard}>{m.expense_add()}</a></div>
 		{/if}
 	{/if}
 </main>

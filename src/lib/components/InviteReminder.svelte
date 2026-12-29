@@ -2,6 +2,7 @@
 <script lang="ts">
 	import type { Group, Person } from '#lib/db.ts';
 	import { makeRoom } from '#lib/motion.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 
 	interface Props {
@@ -16,7 +17,7 @@
 	let { group, people, missing, href, compact, onclose }: Props = $props();
 
 	// Quiénes son ya se ve en los círculos.
-	const text = $derived(missing.length > 1 ? `${missing.length} sin invitar` : `${missing[0]?.name}, sin invitar`);
+	const text = $derived(missing.length > 1 ? m.reminder_many({ count: missing.length }) : m.reminder_one({ name: missing[0]?.name ?? '' }));
 </script>
 
 {#snippet faces()}
@@ -25,19 +26,19 @@
 	</span>
 {/snippet}
 {#snippet close()}
-	<button class="link close" aria-label="No recordármelo más" onclick={onclose}>×</button>
+	<button class="link close" aria-label={m.reminder_close()} onclick={onclose}>×</button>
 {/snippet}
 
-<section class={{ compact }} aria-label="Invitar a {group.name}" transition:makeRoom>
+<section class={{ compact }} aria-label={m.reminder_label({ group: group.name })} transition:makeRoom>
 	{#if compact}
 		{@render faces()}
 		<span class="who">{text}</span>
-		<a class="go" {href}>Invitar</a>
+		<a class="go" {href}>{m.action_invite()}</a>
 	{:else}
 		{@render faces()}
-		<h2>Invita a tu gente</h2>
-		<p class="muted">Para que vean los gastos y apunten los suyos.</p>
-		<a class="button primary" {href}>Invitar</a>
+		<h2>{m.reminder_title()}</h2>
+		<p class="muted">{m.reminder_text()}</p>
+		<a class="button primary" {href}>{m.action_invite()}</a>
 	{/if}
 	{@render close()}
 </section>

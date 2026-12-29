@@ -1,3 +1,4 @@
+import { LOCALE } from './locale';
 import { partsOf } from './search';
 
 /** Las monedas de curso legal y los países donde lo son, según CLDR 49. */
@@ -164,7 +165,6 @@ const aliases: Record<string, string> = {
 	USD: 'EE. UU., EEUU'
 };
 
-const LOCALE = 'es-ES';
 const currencyNames = new Intl.DisplayNames(LOCALE, { type: 'currency' });
 const regionNames = new Intl.DisplayNames(LOCALE, { type: 'region' });
 const collator = new Intl.Collator(LOCALE);
