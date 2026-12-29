@@ -4,6 +4,7 @@
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyTile from './CurrencyTile.svelte';
+	import DialogTitle from './DialogTitle.svelte';
 	import Icon from './Icon.svelte';
 	import SearchBox from './SearchBox.svelte';
 
@@ -32,12 +33,7 @@
 {/snippet}
 
 <dialog aria-labelledby="currency-title" {@attach modal} {onclose}>
-	<div class="top">
-		<!-- El foco va al título: en el buscador, el teclado taparía la lista. -->
-		<!-- svelte-ignore a11y_autofocus -->
-		<h2 id="currency-title" tabindex="-1" autofocus>{m.currency()}</h2>
-		<button type="button" class="link" aria-label={m.action_close()} onclick={onclose}><span aria-hidden="true">×</span></button>
-	</div>
+	<div class="top"><DialogTitle id="currency-title" text={m.currency()} list {onclose} /></div>
 	<form
 		role="search"
 		onsubmit={(event) => {
@@ -88,21 +84,7 @@
 		flex-direction: column;
 	}
 	.top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
 		padding-inline: 1rem;
-	}
-	h2 {
-		font-size: 1.35rem;
-		outline: none;
-	}
-	.top button {
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		margin: -0.5rem -0.6rem -0.5rem 0;
-		font-size: 1.6rem;
-		line-height: 1;
 	}
 	form {
 		display: block;

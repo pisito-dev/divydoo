@@ -14,6 +14,7 @@
 	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.svelte.ts';
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import DialogTitle from './DialogTitle.svelte';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
 	import Rich from './Rich.svelte';
@@ -69,10 +70,7 @@
 
 {#if open}
 	<dialog aria-labelledby="account-title" {@attach modal} onclose={() => (open = false)}>
-		<div class="top">
-			<h2 id="account-title">{m.account_title()}</h2>
-			<button class="link close" aria-label={m.action_close()} onclick={() => (open = false)}>×</button>
-		</div>
+		<DialogTitle id="account-title" text={m.account_title()} onclose={() => (open = false)} />
 
 		<div class="me">
 			<span class="face" aria-hidden="true">
@@ -149,21 +147,6 @@
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1rem 1.1rem 1.1rem;
 	}
-	.top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 1rem;
-	}
-	h2 {
-		font-size: 1.2rem;
-	}
-	.close {
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		margin: -0.6rem -0.6rem -0.6rem 0;
-		font-size: 1.6rem;
-	}
 	.segmented {
 		margin-top: 0.4rem;
 	}
@@ -182,7 +165,7 @@
 		display: grid;
 		justify-items: center;
 		gap: 0.3rem;
-		margin-bottom: 0.8rem;
+		margin: 1rem 0 0.8rem;
 	}
 	.face {
 		position: relative;

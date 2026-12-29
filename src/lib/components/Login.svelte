@@ -6,6 +6,7 @@
 	import { modal } from '#lib/modal.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import DialogTitle from './DialogTitle.svelte';
 	import Welcome from './Welcome.svelte';
 
 	/** No hay sesión: aunque Dexie no esté preguntando nada, se enseña la portada. */
@@ -138,14 +139,11 @@
 				if (type === 'email') close();
 			}}
 		>
-			<div class="top">
-				<h2 id="login-title">{joining.name && type === 'email' ? m.login_hello({ name: joining.name }) : (text?.title ?? current.title)}</h2>
-				{#if type === 'email'}
-					<button type="button" class="link" aria-label={m.action_close()} onclick={close}>
-						<span class="close" aria-hidden="true">×</span>
-					</button>
-				{/if}
-			</div>
+			<DialogTitle
+				id="login-title"
+				text={joining.name && type === 'email' ? m.login_hello({ name: joining.name }) : (text?.title ?? current.title)}
+				onclose={type === 'email' ? close : undefined}
+			/>
 			{#each current.alerts.filter((a) => a.type !== 'error') as alert}
 				<p class="muted" role="status">{translate(alert)}</p>
 			{/each}
@@ -189,24 +187,6 @@
 	dialog {
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1rem 1.1rem 1.1rem;
-	}
-	.top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-	h2 {
-		font-size: 1.2rem;
-	}
-	.top button {
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		margin: -0.6rem -0.6rem -0.6rem 0;
-	}
-	.close {
-		font-size: 1.6rem;
-		line-height: 1;
 	}
 	form {
 		gap: 0.6rem;
