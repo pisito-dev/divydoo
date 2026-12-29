@@ -132,7 +132,7 @@
 </script>
 
 {#snippet money(note?: string)}
-	<span class={['tile', 'symbol', { long: currency.symbol.length > 2 }]} aria-hidden="true">{currency.symbol}</span>
+	<span class="tile"><Icon name="coins" /></span>
 	<span class="grow">Moneda<span class="small muted note">{currency.name}{note}</span></span>
 {/snippet}
 
@@ -214,12 +214,6 @@
 	}
 	.list form.panel {
 		padding-top: 0.2rem;
-	}
-	.symbol {
-		font-weight: 700;
-	}
-	.symbol.long {
-		font-size: 0.8rem;
 	}
 	.note {
 		display: block;
