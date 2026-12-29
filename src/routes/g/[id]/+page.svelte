@@ -67,12 +67,8 @@
 		opening = true;
 		flushSync();
 		search?.focus();
-		await goto(`${groupUrl}?buscar`, { reset: false, state: { searching: true } });
+		await goto(`${groupUrl}?buscar`, { reset: false });
 		opening = false;
-	}
-	function closeSearch() {
-		if (page.state.searching) history.back();
-		else void goto(groupUrl, { replace: true });
 	}
 </script>
 
@@ -82,7 +78,7 @@
 		<h1>No encuentro este grupo</h1>
 		<p>Puede que aún no se haya sincronizado en este móvil o que te falte aceptar la invitación.</p>
 	{:else if group && searching}
-		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} oncancel={closeSearch} />
+		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} />
 	{:else if group}
 		<div class="top">
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>

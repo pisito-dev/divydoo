@@ -9,10 +9,7 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		interface PageState {
-			/** El buscador se abrió desde el grupo: al cancelar, se vuelve atrás. */
-			searching?: boolean;
-		}
+		// interface PageState {}
 		// interface Platform {}
 	}
 }

@@ -7,11 +7,13 @@
 
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { matches, wordsOf } from '#lib/search.ts';
+	import BackLink from './BackLink.svelte';
 	import Movements from './Movements.svelte';
 	import SearchBox from './SearchBox.svelte';
 
@@ -23,9 +25,8 @@
 		catalog: Catalog;
 		nameOf: (id: string) => string;
 		gone: Set<string>;
-		oncancel: () => void;
 	}
-	let { group, expenses, people, me, catalog, nameOf, gone, oncancel }: Props = $props();
+	let { group, expenses, people, me, catalog, nameOf, gone }: Props = $props();
 	untrack(() => last.group !== group.id && clearSearch(group.id));
 
 	let input = $state<SearchBox>();
@@ -54,6 +55,7 @@
 	<button type="button" class="chip" aria-pressed={payer === id} onclick={() => (last.payer = id)}>{label}</button>
 {/snippet}
 
+<BackLink href={resolve('/g/[id]', { id: group.id })} {group} />
 <h1 class="hidden">Buscar en {group.name}</h1>
 <form
 	role="search"
@@ -64,7 +66,6 @@
 	}}
 >
 	<SearchBox bind:this={input} bind:value={last.query} label="Buscar gastos" />
-	<button type="button" class="link" onclick={oncancel}>Cancelar</button>
 </form>
 
 {#if payers.length > 1}
@@ -98,9 +99,8 @@
 		white-space: nowrap;
 	}
 	form {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
+		display: block;
+		margin: 0.5rem 0 0;
 	}
 	/* De lado a lado de la pantalla, para que se vea que hay más. */
 	.chips {
