@@ -149,6 +149,15 @@ it('si se va quien pagaba, espera a que se elija a otra persona', () => {
 	expect(fixed.all.at(-1).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
 
+it('si solo queda quien paga, se para', () => {
+	for (const splits of [{ a: 501, b: 500 }, { b: 700 }]) {
+		const { all, added } = night(world([netflix({ splits })], { people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt: 5 }] }), '2027-01-01');
+		expect([added, all[0].repeat]).toEqual([0, null]);
+	}
+	// Uno que ya era solo suyo sigue igual.
+	expect(night(world([netflix({ splits: { a: 700 } })]), '2027-01-01').added).toBe(1);
+});
+
 it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 	const bad = [

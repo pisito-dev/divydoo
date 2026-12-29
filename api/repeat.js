@@ -63,7 +63,11 @@ export function plan({ groups, people, members, expenses }, today) {
 		// A quien ya no está no se le sigue cobrando: lo pagan entre los que quedan.
 		const left = Object.keys(expense.splits).some((id) => expense.splits[id] && !isIn(id, group));
 		const among = left ? splitAmong(/** @type {any} */ (expense), (id) => isIn(id, group)) : undefined;
-		if (among === null) return;
+		// Si no queda nadie más que quien paga, no hay nada que compartir.
+		if (among === null || (among && Object.keys(among.splits).every((id) => id === paidBy))) {
+			rows.push({ ...expense, repeat: null });
+			return;
+		}
 
 		/** @type {Row[]} */
 		const chain = [expense];
