@@ -2,6 +2,7 @@
 import { computeBalances } from './balances';
 import { db, isMe } from './data';
 import { historyOf } from './data/base';
+import { groupLook, type Look } from './look';
 import { formatMoney } from './money';
 import { freshToken } from './session';
 
@@ -44,14 +45,18 @@ const what = ({ fate, to }: Fate) =>
 	({ give: `Se lo queda ${to || 'otra persona del grupo'}`, leave: 'Sales del grupo', delete: 'Se borra' })[fate];
 
 /** Grupo a grupo. Antes se envía lo que falte, para que el servidor lo sepa todo. */
-export async function whatWillHappen(): Promise<{ name: string; text: string }[]> {
+export async function whatWillHappen(): Promise<{ look: Look; name: string; text: string }[]> {
 	if (!navigator.onLine) throw new Error('Para eliminar tu cuenta hace falta internet.');
 	await db.cloud.sync({ purpose: 'push', wait: true });
 	const { groups } = await ask<{ groups: Fate[] }>({});
 	const order = ['give', 'leave', 'delete'];
 	groups.sort((a, b) => order.indexOf(a.fate) - order.indexOf(b.fate) || a.name.localeCompare(b.name));
 	return Promise.all(
-		groups.map(async (group) => ({ name: group.name, text: what(group) + (group.fate === 'delete' ? '' : await pendingIn(group.id)) }))
+		groups.map(async (group) => ({
+			look: groupLook((await db.groups.get(group.id)) ?? group),
+			name: group.name,
+			text: what(group) + (group.fate === 'delete' ? '' : await pendingIn(group.id))
+		}))
 	);
 }
 

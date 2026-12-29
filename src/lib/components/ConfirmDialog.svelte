@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { confirmation } from '#lib/confirm.svelte.ts';
 	import { modal } from '#lib/modal.ts';
+	import CategoryTile from './CategoryTile.svelte';
 
 	const question = $derived(confirmation.current);
 	/** Vuelve a la primera opción con cada pregunta. */
@@ -26,8 +27,11 @@
 		{/if}
 		{#if question.items?.length}
 			<ul class="items">
-				{#each question.items as { name, text }, i (i)}
-					<li><strong>{name}</strong><span class="sub">{text}</span></li>
+				{#each question.items as { look, name, text }, i (i)}
+					<li>
+						<CategoryTile category={look} />
+						<span class="grow"><strong>{name}</strong><span class="sub">{text}</span></span>
+					</li>
 				{/each}
 			</ul>
 		{/if}
@@ -78,6 +82,9 @@
 		border-radius: 14px;
 	}
 	.items li {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 		margin: 0;
 		padding: 0.6rem 0.85rem;
 		overflow-wrap: anywhere;
