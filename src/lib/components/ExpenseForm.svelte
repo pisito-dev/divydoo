@@ -2,7 +2,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
 	import { currencyOf } from '#lib/currencies.ts';
-	import { db, isMe, today, watchRates, type ExpenseInput } from '#lib/data.ts';
+	import { adoptCategory, db, isMe, today, watchRates, type ExpenseInput } from '#lib/data.ts';
 	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
 	import { dayLabel, theOneOf } from '#lib/dates.ts';
@@ -328,7 +328,7 @@
 			// Solo es una comodidad: si falla, no pasa nada.
 		}
 		try {
-			await onsave({ title: title.trim(), category, note: note.trim(), date, shares: {}, ...money, ...repeatChange(then), ...originalToSave() }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
+			await onsave({ title: title.trim(), category: await adoptCategory(group, category), note: note.trim(), date, shares: {}, ...money, ...repeatChange(then), ...originalToSave() }, Boolean(repeatsEnabled && !repeating && missing && repeatDraft.fill));
 		} catch (cause) {
 			failure = `No se ha guardado: ${cause instanceof Error ? cause.message : cause}`;
 			saving = false;

@@ -4,6 +4,8 @@ import { computeBalances, simplifyDebts, totalOf } from './balances';
 import type { Expense } from './db';
 import {
 	addCategory,
+	adoptCategory,
+	watchOtherCategories,
 	addContact,
 	addExpense,
 	addPayment,
@@ -188,6 +190,28 @@ it('cambia el nombre del grupo, compartido o no', async () => {
 	await renameGroup((await db.groups.get(id))!, 'Después');
 	expect((await db.groups.get(id))!.name).toBe('Después');
 	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');
+});
+
+it('una categoría de otro grupo se copia, y cada copia va por su cuenta', async () => {
+	const [egypt, home] = await Promise.all(['Egipto', 'Piso'].map(async (name) => (await db.groups.get(await createGroup(name, 'EUR', 'Alba', ['Mati'])))!));
+	const others = () => new Promise<string[]>((done) => watchOtherCategories(home.id).subscribe((list) => done(list.map((c) => c.id))));
+	const old = await addCategory(egypt, { name: 'buceó', icon: 'heart', color: 'pink' });
+	const diving = await addCategory(egypt, { name: 'Buceo', icon: 'ticket', color: 'blue' });
+	await db.categories.update(old, { createdAt: 1 });
+	expect(await others()).toContain(diving);
+	expect(await others()).not.toContain(old);
+
+	const copy = await adoptCategory(home, diving);
+	expect(copy).not.toBe(diving);
+	expect(await db.categories.get(copy)).toMatchObject({ groupId: home.id, name: 'Buceo', icon: 'ticket', color: 'blue' });
+	expect(await adoptCategory(home, diving)).toBe(copy); // otra vez no la repite
+	expect(await adoptCategory(home, copy)).toBe(copy);
+	expect(await adoptCategory(home, 'food')).toBe('food');
+	expect(await adoptCategory(home, '')).toBe('');
+
+	await deleteCategory(diving);
+	await deleteGroup(egypt.id);
+	expect(await db.categories.get(copy)).toMatchObject({ name: 'Buceo' });
 });
 
 it('la moneda solo se cambia mientras no hay nada apuntado', async () => {

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { Catalog } from '#lib/category.ts';
+	import type { Catalog, Category } from '#lib/category.ts';
+	import { watchOtherCategories } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
@@ -9,14 +10,18 @@
 		group: Group;
 		catalog: Catalog;
 		title: string;
-		/** Id elegido a mano, o vacío si es automática. */
+		/** Id elegido a mano, o vacío si es automática. Puede ser de otro grupo: al guardar, se copia a este. */
 		value: string;
 	}
 	let { group, catalog, title, value = $bindable() }: Props = $props();
 
 	let open = $state(false);
 	let creating = $state(false);
-	const chosen = $derived(catalog.get(value));
+	const known = $derived(watchOtherCategories(group.id));
+	const others = $derived(
+		($known ?? []).filter(({ name }) => !catalog.named(name)).map((category) => ({ ...category, color: category.color ?? 'violet' }))
+	);
+	const chosen = $derived(catalog.get(value) ?? others.find(({ id }) => id === value));
 	const current = $derived(chosen ?? catalog.guess(title));
 
 	function choose(id: string) {
@@ -24,6 +29,19 @@
 		open = creating = false;
 	}
 </script>
+
+{#snippet option(category: Category)}
+	<label>
+		<input
+			type="radio"
+			name="category"
+			checked={current.id === category.id}
+			onclick={() => choose(category.id)}
+		/>
+		<CategoryTile {category} />
+		<span class="text">{category.name}</span>
+	</label>
+{/snippet}
 
 <div class="field" role="group" aria-labelledby="category-caption">
 	<span id="category-caption" class="caption">Categoría</span>
@@ -44,23 +62,18 @@
 			<fieldset>
 				<legend class="hidden">Categoría</legend>
 				<div class="grid">
-					{#each catalog.all as category (category.id)}
-						<label>
-							<input
-								type="radio"
-								name="category"
-								checked={current.id === category.id}
-								onclick={() => choose(category.id)}
-							/>
-							<CategoryTile {category} />
-							<span class="text">{category.name}</span>
-						</label>
-					{/each}
+					{#each catalog.all as category (category.id)}{@render option(category)}{/each}
 					<button type="button" class="new" onclick={() => (creating = true)}>
 						<span class="cross" aria-hidden="true">+</span>
 						Nueva
 					</button>
 				</div>
+				{#if others.length}
+					<p class="others">De tus otros grupos</p>
+					<div class="grid">
+						{#each others as category (category.id)}{@render option(category)}{/each}
+					</div>
+				{/if}
 				{#if chosen}
 					<button type="button" class="link" onclick={() => choose('')}>Volver a la automática</button>
 				{/if}
@@ -125,6 +138,11 @@
 		line-height: 1.15;
 		text-align: left;
 		cursor: pointer;
+	}
+	.others {
+		margin: 0.9rem 0.25rem 0.4rem;
+		font-weight: 650;
+		color: var(--muted);
 	}
 	.text {
 		min-width: 0;

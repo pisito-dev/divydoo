@@ -81,6 +81,9 @@ const normalize = (title: string) =>
 		.split(/[^a-z0-9]+/)
 		.filter(Boolean);
 
+/** Para saber si dos se llaman igual, sin contar mayúsculas ni acentos. Si solo hay emojis, tal cual. */
+export const nameKey = (name: string) => normalize(name).join(' ') || name.trim().toLowerCase();
+
 interface Categorized {
 	title: string;
 	/** Id de la elegida a mano. Vacío, se deduce del concepto. */
@@ -137,11 +140,8 @@ export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[
 		/** La elegida a mano manda. Si era una que se ha borrado, se vuelve a deducir. */
 		of: (expense: Pick<Categorized, 'title' | 'category'>) =>
 			byId.get(expense.category ?? '') ?? guess(expense.title),
-		/** Para no repetir nombres, sin contar mayúsculas ni acentos. */
-		named: (name: string) => {
-			const key = normalize(name).join(' ');
-			return all.find((category) => normalize(category.name).join(' ') === key);
-		}
+		/** Para no repetir nombres. */
+		named: (name: string) => all.find((category) => nameKey(category.name) === nameKey(name))
 	};
 }
 

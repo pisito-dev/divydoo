@@ -5,6 +5,7 @@
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import { DivydooDB, type CustomCategory, type Expense, type Group, type Payment, type Person } from './db';
+import { nameKey } from './category';
 import type { Look } from './look';
 import { computeBalances } from './balances';
 import { withPerson } from './include';
@@ -339,6 +340,30 @@ export type CategoryInput = Pick<CustomCategory, 'name' | 'icon' | 'color'>;
 
 export const addCategory = (group: Group, input: CategoryInput) =>
 	db.categories.add({ ...base(), ...inherit(group), ...input, groupId: group.id });
+
+/** Las de tus demás grupos, las haya creado quien sea. De las que se llaman igual, la más nueva. */
+export const watchOtherCategories = (groupId: string) =>
+	liveQuery(async () => {
+		const others = await db.categories.where('groupId').notEqual(groupId).sortBy('createdAt');
+		return [...new Map(others.map((category) => [nameKey(category.name), category])).values()].sort((a, b) =>
+			a.name.localeCompare(b.name, 'es')
+		);
+	});
+
+/**
+ * Si es de otro grupo, la copia a este para que la vean todos, y a partir de ahí no tienen nada
+ * que ver: cambiar o borrar una no toca la otra. Devuelve el id que vale en este grupo.
+ */
+export const adoptCategory = (group: Group, id: string) =>
+	db.transaction('rw', db.categories, async () => {
+		const category = await db.categories.get(id);
+		if (!category || category.groupId === group.id) return id;
+		const mine = await db.categories.where({ groupId: group.id }).toArray();
+		const same = mine.find(({ name }) => nameKey(name) === nameKey(category.name));
+		if (same) return same.id;
+		const { name, icon, color = 'violet' } = category;
+		return addCategory(group, { name, icon, color });
+	});
 
 export const updateCategory = (id: string, input: CategoryInput) => db.categories.update(id, { ...input });
 
