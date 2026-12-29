@@ -100,7 +100,7 @@
 	}
 
 	function status(person: Person) {
-		if (!person.email) return 'Aún no ha entrado';
+		if (!person.email) return 'Sin invitar';
 		if (entered(person)) return named(person) ? `Admin · ${person.email}` : person.email;
 		const member = $members?.find((m) => m.email?.toLowerCase() === person.email);
 		return member?.rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
