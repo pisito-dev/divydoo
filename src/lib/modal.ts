@@ -1,0 +1,26 @@
+/**
+ * Abre la ventana y deja cerrarla tocando fuera, que es lo mismo que pulsar Escape: quien no
+ * quiera cerrarse, que lo pare en `oncancel`. (`closedby` lo hace solo, pero no en todos los móviles.)
+ */
+export function modal(dialog: HTMLDialogElement) {
+	dialog.showModal();
+	// Lo de fuera también cuenta como la ventana: se distingue por dónde se ha tocado.
+	const isOutside = ({ target, clientX: x, clientY: y }: MouseEvent) => {
+		if (target !== dialog) return false;
+		const box = dialog.getBoundingClientRect();
+		return x < box.left || x > box.right || y < box.top || y > box.bottom;
+	};
+	// Tiene que empezar y acabar fuera: al seleccionar un texto es fácil soltar más allá del borde.
+	let started = false;
+	const down = (event: PointerEvent) => (started = isOutside(event));
+	const click = (event: MouseEvent) => {
+		if (!started || !isOutside(event)) return;
+		if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+	};
+	dialog.addEventListener('pointerdown', down);
+	dialog.addEventListener('click', click);
+	return () => {
+		dialog.removeEventListener('pointerdown', down);
+		dialog.removeEventListener('click', click);
+	};
+}

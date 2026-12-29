@@ -1,6 +1,7 @@
 <!-- La lista de todas las monedas, con un buscador. -->
 <script lang="ts">
 	import { allCurrencies, commonCurrencies, currencyOf, findCurrencies, type Currency } from '#lib/currencies.ts';
+	import { modal } from '#lib/modal.ts';
 	import Icon from './Icon.svelte';
 	import SearchBox from './SearchBox.svelte';
 
@@ -28,7 +29,7 @@
 	</li>
 {/snippet}
 
-<dialog aria-labelledby="currency-title" {@attach (dialog) => dialog.showModal()} {onclose}>
+<dialog aria-labelledby="currency-title" {@attach modal} {onclose}>
 	<div class="top">
 		<!-- El foco va al título: en el buscador, el teclado taparía la lista. -->
 		<!-- svelte-ignore a11y_autofocus -->

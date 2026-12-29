@@ -9,6 +9,7 @@
 	import { joining } from '#lib/invite-link.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
+	import { modal } from '#lib/modal.ts';
 	import GroupHero from './GroupHero.svelte';
 	import Movements from './Movements.svelte';
 	import Logo from './Logo.svelte';
@@ -170,7 +171,7 @@
 	{#if current !== home && (started || joining.name || type !== 'email')}
 		<dialog
 			aria-labelledby="login-title"
-			{@attach (dialog: HTMLDialogElement) => dialog.showModal()}
+			{@attach modal}
 			oncancel={(event) => {
 				// Escape solo cierra el primer paso: en los demás hay que responder.
 				event.preventDefault();

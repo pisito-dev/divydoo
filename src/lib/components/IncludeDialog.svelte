@@ -8,6 +8,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { nextOf } from '#lib/repeat.js';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { modal } from '#lib/modal.ts';
 	import CategoryTile from './CategoryTile.svelte';
 
 	interface Props {
@@ -56,7 +57,7 @@
 	}
 </script>
 
-<dialog aria-labelledby="include-title" {@attach (dialog) => dialog.showModal()} oncancel={(event) => { event.preventDefault(); onclose(); }}>
+<dialog aria-labelledby="include-title" {@attach modal} oncancel={(event) => { event.preventDefault(); onclose(); }}>
 	<h2 id="include-title">¿Incluir a {person.name} en los que se repiten?</h2>
 	<p class="muted">Lo que toca a cada uno, desde el siguiente:</p>
 	<ul class="list">

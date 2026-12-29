@@ -6,6 +6,7 @@
 	import type { Group } from '#lib/db.ts';
 	import { inviteUrl } from '#lib/invite-link.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { modal } from '#lib/modal.ts';
 
 	let { group, class: kind, children }: { group: Group; class: string; children: Snippet } = $props();
 
@@ -26,7 +27,7 @@
 <button type="button" class={kind} onclick={show}>{@render children()}</button>
 
 {#if qr}
-	<dialog aria-labelledby="qr-title" {@attach (dialog) => dialog.showModal()} onclose={() => (qr = '')}>
+	<dialog aria-labelledby="qr-title" {@attach modal} onclose={() => (qr = '')}>
 		<h2 id="qr-title">{group.name}</h2>
 		<p class="muted">Que lo escaneen con la cámara.</p>
 		<div class="code" role="img" aria-label="Código QR para entrar en el grupo">{@html qr}</div>

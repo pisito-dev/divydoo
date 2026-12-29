@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { confirmation } from '#lib/confirm.svelte.ts';
+	import { modal } from '#lib/modal.ts';
 
 	const question = $derived(confirmation.current);
 	/** Vuelve a la primera opción con cada pregunta. */
@@ -10,7 +11,7 @@
 	<dialog
 		aria-labelledby="confirm-title"
 		aria-describedby="confirm-text"
-		{@attach (dialog) => dialog.showModal()}
+		{@attach modal}
 		oncancel={(event) => {
 			event.preventDefault();
 			question.answer();

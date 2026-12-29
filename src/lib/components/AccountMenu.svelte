@@ -3,6 +3,7 @@
 	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
+	import { modal } from '#lib/modal.ts';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
 
@@ -29,7 +30,7 @@
 </button>
 
 {#if open}
-	<dialog aria-labelledby="account-title" {@attach (dialog) => dialog.showModal()} onclose={() => (open = false)}>
+	<dialog aria-labelledby="account-title" {@attach modal} onclose={() => (open = false)}>
 		<div class="top">
 			<h2 id="account-title">Tu cuenta</h2>
 			<button class="link close" aria-label="Cerrar" onclick={() => (open = false)}>×</button>
