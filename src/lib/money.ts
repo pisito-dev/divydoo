@@ -2,17 +2,27 @@
 
 const LOCALE = 'es-ES';
 
-export function decimalsOf(currency: string): number {
-	return (
-		new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).resolvedOptions()
-			.maximumFractionDigits ?? 2
-	);
-}
+/**
+ * Van fijos: cada navegador tiene los suyos (la rupia pakistaní, 0 o 2) y el mismo importe se
+ * vería 100 veces mayor en otro móvil. No se pueden cambiar en una moneda que ya se use.
+ */
+const decimals = new Map([
+	...'AFN ALL BIF CLP COP DJF GNF HUF IDR IQD IRR ISK JPY KMF KPW KRW LAK LBP MGA MMK PYG RWF SOS SYP UGX VND VUV XAF XOF XPF YER'
+		.split(' ')
+		.map((code) => [code, 0] as const),
+	...'BHD JOD KWD LYD OMR TND'.split(' ').map((code) => [code, 3] as const)
+]);
+
+export const decimalsOf = (currency: string) => decimals.get(currency) ?? 2;
 
 export function formatMoney(minor: number, currency: string): string {
-	return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(
-		minor / 10 ** decimalsOf(currency)
-	);
+	const d = decimalsOf(currency);
+	return new Intl.NumberFormat(LOCALE, {
+		style: 'currency',
+		currency,
+		minimumFractionDigits: d,
+		maximumFractionDigits: d
+	}).format(minor / 10 ** d);
 }
 
 /** Para rellenar un campo de texto: 1250 -> "12,50" */
@@ -28,7 +38,9 @@ export function parseMoney(text: string, currency: string): number | null {
 	let whole: string;
 	let fraction = '';
 
-	if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(clean) || /^[1-9]\d{0,2}(?:,\d{3})+$/.test(clean)) {
+	// Con tres decimales, en "1,250" son decimales y no miles.
+	const fractional = d === 3 && /^\d+[.,]\d{3}$/.test(clean);
+	if (!fractional && (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(clean) || /^[1-9]\d{0,2}(?:,\d{3})+$/.test(clean))) {
 		whole = clean.replace(/[.,]/g, ''); // solo separadores de miles
 	} else {
 		const match = /^(\d+|[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d{0,2}(?:,\d{3})+)(?:([.,])(\d+))?$/.exec(clean);

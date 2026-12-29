@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeBalances, simplifyDebts, splitByShares, splitEvenly, totalOf } from './balances';
-import { parseMoney, toInput } from './money';
+import { formatMoney, parseMoney, toInput } from './money';
 
 describe('splitEvenly', () => {
 	it('reparte 10 € entre 3 sin perder el céntimo', () => {
@@ -106,6 +106,13 @@ describe('importes', () => {
 		expect(parseMoney('1500', 'JPY')).toBe(1500);
 		expect(parseMoney('15,5', 'JPY')).toBeNull();
 		expect(toInput(1500, 'JPY')).toBe('1500');
+		expect(parseMoney('1,250', 'KWD')).toBe(1250);
+		expect(parseMoney('1.234,500', 'KWD')).toBe(1234500);
+		for (const n of [1, 999, 1250, 1234567]) expect(parseMoney(toInput(n, 'KWD'), 'KWD')).toBe(n);
+		expect(toInput(0, 'JPY')).toBe('0');
+		// En otro navegador sería sin decimales.
+		expect(formatMoney(123450, 'PKR')).toMatch(/^1234,50/);
+		expect(formatMoney(1234, 'HUF')).toMatch(/^1234\s/);
 	});
 	it('ida y vuelta', () => {
 		for (const n of [1, 99, 100, 1999, 123456]) expect(parseMoney(toInput(n, 'EUR'), 'EUR')).toBe(n);

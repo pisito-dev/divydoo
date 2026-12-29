@@ -84,7 +84,7 @@
 	</div>
 	<div class="field">
 		<label for="amount">Importe ({currency})</label>
-		<input id="amount" class="amount num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={Boolean(amountError)} aria-describedby="amount-error hint" bind:value={amountText} />
+		<input id="amount" class="amount num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={Boolean(amountError)} aria-describedby="amount-error hint" bind:value={amountText} />
 		<FieldError id="amount-error" text={amountError} />
 		<p class="small muted">
 			<span id="hint" aria-live="polite">{hint}</span>

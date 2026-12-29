@@ -248,7 +248,7 @@
 <form onsubmit={submit} novalidate>
 	<div class="field">
 		<label for="amount">Importe ({currency})</label>
-		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={Boolean(amountError)} aria-describedby="amount-error" bind:value={amountText} />
+		<input id="amount" class="amount num" bind:this={amountInput} inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={Boolean(amountError)} aria-describedby="amount-error" bind:value={amountText} />
 		<FieldError id="amount-error" text={amountError} />
 	</div>
 	<div class="field">
@@ -322,7 +322,7 @@
 								{:else}
 									<div class="row">
 										<label class="grow" for="part-{person.id}">{person.name}</label>
-										<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" onfocus={(event) => event.currentTarget.select()} bind:value={() => exact[person.id] ?? (rest[person.id] ? toInput(rest[person.id], currency) : ''), (text) => (exact[person.id] = text)} />
+										<input id="part-{person.id}" class="part num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={tried && (badPart === person.id || Boolean(splitError))} aria-describedby="split-error part-{person.id}-error" onfocus={(event) => event.currentTarget.select()} bind:value={() => exact[person.id] ?? (rest[person.id] ? toInput(rest[person.id], currency) : ''), (text) => (exact[person.id] = text)} />
 									</div>
 									{#if tried && badPart === person.id}
 										<div class="part-error">
