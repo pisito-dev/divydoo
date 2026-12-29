@@ -54,23 +54,27 @@ export class Conversion {
 		const rate = kept?.rate ?? this.#dayRate;
 		return rate ? convert(amount, currency, this.#home, rate) : null;
 	}
+	/** Si hace falta el campo: se está corrigiendo, o no hay cambio. */
+	readonly typing = $derived.by(() => this.#text !== undefined || !this.known);
+	/** Lo escrito. En blanco no cuenta, si hay un cambio que seguir. */
+	readonly #typed = $derived.by(() => (this.#text?.trim() || !this.known ? (this.#text ?? '') : undefined));
 	/** El total en la moneda del grupo. Null: falta o no se entiende. */
 	readonly total = $derived.by(() => {
 		const { amount } = this.#now();
 		if (!this.foreign || !amount) return amount;
-		if (this.#text !== undefined || !this.known) return parseMoney(this.#text ?? '', this.#home);
+		if (this.#typed !== undefined) return parseMoney(this.#typed, this.#home);
 		return this.#at(this.#kept);
 	});
 	/** Lo que saldría sin escribirlo a mano. */
 	readonly automatic = $derived.by(() => (this.foreign && this.#at(this.#kept?.manual ? undefined : this.#kept)) || 0);
 	/** Si no es lo que sale del cambio. Escribir lo mismo que ya ponía no cuenta. */
 	readonly manual = $derived.by(() =>
-		this.#text === undefined ? Boolean(this.#kept?.manual) : this.total !== this.automatic
+		this.#typed === undefined ? Boolean(this.#kept?.manual) : this.total !== this.automatic
 	);
 	/** El cambio que ha salido, para compararlo con el que esperabas. */
 	readonly rate = $derived.by(() => {
 		const { amount, currency } = this.#now();
-		if (this.#text === undefined || !this.manual) return this.#kept?.rate ?? this.#dayRate;
+		if (this.#typed === undefined || !this.manual) return this.#kept?.rate ?? this.#dayRate;
 		return amount && this.total ? rateOf(amount, currency, this.total, this.#home) : undefined;
 	});
 	/** "del 26 dic", si el cambio no es de hoy. */

@@ -166,6 +166,7 @@
 
 	function chooseCurrency(code: string) {
 		choosingCurrency = false;
+		if (!amount) void focusField('amount');
 		if (code === currency) return;
 		currency = code;
 		conversion.clear();
@@ -273,8 +274,8 @@
 			{/if}
 		</div>
 		<FieldError id="amount-error" text={amountError} />
+		{#if foreign && amount}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
 	</div>
-	{#if foreign}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
 	<div class="field">
 		<label for="title">Concepto</label>
 		<input id="title" maxlength={MAX_TITLE} autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
