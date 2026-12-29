@@ -33,9 +33,10 @@
 	}
 </script>
 
-<button class="row" aria-haspopup="dialog" onclick={() => (open = true)}>
+<button class="row" aria-expanded={open} onclick={() => (open = !open)}>
 	<span class="tile"><Icon name="share" /></span>
 	<span class="grow">Compartir cuentas</span>
+	<span class={['arrow', 'muted', { open }]}><Icon name="chevron-right" /></span>
 </button>
 
 {#snippet option(title: string, text: string, detailed: boolean)}
@@ -48,44 +49,8 @@
 {/snippet}
 
 {#if open}
-	<dialog aria-labelledby="share-title" {@attach (dialog) => dialog.showModal()} onclose={() => (open = false)}>
-		<div class="top">
-			<h2 id="share-title">Compartir</h2>
-			<button class="link close" aria-label="Cerrar" onclick={() => (open = false)}>×</button>
-		</div>
-		<ul class="list">
-			{@render option('Resumen', 'Quién paga a quién y el total', false)}
-			{@render option('Resumen y gastos', 'Con la lista de gastos y pagos', true)}
-		</ul>
-	</dialog>
+	<ul class="options">
+		{@render option('Resumen', 'Quién paga a quién y el total', false)}
+		{@render option('Resumen y gastos', 'Con la lista de gastos y pagos', true)}
+	</ul>
 {/if}
-
-<style>
-	dialog {
-		width: min(24rem, calc(100vw - 2rem));
-		padding: 1.2rem;
-		border: 1px solid var(--edge);
-		border-radius: 22px;
-		background: var(--surface);
-		color: var(--ink);
-	}
-	dialog::backdrop {
-		background: rgb(20 14 43 / 0.55);
-	}
-	.top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 0.9rem;
-	}
-	h2 {
-		margin: 0;
-		font-size: 1.35rem;
-	}
-	.close {
-		min-width: 2.75rem;
-		min-height: 2.75rem;
-		margin: -0.6rem -0.6rem -0.6rem 0;
-		font-size: 1.6rem;
-	}
-</style>

@@ -44,7 +44,7 @@
 	>
 		<SearchBox bind:value={query} label="Moneda o país" />
 	</form>
-	<div class="options">
+	<div class="choices">
 		{#if found}
 			{#if found.length}
 				<ul class="list">
@@ -121,7 +121,7 @@
 		margin: 0;
 		padding: 0.8rem 1rem;
 	}
-	.options {
+	.choices {
 		flex: 1;
 		overflow: auto;
 		overscroll-behavior: contain;

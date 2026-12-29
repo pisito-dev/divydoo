@@ -413,26 +413,6 @@
 		gap: 0.7rem;
 		padding: 0 0.82rem 0.8rem;
 	}
-	/* En su propio recuadro, para que se vea que son de esta persona y no de la lista. */
-	.options {
-		margin: 0 0.82rem 0.82rem;
-		padding: 0;
-		list-style: none;
-		background: var(--bg);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		overflow: hidden;
-	}
-	.options li + li {
-		border-top: 1px solid var(--line);
-	}
-	.options .row {
-		min-height: 3rem;
-		padding: 0.55rem 0.8rem;
-	}
-	.options .row:focus-visible {
-		outline-offset: -3px; /* el recuadro recorta lo que sobresale */
-	}
 	.delete {
 		display: flex;
 		margin: 0 auto 0.5rem;
