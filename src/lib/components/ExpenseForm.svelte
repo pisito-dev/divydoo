@@ -4,7 +4,6 @@
 	import { db, isMe, today, type ExpenseInput } from '#lib/data.ts';
 	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
-	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { defaultDay, firstDate, type Repeat } from '#lib/repeat.js';
@@ -15,8 +14,6 @@
 	import CategoryPicker from './CategoryPicker.svelte';
 	import Icon from './Icon.svelte';
 	import RepeatField from './RepeatField.svelte';
-
-	const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 	interface Props {
 		group: Group;
@@ -69,7 +66,7 @@
 	let tried = $state(false);
 	let failure = $state('');
 	let saving = $state(false);
-	// Lo habitual va plegado: pagas tú, hoy y a partes iguales entre todos.
+	// Lo habitual va plegado: pagas tú y a partes iguales entre todos.
 	let open = $state(
 		untrack(() => Boolean(initial && (initial.splitMode !== 'equal' || Object.keys(initial.splits).length < people.length)))
 	);
@@ -91,10 +88,6 @@
 		if (inside.length > 3) return `Entre ${inside.length} de ${people.length}`;
 		return `Entre ${new Intl.ListFormat('es').format(inside.map((p) => (p.id === me ? 'tú' : p.name)))}`;
 	});
-	// La fecha solo se dice si no es hoy.
-	const detailText = $derived(
-		date && date !== today() ? `${capitalize(dayLabel(date))} · ${splitText}` : splitText
-	);
 
 	const savedRepeat = untrack(() => expense?.repeat);
 	let repeatDraft = $state(draftOf(savedRepeat));
@@ -154,10 +147,7 @@
 		failure = '';
 		tried = true;
 		if (!amount) return focusField('amount');
-		if (dateError) {
-			open = true;
-			return focusField('date');
-		}
+		if (dateError) return focusField('date');
 		if (badPart || splitError) {
 			open = true;
 			const first = people[0]?.id;
@@ -191,6 +181,11 @@
 		<label for="title">Concepto</label>
 		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
 	</div>
+	<div class="field">
+		<label for="date">Fecha</label>
+		<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
+		<FieldError id="date-error" text={dateError} />
+	</div>
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<div class="field" role="group" aria-labelledby="split-caption">
 		<span id="split-caption" class="caption">Pago y reparto</span>
@@ -198,23 +193,16 @@
 			<summary>
 				<!-- Desplegado, el resumen repetiría lo que se está viendo debajo. -->
 				<span class="grow">
-					{#if !open}{payerText}<br /><span class="small muted">{detailText}</span>{/if}
+					{#if !open}{payerText}<br /><span class="small muted">{splitText}</span>{/if}
 				</span>
 				<span class="change">{open ? 'Plegar' : 'Cambiar'}</span>
 			</summary>
 			<div class="more">
-				<div class="pair">
-					<div class="field">
-						<label for="payer">Paga</label>
-						<select id="payer" bind:value={paidBy}>
-							{#each people as person (person.id)}<option value={person.id}>{person.name}{person.id === me ? ' (tú)' : ''}</option>{/each}
-						</select>
-					</div>
-					<div class="field">
-						<label for="date">Fecha</label>
-						<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
-						<FieldError id="date-error" text={dateError} />
-					</div>
+				<div class="field">
+					<label for="payer">Paga</label>
+					<select id="payer" bind:value={paidBy}>
+						{#each people as person (person.id)}<option value={person.id}>{person.name}{person.id === me ? ' (tú)' : ''}</option>{/each}
+					</select>
 				</div>
 
 				<fieldset>
@@ -357,18 +345,6 @@
 		display: grid;
 		gap: 1.2rem;
 		padding: 0.4rem 0.9rem 1rem;
-	}
-	/* La línea separa quién paga y cuándo de cómo se reparte. */
-	.pair {
-		padding-bottom: 1.2rem;
-		border-bottom: 1px solid var(--line);
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		align-items: start;
-		gap: 0.75rem;
-	}
-	.pair > * {
-		min-width: 0;
 	}
 	/* Las tres formas, en una fila, como el selector de tema. */
 	.modes {
