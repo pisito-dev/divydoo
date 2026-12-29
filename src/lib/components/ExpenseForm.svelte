@@ -226,6 +226,10 @@
 		const auto = saved?.rate ?? rateBetween($day, home, currency);
 		return auto ? convert(amount, currency, home, auto) : 0;
 	});
+	/** Si no es lo que sale del cambio. Escribir lo mismo que ya ponía no cuenta. */
+	const manual = $derived(totalText === undefined ? Boolean(kept?.manual) : total !== automatic);
+	/** El cambio que ha salido, para compararlo con el que esperabas. */
+	const shownRate = $derived(totalText !== undefined && manual ? amount && total && rateOf(amount, currency, total, home) : rate);
 	/** Las partes en la moneda del grupo. En «Exacto», en proporción a lo escrito. */
 	const homeSplits = $derived(
 		!foreign || !total
@@ -236,8 +240,7 @@
 	);
 	const totalError = $derived(tried && amount && foreign && !total ? `Escribe cuánto es en ${home}, por ejemplo ${toInput(1250, home)}.` : '');
 	const rateDay = $derived.by(() => {
-		if (kept?.manual) return 'puesto a mano';
-		if (kept || !$day) return '';
+		if (manual || kept || !$day) return '';
 		// Pasada la medianoche, el último aún puede llevar la fecha de ayer.
 		if ($day.id === today() || Date.now() - $day.at < 3 * 3_600_000) return '';
 		const label = dayLabel($day.id).toLowerCase();
@@ -254,13 +257,12 @@
 	/** Lo que se guarda, además de las partes. Uno que nunca ha sido de otra moneda no lleva nada. */
 	function originalToSave(): { original?: Original | null } {
 		if (!foreign || !amount || !total) return initial?.original ? { original: null } : {};
-		const manual = typing || Boolean(kept?.manual);
 		return {
 			original: {
 				currency,
 				amount,
 				total,
-				rate: typing || !rate ? rateOf(amount, currency, total, home) : rate,
+				rate: shownRate || rateOf(amount, currency, total, home),
 				...(manual ? { manual } : {}),
 				...(mode === 'exact' ? { splits: { ...splits } } : {})
 			}
@@ -297,12 +299,7 @@
 		failure = '';
 		tried = true;
 		if (!amount) return focusField('amount');
-		if (totalError) {
-			// Si no era por falta de cambio, es que el importe se queda en nada: que se pueda escribir.
-			totalText ??= '';
-			await tick();
-			return focusField('total');
-		}
+		if (totalError) return focusField('total');
 		if (dateError) return focusField('date');
 		if (badPart || splitError) {
 			open = true;
@@ -351,45 +348,31 @@
 			{/if}
 		</div>
 		<FieldError id="amount-error" text={amountError} />
-		{#if typing}
-			<div class="total">
-				<label for="total">¿Cuánto es en {home}?</label>
-				<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" bind:value={() => totalText ?? '', (text) => (totalText = text)} />
-				<FieldError id="total-error" text={totalError} />
-				{#if automatic}
-					<button
-						type="button"
-						class="link back under"
-						onclick={() => {
-							totalText = undefined;
-							forgetKept = Boolean(kept?.manual);
-						}}>Volver al cambio del día: {formatMoney(automatic, home)}</button
-					>
+	</div>
+	{#if foreign}
+		<div class="field">
+			<label for="total">Importe en {home}</label>
+			<input id="total" class="num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, home)} aria-invalid={Boolean(totalError)} aria-describedby="total-error total-help" onfocus={(event) => event.currentTarget.select()} onblur={() => { if (automatic && !totalText?.trim()) totalText = undefined; }} bind:value={() => totalText ?? (total ? toInput(total, home) : ''), (text) => (totalText = text)} />
+			<FieldError id="total-error" text={totalError} />
+			<p id="total-help" class="converted small muted under">
+				{#if shownRate}
+					<span class="num">{rateText(shownRate, currency, home)}{rateDay ? ` · ${rateDay}` : ''}</span>
 				{:else if !rate}
-					<p id="total-help" class="small muted under">Aún no hay cambio para esta moneda.</p>
+					<span>Aún no hay cambio para esta moneda.</span>
 				{/if}
-			</div>
-		{:else if foreign && rate}
-			<div class="converted under">
-				<p>
-					{#if amount}<strong class="num">{formatMoney(total ?? 0, home)}</strong>{/if}
-					<span class="small muted num">{rateText(rate, currency, home)}{rateDay ? ` · ${rateDay}` : ''}</span>
-				</p>
-				{#if amount}
+				{#if manual && automatic}
 					<button
 						type="button"
 						class="link"
-						aria-label="Cambiar cuánto es en {home}"
-						onclick={async () => {
-							totalText = toInput(total ?? 0, home);
-							await tick();
-							document.querySelector<HTMLInputElement>('#total')?.select();
-						}}>Cambiar</button
+						onclick={() => {
+							totalText = undefined;
+							forgetKept = Boolean(kept?.manual);
+						}}>Volver a {formatMoney(automatic, home)}</button
 					>
 				{/if}
-			</div>
-		{/if}
-	</div>
+			</p>
+		</div>
+	{/if}
 	<div class="field">
 		<label for="title">Concepto</label>
 		<input id="title" autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
@@ -559,34 +542,18 @@
 	}
 	.converted {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		justify-content: space-between;
 		gap: 0.6rem;
-		margin-top: 0.15rem;
-	}
-	.converted p,
-	.total p {
 		margin: 0;
 	}
-	.converted strong {
-		margin-right: 0.35rem;
-	}
-	/* Se puede tocar con holgura sin separar la línea del campo. */
+	/* Se puede tocar con holgura sin agrandar la línea, para que nada salte al salir. */
 	.converted button {
-		min-height: 2.75rem;
-		margin-block: -0.6rem;
-		padding-inline: 0;
-	}
-	.total {
-		display: grid;
-		gap: 0.35rem;
-		margin-top: 0.6rem;
-	}
-	.back {
-		justify-self: start;
-		min-height: 2.75rem;
-		margin-block: -0.5rem;
-		font-size: 0.95rem;
+		min-height: 0;
+		margin-block: -0.7rem;
+		padding: 0.7rem 0;
+		font-size: inherit;
+		line-height: inherit;
 	}
 	details {
 		border: 1px solid var(--line);
