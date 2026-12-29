@@ -17,6 +17,7 @@
 	import { emailErrors, notInvited } from '#lib/people.ts';
 	import { closeReminder } from '#lib/reminder.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
@@ -36,9 +37,9 @@
 
 	async function cancelLink() {
 		const yes = await confirmAction({
-			title: '¿Anular el enlace?',
-			text: 'Nadie más podrá entrar con él. Quien ya está dentro se queda. Al compartirlo otra vez se crea uno nuevo.',
-			action: 'Anular enlace'
+			title: m.link_cancel_title(),
+			text: m.link_cancel_text(),
+			action: m.link_cancel()
 		});
 		if (yes) await cancelInviteCode(id);
 	}
@@ -50,7 +51,7 @@
 		failure = '';
 		tried = true;
 		if (!filled.length) {
-			failure = 'Escribe al menos un email.';
+			failure = m.invite_missing();
 			return focusField(`email-${missing[0].id}`);
 		}
 		const wrong = filled.find((p) => errors[p.id]);
@@ -63,9 +64,9 @@
 			// A quien se ha dejado vacío no hay que recordarlo.
 			closeReminder(id, rest);
 			await goto(back, { replace: true });
-			toast.show(count === 1 ? 'Invitación enviada' : `${count} invitaciones enviadas`);
+			toast.show(m.invite_sent({ count }));
 		} catch (cause) {
-			failure = `No se ha podido invitar: ${reasonOf(cause)}.`;
+			failure = m.invite_failed({ reason: reasonOf(cause) });
 		} finally {
 			sending = false;
 		}
@@ -74,22 +75,22 @@
 
 <main>
 	<BackLink href={back} group={$data?.group} />
-	<h1>Invita a tu gente</h1>
+	<h1>{m.reminder_title()}</h1>
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && !isAdmin($data.group, $user.userId, $data.members)}
-		<p>Solo puede invitar un admin del grupo.</p>
+		<p>{m.invite_only_admin()}</p>
 	{:else if $data?.group}
 		{#if linksEnabled}
-			<p class="muted">Con el enlace, cada uno elige su nombre y entra.</p>
+			<p class="muted">{m.invite_link_text()}</p>
 			<div class="link-button">
-				<ShareLink group={$data.group} class="way"><Icon name="link" />Enlace</ShareLink>
-				<ShowQr group={$data.group} class="way"><Icon name="qr" />QR</ShowQr>
+				<ShareLink group={$data.group} class="way"><Icon name="link" />{m.invite_link()}</ShareLink>
+				<ShowQr group={$data.group} class="way"><Icon name="qr" />{m.invite_qr()}</ShowQr>
 			</div>
-			{#if missing.length}<h2>O por email</h2>{/if}
+			{#if missing.length}<h2>{m.invite_by_email()}</h2>{/if}
 		{/if}
 		{#if missing.length}
-			<p class="muted">Les llegará un email y entrarán ya con su nombre.</p>
+			<p class="muted">{m.invite_email_text()}</p>
 			<form novalidate onsubmit={send}>
 				<ul class="list">
 					{#each missing as person (person.id)}
@@ -101,7 +102,7 @@
 									id="email-{person.id}"
 									type="email"
 									autocomplete="off"
-									placeholder="Email"
+									placeholder={m.field_email()}
 									aria-invalid={Boolean(errors[person.id])}
 									aria-describedby="email-{person.id}-error"
 									bind:value={() => emails[person.id] ?? '', (value) => { emails[person.id] = value; failure = ''; }}
@@ -112,13 +113,13 @@
 					{/each}
 				</ul>
 				{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-				<button class="primary wide" disabled={sending}>{filled.length > 1 ? `Enviar ${filled.length} invitaciones` : 'Enviar invitación'}</button>
+				<button class="primary wide" disabled={sending}>{filled.length > 1 ? m.invite_send_many({ count: filled.length }) : m.invite_send()}</button>
 			</form>
 		{:else}
-			<p>Ya has invitado por email a todo el grupo.</p>
+			<p>{m.invite_all_done()}</p>
 		{/if}
 		{#if linksEnabled && $data.group.inviteCode}
-			<button class="link error cancel" onclick={cancelLink}>Anular enlace</button>
+			<button class="link error cancel" onclick={cancelLink}>{m.link_cancel()}</button>
 		{/if}
 	{/if}
 </main>

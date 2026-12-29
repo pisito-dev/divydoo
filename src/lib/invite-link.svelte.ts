@@ -1,3 +1,4 @@
+import { m } from './paraglide/messages.js';
 import { db, syncEnabled } from './data';
 import { freshToken } from './session';
 import type { Look } from './look';
@@ -28,10 +29,10 @@ export const joining = $state<{ active: boolean; name: string; email?: string; s
 export const inviteUrl = (groupId: string, code: string) => `${location.origin}/join#${groupId}.${code}`;
 
 const problems: Record<string, string> = {
-	link: 'Este enlace ya no vale. Pide uno nuevo a quien te lo mandó.',
-	person: 'Ese nombre ya no está en el grupo. Elige otro.',
-	taken: 'Alguien ha entrado ya con ese nombre. Elige otro.',
-	login: 'Tu sesión ha caducado. Ciérrala, entra otra vez y vuelve a abrir el enlace.'
+	link: m.link_bad(),
+	person: m.link_bad_person(),
+	taken: m.link_taken(),
+	login: m.link_session()
 };
 
 async function ask<T>(body: object, token?: string): Promise<T> {
@@ -41,10 +42,10 @@ async function ask<T>(body: object, token?: string): Promise<T> {
 	try {
 		response = await fetch('/api/invite', { method: 'POST', headers, body: JSON.stringify(body) });
 	} catch {
-		throw new Error('No hay conexión. Comprueba que tienes internet y prueba otra vez.');
+		throw new Error(m.error_offline());
 	}
 	const answer = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error(problems[answer.error] ?? 'No se ha podido abrir. Prueba otra vez en un momento.', { cause: answer.error });
+	if (!response.ok) throw new Error(problems[answer.error] ?? m.link_error(), { cause: answer.error });
 	return answer;
 }
 

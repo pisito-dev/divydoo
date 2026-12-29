@@ -14,6 +14,7 @@
 	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const known = watchContacts();
 	const user = db.cloud.currentUser;
@@ -46,9 +47,9 @@
 		const errors: Record<string, string> = {};
 		if (!tried) return errors;
 		for (const { email, name } of invited.filter((c) => clashes.includes(c.email))) {
-			if (!name) errors[email] = 'Escribe un nombre.';
+			if (!name) errors[email] = m.person_name_missing();
 			else if (sameName(name, myName) || invited.some((c) => c.email !== email && sameName(c.name, name)))
-				errors[email] = 'Ya hay alguien con ese nombre.';
+				errors[email] = m.person_name_taken();
 		}
 		return errors;
 	});
@@ -57,13 +58,13 @@
 		const people = [...new Set(names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))];
 		return people.filter((n) => !taken.includes(n.toLowerCase()));
 	});
-	const nameError = $derived(tried && !name.trim() ? 'Ponle un nombre al grupo.' : '');
-	const myNameError = $derived(tried && !myName.trim() ? 'Escribe tu nombre.' : '');
+	const nameError = $derived(tried && !name.trim() ? m.group_name_missing() : '');
+	const myNameError = $derived(tried && !myName.trim() ? m.group_my_name_missing() : '');
 	const namesError = $derived.by(() => {
 		if (!tried) return '';
-		if (!others.length && !invited.length) return 'Añade al menos a otra persona.';
+		if (!others.length && !invited.length) return m.group_others_missing();
 		// Un campo con varios nombres no se puede limitar mientras se escribe.
-		return others.some((n) => n.length > MAX_PERSON_NAME) ? `Cada nombre, con ${MAX_PERSON_NAME} letras como mucho. ¿Falta una coma?` : '';
+		return others.some((n) => n.length > MAX_PERSON_NAME) ? m.group_others_long({ max: MAX_PERSON_NAME }) : '';
 	});
 
 	async function create(event: SubmitEvent) {
@@ -82,26 +83,26 @@
 			if (!getMyName()) setMyName(me);
 			await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
 		} catch (cause) {
-			failure = `No se ha podido crear: ${reasonOf(cause)}`;
+			failure = m.group_create_failed({ reason: reasonOf(cause) });
 		}
 	}
 </script>
 
 <main>
-	<BackLink href={resolve('/')} label="Grupos" />
-	<h1>Grupo nuevo</h1>
+	<BackLink href={resolve('/')} label={m.back_groups()} />
+	<h1>{m.group_new()}</h1>
 	<form onsubmit={create}>
 		<div class="field">
-			<label for="name">Nombre del grupo</label>
-			<input id="name" maxlength={MAX_GROUP_NAME} autocomplete="off" placeholder="Cenas de los jueves" aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
+			<label for="name">{m.group_name()}</label>
+			<input id="name" maxlength={MAX_GROUP_NAME} autocomplete="off" placeholder={m.group_name_placeholder()} aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
 			<FieldError id="name-error" text={nameError} />
 		</div>
 		<details class="list">
 			<summary class="row">
 				<CategoryTile category={look} />
 				<span class="grow">
-					Icono y color
-					<span class="sub">{picked.icon || picked.color ? 'Elegidos a mano' : 'Automáticos'}</span>
+					{m.group_look()}
+					<span class="sub">{picked.icon || picked.color ? m.group_look_manual() : m.group_look_auto()}</span>
 				</span>
 				<span class="arrow muted"><Icon name="chevron-right" /></span>
 			</summary>
@@ -113,14 +114,14 @@
 			</div>
 		</details>
 		<div class="field">
-			<label for="my-name">Tu nombre</label>
+			<label for="my-name">{m.group_my_name()}</label>
 			<input id="my-name" maxlength={MAX_PERSON_NAME} autocomplete="given-name" aria-invalid={Boolean(myNameError)} aria-describedby="my-name-error" bind:value={myName} />
 			<FieldError id="my-name-error" text={myNameError} />
 		</div>
 		{#if contacts.length}
 			<fieldset>
-				<legend>Gente de tus grupos</legend>
-				<p class="small muted">Se les envía una invitación al crear el grupo.</p>
+				<legend>{m.group_known()}</legend>
+				<p class="small muted">{m.group_known_text()}</p>
 				<ul class="list">
 					{#each contacts as contact (contact.email)}
 						<li>
@@ -130,7 +131,7 @@
 							</label>
 							{#if clashes.includes(contact.email)}
 								<div class="field alias">
-									<label for="alias-{contact.email}">Nombre repetido. ¿Cómo le llamamos?</label>
+									<label for="alias-{contact.email}">{m.person_repeated()}</label>
 									<input
 										id="alias-{contact.email}"
 										maxlength={MAX_PERSON_NAME}
@@ -148,13 +149,13 @@
 			</fieldset>
 		{/if}
 		<div class="field">
-			<label for="names">{contacts.length ? 'Alguien más, separado por comas' : 'Otras personas, separadas por comas'}</label>
-			<input id="names" autocomplete="off" placeholder="Bea, Carla" aria-invalid={Boolean(namesError)} aria-describedby="names-error" bind:value={names} />
+			<label for="names">{contacts.length ? m.group_others_more() : m.group_others()}</label>
+			<input id="names" autocomplete="off" placeholder={m.group_others_placeholder()} aria-invalid={Boolean(namesError)} aria-describedby="names-error" bind:value={names} />
 			<FieldError id="names-error" text={namesError} />
 		</div>
 		<CurrencyPicker bind:value={currency} />
 		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-		<button class="primary wide">Crear grupo</button>
+		<button class="primary wide">{m.group_create()}</button>
 	</form>
 </main>
 

@@ -29,7 +29,7 @@
 			text: count ? m.category_delete_text({ count }) : m.category_delete_unused(),
 			choice: count
 				? {
-						label: '¿A qué categoría pasamos sus gastos?',
+						label: m.category_delete_where(),
 						options: [
 							{ value: '', label: m.category_delete_auto() },
 							...catalog.all.filter(({ id }) => id !== category.id).map(({ id, name }) => ({ value: id, label: name }))

@@ -2,6 +2,7 @@
 	import { confirmation } from '#lib/confirm.svelte.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { modal } from '#lib/modal.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 
 	const question = $derived(confirmation.current);
@@ -73,7 +74,7 @@
 		{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 		<div class="actions">
 			<!-- Va antes que el que borra: pulsar Intro sin mirar no borra nada. -->
-			<button disabled={running} onclick={cancel}>Cancelar</button>
+			<button disabled={running} onclick={cancel}>{m.action_cancel()}</button>
 			<button class={question.danger === false ? 'primary' : 'danger'} disabled={running} onclick={accept}>
 				{running ? question.run?.label : question.action}
 			</button>

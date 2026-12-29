@@ -1,35 +1,37 @@
 <!-- Al terminar de unirse desde el navegador: cómo tener la app a mano, y seguir. -->
 <script lang="ts">
 	import { install, isIos } from '#lib/install.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
+	import Rich from './Rich.svelte';
 
 	let { group, email, onnext }: { group: string; email?: string; onnext: () => void } = $props();
 </script>
 
-<h2>Ponlo en tu pantalla de inicio</h2>
-<p class="muted intro">Se abre como una app más, y puedes apuntar gastos sin conexión.</p>
+<h2>{m.home_screen_title()}</h2>
+<p class="muted intro">{m.home_screen_text()}</p>
 {#if isIos}
 	<ol class="list">
-		<li class="row"><b>1</b><span class="grow">Toca <strong>Compartir</strong></span><span class="muted"><Icon name="share" /></span></li>
+		<li class="row"><b>1</b><span class="grow"><Rich text={m.home_screen_share()} /></span><span class="muted"><Icon name="share" /></span></li>
 		<li class="row">
-			<b>2</b><span class="grow">Elige <strong>Añadir a pantalla de inicio</strong></span><span class="muted"><Icon name="plus" /></span>
+			<b>2</b><span class="grow"><Rich text={m.home_screen_add()} /></span><span class="muted"><Icon name="plus" /></span>
 		</li>
 		<!-- En el iPhone, la app instalada no comparte la sesión con Safari. -->
 		<li class="row">
-			<b>3</b><span class="grow">Ábrela y entra con tu email{#if email}<span class="sub">{email}</span>{/if}</span>
+			<b>3</b><span class="grow">{m.home_screen_open()}{#if email}<span class="sub">{email}</span>{/if}</span>
 		</li>
 	</ol>
-	<p class="small muted under">¿Ya tienes la app? Ábrela: {group} ya está ahí.</p>
+	<p class="small muted under">{m.home_screen_have({ group })}</p>
 {:else}
 	<button
 		class="primary wide"
 		onclick={async () => {
 			await install.ask();
 			onnext();
-		}}>Instalar Divydoo</button
+		}}>{m.home_screen_install()}</button
 	>
 {/if}
-<button class="wide" onclick={onnext}>Ahora no, ir al grupo</button>
+<button class="wide" onclick={onnext}>{m.home_screen_later()}</button>
 
 <style>
 	.intro {

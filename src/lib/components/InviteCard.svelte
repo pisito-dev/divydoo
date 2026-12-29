@@ -3,7 +3,9 @@
 	import { colorStyle } from '#lib/colors.ts';
 	import type { Person } from '#lib/db.ts';
 	import type { Invitation } from '#lib/invite-link.svelte.ts';
+	import { listOf } from '#lib/locale.ts';
 	import { groupLook } from '#lib/look.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 
@@ -23,9 +25,9 @@
 	/** Tú, al final: «Mati, Leo y tú». */
 	const everyone = $derived([...people.filter((p) => p.id !== me), ...people.filter((p) => p.id === me)]);
 	const names = $derived.by(() => {
-		const all = everyone.map((p) => (p.id === me ? 'tú' : p.name));
+		const all = everyone.map((p) => (p.id === me ? m.you_in_list() : p.name));
 		const more = all.length - SHOWN;
-		return new Intl.ListFormat('es').format(more > 0 ? [...all.slice(0, SHOWN - 1), `${more + 1} más`] : all);
+		return listOf(more > 0 ? [...all.slice(0, SHOWN - 1), m.join_more({ count: more + 1 })] : all);
 	});
 </script>
 

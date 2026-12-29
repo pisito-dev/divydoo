@@ -7,6 +7,7 @@
 	import { focusField } from '#lib/focus.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { emailKey, nameProblem, sameName } from '#lib/people.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 
 	interface Props {
@@ -57,7 +58,7 @@
 			clash.email = '';
 			onadd({ id, name: contact.name });
 		} catch (cause) {
-			failure = `No se ha podido añadir: ${reasonOf(cause)}.`;
+			failure = m.person_add_failed({ reason: reasonOf(cause) });
 		}
 	}
 
@@ -71,7 +72,7 @@
 
 <form class="add" novalidate onsubmit={add}>
 	<div class="field">
-		<label for="person">Nombre</label>
+		<label for="person">{m.field_name()}</label>
 		<div class="inline">
 			<input
 				id="person"
@@ -81,25 +82,25 @@
 				aria-describedby="person-error"
 				bind:value={name}
 			/>
-			<button class="primary">Añadir</button>
+			<button class="primary">{m.person_add()}</button>
 		</div>
 		<FieldError id="person-error" text={nameError} />
 	</div>
 </form>
 {#if syncEnabled && suggestions.length}
-	<h3>De tus otros grupos</h3>
+	<h3>{m.person_known()}</h3>
 	<ul>
 		{#each suggestions as contact (contact.email)}
 			<li>
 				<span class="grow">{contact.name}<span class="sub">{contact.email}</span></span>
 				{#if clash.email !== contact.email}
-					<button class="link" aria-label="Añadir e invitar a {contact.name}" onclick={() => addKnown(contact)}>
-						Añadir e invitar
+					<button class="link" aria-label={m.person_add_invite_label({ name: contact.name })} onclick={() => addKnown(contact)}>
+						{m.person_add_invite()}
 					</button>
 				{:else}
 					<form class="clash" novalidate onsubmit={addRenamed}>
 						<div class="field">
-							<label for="clash-name">Nombre repetido. ¿Cómo le llamamos?</label>
+							<label for="clash-name">{m.person_repeated()}</label>
 							<div class="inline">
 								<input
 									id="clash-name"
@@ -109,7 +110,7 @@
 									aria-describedby="clash-name-error"
 									bind:value={clash.name}
 								/>
-								<button class="primary">Añadir</button>
+								<button class="primary">{m.person_add()}</button>
 							</div>
 							<FieldError id="clash-name-error" text={clashError} />
 						</div>

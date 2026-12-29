@@ -119,7 +119,7 @@
 				<label for="payer">{m.split_payer()}</label>
 				<select id="payer" bind:value={paidBy}>
 					{#each people as person (person.id)}
-						<option value={person.id}>{person.name}{person.id === me ? ' (tú)' : ''}</option>
+						<option value={person.id}>{person.id === me ? m.person_you({ name: person.name }) : person.name}</option>
 					{/each}
 				</select>
 			</div>

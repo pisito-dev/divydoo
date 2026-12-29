@@ -17,6 +17,7 @@
 	import { suggestInstall } from '#lib/install.svelte.ts';
 	import { isGone, joining, openEmailed, type Invitation } from '#lib/invite-link.svelte.ts';
 	import { emailKey, present } from '#lib/people.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const [realmId = '', email = ''] = readable(location.hash.slice(1)).split('/');
 	const groupId = realmId.replace(/^rlm~/, '');
@@ -44,7 +45,7 @@
 	const people = $derived<Person[]>(
 		$found?.group ? present($found.people) : (preview?.people ?? []).map(({ id, name }) => ({ id, name, groupId, createdAt: 0 }))
 	);
-	const heading = $derived(preview?.inviter ? `${preview.inviter} te invita a` : 'Te han invitado a');
+	const heading = $derived(preview?.inviter ? m.join_invites({ name: preview.inviter }) : m.join_were_invited());
 	const stranger = $derived(Boolean($user.isLoggedIn && email && emailKey(email) !== emailKey($user.email)));
 
 	function readable(text: string) {
@@ -99,56 +100,56 @@
 <main>
 	<a class="brand" href={resolve('/')}><span class="logo"><Logo /></span>Divydoo</a>
 	{#if $user.isLoggedIn && $found?.group}
-		<InviteCard group={$found.group} {people} heading="Ya estás en" me={people.find((p) => isMe(p, $user.email))?.id} />
+		<InviteCard group={$found.group} {people} heading={m.join_in()} me={people.find((p) => isMe(p, $user.email))?.id} />
 		<InstallSteps group={$found.group.name} email={$user.email} onnext={openGroup} />
 	{:else if gone || failure || (late && !stranger)}
 		<div class="empty">
 			<div class="mark"><Logo /></div>
 			{#if accepted}
-				<h1>Ya casi está</h1>
-				<p role="alert">{failure || 'Estás dentro, pero el grupo tarda en cargar. Comprueba que tienes internet.'}</p>
+				<h1>{m.invited_almost()}</h1>
+				<p role="alert">{failure || m.invited_slow()}</p>
 			{:else}
-				<h1>Esta invitación ya no vale</h1>
-				<p role="alert">Puede que la hayan cancelado. Pide que te inviten otra vez.</p>
+				<h1>{m.invited_gone()}</h1>
+				<p role="alert">{m.invited_gone_text()}</p>
 			{/if}
-			<a class="button" href={resolve('/')}>{$user.isLoggedIn ? 'Ir a mis grupos' : 'Ir a Divydoo'}</a>
+			<a class="button" href={resolve('/')}>{$user.isLoggedIn ? m.go_groups() : m.go_app()}</a>
 		</div>
 	{:else if opening}
-		<p class="center muted" role="status">Abriendo la invitación…</p>
+		<p class="center muted" role="status">{m.join_opening()}</p>
 	{:else}
-		<InviteCard group={preview?.group ?? { name: 'un grupo' }} {people} {heading} />
+		<InviteCard group={preview?.group ?? { name: m.join_a_group() }} {people} {heading} />
 		{#if signedOut}
-			<h2>Entra para unirte</h2>
+			<h2>{m.invited_enter()}</h2>
 			{#if email}
 				<div class="list">
 					<div class="row">
 						<span class="tile"><Icon name="mail" /></span>
-						<span class="grow">{email}<span class="sub">Te enviamos un código a este email</span></span>
+						<span class="grow">{email}<span class="sub">{m.invited_code_here()}</span></span>
 					</div>
 				</div>
 			{/if}
 			<button class="primary wide" disabled={joining.sending} onclick={() => (joining.email = email)}>
-				{joining.sending ? 'Enviando…' : email ? 'Enviarme el código' : 'Entrar con mi email'}
+				{joining.sending ? m.invited_sending() : email ? m.invited_send() : m.invited_enter_email()}
 			</button>
 			<p class="small muted center">
-				{email ? 'Sin contraseñas ni registros.' : 'Usa el email donde te llegó la invitación.'}
+				{email ? m.invited_no_passwords() : m.invited_which_email()}
 			</p>
 		{:else if stranger && !accepted}
-			<h2>Has entrado con otra cuenta</h2>
+			<h2>{m.invited_other()}</h2>
 			<ul class="list">
 				<li class="row">
 					<span class="tile"><Icon name="mail" /></span>
-					<span class="grow">{email}<span class="sub">La invitación es para este email</span></span>
+					<span class="grow">{email}<span class="sub">{m.invited_for_this()}</span></span>
 				</li>
 				<li class="row">
 					<span class="tile"><Icon name="user" /></span>
-					<span class="grow">{$user.email}<span class="sub">Tu cuenta en este navegador</span></span>
+					<span class="grow">{$user.email}<span class="sub">{m.invited_your_account()}</span></span>
 				</li>
 			</ul>
-			<button class="primary wide" onclick={changeAccount}>Cambiar de cuenta</button>
-			<a class="button wide" href={resolve('/')}>Seguir con la mía</a>
+			<button class="primary wide" onclick={changeAccount}>{m.invited_change()}</button>
+			<a class="button wide" href={resolve('/')}>{m.invited_keep()}</a>
 		{:else}
-			<p class="center muted" role="status">Entrando…</p>
+			<p class="center muted" role="status">{m.join_entering()}</p>
 		{/if}
 	{/if}
 </main>

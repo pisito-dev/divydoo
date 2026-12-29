@@ -1,3 +1,4 @@
+import { m } from './paraglide/messages.js';
 import type { Expense, Payment, Person } from './db';
 
 type Spent = Pick<Expense, 'paidBy' | 'splits'>;
@@ -32,10 +33,10 @@ export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.t
 
 /** Por qué no vale un nombre: dos personas iguales no se distinguirían en los gastos. */
 export function nameProblem(name: string, people: Person[], ownId = ''): string {
-	if (!name.trim()) return 'Escribe un nombre.';
+	if (!name.trim()) return m.person_name_missing();
 	const same = people.find((p) => p.id !== ownId && sameName(p.name, name));
-	if (same?.leftAt) return `${same.name} ya estuvo en el grupo: puedes recuperarle en la lista.`;
-	return same ? 'Ya hay alguien con ese nombre.' : '';
+	if (same?.leftAt) return m.person_name_gone({ name: same.name });
+	return same ? m.person_name_taken() : '';
 }
 
 const isEmail = (email: string) => /^\S+@\S+\.\S+$/.test(email);
@@ -51,8 +52,8 @@ export function emailErrors(emails: Record<string, string>, people: Person[]): R
 		const email = emailKey(emails[person.id]);
 		if (!email) continue;
 		const other = owner.get(email);
-		if (!isEmail(email)) errors[person.id] = 'Escribe un email válido, por ejemplo ana@ejemplo.com.';
-		else if (other && other.id !== person.id) errors[person.id] = `Ese email ya es de ${other.name}.`;
+		if (!isEmail(email)) errors[person.id] = m.email_bad();
+		else if (other && other.id !== person.id) errors[person.id] = m.email_taken({ name: other.name });
 		else owner.set(email, person);
 	}
 	return errors;

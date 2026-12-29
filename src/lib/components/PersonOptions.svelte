@@ -9,6 +9,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { emailErrors, hasHistory, nameProblem } from '#lib/people.ts';
 	import type { roleOf } from '#lib/roles.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 
@@ -38,13 +39,13 @@
 	const nameError = $derived(nameProblem(name, people, person.id));
 	const emailError = $derived.by(() => {
 		if (!triedEmail) return '';
-		return email.trim() ? (emailErrors({ [person.id]: email }, people)[person.id] ?? '') : 'Escribe su email.';
+		return email.trim() ? (emailErrors({ [person.id]: email }, people)[person.id] ?? '') : m.email_missing();
 	});
 	/** A quien creó el grupo no se le puede sacar, y a un admin solo le saca quien lo creó. */
 	const removable = $derived(!isMe && !role.creator && (owner || !role.admin));
 	const invited = $derived(Boolean(syncEnabled && person.email && !role.entered));
 	/** Si no, quien sale podría volver a entrar con el enlace. */
-	const linkNote = $derived(group.inviteCode ? ' El enlace de invitación dejará de valer.' : '');
+	const linkNote = $derived(group.inviteCode ? ` ${m.remove_link_note()}` : '');
 
 	async function rename(event: SubmitEvent) {
 		event.preventDefault();
@@ -54,7 +55,7 @@
 			await renamePerson(person.id, name.trim());
 			onclose();
 		} catch (cause) {
-			message = `No se ha guardado: ${reasonOf(cause)}.`;
+			message = m.error_save({ reason: reasonOf(cause) });
 		}
 	}
 
@@ -67,16 +68,16 @@
 			await invite(group, person, email);
 			onclose();
 		} catch (cause) {
-			message = `No se ha podido invitar: ${reasonOf(cause)}.`;
+			message = m.invite_failed({ reason: reasonOf(cause) });
 		}
 	}
 
 	async function toggleAdmin() {
 		if (role.admin) return setAdmin(group, person, false);
 		const yes = await confirmAction({
-			title: `¿Hacer admin a ${person.name}?`,
-			text: 'Podrá añadir, invitar y quitar gente, cambiar el grupo y archivarlo. No podrá eliminarlo ni nombrar admins.',
-			action: 'Hacer admin',
+			title: m.admin_title({ name: person.name }),
+			text: m.admin_text(),
+			action: m.admin_action(),
 			danger: false
 		});
 		if (yes) await setAdmin(group, person, true);
@@ -85,9 +86,9 @@
 	/** Para corregir un email mal escrito. Quien ya ha entrado solo sale eliminándole. */
 	async function cancelInvitation() {
 		const yes = await confirmAction({
-			title: `¿Cancelar la invitación a ${person.name}?`,
-			text: `${person.email} ya no podrá entrar. Después puedes invitarle con otro email.${linkNote}`,
-			action: 'Cancelar invitación'
+			title: m.cancel_invite_title({ name: person.name }),
+			text: m.cancel_invite_text({ email: person.email ?? '' }) + linkNote,
+			action: m.person_cancel_invite()
 		});
 		if (yes) await revoke(group, person);
 	}
@@ -96,31 +97,30 @@
 		removeError = '';
 		if (balance) {
 			const amount = formatMoney(Math.abs(balance), group.currency);
-			const owed = balance > 0 ? `A ${person.name} le deben` : `${person.name} debe`;
-			removeError = `${owed} ${amount}. Saldadlo antes de eliminar.`;
+			removeError = (balance > 0 ? m.remove_owed : m.remove_owes)({ name: person.name, amount });
 			return;
 		}
 		const what = hasHistory(person.id, expenses, payments)
-			? 'Sus gastos se quedan, pero no saldrá en los nuevos. Puedes recuperarle cuando quieras.'
-			: 'No tiene gastos ni pagos.';
+			? m.remove_text_history()
+			: m.remove_text();
 		const yes = await confirmAction({
-			title: `¿Eliminar a ${person.name} del grupo?`,
+			title: m.remove_title({ name: person.name }),
 			text: what + (person.email ? linkNote : ''),
-			action: 'Eliminar'
+			action: m.action_delete()
 		});
 		if (!yes) return;
 		try {
 			await removePerson(group, person);
 			onclose();
 		} catch (cause) {
-			removeError = `No se ha podido eliminar: ${reasonOf(cause)}.`;
+			removeError = m.error_delete({ reason: reasonOf(cause) });
 		}
 	}
 </script>
 
 <form novalidate onsubmit={rename}>
 	<div class="field">
-		<label for="new-name">Nombre</label>
+		<label for="new-name">{m.field_name()}</label>
 		<div class="inline">
 			<input
 				id="new-name"
@@ -130,7 +130,7 @@
 				aria-describedby="new-name-error"
 				bind:value={name}
 			/>
-			<button disabled={name.trim() === person.name}>Guardar</button>
+			<button disabled={name.trim() === person.name}>{m.action_save()}</button>
 		</div>
 		<FieldError id="new-name-error" text={nameError} />
 	</div>
@@ -139,7 +139,7 @@
 	{#if syncEnabled && !person.email}
 		<form novalidate onsubmit={send}>
 			<div class="field">
-				<label for="email">Email de {person.name}</label>
+				<label for="email">{m.person_email({ name: person.name })}</label>
 				<div class="inline">
 					<input
 						id="email"
@@ -149,20 +149,20 @@
 						aria-describedby="email-error"
 						bind:value={email}
 					/>
-					<button class="primary">Invitar</button>
+					<button class="primary">{m.action_invite()}</button>
 				</div>
 				<FieldError id="email-error" text={emailError} />
 			</div>
 		</form>
 	{/if}
-	{#if invited}<p class="small muted sent">Le invitaste con {person.email}</p>{/if}
+	{#if invited}<p class="small muted sent">{m.person_invited_with({ email: person.email ?? '' })}</p>{/if}
 	{#if syncEnabled && ((owner && role.member) || invited)}
 		<ul class="options">
 			{#if owner && role.member}
 				<li>
 					<label class="row admin">
 						<Icon name="shield" />
-						<span class="grow">Admin<span class="sub">Gestiona el grupo</span></span>
+						<span class="grow">{m.person_is_admin()}<span class="sub">{m.person_is_admin_text()}</span></span>
 						<!-- Se marca cuando cambian los permisos, no al pulsar: antes se pregunta. -->
 						<input
 							class="switch"
@@ -181,13 +181,13 @@
 				<li>
 					<button class="row" onclick={cancelInvitation}>
 						<Icon name="ban" />
-						<span class="grow">Cancelar invitación</span>
+						<span class="grow">{m.person_cancel_invite()}</span>
 					</button>
 				</li>
 			{/if}
 		</ul>
 	{/if}
-	<button class="link error delete" onclick={remove}>Eliminar del grupo</button>
+	<button class="link error delete" onclick={remove}>{m.person_remove()}</button>
 	{#if removeError}<p class="error small removal" role="alert">{removeError}</p>{/if}
 {/if}
 {#if message}<p class="error small removal" role="alert">{message}</p>{/if}

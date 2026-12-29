@@ -5,6 +5,7 @@
 	import { repeatsWithout } from '#lib/include.ts';
 	import { emailKey } from '#lib/people.ts';
 	import { roleOf } from '#lib/roles.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import AddPerson from './AddPerson.svelte';
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
@@ -35,13 +36,13 @@
 	const toggle = (id: string) => (open = open === id ? '' : id);
 
 	function status(person: Person) {
-		if (person.leftAt) return 'Ya no está en el grupo';
-		if (!person.email) return 'Sin invitar';
+		if (person.leftAt) return m.person_gone();
+		if (!person.email) return m.person_not_invited();
 		const { entered, rejected, admin, creator } = roleOf(person, $members);
 		// Sin compartir aún no hay miembros, pero sí quien lo ha creado.
 		const manages = admin || creator || emailKey(group.owner) === emailKey(person.email);
-		if (entered) return manages ? `Admin · ${person.email}` : person.email;
-		return rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
+		if (entered) return manages ? m.person_admin({ email: person.email }) : person.email;
+		return rejected ? m.person_rejected() : m.person_invited();
 	}
 
 	/** Quien acaba de entrar, mientras se pregunta si va en los gastos que se repiten. */
@@ -62,12 +63,12 @@
 {#snippet who(person: Person)}
 	<Avatar {person} {people} />
 	<span class="grow">
-		{#if isMe(person, $user.email)}<strong>{person.name} (tú)</strong>{:else}{person.name}{/if}
+		{#if isMe(person, $user.email)}<strong>{m.person_you({ name: person.name })}</strong>{:else}{person.name}{/if}
 		{#if person.leftAt || syncEnabled}<span class="sub">{status(person)}</span>{/if}
 	</span>
 {/snippet}
 
-<h2>Personas</h2>
+<h2>{m.people_title()}</h2>
 <ul class="list">
 	{#each people as person (person.id)}
 		<li>
@@ -94,7 +95,7 @@
 				<div class="row">
 					{@render who(person)}
 					{#if admin}
-						<button class="link" aria-label="Recuperar a {person.name}" onclick={() => restore(person)}>Recuperar</button>
+						<button class="link" aria-label={m.person_restore({ name: person.name })} onclick={() => restore(person)}>{m.action_restore()}</button>
 					{/if}
 				</div>
 			{/if}
@@ -104,7 +105,7 @@
 		<li>
 			<button class="row new" aria-expanded={open === NEW} onclick={() => toggle(NEW)}>
 				<span class="tile new"><Icon name="plus" /></span>
-				<span class="grow">Añadir persona</span>
+				<span class="grow">{m.people_add()}</span>
 				<span class={['arrow', { open: open === NEW }]}><Icon name="chevron-right" /></span>
 			</button>
 			{#if open === NEW}
@@ -116,7 +117,7 @@
 		<li>
 			<a class="row new" href={inviteUrl}>
 				<span class="tile new"><Icon name="mail" /></span>
-				<span class="grow">Invitar</span>
+				<span class="grow">{m.action_invite()}</span>
 				<Icon name="chevron-right" />
 			</a>
 		</li>

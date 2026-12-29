@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { colors, colorStyle, type ColorName } from '#lib/colors.ts';
 	import { pickableIcons, type IconName } from '#lib/icons.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
 	let { icon = $bindable(), color = $bindable() }: { icon: IconName; color: ColorName } = $props();
@@ -9,7 +10,7 @@
 </script>
 
 <fieldset>
-	<legend>Color</legend>
+	<legend>{m.look_color()}</legend>
 	<div class="colors">
 		{#each colors as option (option.name)}
 			<label style={colorStyle(option.name)}>
@@ -19,7 +20,7 @@
 	</div>
 </fieldset>
 <fieldset style={colorStyle(color)}>
-	<legend>Icono</legend>
+	<legend>{m.look_icon()}</legend>
 	<div class="icons">
 		{#each pickableIcons as option (option)}
 			<label>

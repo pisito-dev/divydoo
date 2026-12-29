@@ -12,6 +12,7 @@
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyDialog from './CurrencyDialog.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -44,38 +45,39 @@
 
 	async function remove() {
 		const yes = await confirmAction({
-			title: `¿Eliminar ${group.name}?`,
-			text: `Se eliminará para todas las personas del grupo, con todos sus movimientos. No se puede deshacer.${debts.length ? ' Todavía hay deudas sin saldar.' : ''}`,
-			action: 'Eliminar grupo'
+			title: m.delete_expense_title({ title: group.name }),
+			text: debts.length ? m.group_delete_text_debts() : m.group_delete_text(),
+			action: m.group_delete()
 		});
 		if (!yes) return;
 		try {
 			await deleteGroup(group.id);
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
-			message = `No se ha podido eliminar: ${reasonOf(cause)}`;
+			message = m.error_delete({ reason: reasonOf(cause) });
 		}
 	}
 
 	async function leave() {
 		leaveError = '';
-		const owed = balance ? `${balance > 0 ? 'Te deben' : 'Debes'} ${formatMoney(Math.abs(balance), group.currency)}.` : '';
+		const amount = formatMoney(Math.abs(balance), group.currency);
 		// Archivado no se puede saldar nada: se avisa, pero no se deja a nadie atrapado.
-		if (owed && !group.archivedAt) {
-			leaveError = `${owed} Saldadlo antes de salir.`;
+		if (balance && !group.archivedAt) {
+			leaveError = balance > 0 ? m.group_leave_first_owed({ amount }) : m.group_leave_first_owes({ amount });
 			return;
 		}
+		const pending = balance > 0 ? m.group_leave_text_owed({ amount }) : m.group_leave_text_owes({ amount });
 		const yes = await confirmAction({
-			title: `¿Salir de ${group.name}?`,
-			text: `${owed ? `${owed} La deuda seguirá apuntada.` : 'Dejarás de verlo. Tus gastos se quedan para los demás.'} Para volver, tendrán que invitarte otra vez.`,
-			action: 'Salir del grupo'
+			title: m.group_leave_title({ group: group.name }),
+			text: balance ? pending : m.group_leave_text(),
+			action: m.group_leave()
 		});
 		if (!yes) return;
 		try {
 			await leaveGroup(group, me);
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
-			leaveError = `No has podido salir: ${reasonOf(cause)}.`;
+			leaveError = m.group_leave_failed({ reason: reasonOf(cause) });
 		}
 	}
 
@@ -93,7 +95,7 @@
 			await renameGroup(group, name.trim());
 			renaming = false;
 		} catch (cause) {
-			message = `No se ha guardado: ${reasonOf(cause)}`;
+			message = m.error_save({ reason: reasonOf(cause) });
 		}
 	}
 
@@ -105,56 +107,56 @@
 			await setGroupLook(group, look);
 			look = undefined;
 		} catch (cause) {
-			message = `No se ha guardado: ${reasonOf(cause)}`;
+			message = m.error_save({ reason: reasonOf(cause) });
 		}
 	}
 
 	async function changeCurrency(code: string) {
 		choosingCurrency = false;
 		message = '';
-		if (!(await setCurrency(group.id, code))) message = 'Alguien acaba de apuntar algo: la moneda ya no se puede cambiar.';
+		if (!(await setCurrency(group.id, code))) message = m.settings_currency_late();
 	}
 
 	async function archive() {
 		const { id } = group;
 		if (debts.length) {
 			const yes = await confirmAction({
-				title: '¿Archivar con deudas pendientes?',
-				text: 'Nadie podrá marcarlas como pagadas mientras esté archivado:',
-				lines: debts.map((d) => `${nameOf(d.from)} debe ${formatMoney(d.amount, group.currency)} a ${nameOf(d.to)}`),
-				action: 'Archivar',
+				title: m.archive_title(),
+				text: m.archive_text(),
+				lines: debts.map((d) => m.debt_owes({ from: nameOf(d.from), amount: formatMoney(d.amount, group.currency), to: nameOf(d.to) })),
+				action: m.archive_action(),
 				danger: false
 			});
 			if (!yes) return;
 		}
 		await setArchived(id, true);
-		toast.show('Grupo archivado', () => setArchived(id, false));
+		toast.show(m.group_archived(), () => setArchived(id, false));
 	}
 </script>
 
-{#snippet money(note?: string)}
+{#snippet money(fixed = false)}
 	<span class="tile"><Icon name="coins" /></span>
-	<span class="grow">Moneda<span class="small muted note">{currency.name}{note}</span></span>
+	<span class="grow">{m.currency()}<span class="small muted note">{fixed ? m.settings_currency_fixed({ currency: currency.name }) : currency.name}</span></span>
 {/snippet}
 
-<h2>Grupo</h2>
+<h2>{m.settings_group()}</h2>
 <ul class="list">
 	{#if admin && !group.archivedAt}
 		<li>
 			<button class="row" aria-expanded={renaming} onclick={() => (renaming ? (renaming = false) : openRename())}>
 				<span class="tile"><Icon name="pencil" /></span>
-				<span class="grow">Cambiar nombre</span>
+				<span class="grow">{m.settings_rename()}</span>
 				<span class={['arrow', 'muted', { open: renaming }]}><Icon name="chevron-right" /></span>
 			</button>
 			{#if renaming}
 				<form class="panel" novalidate onsubmit={rename}>
 					<div class="field">
-						<label for="group-name">Nombre del grupo</label>
+						<label for="group-name">{m.group_name()}</label>
 						<div class="inline">
 							<input id="group-name" maxlength={MAX_GROUP_NAME} autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
-							<button disabled={name.trim() === group.name}>Guardar</button>
+							<button disabled={name.trim() === group.name}>{m.action_save()}</button>
 						</div>
-						<FieldError id="group-name-error" text={name.trim() ? '' : 'Ponle un nombre al grupo.'} />
+						<FieldError id="group-name-error" text={name.trim() ? '' : m.group_name_missing()} />
 					</div>
 				</form>
 			{/if}
@@ -162,14 +164,14 @@
 		<li>
 			<button class="row" aria-expanded={Boolean(look)} onclick={() => (look = look ? undefined : { ...groupLook(group) })}>
 				<span class="tile"><Icon name="palette" /></span>
-				<span class="grow">Cambiar icono y color</span>
+				<span class="grow">{m.settings_look()}</span>
 				<span class={['arrow', 'muted', { open: Boolean(look) }]}><Icon name="chevron-right" /></span>
 			</button>
 			{#if look}
-				<form class="panel" aria-label="Icono y color" onsubmit={saveLook}>
+				<form class="panel" aria-label={m.group_look()} onsubmit={saveLook}>
 					<LookPicker bind:icon={look.icon} bind:color={look.color} />
 					<div class="actions end">
-						<button class="primary">Guardar</button>
+						<button class="primary">{m.action_save()}</button>
 					</div>
 				</form>
 			{/if}
@@ -182,14 +184,14 @@
 				<span class="muted"><Icon name="chevron-right" /></span>
 			</button>
 		{:else}
-			<div class="row">{@render money(admin && !group.archivedAt ? '. Ya no se puede cambiar: hay movimientos.' : '')}</div>
+			<div class="row">{@render money(admin && !group.archivedAt)}</div>
 		{/if}
 	</li>
 	{#if admin && !group.archivedAt}
 		<li>
 			<button class="row" onclick={archive}>
 				<span class="tile"><Icon name="archive" /></span>
-				<span class="grow">Archivar grupo</span>
+				<span class="grow">{m.settings_archive()}</span>
 			</button>
 		</li>
 	{/if}
@@ -199,9 +201,9 @@
 	<CurrencyDialog value={group.currency} onchoose={changeCurrency} onclose={() => (choosingCurrency = false)} />
 {/if}
 {#if owner}
-	<button class="link error delete" onclick={remove}>Eliminar grupo</button>
+	<button class="link error delete" onclick={remove}>{m.group_delete()}</button>
 {:else}
-	<button class="link error delete" onclick={leave}>Salir del grupo</button>
+	<button class="link error delete" onclick={leave}>{m.group_leave()}</button>
 	{#if leaveError}<p class="error small leave-error" role="alert">{leaveError}</p>{/if}
 {/if}
 
