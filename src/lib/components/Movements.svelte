@@ -8,6 +8,7 @@
 	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { stoppedBy } from '#lib/repeat.js';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
@@ -38,7 +39,7 @@
 				title: e.title || 'Gasto',
 				note: e.note,
 				repeats: Boolean(e.repeat),
-				stopped: Boolean(e.repeat && gone.has(e.repeat.paidBy ?? e.paidBy)),
+				stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
 				detail: e.paidBy === me?.id ? 'Pagaste tú' : `Pagó ${nameOf(e.paidBy)}`,
 				amount: totalOf(e.splits),
 				share: me ? (e.splits[me.id] ?? 0) : undefined
@@ -102,7 +103,7 @@
 						<a class="row" href={resolve('/g/[id]/gasto/[expenseId]', { id: group.id, expenseId: entry.id })}>
 							<CategoryTile category={entry.category} />
 							<span class="grow"><strong>{entry.title}</strong>{#if entry.repeats}<span class="repeats" role="img" aria-label="Se repite"><Icon name="repeat" /></span>{/if}<br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
-								{#if entry.stopped}<span class="stopped small">Elige quién paga</span>{/if}
+								{#if entry.stopped}<span class="stopped small">{entry.stopped === 'payer' ? 'Elige quién paga' : 'Ya no se repite'}</span>{/if}
 								{#if entry.note}<span class="note small muted">{entry.note}</span>{/if}</span
 							>
 							<span class="end num">

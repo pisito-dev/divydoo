@@ -104,6 +104,20 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 	};
 }
 
+/**
+ * Por qué no se pueden apuntar más, si se ha ido gente: `payer`, no está quien paga; `alone`, no
+ * queda nadie con quien compartirlo. La app lo enseña en la lista: nada se para sin que se vea.
+ * @param {{ paidBy: string, splits: Record<string, number>, repeat?: { paidBy?: string } | null }} expense
+ * @param {(id: string) => boolean} isIn @returns {'payer' | 'alone' | undefined}
+ */
+export function stoppedBy({ paidBy, splits, repeat }, isIn) {
+	const payer = repeat?.paidBy ?? paidBy;
+	if (!isIn(payer)) return 'payer';
+	const ids = Object.keys(splits).filter((id) => splits[id]);
+	const stay = ids.filter(isIn);
+	return stay.length < ids.length && stay.every((id) => id === payer) ? 'alone' : undefined;
+}
+
 /** @param {any} rule @returns {rule is Rule} */
 export const isRule = (rule) =>
 	['day', 'week', 'month', 'year'].includes(rule?.unit) &&

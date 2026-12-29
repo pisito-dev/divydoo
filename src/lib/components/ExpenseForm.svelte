@@ -7,7 +7,7 @@
 	import { theOneOf } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
-	import { defaultDay, firstDate, missingDates, type Repeat } from '#lib/repeat.js';
+	import { defaultDay, firstDate, missingDates, stoppedBy, type Repeat } from '#lib/repeat.js';
 	import { draftOf, everyText, ruleOf, sameRule } from '#lib/repeat-text.ts';
 	import { formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -143,6 +143,7 @@
 	const amountError = $derived(tried && !amount ? 'Escribe un importe, por ejemplo 12,50.' : '');
 	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
 	const badPart = $derived(mode === 'exact' ? people.find((p) => parts[p.id] === null)?.id : undefined);
+	const alone = $derived(stoppedBy({ paidBy, splits, repeat }, (id) => !people.find((p) => p.id === id)?.leftAt) === 'alone');
 	const splitError = $derived.by(() => {
 		if (!tried || badPart) return '';
 		if (mode !== 'exact') return Object.keys(splits).length ? '' : 'Elige al menos a una persona.';
@@ -293,7 +294,7 @@
 				</a>
 			</div>
 		{:else}
-			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} />
+			<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {alone} />
 		{/if}
 	{/if}
 

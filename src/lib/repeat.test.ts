@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { plan, respond } from '../../api/repeat.js';
-import { firstDate, missingDates, nextDate, splitAmong, type Rule } from './repeat.js';
+import { firstDate, missingDates, nextDate, splitAmong, stoppedBy, type Rule } from './repeat.js';
 
 const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
 
@@ -149,10 +149,13 @@ it('si se va quien pagaba, espera a que se elija a otra persona', () => {
 	expect(fixed.all.at(-1).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
 
-it('si solo queda quien paga, se para', () => {
+it('si solo queda quien paga, espera sin acumular, y sigue si vuelven', () => {
+	const people = (leftAt: number) => ({ people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt }] });
 	for (const splits of [{ a: 501, b: 500 }, { b: 700 }]) {
-		const { all, added } = night(world([netflix({ splits })], { people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt: 5 }] }), '2027-01-01');
-		expect([added, all[0].repeat]).toEqual([0, null]);
+		const { all, added, data } = night(world([netflix({ splits })], people(5)), '2027-03-10');
+		// No se borra la repetición: la app lo enseña en la lista.
+		expect([added, all[0].repeat.next, stoppedBy(all[0], (id) => id !== 'b')]).toEqual([0, '2027-04-01', 'alone']);
+		expect(night({ ...data, ...people(0) } as typeof data, '2027-04-01').added).toBe(1);
 	}
 	// Uno que ya era solo suyo sigue igual.
 	expect(night(world([netflix({ splits: { a: 700 } })]), '2027-01-01').added).toBe(1);

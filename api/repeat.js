@@ -6,7 +6,7 @@
  * le pasa la repetición. Vercel puede saltarse una noche o llamar dos veces: por eso se apunta
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
-import { firstDate, isRepeat, nextDate, repeatId, splitAmong, splitsOfNext } from '../src/lib/repeat.js';
+import { firstDate, isRepeat, nextDate, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
 import { configOf, database, reply } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -51,23 +51,19 @@ export function plan({ groups, people, members, expenses }, today) {
 		const group = groupOf.get(expense.groupId);
 		if (!group || group.realmId !== expense.realmId) return;
 
-		if (group.archivedAt) {
-			// Se salta: al recuperarlo no se apuntan de golpe los de en medio.
+		// Sin quien lo pagaba no se sabe quién paga: espera, y al elegir a otra persona se apuntan
+		// los que falten.
+		const stopped = stoppedBy(/** @type {any} */ (expense), (id) => isIn(id, group));
+		if (stopped === 'payer' && !group.archivedAt) return;
+		if (stopped || group.archivedAt) {
+			// Se salta: si vuelve la gente o se recupera el grupo, no se apuntan de golpe los de en medio.
 			rows.push({ ...expense, repeat: { ...repeat, next: firstDate(repeat, repeat.next, today) } });
 			return;
 		}
-		// Sin quien lo pagaba no se sabe quién paga: espera, y la app avisa. Al elegir a otra
-		// persona, la noche siguiente se apuntan los que falten.
 		const paidBy = repeat.paidBy ?? expense.paidBy;
-		if (!isIn(paidBy, group)) return;
 		// A quien ya no está no se le sigue cobrando: lo pagan entre los que quedan.
 		const left = Object.keys(expense.splits).some((id) => expense.splits[id] && !isIn(id, group));
 		const among = left ? splitAmong(/** @type {any} */ (expense), (id) => isIn(id, group)) : undefined;
-		// Si no queda nadie más que quien paga, no hay nada que compartir.
-		if (among === null || (among && Object.keys(among.splits).every((id) => id === paidBy))) {
-			rows.push({ ...expense, repeat: null });
-			return;
-		}
 
 		/** @type {Row[]} */
 		const chain = [expense];

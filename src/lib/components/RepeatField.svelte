@@ -20,8 +20,10 @@
 		/** Quien pagó este, si ya no está: hay que elegir quién paga los siguientes. */
 		gone?: Person;
 		people: Person[];
+		/** Los demás del reparto se han ido. */
+		alone: boolean;
 	}
-	let { draft = $bindable(), date, repeat, error, missing, gone, people }: Props = $props();
+	let { draft = $bindable(), date, repeat, error, missing, gone, people, alone }: Props = $props();
 
 	const day = $derived(draft.day ?? defaultDay(date || today(), draft.unit));
 	const setDay = (value: number) => (draft.day = value);
@@ -83,6 +85,8 @@
 			{/if}
 			{#if gone && !payer}
 				<p class="small error">{gone.name} ya no está en el grupo. Hasta que elijas, no se apuntan más.</p>
+			{:else if alone}
+				<p class="small error">No queda nadie con quien compartirlo, así que no se apuntan más.</p>
 			{:else if repeat}<p class="small muted" aria-live="polite">{nextText(repeat, today())}</p>{/if}
 		</div>
 	{/if}
