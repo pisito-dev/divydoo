@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
 	return {
 		define: {
 			__INVITE_LINK__: JSON.stringify(inviteLink),
-			// En local no hay tarea nocturna, pero se puede lanzar con `npm run repeat`.
+			// En local no hay tarea programada, pero se puede lanzar con `npm run repeat`.
 			__REPEATS__: JSON.stringify(inviteLink && Boolean(env.CRON_SECRET || !env.VERCEL))
 		},
 		plugins: [

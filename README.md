@@ -32,7 +32,7 @@ Se entra sin contraseña, con un código que llega por correo.
 
 Para **invitar con un enlace** hacen falta dos variables más, `DEXIE_CLOUD_CLIENT_ID` y `DEXIE_CLOUD_CLIENT_SECRET`, que están en `dexie-cloud.key`. Dan acceso a toda la base de datos: solo las usan las funciones de `api/`, en el servidor. Sin ellas, la app funciona igual y solo se invita por email.
 
-Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada noche, según `vercel.json`. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
+Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada hora. En `vercel.json` son 24 tareas diarias y no una cada hora porque el plan gratuito no deja que una misma se lance más de una vez al día. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
 
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
@@ -53,7 +53,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 
 - `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`.
 - `npm run check`: tipos.
-- `npm run repeat`: apunta en la base de datos de `.env` los gastos que se repiten y ya tocan, como la tarea nocturna. Con una fecha (`npm run repeat 2027-02-01`) hace como si fuera ese día.
+- `npm run repeat`: apunta en la base de datos de `.env` los gastos que se repiten y ya tocan, como la tarea de cada hora. Con una fecha (`npm run repeat 2027-02-01`) hace como si fuera ese día.
 - `npm run backup`: exporta la base de datos a `backups/`. Guarda la copia en otro sitio.
 
 ## Decisiones
@@ -63,7 +63,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - **Borrar es definitivo**, así que todo lo destructivo pide confirmación con `confirmAction`. Para recuperar algo, hay que ir a la copia de `npm run backup`.
 - **Compartir**: la primera invitación mueve el grupo a un realm propio. Quien creó el grupo puede nombrar admins. Los admins añaden y quitan gente, invitan y archivan; solo quien lo creó lo elimina. Un grupo archivado es de solo lectura. El resto solo puede apuntar gastos, marcar pagos y salir del grupo.
 - **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas.
-- **Gastos que se repiten**: la repetición la lleva el último de la serie. La tarea nocturna (`api/repeat.js`) apunta una copia y se la pasa. Al cambiar el importe, quién paga o el reparto del último, se pregunta si es para ese, para los siguientes o para los dos: lo que solo es de los siguientes va en `repeat.then`. Si alguien deja el grupo, sigue entre los que quedan. Si era quien pagaba, espera a que se elija quién paga los siguientes, y si no queda nadie más con quien compartirlo, se queda parado. En los dos casos la app avisa en la lista. En un grupo archivado se salta las fechas.
+- **Gastos que se repiten**: la repetición la lleva el último de la serie. Una tarea que se lanza cada hora (`api/repeat.js`) apunta una copia y se la pasa. Al cambiar el importe, quién paga o el reparto del último, se pregunta si es para ese, para los siguientes o para los dos: lo que solo es de los siguientes va en `repeat.then`. Si alguien deja el grupo, sigue entre los que quedan. Si era quien pagaba, espera a que se elija quién paga los siguientes, y si no queda nadie más con quien compartirlo, se queda parado. En los dos casos la app avisa en la lista. En un grupo archivado se salta las fechas. El día empieza en la zona horaria de quien puso la repetición (`repeat.zone`).
 - **Fotos**: si el email de alguien tiene Gravatar, se usa esa foto en vez de sus iniciales (`src/lib/gravatar.ts`). A Gravatar le llega la huella del email.
 - **Enlace de invitación**: `/unirse#grupo.código`. Quien lo abre elige su nombre, entra con su email y `api/invite.js` le da acceso. También se puede enseñar como QR, que se dibuja en el móvil. Se anula desde la pantalla de invitar, y también al quitar el acceso a alguien.
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.

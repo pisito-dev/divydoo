@@ -1,9 +1,9 @@
 /**
- * Apunta los gastos que se repiten. Vercel la llama cada noche (vercel.json), así que salen
+ * Apunta los gastos que se repiten. Vercel la llama cada hora (vercel.json), así que salen
  * aunque nadie abra la app. En local: `npm run repeat`.
  *
  * Quien se repite es siempre el último de la serie. Al apuntar el siguiente, que es una copia,
- * le pasa la repetición. Vercel puede saltarse una noche o llamar dos veces: por eso se apunta
+ * le pasa la repetición. Vercel puede saltarse una vez o llamar dos: por eso se apunta
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
 import { firstDate, isRepeat, nextDate, nextOf, passOn, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
@@ -12,7 +12,7 @@ import { configOf, database, reply } from './_dexie.js';
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
-/** Por gasto y noche. Si faltan más, siguen la noche siguiente. */
+/** Por gasto y vez. Si faltan más, siguen en la siguiente. */
 const MAX = 60;
 
 /** @param {unknown} email */

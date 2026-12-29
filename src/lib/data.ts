@@ -263,7 +263,7 @@ export const fillSeries = (id: string) =>
 			added.push({ ...last, id: idFor(date), date, createdAt: Date.now() + added.length + 1, splits: splitsOfNext(last), ...(added.length ? {} : among), repeat: null });
 		}
 		if (added.length) {
-			// Si aún no ha pasado la tarea de esta noche, el siguiente es uno de los que se acaban de apuntar.
+			// Si aún no ha pasado la tarea del servidor, el siguiente es uno de los que se acaban de apuntar.
 			const last = added[added.length - 1];
 			last.repeat = passOn(repeat, repeat.next > today() ? repeat.next : firstDate(repeat, last.date, today()));
 			await db.expenses.bulkAdd(added);

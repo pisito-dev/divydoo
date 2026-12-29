@@ -1,5 +1,5 @@
 /**
- * Lo mismo que la tarea nocturna de Vercel, a mano y con la base de datos de .env.
+ * Lo mismo que la tarea de cada hora de Vercel, a mano y con la base de datos de .env.
  * Con una fecha hace como si fuera ese día: `npm run repeat 2027-02-01`.
  */
 import { configOf } from '../api/_dexie.js';
