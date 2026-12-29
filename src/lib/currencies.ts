@@ -1,4 +1,4 @@
-import { LOCALE, perLanguage } from './locale';
+import { locale, perLanguage } from './locale.svelte';
 import { m } from './paraglide/messages.js';
 import { partsOf } from './search';
 
@@ -166,8 +166,8 @@ const aliases: Record<string, () => string> = {
 	USD: m.currency_alias_usd
 };
 
-const currencyNames = perLanguage(() => new Intl.DisplayNames(LOCALE, { type: 'currency' }));
-const regionNames = perLanguage(() => new Intl.DisplayNames(LOCALE, { type: 'region' }));
+const currencyNames = perLanguage(() => new Intl.DisplayNames(locale(), { type: 'currency' }));
+const regionNames = perLanguage(() => new Intl.DisplayNames(locale(), { type: 'region' }));
 
 export interface Currency {
 	code: string;
@@ -180,7 +180,7 @@ export interface Currency {
 
 export function currencyOf(code: string): Currency {
 	const name = currencyNames().of(code) ?? code;
-	const symbol = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
+	const symbol = new Intl.NumberFormat(locale(), { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
 		.formatToParts(0)
 		.find((part) => part.type === 'currency')?.value;
 	return {
@@ -198,7 +198,7 @@ export const commonCurrencies = ['EUR', 'USD', 'GBP'];
 const common = new Set(commonCurrencies);
 
 /** Por orden alfabético. Se prepara la primera vez que hace falta. */
-export const allCurrencies = perLanguage(() => Object.keys(regions).map(currencyOf).sort((a, b) => a.name.localeCompare(b.name, LOCALE)));
+export const allCurrencies = perLanguage(() => Object.keys(regions).map(currencyOf).sort((a, b) => a.name.localeCompare(b.name, locale())));
 
 /** Por nombre, código o país. Si coincide el país, dice cuál. */
 export function findCurrencies(query: string): { currency: Currency; country?: string }[] {

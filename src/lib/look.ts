@@ -1,6 +1,6 @@
 import { createCatalog, type Category } from './category';
 import type { Group } from './db';
-import { perLanguage } from './locale';
+import { perLanguage } from './locale.svelte';
 
 export type Look = Pick<Category, 'icon' | 'color'>;
 

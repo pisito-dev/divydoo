@@ -3,7 +3,7 @@
 	import { colorStyle } from '#lib/colors.ts';
 	import type { Person } from '#lib/db.ts';
 	import type { Invitation } from '#lib/invite-link.svelte.ts';
-	import { listOf } from '#lib/locale.ts';
+	import { listOf } from '#lib/locale.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';

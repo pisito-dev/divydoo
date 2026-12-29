@@ -1,4 +1,4 @@
-import { capitalize, LOCALE } from './locale';
+import { capitalize, locale } from './locale.svelte';
 import { m } from './paraglide/messages.js';
 /** La de aquí, no la de Londres: AAAA-MM-DD. */
 export function today(): string {
@@ -18,7 +18,7 @@ export function dayLabel(date: string, short = false): string {
 	if (date === now) return m.day_today();
 	if (date === shift(now, -1)) return m.day_yesterday();
 	const sameYear = date.slice(0, 4) === now.slice(0, 4);
-	return new Date(`${date}T12:00`).toLocaleDateString(LOCALE, {
+	return new Date(`${date}T12:00`).toLocaleDateString(locale(), {
 		day: 'numeric',
 		month: 'short',
 		...(sameYear || short ? {} : { year: 'numeric' })
@@ -36,7 +36,7 @@ export const theOneOf = (date: string) => {
 
 /** "Diciembre" o, si es de otro año, "Diciembre de 2025". `year` dice si sale o no. */
 export function monthLabel(month: string, year = month.slice(0, 4) !== today().slice(0, 4)): string {
-	const text = new Date(`${month}-15T12:00`).toLocaleDateString(LOCALE, {
+	const text = new Date(`${month}-15T12:00`).toLocaleDateString(locale(), {
 		month: 'long',
 		...(year ? { year: 'numeric' } : {})
 	});

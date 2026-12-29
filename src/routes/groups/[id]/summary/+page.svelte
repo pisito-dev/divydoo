@@ -8,7 +8,7 @@
 	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/dates.ts';
-	import { LOCALE } from '#lib/locale.ts';
+	import { locale } from '#lib/locale.svelte.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
 	import { summarize } from '#lib/summary.ts';
@@ -27,7 +27,7 @@
 	);
 	const money = (amount: number) => formatMoney(amount, $data?.group?.currency ?? 'EUR');
 	const percent = (amount: number) =>
-		(amount / summary.total).toLocaleString(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
+		(amount / summary.total).toLocaleString(locale(), { style: 'percent', maximumFractionDigits: 0 });
 </script>
 
 <main>

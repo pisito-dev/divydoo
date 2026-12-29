@@ -1,4 +1,3 @@
-import { tick } from 'svelte';
 import type { onNavigate } from '$app/navigation';
 
 type OnNavigate = Parameters<Parameters<typeof onNavigate>[0]>[0];
@@ -96,22 +95,4 @@ export async function reload() {
 		// Sin esto, el logo vuelve a aparecer poco a poco.
 	}
 	location.reload();
-}
-
-/** Cambia todo lo que se ve sin moverse de pantalla, con un fundido. */
-export async function crossFade(change: () => void) {
-	const { classList } = document.documentElement;
-	const update = async () => {
-		change();
-		await tick();
-		await settled(); // los grupos y los gastos se leen otra vez
-	};
-	classList.remove('back'); // el de la última pantalla: la haría deslizarse
-	classList.add('switching');
-	try {
-		if (document.startViewTransition && !reduced()) await document.startViewTransition(update).finished;
-		else await update();
-	} finally {
-		classList.remove('switching');
-	}
 }

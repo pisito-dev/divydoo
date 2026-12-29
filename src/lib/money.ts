@@ -1,5 +1,5 @@
 import { m } from './paraglide/messages.js';
-import { decimalMark, LOCALE } from './locale';
+import { decimalMark, locale } from './locale.svelte';
 import { MAX_DIGITS } from './limits';
 
 /** Todo el dinero se guarda en enteros, en la unidad mínima de la moneda (céntimos en EUR). */
@@ -19,7 +19,7 @@ export const decimalsOf = (currency: string) => decimals.get(currency) ?? 2;
 
 export function formatMoney(minor: number, currency: string): string {
 	const d = decimalsOf(currency);
-	return new Intl.NumberFormat(LOCALE, {
+	return new Intl.NumberFormat(locale(), {
 		style: 'currency',
 		currency,
 		minimumFractionDigits: d,
@@ -30,7 +30,7 @@ export function formatMoney(minor: number, currency: string): string {
 /** Para rellenar un campo de texto: 1250 -> "12,50" o "12.50", según el idioma */
 export function toInput(minor: number, currency: string): string {
 	const d = decimalsOf(currency);
-	return (minor / 10 ** d).toFixed(d).replace('.', decimalMark);
+	return (minor / 10 ** d).toFixed(d).replace('.', decimalMark());
 }
 
 /** Acepta "12", "12,5", "12.50" y "1.234,50". Devuelve null si no es un importe válido. */

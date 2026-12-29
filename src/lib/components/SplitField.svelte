@@ -1,7 +1,7 @@
 <!-- Quién paga y cómo se reparte. Va plegado, con un resumen: lo habitual es pagar tú y a partes iguales. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
-	import { listOf } from '#lib/locale.ts';
+	import { listOf } from '#lib/locale.svelte.ts';
 	import { formatMoney, toInput } from '#lib/money.ts';
 	import type { SplitDraft } from '#lib/split-draft.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';

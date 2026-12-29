@@ -1,4 +1,4 @@
-import { perLanguage } from './locale';
+import { perLanguage } from './locale.svelte';
 import { m } from './paraglide/messages.js';
 
 export type Theme = 'auto' | 'light' | 'dark';

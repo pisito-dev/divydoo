@@ -29,21 +29,21 @@
 	/** Quien llega con una invitación ve antes de qué es. */
 	const waiting = $derived(joining.active && !joining.name && !started && (current?.type ?? 'email') === 'email');
 
-	const copy: Record<string, { title: string; label: string; submit: string }> = {
+	const copy: Record<string, { title: string; label: string; submit: string }> = $derived({
 		email: { title: m.login_email_title(), label: m.login_email_label(), submit: m.login_email_submit() },
 		otp: { title: m.login_code_title(), label: m.login_code_label(), submit: m.login_code_submit() },
 		'logout-confirmation': { title: m.logout_title(), label: '', submit: m.logout() },
 		'message-alert': { title: m.login_notice_title(), label: '', submit: m.action_accept() }
-	};
+	});
 
 	/** Dexie Cloud escribe en inglés. Un mensaje que no esté aquí se enseña tal cual. Los {datos} los pone él. */
-	const messages: Record<string, string> = {
+	const messages: Record<string, string> = $derived({
 		OTP_SENT: m.login_code_sent({ email: '{email}' }),
 		INVALID_EMAIL: m.login_bad_email(),
 		INVALID_OTP: m.login_bad_code(),
 		LOGOUT_CONFIRMATION: m.logout_unsent({ count: '{numUnsyncedChanges}' }),
 		GENERIC_ERROR: m.login_failed()
-	};
+	});
 	const translate = (alert: Parameters<typeof resolveText>[0]) =>
 		resolveText({ ...alert, message: messages[alert.messageCode] ?? alert.message });
 

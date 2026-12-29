@@ -1,5 +1,5 @@
 /** Lecturas en vivo: se repiten solas cuando cambia algo. */
-import { LOCALE } from '../locale';
+import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
@@ -76,7 +76,7 @@ export const watchOtherCategories = (groupId: string) =>
 	liveQuery(async () => {
 		const others = await db.categories.where('groupId').notEqual(groupId).sortBy('createdAt');
 		return [...new Map(others.map((category) => [nameKey(category.name), category])).values()].sort((a, b) =>
-			a.name.localeCompare(b.name, LOCALE)
+			a.name.localeCompare(b.name, locale())
 		);
 	});
 

@@ -1,4 +1,4 @@
-import { LOCALE } from './locale';
+import { locale } from './locale.svelte';
 import { decimalsOf } from './money';
 
 /** Los cambios de un día, respecto al dólar. Los guarda api/rates.js. */
@@ -46,7 +46,7 @@ export function rateText(rate: number, currency: string, home: string): string {
 	const [one, other, value] = rate < 0.1 ? [currency, home, 1 / rate] : [home, currency, rate];
 	// Con "1,07", la cuenta hecha a mano no daría lo mismo.
 	const digits = value < 10 ? 4 : 2;
-	const number = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: digits }).format(value);
+	const number = new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: digits }).format(value);
 	return `1 ${one} = ${number} ${other}`;
 }
 

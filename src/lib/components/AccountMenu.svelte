@@ -1,8 +1,3 @@
-<script lang="ts" module>
-	/** Al cambiar de idioma se pinta todo otra vez: la ventana sigue abierta. */
-	let reopen = false;
-</script>
-
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -14,10 +9,9 @@
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
-	import { crossFade } from '#lib/screens.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
-	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.ts';
+	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.svelte.ts';
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
@@ -27,8 +21,7 @@
 	const user = db.cloud.currentUser;
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
 
-	let open = $state(reopen);
-	reopen = false;
+	let open = $state(false);
 	let name = $state(getMyName());
 	const initial = $derived((name.trim() || email)[0]?.toUpperCase());
 
@@ -40,11 +33,6 @@
 	function logout() {
 		open = false;
 		void db.cloud.logout();
-	}
-
-	function changeLanguage(chosen: ReturnType<typeof chosenLanguage>) {
-		reopen = true;
-		crossFade(() => chooseLanguage(chosen));
 	}
 
 	/** Mientras se pregunta al servidor qué pasará con cada grupo. */
@@ -109,7 +97,7 @@
 
 		<div class="field language">
 			<label for="language">{m.account_language()}</label>
-			<select id="language" value={chosenLanguage()} onchange={(event) => changeLanguage(event.currentTarget.value as ReturnType<typeof chosenLanguage>)}>
+			<select id="language" value={chosenLanguage()} onchange={(event) => chooseLanguage(event.currentTarget.value as ReturnType<typeof chosenLanguage>)}>
 				{#each languages() as [value, label] (value)}<option {value}>{label}</option>{/each}
 			</select>
 		</div>
