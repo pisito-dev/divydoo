@@ -1,8 +1,8 @@
 import { confirmAction, confirmChoice } from './confirm.svelte.ts';
-import { deleteExpense, deleteOnlyThis, previousInSeries } from './data';
+import { deleteExpense, deleteOnlyThis, deletePayment, previousInSeries } from './data';
 import type { Expense } from './db';
 
-/** Pregunta y elimina. Devuelve false si se cancela. */
+/** Las dos preguntan y eliminan. Devuelven false si se cancela. */
 export async function askDeleteExpense(expense: Expense, expenses: Expense[]): Promise<boolean> {
 	const question = {
 		title: `¿Eliminar ${expense.title || 'este gasto'}?`,
@@ -29,4 +29,14 @@ export async function askDeleteExpense(expense: Expense, expenses: Expense[]): P
 	if (!(await confirmAction(question))) return false;
 	await deleteExpense(expense.id);
 	return true;
+}
+
+export async function askDeletePayment(id: string): Promise<boolean> {
+	const yes = await confirmAction({
+		title: '¿Eliminar este pago?',
+		text: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
+		action: 'Eliminar pago'
+	});
+	if (yes) await deletePayment(id);
+	return yes;
 }

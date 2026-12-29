@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { askDeleteExpense, askDeletePayment } from '#lib/ask-delete.ts';
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { deletePayment } from '#lib/data.ts';
 	import { dayLabel, monthLabel } from '#lib/dates.ts';
-	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { highlight } from '#lib/search.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -80,17 +78,9 @@
 
 	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
 	async function remove({ kind, id }: (typeof all)[number]) {
-		if (kind === 'expenses') {
-			const expense = expenses.find((e) => e.id === id);
-			if (expense) await askDeleteExpense(expense, expenses);
-			return;
-		}
-		const yes = await confirmAction({
-			title: '¿Eliminar este pago?',
-			text: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
-			action: 'Eliminar pago'
-		});
-		if (yes) await deletePayment(id);
+		if (kind === 'payments') return askDeletePayment(id);
+		const expense = expenses.find((e) => e.id === id);
+		if (expense) await askDeleteExpense(expense, expenses);
 	}
 </script>
 

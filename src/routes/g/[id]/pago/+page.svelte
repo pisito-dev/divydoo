@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { askDeletePayment } from '#lib/ask-delete.ts';
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
@@ -52,14 +52,7 @@
 			<button
 				class="link error wide"
 				onclick={async () => {
-					const yes = await confirmAction({
-						title: '¿Eliminar este pago?',
-						text: 'Se eliminará para todo el grupo y la deuda volverá a aparecer. No se puede deshacer.',
-						action: 'Eliminar pago'
-					});
-					if (!yes) return;
-					await deletePayment(payment.id);
-					await leave();
+					if (await askDeletePayment(payment.id)) await leave();
 				}}>Eliminar pago</button
 			>
 		{/if}

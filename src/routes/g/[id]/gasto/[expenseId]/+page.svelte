@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { askDeleteExpense } from '#lib/ask-delete.ts';
 	import { createCatalog } from '#lib/category.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -10,7 +11,6 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
 	import { dayLabel } from '#lib/dates.ts';
-	import { askDeleteExpense } from '#lib/delete-expense.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
@@ -64,8 +64,7 @@
 		<button
 			class="link error wide"
 			onclick={async () => {
-				if (!(await askDeleteExpense(expense, $data.expenses))) return;
-				await back();
+				if (await askDeleteExpense(expense, $data.expenses)) await back();
 			}}>Eliminar gasto</button
 		>
 	{:else if $data}
