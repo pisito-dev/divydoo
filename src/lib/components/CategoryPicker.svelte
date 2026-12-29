@@ -2,6 +2,7 @@
 	import type { Catalog, Category } from '#lib/category.ts';
 	import { watchOtherCategories } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
@@ -43,13 +44,13 @@
 {/snippet}
 
 <div class="field" role="group" aria-labelledby="category-caption">
-	<span id="category-caption" class="caption">Categoría</span>
+	<span id="category-caption" class="caption">{m.category()}</span>
 	<details class="list" bind:open>
 		<summary class="row">
 			<CategoryTile category={current} />
 			<span class="grow name">
 				{current.name}<br />
-				<span class="small muted">{chosen ? 'Elegida a mano' : 'Automática'}</span>
+				<span class="small muted">{chosen ? m.category_manual() : m.category_auto()}</span>
 			</span>
 			<span class="arrow muted"><Icon name="chevron-right" /></span>
 		</summary>
@@ -59,21 +60,21 @@
 			</div>
 		{:else}
 			<fieldset>
-				<legend class="hidden">Categoría</legend>
+				<legend class="hidden">{m.category()}</legend>
 				<div class="grid">
 					{#each catalog.common as category (category.id)}{@render option(category)}{/each}
 				</div>
 				<!-- Para elegir da igual si ya es del grupo o de otro de los tuyos. -->
-				<p class="custom">Personalizadas</p>
+				<p class="custom">{m.category_custom()}</p>
 				<div class="grid">
 					{#each [...catalog.custom, ...others] as category (category.id)}{@render option(category)}{/each}
 					<button type="button" class="new" onclick={() => (creating = true)}>
 						<span class="cross" aria-hidden="true">+</span>
-						Nueva
+						{m.category_new_short()}
 					</button>
 				</div>
 				{#if chosen}
-					<button type="button" class="link" onclick={() => choose('')}>Volver a la automática</button>
+					<button type="button" class="link" onclick={() => choose('')}>{m.category_back_auto()}</button>
 				{/if}
 			</fieldset>
 		{/if}

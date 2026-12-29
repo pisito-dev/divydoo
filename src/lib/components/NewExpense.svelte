@@ -14,6 +14,7 @@
 	import { present } from '#lib/people.ts';
 	import { markAdded } from '#lib/motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import ArchivedNotice from './ArchivedNotice.svelte';
 	import ExpenseForm from './ExpenseForm.svelte';
 
@@ -49,7 +50,7 @@
 			reveal(group.id, input.date);
 			markAdded(expenseId);
 			const filled = fill ? await fillSeries(expenseId) : undefined;
-			toast.show(filled?.count ? `${filled.count + 1} gastos apuntados` : 'Gasto apuntado', async () => {
+			toast.show(filled?.count ? m.expenses_added({ count: filled.count + 1 }) : m.expense_added(), async () => {
 				await filled?.undo();
 				await deleteExpense(expenseId);
 			});

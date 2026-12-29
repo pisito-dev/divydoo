@@ -6,13 +6,14 @@
 	import type { Expense, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { originalOf, rateText } from '#lib/rates.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 
 	let { expense, people, category }: { expense: Expense; people: Person[]; category: Category } = $props();
 	const money = (amount: number) => formatMoney(amount, expense.currency);
 	const original = $derived(originalOf(expense, totalOf(expense.splits)));
-	const payer = $derived(people.find((p) => p.id === expense.paidBy)?.name ?? '¿?');
+	const payer = $derived(people.find((p) => p.id === expense.paidBy)?.name ?? m.person_unknown());
 </script>
 
 <p class="total num">{money(totalOf(expense.splits))}</p>
@@ -20,12 +21,12 @@
 <ul class="list">
 	<li class="row">
 		<CategoryTile {category} />
-		<span class="grow">Pagó {payer}<span class="sub">{category.name} · {dayLabel(expense.date)}</span></span>
+		<span class="grow">{m.paid_by({ name: payer })}<span class="sub">{category.name} · {dayLabel(expense.date)}</span></span>
 	</li>
 </ul>
 {#if expense.note}<p class="note">{expense.note}</p>{/if}
 
-<h2>Reparto</h2>
+<h2>{m.split_detail()}</h2>
 <ul class="list">
 	{#each people.filter((p) => expense.splits[p.id]) as person (person.id)}
 		<li class="row">

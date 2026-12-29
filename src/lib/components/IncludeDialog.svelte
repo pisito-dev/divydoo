@@ -9,6 +9,7 @@
 	import { nextOf } from '#lib/repeat.js';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { modal } from '#lib/modal.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 
 	interface Props {
@@ -30,10 +31,10 @@
 			const sharing = Object.keys(now.splits).filter((id) => now.splits[id] && isIn(id));
 			const total = totalOf(now.splits);
 			const text = !then
-				? 'Reparto exacto: cámbialo en el gasto'
+				? m.include_exact()
 				: then.splitMode === 'equal'
 					? `${money(Math.round(total / (sharing.length || 1)))} → ${money(Math.round(total / (sharing.length + 1)))}`
-					: `Por partes: a ${person.name}, ${money(then.splits[person.id])}`;
+					: m.include_shares({ name: person.name, amount: money(then.splits[person.id]) });
 			// Si era de todos, lo normal es que ahora también. Uno que era solo de algunos, no.
 			const everyone = people.every((p) => p.leftAt || p.id === person.id || now.splits[p.id]);
 			return { expense, text, possible: Boolean(then), everyone };
@@ -50,22 +51,22 @@
 		onclose();
 		try {
 			const undo = await includeInRepeats(id, ids);
-			toast.show(`${name} entra en ${ids.length === 1 ? 'un gasto que se repite' : `${ids.length} gastos que se repiten`}`, undo);
+			toast.show(m.include_done({ name, count: ids.length }), undo);
 		} catch {
-			toast.show('No se ha podido incluir');
+			toast.show(m.include_failed());
 		}
 	}
 </script>
 
 <dialog aria-labelledby="include-title" {@attach modal} oncancel={(event) => { event.preventDefault(); onclose(); }}>
-	<h2 id="include-title">¿Incluir a {person.name} en los que se repiten?</h2>
-	<p class="muted">Lo que toca a cada uno, desde el siguiente:</p>
+	<h2 id="include-title">{m.include_title({ name: person.name })}</h2>
+	<p class="muted">{m.include_text()}</p>
 	<ul class="list">
 		{#each items as { expense, text, possible } (expense.id)}
 			<li>
 				<svelte:element this={possible ? 'label' : 'div'} class="row">
 					<CategoryTile category={catalog.of(expense)} />
-					<span class="grow">{expense.title || 'Gasto'}<span class="small muted">{text}</span></span>
+					<span class="grow">{expense.title || m.expense_untitled()}<span class="small muted">{text}</span></span>
 					{#if possible}
 						<input type="checkbox" bind:checked={() => chosen.includes(expense.id), (value) => (picked[expense.id] = value)} />
 					{/if}
@@ -74,8 +75,8 @@
 		{/each}
 	</ul>
 	<div class="actions">
-		<button onclick={onclose}>Ahora no</button>
-		<button class="primary" disabled={!chosen.length} onclick={include}>Incluir</button>
+		<button onclick={onclose}>{m.include_later()}</button>
+		<button class="primary" disabled={!chosen.length} onclick={include}>{m.include_action()}</button>
 	</div>
 </dialog>
 

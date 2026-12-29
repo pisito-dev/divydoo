@@ -2,6 +2,7 @@
 <script lang="ts">
 	import type { Group } from '#lib/db.ts';
 	import { groupLook } from '#lib/look.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
 
@@ -12,7 +13,7 @@
 </script>
 
 <div class="field" role="group" aria-labelledby="group-caption">
-	<span id="group-caption" class="caption">Grupo</span>
+	<span id="group-caption" class="caption">{m.field_group()}</span>
 	<details class="list" bind:open>
 		<summary class="row">
 			{#if current}<CategoryTile category={groupLook(current)} />{/if}

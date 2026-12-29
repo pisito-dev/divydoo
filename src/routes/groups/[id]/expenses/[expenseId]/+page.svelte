@@ -9,10 +9,12 @@
 	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Rich from '#lib/components/Rich.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
-	import { dayLabel } from '#lib/dates.ts';
+	import { dayLabel, isNamedDay } from '#lib/dates.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
 	const expenseId = $derived(page.params.expenseId ?? '');
@@ -27,12 +29,12 @@
 
 <main>
 	<BackLink href={group} group={$data?.group} />
-	<h1>{$data?.group?.archivedAt ? expense?.title || 'Gasto' : 'Editar gasto'}</h1>
+	<h1>{$data?.group?.archivedAt ? expense?.title || m.expense_untitled() : m.expense_edit()}</h1>
 	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
 	{#if expense?.repeat && page.url.searchParams.has('last')}
 		<div class="jumped" role="status">
 			<Icon name="repeat" />
-			<p><strong>Este es el último gasto ({dayLabel(expense.date).toLowerCase()})</strong><br />Para pararlo, apaga «Se repite».</p>
+			<p><Rich text={m.expense_is_last({ day: isNamedDay(expense.date) ? dayLabel(expense.date).toLowerCase() : dayLabel(expense.date) })} /></p>
 		</div>
 	{/if}
 	{#if $data?.group?.archivedAt && expense}
@@ -55,7 +57,7 @@
 					await updateExpense(expenseId, input);
 					if (fill) {
 						const { count, undo } = await fillSeries(expenseId);
-						if (count) toast.show(count === 1 ? 'Otro gasto apuntado' : `${count} gastos más apuntados`, undo);
+						if (count) toast.show(m.expenses_filled({ count }), undo);
 					}
 					await back();
 				}}
@@ -65,10 +67,10 @@
 			class="link error wide"
 			onclick={async () => {
 				if (await askDeleteExpense(expense, $data.expenses)) await back();
-			}}>Eliminar gasto</button
+			}}>{m.delete_expense()}</button
 		>
 	{:else if $data}
-		<p>No encuentro este gasto.</p>
+		<p>{m.expense_missing()}</p>
 	{/if}
 </main>
 

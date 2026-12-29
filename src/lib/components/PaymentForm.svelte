@@ -7,6 +7,7 @@
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 
 	interface Props {
@@ -36,10 +37,10 @@
 	const debt = $derived(debts.find((d) => d.from === from && d.to === to));
 	const hint = $derived.by(() => {
 		if (!debt) return '';
-		if (!amount) return `La deuda es de ${formatMoney(debt.amount, currency)}.`;
+		if (!amount) return m.payment_debt({ amount: formatMoney(debt.amount, currency) });
 		const left = debt.amount - amount;
-		if (left > 0) return `Quedarán ${formatMoney(left, currency)} por pagar.`;
-		if (left < 0) return `Son ${formatMoney(-left, currency)} más de lo que debía.`;
+		if (left > 0) return m.payment_left({ amount: formatMoney(left, currency) });
+		if (left < 0) return m.payment_more({ amount: formatMoney(-left, currency) });
 		return '';
 	});
 
@@ -51,7 +52,7 @@
 
 	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
 
-	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
+	const dateError = $derived(tried && !date ? m.date_missing() : '');
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -63,7 +64,7 @@
 		try {
 			await onsave({ from, to, amount, date });
 		} catch (cause) {
-			failure = `No se ha guardado: ${reasonOf(cause)}`;
+			failure = m.error_save({ reason: reasonOf(cause) });
 			saving = false;
 		}
 	}
@@ -72,37 +73,37 @@
 <form onsubmit={submit} novalidate>
 	<div class="pair">
 		<div class="field">
-			<label for="from">Paga</label>
+			<label for="from">{m.payment_from()}</label>
 			<select id="from" bind:value={() => from, setFrom}>
 				{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 			</select>
 		</div>
 		<div class="field">
-			<label for="to">Recibe</label>
+			<label for="to">{m.payment_to()}</label>
 			<select id="to" bind:value={to}>
 				{#each people.filter((p) => p.id !== from) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 			</select>
 		</div>
 	</div>
 	<div class="field">
-		<label for="amount">Importe ({currency})</label>
+		<label for="amount">{m.amount_label_in({ currency })}</label>
 		<input id="amount" class="amount num" inputmode="decimal" autocomplete="off" placeholder={toInput(0, currency)} aria-invalid={Boolean(amountError)} aria-describedby="amount-error hint" bind:value={amountText} />
 		<FieldError id="amount-error" text={amountError} />
 		<p class="small muted under">
 			<span id="hint" aria-live="polite">{hint}</span>
 			{#if debt && amount !== debt.amount}
-				<button type="button" class="link tight" onclick={() => (amountText = toInput(debt.amount, currency))}>Pagar todo</button>
+				<button type="button" class="link tight" onclick={() => (amountText = toInput(debt.amount, currency))}>{m.payment_all()}</button>
 			{/if}
 		</p>
 	</div>
 	<div class="field">
-		<label for="date">Fecha</label>
+		<label for="date">{m.field_date()}</label>
 		<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
 		<FieldError id="date-error" text={dateError} />
 	</div>
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-	{#if people.length < 2}<p class="small muted">Para apuntar un pago hace falta otra persona en el grupo.</p>{/if}
-	<button class="primary wide" disabled={saving || !to}>Guardar pago</button>
+	{#if people.length < 2}<p class="small muted">{m.payment_alone()}</p>{/if}
+	<button class="primary wide" disabled={saving || !to}>{m.payment_save()}</button>
 </form>
 
 <style>

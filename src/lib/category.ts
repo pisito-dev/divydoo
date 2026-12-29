@@ -1,5 +1,6 @@
 import type { ColorName } from './colors';
 import type { IconName } from './icons';
+import { m } from './paraglide/messages.js';
 
 export interface Category {
 	id: string;
@@ -10,22 +11,22 @@ export interface Category {
 
 /** Las que vienen de serie. Su id coincide con el de su icono. */
 const builtIn = {
-	food: 'Comidas',
-	drinks: 'Bebidas',
-	groceries: 'Súper',
-	transport: 'Transporte',
-	home: 'Casa',
-	plug: 'Facturas',
-	bed: 'Alojamiento',
-	travel: 'Viajes',
-	gift: 'Regalos',
-	ticket: 'Ocio',
-	dumbbell: 'Deporte',
-	screen: 'Suscripciones',
-	shopping: 'Tiendas',
-	health: 'Salud',
-	pets: 'Mascotas',
-	other: 'Otros'
+	food: m.category_food(),
+	drinks: m.category_drinks(),
+	groceries: m.category_groceries(),
+	transport: m.category_transport(),
+	home: m.category_home(),
+	plug: m.category_plug(),
+	bed: m.category_bed(),
+	travel: m.category_travel(),
+	gift: m.category_gift(),
+	ticket: m.category_ticket(),
+	dumbbell: m.category_dumbbell(),
+	screen: m.category_screen(),
+	shopping: m.category_shopping(),
+	health: m.category_health(),
+	pets: m.category_pets(),
+	other: m.category_other()
 } satisfies Partial<Record<IconName, string>>;
 type BuiltIn = keyof typeof builtIn;
 

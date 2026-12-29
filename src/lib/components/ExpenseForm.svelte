@@ -35,6 +35,7 @@
 	import { missingDates, sameMoney, stoppedBy, type Money } from '#lib/repeat.js';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { SplitDraft } from '#lib/split-draft.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CategoryPicker from './CategoryPicker.svelte';
 	import ConvertedAmount from './ConvertedAmount.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
@@ -141,18 +142,18 @@
 	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
 	const totalError = $derived(
 		tried && amount && foreign && !total
-			? amountProblem(conversion.text ?? '', `Escribe cuánto es en ${home}, por ejemplo ${toInput(1250, home)}.`)
+			? amountProblem(conversion.text ?? '', m.amount_hint_in({ currency: home, example: toInput(1250, home) }))
 			: ''
 	);
-	const dateError = $derived(tried && !date ? 'Elige una fecha.' : '');
+	const dateError = $derived(tried && !date ? m.date_missing() : '');
 	const splitError = $derived.by(() => {
 		if (!tried || split.badPart) return '';
-		if (split.mode !== 'exact') return Object.keys(split.splits).length ? '' : 'Elige al menos a una persona.';
+		if (split.mode !== 'exact') return Object.keys(split.splits).length ? '' : m.split_pick_someone();
 		if (!amount || split.remaining === 0) return '';
 		const difference = formatMoney(Math.abs(split.remaining), currency);
-		return `${split.remaining > 0 ? 'Faltan' : 'Sobran'} ${difference}: las partes tienen que sumar el total.`;
+		return split.remaining > 0 ? m.split_missing_error({ amount: difference }) : m.split_extra_error({ amount: difference });
 	});
-	const repeatError = $derived(tried && repeatDraft.on && !ruleOf(repeatDraft, 1) ? 'Escribe un número del 1 al 99.' : '');
+	const repeatError = $derived(tried && repeatDraft.on && !ruleOf(repeatDraft, 1) ? m.repeat_every_error() : '');
 
 	export const draft = (): ExpenseDraft => ({
 		title,
@@ -234,7 +235,7 @@
 				Boolean(repeats && missing && repeatDraft.fill)
 			);
 		} catch (cause) {
-			failure = `No se ha guardado: ${reasonOf(cause)}`;
+			failure = m.error_save({ reason: reasonOf(cause) });
 			saving = false;
 		}
 	}
@@ -242,7 +243,7 @@
 
 <form onsubmit={submit} novalidate>
 	<div class="field">
-		<label for="amount">{start.fixedCurrency ? `Importe (${home})` : 'Importe'}</label>
+		<label for="amount">{start.fixedCurrency ? m.amount_label_in({ currency: home }) : m.amount_label()}</label>
 		<div class={{ with: !start.fixedCurrency }}>
 			<input
 				id="amount"
@@ -266,7 +267,7 @@
 					type="button"
 					class="currency"
 					aria-haspopup="dialog"
-					aria-label="Moneda: {currencyOf(currency).name}. Cambiar"
+					aria-label={m.expense_currency({ currency: currencyOf(currency).name })}
 					onclick={() => (choosingCurrency = true)}
 				>
 					{currency}<Icon name="chevron-right" />
@@ -277,11 +278,11 @@
 		{#if foreign && amount}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
 	</div>
 	<div class="field">
-		<label for="title">Concepto</label>
-		<input id="title" maxlength={MAX_TITLE} autocomplete="off" placeholder="Cena, compra, regalo…" bind:value={title} />
+		<label for="title">{m.expense_title()}</label>
+		<input id="title" maxlength={MAX_TITLE} autocomplete="off" placeholder={m.expense_title_placeholder()} bind:value={title} />
 	</div>
 	<div class="field">
-		<label for="date">Fecha</label>
+		<label for="date">{m.field_date()}</label>
 		<input id="date" type="date" required aria-invalid={Boolean(dateError)} aria-describedby="date-error" bind:value={date} />
 		<FieldError id="date-error" text={dateError} />
 	</div>
@@ -293,7 +294,7 @@
 			<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: repeating.id })}?last">
 				<span class="tile"><Icon name="repeat" /></span>
 				<span class="grow">
-					Se repite {everyText(repeating.repeat)}<span class="sub go">Ir al último, {theOneOf(repeating.date)}</span>
+					{m.expense_repeats_every({ every: everyText(repeating.repeat) })}<span class="sub go">{m.expense_go_last({ which: theOneOf(repeating.date) })}</span>
 				</span>
 				<span class="muted"><Icon name="chevron-right" /></span>
 			</a>
@@ -304,7 +305,7 @@
 
 	{#if showNote}
 		<div class="field">
-			<label for="note">Nota</label>
+			<label for="note">{m.expense_note()}</label>
 			<textarea id="note" rows="2" maxlength="500" bind:value={note}></textarea>
 		</div>
 	{:else}
@@ -314,12 +315,12 @@
 			onclick={() => {
 				showNote = true;
 				void focusField('note');
-			}}>Añadir una nota</button
+			}}>{m.expense_add_note()}</button
 		>
 	{/if}
 
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-	<button class="primary wide" disabled={saving}>Guardar gasto</button>
+	<button class="primary wide" disabled={saving}>{m.expense_save()}</button>
 </form>
 {#if choosingCurrency}
 	<CurrencyDialog

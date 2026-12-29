@@ -7,6 +7,7 @@
 	import { focusField } from '#lib/focus.ts';
 	import { formatMoney, toInput } from '#lib/money.ts';
 	import { rateText } from '#lib/rates.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 
 	interface Props {
@@ -32,7 +33,7 @@
 
 {#if conversion.typing}
 	<div class="field">
-		<label for="total">Importe en {home}</label>
+		<label for="total">{m.rate_in({ currency: home })}</label>
 		<input
 			id="total"
 			class="num"
@@ -47,20 +48,20 @@
 		<FieldError id="total-error" text={error} />
 		<div id="total-help" class="line small muted under">
 			{#if !conversion.known}
-				<span>No hay cambio para {currency}: escríbelo tú.</span>
+				<span>{m.rate_unknown({ currency })}</span>
 			{:else if rate}
 				<span class="num">{rateText(rate, currency, home)}{rateDay ? ` · ${rateDay}` : ''}</span>
 			{/if}
 			{#if automatic}
-				<button type="button" class="link tight" onclick={undo}>Volver a {formatMoney(automatic, home)}</button>
+				<button type="button" class="link tight" onclick={undo}>{m.rate_back({ amount: formatMoney(automatic, home) })}</button>
 			{/if}
 		</div>
 	</div>
 {:else if total}
 	<div class="line result small muted under">
-		<span class="num">Son {formatMoney(total, home)}</span>
-		<button type="button" id="correct" class="link tight" aria-label="Corregir el importe en {home}" onclick={correct}>
-			Corregir
+		<span class="num">{m.rate_is({ amount: formatMoney(total, home) })}</span>
+		<button type="button" id="correct" class="link tight" aria-label={m.rate_fix_label({ currency: home })} onclick={correct}>
+			{m.rate_fix()}
 		</button>
 	</div>
 {/if}

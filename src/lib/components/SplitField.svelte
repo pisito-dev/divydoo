@@ -1,8 +1,10 @@
 <!-- Quién paga y cómo se reparte. Va plegado, con un resumen: lo habitual es pagar tú y a partes iguales. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
+	import { listOf } from '#lib/locale.ts';
 	import { formatMoney, toInput } from '#lib/money.ts';
 	import type { SplitDraft } from '#lib/split-draft.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 
@@ -23,21 +25,21 @@
 
 	const money = (value: number) => formatMoney(value, currency);
 	const modes = [
-		['equal', 'Iguales'],
-		['shares', 'Por partes'],
-		['exact', 'Exacto']
+		['equal', m.split_equal()],
+		['shares', m.split_shares()],
+		['exact', m.split_exact()]
 	] as const;
 
-	const payerText = $derived(paidBy === me ? 'Pagas tú' : `Paga ${people.find((p) => p.id === paidBy)?.name ?? '¿?'}`);
+	const payerText = $derived(paidBy === me ? m.split_you_pay() : m.split_pays({ name: people.find((p) => p.id === paidBy)?.name ?? m.person_unknown() }));
 	const splitText = $derived.by(() => {
-		if (split.mode === 'exact') return 'Cada uno lo suyo';
-		if (split.mode === 'shares') return 'Por partes';
+		if (split.mode === 'exact') return m.split_each_own();
+		if (split.mode === 'shares') return m.split_shares();
 		const inside = people.filter((p) => split.included[p.id]);
-		if (!inside.length) return 'Falta elegir entre quién';
-		if (inside.length === 1) return inside[0].id === me ? 'Solo para ti' : `Solo para ${inside[0].name}`;
-		if (inside.length === people.length) return people.length === 2 ? 'A medias' : `Entre los ${people.length}`;
-		if (inside.length > 3) return `Entre ${inside.length} de ${people.length}`;
-		return `Entre ${new Intl.ListFormat('es').format(inside.map((p) => (p.id === me ? 'tú' : p.name)))}`;
+		if (!inside.length) return m.split_nobody();
+		if (inside.length === 1) return inside[0].id === me ? m.split_only_you() : m.split_only({ name: inside[0].name });
+		if (inside.length === people.length) return people.length === 2 ? m.split_half() : m.split_all({ count: people.length });
+		if (inside.length > 3) return m.split_some({ count: inside.length, total: people.length });
+		return m.split_between({ names: listOf(inside.map((p) => (p.id === me ? m.you_in_list() : p.name))) });
 	});
 </script>
 
@@ -60,10 +62,10 @@
 			{name}
 			{#if amount}<br /><span class="num small muted">{money(split.shareSplits[id] ?? 0)}</span>{/if}
 		</span>
-		<div class="stepper" role="group" aria-label="Partes de {name}">
+		<div class="stepper" role="group" aria-label={m.split_shares_of({ name })}>
 			<button
 				type="button"
-				aria-label="Quitar una parte a {name}"
+				aria-label={m.split_less({ name })}
 				disabled={!split.shares[id]}
 				onclick={() => split.addShares(id, -1)}>−</button
 			>
@@ -72,7 +74,7 @@
 				type="button"
 				id="split-{id}"
 				aria-describedby="split-error"
-				aria-label="Sumar una parte a {name}"
+				aria-label={m.split_more({ name })}
 				disabled={split.shares[id] >= 99}
 				onclick={() => split.addShares(id, 1)}>+</button
 			>
@@ -100,13 +102,13 @@
 	</div>
 	{#if bad}
 		<div class="part-error">
-			<FieldError id="part-{id}-error" text="Este importe no se entiende. Prueba con 12,50." />
+			<FieldError id="part-{id}-error" text={m.amount_unclear({ example: toInput(1250, currency) })} />
 		</div>
 	{/if}
 {/snippet}
 
 <div class="field" role="group" aria-labelledby="split-caption">
-	<span id="split-caption" class="caption">Pago y reparto</span>
+	<span id="split-caption" class="caption">{m.split_title()}</span>
 	<details class="list" bind:open>
 		<summary class="row">
 			<span class="grow">{payerText}<br /><span class="small muted">{splitText}</span></span>
@@ -114,7 +116,7 @@
 		</summary>
 		<div class="more">
 			<div class="field">
-				<label for="payer">Paga</label>
+				<label for="payer">{m.split_payer()}</label>
 				<select id="payer" bind:value={paidBy}>
 					{#each people as person (person.id)}
 						<option value={person.id}>{person.name}{person.id === me ? ' (tú)' : ''}</option>
@@ -123,7 +125,7 @@
 			</div>
 
 			<fieldset>
-				<legend>Se reparte</legend>
+				<legend>{m.split_how()}</legend>
 				<div class="segmented">
 					{#each modes as [value, label] (value)}
 						<label>
@@ -137,10 +139,10 @@
 					{/each}
 				</ul>
 				{#if split.mode === 'shares'}
-					<p class="small muted under">Si alguien viene en pareja, cuenta como 2. Con 0, no participa.</p>
+					<p class="small muted under">{m.split_shares_help()}</p>
 				{/if}
 				{#if split.mode === 'exact' && amount && split.remaining !== 0 && !error}
-					<p class="small muted under">{split.remaining > 0 ? 'Faltan' : 'Sobran'} {money(Math.abs(split.remaining))}</p>
+					<p class="small muted under">{(split.remaining > 0 ? m.split_missing : m.split_extra)({ amount: money(Math.abs(split.remaining)) })}</p>
 				{/if}
 				<div class="split-error"><FieldError id="split-error" text={error} /></div>
 			</fieldset>

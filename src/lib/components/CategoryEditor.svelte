@@ -6,6 +6,7 @@
 	import { reasonOf } from '#lib/errors.ts';
 	import type { IconName } from '#lib/icons.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import LookPicker from './LookPicker.svelte';
 
@@ -33,9 +34,9 @@
 	let failure = $state('');
 	const nameError = $derived.by(() => {
 		if (!tried) return '';
-		if (!name.trim()) return 'Ponle un nombre.';
+		if (!name.trim()) return m.category_name_missing();
 		const same = catalog.named(name);
-		return same && same.id !== category?.id ? `Ya existe «${same.name}».` : '';
+		return same && same.id !== category?.id ? m.category_exists({ name: same.name }) : '';
 	});
 	let saving = false;
 
@@ -53,21 +54,21 @@
 				ondone(category.id);
 			} else ondone(await addCategory(group, { name: trimmed, icon, color }));
 		} catch (cause) {
-			failure = `No se ha guardado: ${reasonOf(cause)}`;
+			failure = m.error_save({ reason: reasonOf(cause) });
 			saving = false;
 		}
 	}
 </script>
 
 <!-- No es un <form>: también se usa dentro del de los gastos. -->
-<div class="editor" role="group" aria-label={category ? `Editar ${category.name}` : 'Nueva categoría'}>
+<div class="editor" role="group" aria-label={category ? m.category_edit({ name: category.name }) : m.category_new()}>
 	<div class="field">
-		<label for="{uid}-name">Nombre</label>
+		<label for="{uid}-name">{m.field_name()}</label>
 		<input
 			id="{uid}-name"
 			autocomplete="off"
 			maxlength="24"
-			placeholder="Crossfit, niños, obras…"
+			placeholder={m.category_placeholder()}
 			bind:value={name}
 			aria-invalid={Boolean(nameError)}
 			aria-describedby="{uid}-name-error"
@@ -83,9 +84,9 @@
 	<LookPicker bind:icon bind:color />
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<div class="actions end">
-		{#if ondelete}<button type="button" class="link error" onclick={ondelete}>Eliminar</button>{/if}
-		{#if !collapsible}<button type="button" onclick={() => ondone()}>Cancelar</button>{/if}
-		<button type="button" class="primary" onclick={save}>{category ? 'Guardar' : 'Crear categoría'}</button>
+		{#if ondelete}<button type="button" class="link error" onclick={ondelete}>{m.action_delete()}</button>{/if}
+		{#if !collapsible}<button type="button" onclick={() => ondone()}>{m.action_cancel()}</button>{/if}
+		<button type="button" class="primary" onclick={save}>{category ? m.action_save() : m.category_create()}</button>
 	</div>
 </div>
 

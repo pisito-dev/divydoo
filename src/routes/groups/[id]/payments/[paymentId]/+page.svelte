@@ -12,6 +12,7 @@
 	import { hasHistory, present } from '#lib/people.ts';
 	import { markAdded } from '#lib/motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	// En payments/new se apunta uno; con otro id, se edita ese.
 	const id = $derived(page.params.id ?? '');
@@ -30,7 +31,7 @@
 
 <main>
 	<BackLink href={back} group={$data?.group} />
-	<h1>{editing ? 'Editar pago' : 'Apuntar un pago'}</h1>
+	<h1>{editing ? m.payment_edit() : m.balances_add_payment()}</h1>
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && (!editing || payment)}
@@ -47,7 +48,7 @@
 					const paymentId = await addPayment(group, input);
 					reveal(group.id, input.date);
 					markAdded(paymentId);
-					toast.show('Pago apuntado', () => deletePayment(paymentId));
+					toast.show(m.payment_added(), () => deletePayment(paymentId));
 				}
 				await leave();
 			}}
@@ -57,11 +58,11 @@
 				class="link error wide"
 				onclick={async () => {
 					if (await askDeletePayment(payment.id)) await leave();
-				}}>Eliminar pago</button
+				}}>{m.delete_payment()}</button
 			>
 		{/if}
 	{:else if $data}
-		<p>No encuentro este pago.</p>
+		<p>{m.payment_missing()}</p>
 	{/if}
 </main>
 

@@ -1,8 +1,8 @@
+import { m } from './paraglide/messages.js';
 import { LOCALE } from './locale';
 import { MAX_DIGITS } from './limits';
 
 /** Todo el dinero se guarda en enteros, en la unidad mínima de la moneda (céntimos en EUR). */
-
 
 /**
  * Van fijos: cada navegador tiene los suyos (la rupia pakistaní, 0 o 2) y el mismo importe se
@@ -58,5 +58,5 @@ export function parseMoney(text: string, currency: string): number | null {
 }
 
 /** Qué decir de un importe que no vale. `hint` es lo que se pide si no es por grande. */
-export const amountProblem = (text: string, hint = 'Escribe un importe, por ejemplo 12,50.') =>
-	text.replace(/^0+|[.,]\d{0,2}$|\D/g, '').length > MAX_DIGITS ? `Es demasiado grande: ${MAX_DIGITS} cifras como mucho.` : hint;
+export const amountProblem = (text: string, hint = m.amount_hint({ example: toInput(1250, 'EUR') })) =>
+	text.replace(/^0+|[.,]\d{0,2}$|\D/g, '').length > MAX_DIGITS ? m.amount_too_big({ digits: MAX_DIGITS }) : hint;

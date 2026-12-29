@@ -4,6 +4,7 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import NewExpense from '#lib/components/NewExpense.svelte';
 	import { watchGroup } from '#lib/data.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
@@ -11,6 +12,6 @@
 
 <main>
 	<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id })} group={$data?.group} />
-	<h1>Nuevo gasto</h1>
+	<h1>{m.expense_new()}</h1>
 	<NewExpense groupId={id} />
 </main>

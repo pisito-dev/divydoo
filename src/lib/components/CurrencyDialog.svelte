@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { allCurrencies, commonCurrencies, currencyOf, findCurrencies, type Currency } from '#lib/currencies.ts';
 	import { modal } from '#lib/modal.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyTile from './CurrencyTile.svelte';
 	import Icon from './Icon.svelte';
 	import SearchBox from './SearchBox.svelte';
@@ -34,8 +35,8 @@
 	<div class="top">
 		<!-- El foco va al título: en el buscador, el teclado taparía la lista. -->
 		<!-- svelte-ignore a11y_autofocus -->
-		<h2 id="currency-title" tabindex="-1" autofocus>Moneda</h2>
-		<button type="button" class="link" aria-label="Cerrar" onclick={onclose}><span aria-hidden="true">×</span></button>
+		<h2 id="currency-title" tabindex="-1" autofocus>{m.currency()}</h2>
+		<button type="button" class="link" aria-label={m.action_close()} onclick={onclose}><span aria-hidden="true">×</span></button>
 	</div>
 	<form
 		role="search"
@@ -44,7 +45,7 @@
 			if (found?.length === 1) onchoose(found[0].currency.code);
 		}}
 	>
-		<SearchBox bind:value={query} label="Moneda o país" />
+		<SearchBox bind:value={query} label={m.currency_search()} />
 	</form>
 	<div class="choices">
 		{#if found}
@@ -53,14 +54,14 @@
 					{#each found as { currency, country } (currency.code)}{@render option(currency, country)}{/each}
 				</ul>
 			{:else}
-				<p class="muted none" role="status">No encuentro esa moneda. Prueba con el país.</p>
+				<p class="muted none" role="status">{m.currency_none()}</p>
 			{/if}
 		{:else}
-			<h3>Más usadas</h3>
+			<h3>{m.currency_common()}</h3>
 			<ul class="list">
 				{#each first as currency (currency.code)}{@render option(currency)}{/each}
 			</ul>
-			<h3>Todas</h3>
+			<h3>{m.currency_all()}</h3>
 			<ul class="list">
 				{#each allCurrencies() as currency (currency.code)}{@render option(currency)}{/each}
 			</ul>

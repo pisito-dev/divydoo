@@ -1,4 +1,5 @@
 import { LOCALE } from './locale';
+import { m } from './paraglide/messages.js';
 import { partsOf } from './search';
 
 /** Las monedas de curso legal y los países donde lo son, según CLDR 49. */
@@ -160,9 +161,9 @@ const regions: Record<string, string> = {
 
 /** Cómo las busca la gente y no salen en el nombre oficial. */
 const aliases: Record<string, string> = {
-	EUR: 'Holanda',
-	GBP: 'Inglaterra, Escocia, Gales',
-	USD: 'EE. UU., EEUU'
+	EUR: m.currency_alias_eur(),
+	GBP: m.currency_alias_gbp(),
+	USD: m.currency_alias_usd()
 };
 
 const currencyNames = new Intl.DisplayNames(LOCALE, { type: 'currency' });

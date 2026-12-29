@@ -1,6 +1,7 @@
 <!-- La moneda elegida; al tocarla, se cambia. -->
 <script lang="ts">
 	import { currencyOf } from '#lib/currencies.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyDialog from './CurrencyDialog.svelte';
 	import CurrencyTile from './CurrencyTile.svelte';
 	import Icon from './Icon.svelte';
@@ -12,7 +13,7 @@
 </script>
 
 <div class="field">
-	<span class="caption" id="currency-caption">Moneda</span>
+	<span class="caption" id="currency-caption">{m.currency()}</span>
 	<button
 		type="button"
 		class="current"

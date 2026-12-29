@@ -1,5 +1,6 @@
+import { m } from './paraglide/messages.js';
 import type { Splits } from './balances';
-import { dayLabel, today } from './dates';
+import { dayLabel, isNamedDay, today } from './dates';
 import { parseMoney } from './money';
 import { convert, rateBetween, rateOf, type DayRates, type Original } from './rates';
 
@@ -83,8 +84,8 @@ export class Conversion {
 		if (this.manual || this.#kept || !day) return '';
 		// Pasada la medianoche, el último aún puede llevar la fecha de ayer.
 		if (day.id === today() || Date.now() - day.at < 3 * 3_600_000) return '';
-		const label = dayLabel(day.id).toLowerCase();
-		return `${/^\d/.test(label) ? 'del' : 'de'} ${label}`;
+		const label = dayLabel(day.id);
+		return isNamedDay(day.id) ? m.rate_of_day({ day: label.toLowerCase() }) : m.rate_of_date({ date: label });
 	});
 
 	get text() {

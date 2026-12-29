@@ -6,8 +6,10 @@
 	import { nextText, unitName, units, weekdays } from '#lib/repeat-text.ts';
 	import type { Person } from '#lib/db.ts';
 	import { present } from '#lib/people.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
+	import Rich, { plain } from './Rich.svelte';
 
 	interface Props {
 		draft: RepeatDraft;
@@ -44,16 +46,16 @@
 <div class="list">
 	<label class="row">
 		<span class="tile"><Icon name="repeat" /></span>
-		<span class="grow">Se repite</span>
+		<span class="grow">{m.expense_repeats()}</span>
 		<input class="switch" type="checkbox" role="switch" bind:checked={draft.on} />
 	</label>
 	{#if draft.on}
 		<div class="more">
 			<div class="field">
-				<label for="repeat-every">Cada</label>
+				<label for="repeat-every">{m.repeat_every()}</label>
 				<div class="every">
 					<input id="repeat-every" class="num" inputmode="numeric" autocomplete="off" maxlength="2" aria-invalid={Boolean(error)} aria-describedby="repeat-error" bind:value={draft.every} />
-					<select aria-label="Unidad" bind:value={() => draft.unit, setUnit}>
+					<select aria-label={m.repeat_unit()} bind:value={() => draft.unit, setUnit}>
 						{#each units as value (value)}<option {value}>{unitName(value, many ? 2 : 1)}</option>{/each}
 					</select>
 				</div>
@@ -61,7 +63,7 @@
 			</div>
 			{#if draft.unit === 'week' || draft.unit === 'month'}
 				<div class="field">
-					<label for="repeat-day">El día</label>
+					<label for="repeat-day">{m.repeat_day()}</label>
 					<select id="repeat-day" bind:value={() => day, setDay}>
 						{#if draft.unit === 'week'}
 							{#each weekdays as name, i (name)}<option value={i + 1}>{name}</option>{/each}
@@ -74,27 +76,27 @@
 			{#if missing && !alone && !(gone && !payer)}
 				<label class="fill">
 					<input type="checkbox" bind:checked={draft.fill} />
-					{missing === 1 ? 'Apuntar también el que falta hasta hoy' : `Apuntar también los ${missing} que faltan hasta hoy`}
+					{m.repeat_fill({ count: missing })}
 				</label>
 			{/if}
 			{#if gone}
 				<div class="field">
-					<label for="repeat-payer">Quién paga los siguientes</label>
+					<label for="repeat-payer">{m.repeat_who()}</label>
 					<select id="repeat-payer" bind:value={() => payer, (value) => (draft.then = { ...draft.then, paidBy: value })}>
-						{#if !payer}<option value="">Elige a alguien</option>{/if}
+						{#if !payer}<option value="">{m.repeat_choose()}</option>{/if}
 						{#each present(people) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 					</select>
 				</div>
 			{/if}
 			{#if gone && !payer}
-				<p class="small error under">{gone.name} ya no está en el grupo. Hasta que elijas, no se apuntan más.</p>
+				<p class="small error under">{m.repeat_gone({ name: gone.name })}</p>
 			{:else if alone}
-				<p class="small error under">No queda nadie con quien compartirlo, así que no se apuntan más.</p>
+				<p class="small error under">{m.repeat_alone()}</p>
 			{:else if repeat}<p class="small muted under" aria-live="polite">{nextText(repeat, today())}</p>{/if}
 			{#if change}
 				<div class="change">
-					<p class="small"><strong>Los siguientes:</strong> {change}</p>
-					<button type="button" class="link" onclick={() => (draft.then = undefined)}>Quitar</button>
+					<p class="small"><Rich text={m.repeat_following({ change: plain(change) })} /></p>
+					<button type="button" class="link" onclick={() => (draft.then = undefined)}>{m.action_remove()}</button>
 				</div>
 			{/if}
 		</div>

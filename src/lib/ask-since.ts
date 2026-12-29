@@ -1,3 +1,4 @@
+import { m } from './paraglide/messages.js';
 import { confirmChoice } from './confirm.svelte.ts';
 import type { Money, Repeat } from './repeat.js';
 
@@ -7,17 +8,17 @@ import type { Money, Repeat } from './repeat.js';
  */
 export async function askSince(money: Money, saved: Money, repeat: Repeat, payerLeft: boolean) {
 	const since = await confirmChoice({
-		title: 'Este gasto se repite',
-		text: 'Has cambiado el importe, quién paga o el reparto.',
+		title: m.delete_expense_repeats(),
+		text: m.since_text(),
 		choice: {
-			label: '¿A cuáles se lo cambiamos?',
+			label: m.since_label(),
 			options: [
-				{ value: 'all', label: 'Este y los siguientes' },
-				{ value: 'next', label: 'Solo los siguientes' },
-				{ value: 'this', label: 'Solo este' }
+				{ value: 'all', label: m.since_all() },
+				{ value: 'next', label: m.since_next() },
+				{ value: 'this', label: m.since_this() }
 			]
 		},
-		action: 'Guardar',
+		action: m.action_save(),
 		danger: false
 	});
 	// Si quien paga ya no está, lo elegido para los siguientes se conserva.

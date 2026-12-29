@@ -6,6 +6,7 @@
 	import NewExpense, { type ExpenseDraft } from '#lib/components/NewExpense.svelte';
 	import { watchGroups } from '#lib/data.ts';
 	import { suggestedGroup } from '#lib/last-group.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();
 	const open = $derived(($groups ?? []).filter(({ group }) => !group.archivedAt));
@@ -26,8 +27,8 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/')} label="Grupos" />
-	<h1>Nuevo gasto</h1>
+	<BackLink href={resolve('/')} label={m.back_groups()} />
+	<h1>{m.expense_new()}</h1>
 	{#if id}
 		{#if open.length > 1}
 			<GroupPicker groups={open.map(({ group }) => group)} value={id} onchoose={choose} />
@@ -37,7 +38,7 @@
 			<NewExpense bind:this={form} groupId={id} from={draft} />
 		{/key}
 	{:else if $groups}
-		<p>Para apuntar un gasto hace falta un grupo.</p>
-		<a class="button primary" href={resolve('/groups/new')}>Crear grupo</a>
+		<p>{m.expense_needs_group()}</p>
+		<a class="button primary" href={resolve('/groups/new')}>{m.group_create()}</a>
 	{/if}
 </main>
