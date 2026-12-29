@@ -3,6 +3,7 @@
 	import { db, isMe, restorePerson, syncEnabled, watchMembers } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { repeatsWithout } from '#lib/include.ts';
+	import { emailKey } from '#lib/people.ts';
 	import { roleOf } from '#lib/roles.ts';
 	import AddPerson from './AddPerson.svelte';
 	import Avatar from './Avatar.svelte';
@@ -36,8 +37,10 @@
 	function status(person: Person) {
 		if (person.leftAt) return 'Ya no está en el grupo';
 		if (!person.email) return 'Sin invitar';
-		const { entered, rejected, admin } = roleOf(person, $members);
-		if (entered) return admin ? `Admin · ${person.email}` : person.email;
+		const { entered, rejected, admin, creator } = roleOf(person, $members);
+		// Sin compartir aún no hay miembros, pero sí quien lo ha creado.
+		const manages = admin || creator || emailKey(group.owner) === emailKey(person.email);
+		if (entered) return manages ? `Admin · ${person.email}` : person.email;
 		return rejected ? 'Ha rechazado la invitación' : 'Invitación enviada';
 	}
 
