@@ -4,10 +4,10 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import Brand from '#lib/components/Brand.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
-	import Logo from '#lib/components/Logo.svelte';
 	import { db } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
@@ -83,7 +83,7 @@
 </script>
 
 <main>
-	<a class="brand" href={resolve('/')}><span class="logo"><Logo /></span>Divydoo</a>
+	<Brand />
 	{#if invitation}
 		<InviteCard
 			group={invitation.group}
@@ -124,19 +124,6 @@
 </main>
 
 <style>
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		width: fit-content;
-		color: inherit;
-		font-size: 1.25rem;
-		font-weight: 800;
-		text-decoration: none;
-	}
-	.logo {
-		width: 1.9rem;
-	}
 	.group {
 		display: grid;
 		justify-items: center;

@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import Brand from '#lib/components/Brand.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
@@ -98,7 +99,7 @@
 </script>
 
 <main>
-	<a class="brand" href={resolve('/')}><span class="logo"><Logo /></span>Divydoo</a>
+	<Brand />
 	{#if $user.isLoggedIn && $found?.group}
 		<InviteCard group={$found.group} {people} heading={m.join_in()} me={people.find((p) => isMe(p, $user.email))?.id} />
 		<InstallSteps group={$found.group.name} email={$user.email} onnext={openGroup} />
@@ -155,19 +156,6 @@
 </main>
 
 <style>
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		width: fit-content;
-		color: inherit;
-		font-size: 1.25rem;
-		font-weight: 800;
-		text-decoration: none;
-	}
-	.logo {
-		width: 1.9rem;
-	}
 	.sub,
 	.row .grow {
 		overflow-wrap: anywhere;
