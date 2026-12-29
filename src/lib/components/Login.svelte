@@ -1,19 +1,10 @@
 <script lang="ts">
 	import { resolveText } from 'dexie-cloud-addon';
-	import { untrack } from 'svelte';
-	import { prefersReducedMotion, Tween } from 'svelte/motion';
 	import { db } from '#lib/data.ts';
-	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
-	import { createCatalog } from '#lib/category.ts';
-	import { today } from '#lib/dates.ts';
-	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { joining } from '#lib/invite-link.svelte.ts';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { groupLook } from '#lib/look.ts';
 	import { modal } from '#lib/modal.ts';
-	import GroupHero from './GroupHero.svelte';
-	import Movements from './Movements.svelte';
-	import Logo from './Logo.svelte';
+	import { toast } from '#lib/toast.svelte.ts';
+	import Welcome from './Welcome.svelte';
 
 	/** No hay sesión: aunque Dexie no esté preguntando nada, se enseña la portada. */
 	let { stranded = false }: { stranded?: boolean } = $props();
@@ -53,38 +44,6 @@
 	};
 	const translate = (alert: Parameters<typeof resolveText>[0]) =>
 		resolveText({ ...alert, message: messages[alert.messageCode] ?? alert.message });
-
-	// Grupo de ejemplo de la portada. Se pinta con los mismos componentes que uno de verdad,
-	// así que se ve como la app y sigue pareciéndose cuando cambie.
-	const group: Group = { id: 'demo', name: 'Finde en la playa', currency: 'EUR', icon: 'travel', color: 'teal', createdAt: 0 };
-	const [me, other]: Person[] = [
-		{ id: '1', name: 'Lucía', groupId: group.id, createdAt: 0 },
-		{ id: '2', name: 'Marcos', groupId: group.id, createdAt: 1 }
-	];
-	const expense = (id: string, title: string, paidBy: string, each: number, createdAt: number): Expense => ({
-		id,
-		title,
-		paidBy,
-		createdAt,
-		groupId: group.id,
-		currency: group.currency,
-		splits: { [me.id]: each, [other.id]: each },
-		splitMode: 'equal',
-		date: today()
-	});
-	const expenses = [expense('a', 'Cena en la playa', me.id, 3200, 2), expense('b', 'Gasolina', other.id, 1200, 1)];
-	const balances = computeBalances([me.id, other.id], expenses, []);
-	const nameOf = (id: string) => (id === me.id ? me.name : other.name);
-
-	// Lo que Marcos debe sube hasta su valor cuando aparece la tarjeta, después de los gastos.
-	const owed = balances.get(me.id) ?? 0;
-	const count = new Tween(owed, { duration: 900 });
-	const countUp = () =>
-		untrack(() => {
-			if (prefersReducedMotion.current) return;
-			void count.set(100, { duration: 0 });
-			void count.set(owed, { delay: 1100 });
-		});
 
 	function close() {
 		started = false;
@@ -139,34 +98,7 @@
 	{const type = $derived(current?.type)}
 	{const text = $derived(copy[current?.type ?? ''])}
 	{#if (type === 'email' || type === 'otp') && !joining.active}
-		<div class="cover">
-			<main>
-				<header>
-					<div class="brand">
-						<span class="logo"><Logo /></span>
-						<h1>Divydoo</h1>
-					</div>
-					<p class="claim">Gastos a medias,<br />cuentas claras.</p>
-				</header>
-
-				<!-- Solo para mirar: ni se toca ni lo leen los lectores de pantalla. -->
-				<div class="screen" inert aria-hidden="true" {@attach countUp}>
-					<GroupHero
-						color={groupLook(group).color}
-						summaryUrl=""
-						{me}
-						balance={Math.round(count.current)}
-						debts={simplifyDebts(balances)}
-						spent={8800}
-						currency={group.currency}
-						{nameOf}
-					/>
-					<Movements {group} {expenses} payments={[]} {me} {nameOf} catalog={createCatalog([], expenses)} />
-				</div>
-
-				<button class="primary cta" onclick={start}>Empezar</button>
-			</main>
-		</div>
+		<Welcome onstart={start} />
 	{/if}
 
 	{#if current !== home && (started || joining.name || type !== 'email')}
@@ -227,85 +159,6 @@
 {/if}
 
 <style>
-	.cover {
-		position: fixed;
-		inset: 0;
-		z-index: 10;
-		overflow: auto;
-		background:
-			radial-gradient(28rem 20rem at 50% 0, var(--tint), transparent 100%),
-			var(--bg);
-	}
-	main {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: 2.25rem;
-		min-height: 100%;
-		padding-block: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom));
-	}
-	header {
-		text-align: center;
-	}
-	.brand {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	.logo {
-		width: 4.5rem;
-		animation: arrive 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-	}
-	h1 {
-		font-size: 3.4rem;
-	}
-	.claim {
-		font-size: 1.2rem;
-		font-weight: 600;
-		line-height: 1.3;
-		color: var(--muted);
-	}
-	/* La pantalla de un grupo, desmontada en piezas sueltas. Un poco reducida para que quepa. */
-	.screen {
-		zoom: 0.94;
-	}
-	.screen :global(h2) {
-		display: none;
-	}
-	.screen :global(section),
-	.screen :global(li) {
-		box-shadow: 0 16px 30px -20px #231653aa;
-		animation: rise 0.5s ease-out both;
-	}
-	.screen :global(section) {
-		animation-delay: 1.1s;
-		rotate: -2deg;
-		margin-block: 1rem 1.4rem;
-	}
-	.screen :global(ul) {
-		display: grid;
-		gap: 0.8rem;
-		overflow: visible;
-		background: none;
-		border: 0;
-	}
-	.screen :global(li) {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: 18px;
-		rotate: 1.8deg;
-		animation-delay: 0.2s;
-	}
-	.screen :global(li:nth-child(2)) {
-		rotate: -1.4deg;
-		animation-delay: 0.6s;
-	}
-	/* Del ancho de su texto, no de la pantalla. */
-	.cta {
-		align-self: center;
-		padding-inline: 2.4rem;
-	}
 	dialog {
 		width: min(22rem, calc(100vw - 2rem));
 		padding: 1rem 1.1rem 1.1rem;
@@ -351,36 +204,6 @@
 		text-align: center;
 		text-wrap: balance;
 	}
-	/* En móviles bajos, que el formulario y la nota quepan sin desplazar. */
-	@media (max-height: 900px) {
-		main {
-			gap: 1.8rem;
-		}
-		.claim {
-			margin-bottom: 0;
-			font-size: 1.05rem;
-		}
-	}
-	@media (max-height: 760px) {
-		main {
-			gap: 1.2rem;
-		}
-		.logo {
-			width: 3.2rem;
-		}
-		h1 {
-			font-size: 2.6rem;
-		}
-		.screen {
-			zoom: 0.8;
-		}
-	}
-	@keyframes arrive {
-		from {
-			opacity: 0;
-			transform: scale(0.5) rotate(-40deg);
-		}
-	}
 	@keyframes rise {
 		from {
 			opacity: 0;
@@ -388,9 +211,6 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.logo,
-		.screen :global(section),
-		.screen :global(li),
 		dialog[open] {
 			animation: none;
 		}
