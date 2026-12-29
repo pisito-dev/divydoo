@@ -103,7 +103,8 @@
 		return {
 			...rule,
 			...(repeatDraft.paidBy && gone ? { paidBy: repeatDraft.paidBy } : {}),
-			next: savedRepeat && sameRule(rule, savedRepeat) ? savedRepeat.next : firstDate(rule, from, today())
+			// Si se retrasa la fecha más allá del siguiente, ese ya no toca.
+			next: savedRepeat && sameRule(rule, savedRepeat) && savedRepeat.next > from ? savedRepeat.next : firstDate(rule, from, today())
 		};
 	});
 	const gone = $derived(people.find((p) => p.id === paidBy && p.leftAt));
@@ -112,7 +113,7 @@
 	const repeatChange = () => {
 		if (repeating || !repeatsEnabled) return {};
 		if (!repeat) return savedRepeat ? { repeat: null } : {};
-		if (sameRule(repeat, savedRepeat) && repeat.paidBy === savedRepeat?.paidBy) return {};
+		if (sameRule(repeat, savedRepeat) && repeat.paidBy === savedRepeat?.paidBy && repeat.next === savedRepeat?.next) return {};
 		return { repeat, series: (savedRepeat && expense?.series) || crypto.randomUUID() };
 	};
 
