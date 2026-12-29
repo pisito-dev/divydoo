@@ -23,7 +23,7 @@
 		const n = $pending ?? 0;
 		if (n > 0 && (slow || !online)) {
 			const what = n === 1 ? '1 cambio sin enviar' : `${n} cambios sin enviar`;
-			return online ? `${what}. Enviando…` : `${what}. Se enviarán al volver la conexión`;
+			return online ? `${what}. Enviando…` : `${what}. ${n === 1 ? 'Se enviará' : 'Se enviarán'} al volver la conexión`;
 		}
 		if (!online) return 'Sin conexión. Puedes seguir apuntando gastos';
 		if ($sync.phase === 'error') return 'No se puede sincronizar ahora. Se reintentará';
