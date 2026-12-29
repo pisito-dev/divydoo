@@ -26,16 +26,29 @@ function read(body) {
 	return { at: timestamp * 1000, rates: Object.fromEntries(good) };
 }
 
+/** La cuenta de consultas. La primera vez, la tabla no existe: se declara y se espera a que esté. @param {ReturnType<typeof database>} db */
+async function countOf(db, wait = 1000) {
+	for (let tries = 0; ; tries++) {
+		try {
+			return await db.get('rates', 'calls');
+		} catch (cause) {
+			if (tries === 6 || !/GET rates: (404|422)$/.test(String(cause))) throw cause;
+			if (!tries) await db.declare('rates', 'id');
+			await new Promise((done) => setTimeout(done, wait));
+		}
+	}
+}
+
 /**
  * Devuelve qué ha hecho: 'saved', o por qué no ha preguntado.
- * @param {Config} config @param {string} appId @param {{ now?: Date, max?: number }} [options]
+ * @param {Config} config @param {string} appId @param {{ now?: Date, max?: number, wait?: number }} [options]
  * @returns {Promise<'saved' | 'already' | 'limit'>}
  */
-export async function run(config, appId, { now = new Date(), max = MAX_PER_MONTH } = {}) {
+export async function run(config, appId, { now = new Date(), max = MAX_PER_MONTH, wait } = {}) {
 	const db = database(config);
 	const hour = now.toISOString().slice(0, 13); // 2026-12-29T13
 	const month = hour.slice(0, 7);
-	const calls = await db.get('rates', 'calls');
+	const calls = await countOf(db, wait);
 	// Vercel puede llamar dos veces: en la misma hora solo se pregunta una.
 	if (calls?.hour === hour) return 'already';
 	const count = calls?.month === month ? Number(calls?.count) || 0 : 0;

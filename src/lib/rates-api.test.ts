@@ -6,15 +6,22 @@ const all = { ...Object.fromEntries(Array.from({ length: 150 }, (_, i) => [`A${S
 let rows: Map<string, Record<string, unknown>>;
 let asked: number;
 let answer: () => Response;
+/** Cuántas veces falta por decir que no conoce la tabla. */
+let unknown: number;
+let declared: unknown[];
 const at = (text: string) => new Date(text);
 
 beforeEach(() => {
 	rows = new Map();
 	asked = 0;
+	unknown = 0;
+	declared = [];
 	answer = () => Response.json({ base: 'USD', timestamp: Date.UTC(2026, 11, 29, 13) / 1000, rates: all });
 	vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
 		if (url.startsWith('https://openexchangerates.org/')) return asked++, answer();
 		if (url.endsWith('/token')) return Response.json({ accessToken: 't' });
+		if (url.endsWith('/import')) return declared.push(JSON.parse(String(init?.body))), Response.json({ ok: true });
+		if (unknown && unknown--) return new Response('Primary key for table not known', { status: 422 });
 		const { pathname } = new URL(url);
 		const id = decodeURIComponent(pathname.split('/')[3] ?? '');
 		if (init?.method === 'POST') for (const row of JSON.parse(String(init.body))) rows.set(row.id, row);
@@ -28,6 +35,15 @@ beforeEach(() => {
 it('guarda una fila por día, donde la leen todos', async () => {
 	expect(await run(config, 'k', { now: at('2026-12-29T13:05:00Z') })).toBe('saved');
 	expect(rows.get('2026-12-29')).toMatchObject({ realmId: 'rlm-public', at: Date.UTC(2026, 11, 29, 13), rates: { EUR: 0.9 } });
+});
+
+it('la primera vez declara la tabla, solo esa, y espera a que esté', async () => {
+	unknown = 3;
+	expect(await run(config, 'k', { now: at('2026-12-29T13:05:00Z'), wait: 0 })).toBe('saved');
+	expect(declared).toEqual([{ schema: { rates: 'id' } }]);
+	unknown = 99;
+	await expect(run(config, 'k', { now: at('2026-12-29T14:05:00Z'), wait: 0 })).rejects.toThrow('422');
+	expect(asked).toBe(1);
 });
 
 it('en un mes de 31 días no pasa de 744, aunque la llamen cada minuto', async () => {

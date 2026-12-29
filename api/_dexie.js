@@ -68,6 +68,19 @@ export function database(config) {
 		all: async (table) => (await call('GET', table)) ?? [],
 		/** Reemplaza las filas enteras. @param {string} table @param {Row[]} rows */
 		put: (table, ...rows) => call('POST', table, rows),
+		/**
+		 * Declara una tabla en la que solo escribe el servidor: las demás las crea la app al guardar
+		 * algo en ellas. Lo mismo que `npx dexie-cloud import`: solo añade. Tarda un momento.
+		 * @param {string} table @param {string} key
+		 */
+		declare: async (table, key) => {
+			const response = await fetch(`${config.url}/import`, {
+				method: 'POST',
+				headers: { Authorization: `Bearer ${await serverToken(config)}`, 'Content-Type': 'application/x-tson' },
+				body: JSON.stringify({ schema: { [table]: key } })
+			});
+			if (!response.ok) throw new Error(`Dexie Cloud /import: ${response.status}`);
+		},
 		/** @param {string} table @param {string} id */
 		remove: (table, id) => call('DELETE', `${table}/${encodeURIComponent(id)}`)
 	};
