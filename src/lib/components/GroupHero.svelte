@@ -43,7 +43,7 @@
 		<!-- La mitad verde queda fuera del alcance del importe, para que siempre se lea. -->
 		<LogoHalves top="-5rem" right="-4rem" />
 		<p class={['heading', { alone: !amount }]}>{heading}</p>
-		{#if amount}<p class="amount num">{formatMoney(Math.abs(balanceNow.current), currency)}</p>{/if}
+		{#if amount}<p class="amount num" style:--length={formatMoney(amount, currency).length}>{formatMoney(Math.abs(balanceNow.current), currency)}</p>{/if}
 		{#if mine.length > 1}
 			<dl>
 				{#each mine as debt (debt.from + debt.to)}
@@ -89,7 +89,7 @@
 		letter-spacing: -0.015em;
 	}
 	.amount {
-		font-size: clamp(2rem, 11vw, 2.6rem);
+		font-size: min(clamp(2rem, 11vw, 2.6rem), 136vw / var(--length, 1));
 		line-height: 1.15;
 		font-weight: 800;
 		letter-spacing: -0.02em;

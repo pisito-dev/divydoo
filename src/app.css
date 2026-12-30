@@ -123,7 +123,8 @@ a {
 }
 /* Un importe a lo grande, arriba de una pantalla. */
 .total {
-	font-size: 2.6rem;
+	/* Uno muy largo, como los de rupias, se encoge para caber: `--length` es cuántas letras tiene. */
+	font-size: min(2.6rem, 158vw / var(--length, 1));
 	line-height: 1.1;
 	font-weight: 800;
 	letter-spacing: -0.02em;

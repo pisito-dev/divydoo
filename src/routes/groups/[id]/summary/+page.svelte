@@ -45,7 +45,7 @@
 				</select>
 			</div>
 		{/if}
-		<p class="total num">{money(summary.total)}</p>
+		<p class="total num" style:--length={money(summary.total).length}>{money(summary.total)}</p>
 
 		<h2>{m.summary_what()}</h2>
 		<ul class="list">
@@ -65,7 +65,7 @@
 		<ul class="list">
 			{#each present(people, (id) => Boolean(summary.people.get(id)?.paid || summary.people.get(id)?.share)) as person (person.id)}
 				{const row = $derived(summary.people.get(person.id) ?? { paid: 0, share: 0 })}
-				<li class="row">
+				<li class="row who">
 					<Avatar {person} {people} />
 					<span class="grow">{isMe(person, $user.email) ? m.person_you({ name: person.name }) : person.name}</span>
 					<span class="amounts num">
@@ -109,7 +109,15 @@
 		border-radius: 99px;
 		background: var(--cat-bar);
 	}
+	/* Con un importe largo, pasa debajo del nombre. */
+	.who {
+		flex-wrap: wrap;
+	}
+	.who .grow {
+		min-width: 6rem;
+	}
 	.amounts {
+		margin-left: auto;
 		display: grid;
 		grid-template-columns: auto auto;
 		align-items: baseline;

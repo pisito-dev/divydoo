@@ -149,7 +149,7 @@
 	}
 	.card {
 		display: grid;
-		grid-template-columns: auto 1fr;
+		grid-template-columns: auto minmax(0, 1fr);
 		gap: 0 0.8rem;
 		margin-bottom: 0.75rem;
 		padding: 1rem;
@@ -171,6 +171,7 @@
 		overflow-wrap: anywhere;
 	}
 	.card .num {
+		white-space: normal;
 		font-weight: 650;
 	}
 	.faces {

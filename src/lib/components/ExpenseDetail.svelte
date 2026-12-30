@@ -16,7 +16,7 @@
 	const payer = $derived(people.find((p) => p.id === expense.paidBy)?.name ?? m.person_unknown());
 </script>
 
-<p class="total num">{money(totalOf(expense.splits))}</p>
+<p class="total num" style:--length={money(totalOf(expense.splits)).length}>{money(totalOf(expense.splits))}</p>
 {#if original}<p class="muted num">{formatMoney(original.amount, original.currency)} · {rateText(original.rate, original.currency, expense.currency)}</p>{/if}
 <ul class="list">
 	<li class="row">
