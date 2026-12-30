@@ -81,6 +81,7 @@ async function depart(db, user, { group, members, mine, heir }) {
 			.map((row) => ({
 				...row,
 				owner: row.owner === user.userId ? owner : row.owner,
+				...(table === 'expenses' || table === 'payments' ? { resaved: true } : {}),
 				...(table === 'people' && normalize(row.email) === user.email ? { email: '', ...(entered ? { leftAt: row.leftAt || Date.now() } : {}) } : {})
 			}));
 		if (changed.length) await db.put(table, ...changed);

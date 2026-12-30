@@ -11,6 +11,11 @@ interface Synced {
 	realmId?: string;
 	owner?: string;
 }
+/** Un gasto o un pago. */
+interface Entry extends Synced {
+	/** La ha vuelto a guardar el servidor: para Dexie es como si fuera nueva, y api/notify.js no tiene que avisar. */
+	resaved?: boolean;
+}
 export interface Group extends Synced {
 	name: string;
 	currency: string;
@@ -31,7 +36,7 @@ export interface Person extends Synced {
 	/** Eliminada del grupo, pero con gastos o pagos que hay que conservar. 0 o vacío: sigue. */
 	leftAt?: number;
 }
-export interface Expense extends Synced {
+export interface Expense extends Entry {
 	groupId: string;
 	title: string;
 	note?: string;
@@ -54,7 +59,7 @@ export interface Expense extends Synced {
 	/** Solo en el último de la serie: los siguientes los apunta api/repeat.js. null: ya no se repite. */
 	repeat?: Repeat | null;
 }
-export interface Payment extends Synced {
+export interface Payment extends Entry {
 	groupId: string;
 	from: string;
 	to: string;

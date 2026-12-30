@@ -132,7 +132,7 @@ export async function run(config, date) {
 		// Guardar reemplaza la fila entera: si alguien la ha cambiado o borrado mientras tanto, se
 		// perdería. Se deja para la próxima vez.
 		if (!same(await db.get('expenses', change.before.id), change.before)) continue;
-		await db.put('expenses', ...change.rows);
+		await db.put('expenses', ...change.rows.map((row) => (row.id === change.before.id ? { ...row, resaved: true } : row)));
 		added += change.added;
 	}
 	return added;

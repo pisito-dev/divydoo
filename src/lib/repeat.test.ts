@@ -246,6 +246,11 @@ it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
 	// La siguiente vez, el que cambió sale ya con lo nuevo.
 	expect(await run(config, '2027-01-01')).toBe(1);
 	expect(tables.expenses.find((e) => e.id === 'm-2027-01-01').splits).toEqual({ a: 1, b: 1 });
+	// Solo se avisa del nuevo, también cuando le toca a él dar paso al siguiente.
+	const marks = () => Object.fromEntries(tables.expenses.filter((e) => e.id === 'n' || e.series === 's').map((e) => [e.id, Boolean(e.resaved)]));
+	expect(marks()).toEqual({ n: true, 's-2027-01-01': false });
+	await run(config, '2027-02-01');
+	expect(marks()).toEqual({ n: true, 's-2027-01-01': true, 's-2027-02-01': false });
 	vi.unstubAllGlobals();
 });
 

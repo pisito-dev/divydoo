@@ -112,7 +112,7 @@ it('deja los grupos a otra persona, borra los que son solo suyos y no deja su em
 	expect(tables.realms.find((r) => r.realmId === 'rlm~piso')).toMatchObject({ owner: 'carla@x.com' });
 	expect(find('groups', 'cenas')!.owner).toBe('bea@x.com');
 	expect(find('people', 'piso:ana')).toMatchObject({ name: 'ana', email: '', leftAt: expect.any(Number) });
-	expect(find('expenses', 'e1')).toMatchObject({ title: 'Luz', paidBy: 'piso:ana', owner: 'carla@x.com' });
+	expect(find('expenses', 'e1')).toMatchObject({ title: 'Luz', paidBy: 'piso:ana', owner: 'carla@x.com', resaved: true });
 
 	expect(find('people', 'invitada:ana')).toEqual({ ...person('invitada', 'ana', { owner: 'bea@x.com' }), email: '' }); // no llegó a entrar
 

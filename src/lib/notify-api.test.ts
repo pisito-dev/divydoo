@@ -46,6 +46,11 @@ it('avisa a quien tiene parte, menos a quien lo ha apuntado', async () => {
 	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: 'Ana ha pagado 30,00 € de Cena\nTu parte es de 15,00 €', url: '/groups/piso/expenses/e1' }]);
 });
 
+it('no avisa de lo que el servidor ha vuelto a guardar', async () => {
+	await call([upsert(expense({ resaved: true })), upsert({ ...expense(), id: 'p1', from: 'ana', to: 'bea', amount: 100, resaved: true }, 'payments')]);
+	expect(sent).toEqual([]);
+});
+
 it('cada dispositivo, en su idioma', async () => {
 	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', endpoint: 'https://fcm.googleapis.com/otro', language: 'ca' })];
 	await call([upsert(expense())]);

@@ -109,9 +109,11 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 
 /**
  * Cómo será el siguiente. De `then` solo se coge lo que toca: lo escribe la app de cualquiera.
- * @template {Money & { repeat?: { then?: Partial<Money> } | null }} T @param {T} expense @returns {T}
+ * `resaved` es del que se copia, no del nuevo.
+ * @template {Money & { repeat?: { then?: Partial<Money> } | null, resaved?: boolean }} T @param {T} expense @returns {T}
  */
-export function nextOf(expense) {
+export function nextOf({ resaved: _, ...rest }) {
+	const expense = /** @type {T} */ (rest);
 	const { paidBy, splitMode, splits, shares } = { ...expense, ...expense.repeat?.then };
 	return { ...expense, paidBy, splitMode, splits, ...(shares ? { shares } : {}) };
 }

@@ -4,6 +4,8 @@
  *
  * Si no contestamos bien, Dexie lo repite. Cada aviso lleva una etiqueta que sale del gasto, y el
  * dispositivo cambia uno por otro en vez de enseñar dos.
+ *
+ * Para Dexie, reemplazar una fila es como crearla. Lo que vuelve a guardar el servidor lleva `resaved`.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { sendNotification } from 'web-push';
@@ -93,7 +95,7 @@ export async function notify(db, changes, send) {
 	/** @type {Map<string, { table: string, row: Row }[]>} */
 	const byGroup = new Map();
 	for (const { type, table, value } of changes) {
-		if (type !== 'upsert' || (table !== 'expenses' && table !== 'payments')) continue;
+		if (type !== 'upsert' || (table !== 'expenses' && table !== 'payments') || value?.resaved) continue;
 		// Lo que no se ha compartido es solo de quien lo apunta.
 		if (typeof value?.groupId !== 'string' || value.realmId !== `rlm~${value.groupId}`) continue;
 		// Si el mismo llega dos veces en la llamada, cuenta el último.
