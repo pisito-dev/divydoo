@@ -2,7 +2,7 @@
 	import type { Paid } from '#lib/balances.ts';
 	import { resolve } from '$app/paths';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { addPayment, addPayments, deletePayment, deletePayments } from '#lib/data.ts';
+	import { deletePayments, settleDebts } from '#lib/data.ts';
 	import { today } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -53,8 +53,8 @@
 		if (saving) return; // un doble toque no apunta dos pagos
 		saving = true;
 		try {
-			const id = await addPayment(group, { ...debt, date: today() });
-			toast.show(m.payment_added(), () => deletePayment(id));
+			const ids = await settleDebts(group, [debt], today());
+			toast.show(m.payment_added(), () => deletePayments(ids));
 		} finally {
 			saving = false;
 		}
@@ -73,7 +73,7 @@
 		if (!yes || saving) return;
 		saving = true;
 		try {
-			const ids = await addPayments(group, shown.map((d) => ({ ...d, date: today() })));
+			const ids = await settleDebts(group, shown, today());
 			toast.show(m.payments_added({ count: ids.length }), () => deletePayments(ids));
 		} finally {
 			saving = false;

@@ -35,6 +35,7 @@ import {
 	setAdmin,
 	setArchived,
 	setCurrency,
+	settleDebts,
 	watchGroup,
 	watchGroups,
 	renameGroup,
@@ -177,6 +178,25 @@ it('si dos personas editan lo mismo a la vez, se queda lo de las dos', async () 
 	await updatePayment(paymentId, { from: bea, to: ana, amount: 5, date: '2027-01-01' }, paid);
 	await updatePayment(paymentId, { from: ana, to: bea, amount: 9, date: '2027-01-01' }, paid);
 	expect(await db.payments.get(paymentId)).toMatchObject({ from: bea, to: ana, amount: 9 });
+	await deleteGroup(id);
+});
+
+it('si dos personas marcan la misma deuda como pagada, es un solo pago', async () => {
+	const id = await createGroup('Pagado', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea] = (await db.people.where({ groupId: id }).sortBy('createdAt')).map((p) => p.id);
+	const debt = { from: bea, to: ana, amount: 500 };
+	const [first] = await settleDebts(group, [debt], '2027-01-01');
+	const row = await db.payments.get(first);
+	await db.payments.delete(first);
+	// Lo que haría el otro móvil, que aún no lo sabe.
+	expect(await settleDebts(group, [debt], '2027-01-01')).toEqual([first]);
+	expect(await db.payments.get(first)).toMatchObject({ ...debt, groupId: row!.groupId });
+	// La misma deuda otra vez, más adelante, es otro pago.
+	expect(await settleDebts(group, [debt], '2027-02-01')).not.toEqual([first]);
+	await db.payments.delete(first);
+	await settleDebts(group, [debt], '2027-03-01');
+	expect(await db.payments.where({ groupId: id }).count()).toBe(2);
 	await deleteGroup(id);
 });
 
