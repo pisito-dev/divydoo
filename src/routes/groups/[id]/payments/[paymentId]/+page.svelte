@@ -42,8 +42,8 @@
 			{payment}
 			{debts}
 			me={$data.people.find((p) => isMe(p, $user.email))}
-			onsave={async (input) => {
-				if (payment) await updatePayment(payment.id, input);
+			onsave={async (input, before = payment) => {
+				if (before) await updatePayment(before.id, input, before);
 				else {
 					const paymentId = await addPayment(group, input);
 					reveal(group.id, input.date);

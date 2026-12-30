@@ -7,6 +7,7 @@
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
 import { firstDate, isRepeat, nextDate, nextOf, passOn, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
+import { same } from '../src/lib/same.js';
 import { database, normalize, scheduled } from './_dexie.js';
 import { report } from './_failures.js';
 
@@ -111,14 +112,6 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		}
 	}
 	return changes;
-}
-
-/** Sin contar el orden de los campos. @param {unknown} a @param {unknown} b @returns {boolean} */
-function same(a, b) {
-	if (a === b) return true;
-	if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
-	const [x, y] = [/** @type {Row} */ (a), /** @type {Row} */ (b)];
-	return Object.keys({ ...x, ...y }).every((key) => same(x[key], y[key]));
 }
 
 /** Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes. @param {Config} config @param {string} [date] @param {(cause: unknown) => void} [onBad] */

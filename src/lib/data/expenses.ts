@@ -2,6 +2,7 @@ import type { Expense, Group } from '../db';
 import { today } from '../dates';
 import { withPerson } from '../include';
 import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../repeat.js';
+import { same } from '../same.js';
 import { db, sharedTables, childOf } from './base';
 import { membersOf, withLeavers } from './members';
 
@@ -13,7 +14,17 @@ export type ExpenseInput = Pick<
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
 	db.expenses.add({ ...input, ...childOf(group), id, currency: group.currency });
 
-export const updateExpense = (id: string, input: ExpenseInput) => db.expenses.update(id, { ...input });
+/**
+ * Guarda solo lo que ha cambiado respecto a `before`, que es como estaba al abrirlo: si otra persona ha
+ * tocado otra cosa mientras tanto, se queda lo de las dos. El importe y su reparto van siempre juntos.
+ */
+export function updateExpense(id: string, input: ExpenseInput, before: Expense) {
+	const { splits, splitMode, shares, original, ...rest } = input;
+	const changes: Partial<ExpenseInput> = Object.fromEntries(Object.entries(rest).filter(([key, value]) => !same(value || '', before[key as keyof Expense] || '')));
+	const sameSplit = sameMoney({ paidBy: '', splitMode, splits, shares }, { ...before, paidBy: '' }) && same(original ?? null, before.original ?? null);
+	if (!sameSplit) Object.assign(changes, { splits, splitMode, shares, ...('original' in input ? { original } : {}) });
+	return db.expenses.update(id, changes);
+}
 
 /**
  * Apunta los que faltan entre un gasto que se repite y hoy, y le pasa la repetición al último.

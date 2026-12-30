@@ -11,6 +11,13 @@ export async function addPayments(group: Group, inputs: PaymentInput[]): Promise
 }
 export const addPayment = async (group: Group, input: PaymentInput) => (await addPayments(group, [input]))[0];
 
-export const updatePayment = (id: string, input: PaymentInput) => db.payments.update(id, { ...input });
+/** Solo lo que ha cambiado respecto a como estaba al abrirlo, como en `updateExpense`. */
+export function updatePayment(id: string, { from, to, amount, date }: PaymentInput, before: Payment) {
+	return db.payments.update(id, {
+		...(from !== before.from || to !== before.to ? { from, to } : {}),
+		...(amount !== before.amount ? { amount } : {}),
+		...(date !== before.date ? { date } : {})
+	});
+}
 export const deletePayment = (id: string) => db.payments.delete(id);
 export const deletePayments = (ids: string[]) => db.payments.bulkDelete(ids);

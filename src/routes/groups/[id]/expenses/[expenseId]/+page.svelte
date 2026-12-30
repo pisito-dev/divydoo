@@ -53,8 +53,8 @@
 					$data.categories,
 					$data.expenses.filter((e) => e.id !== expenseId)
 				)}
-				onsave={async (input, fill) => {
-					await updateExpense(expenseId, input);
+				onsave={async (input, fill, before = expense) => {
+					await updateExpense(expenseId, input, before);
 					if (fill) {
 						const { count, undo } = await fillSeries(expenseId);
 						if (count) toast.show(m.expenses_filled({ count }), undo);

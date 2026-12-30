@@ -18,11 +18,13 @@
 		/** Deudas pendientes: propone una y dice cuánto queda. */
 		debts?: Paid[];
 		me?: Person;
-		onsave: (input: PaymentInput) => Promise<unknown>;
+		/** `before`: el pago como estaba al abrirlo. */
+		onsave: (input: PaymentInput, before?: Payment) => Promise<unknown>;
 	}
 	let { group, people, payment, debts = [], me, onsave }: Props = $props();
 
 	const currency = untrack(() => group.currency);
+	const before = untrack(() => payment);
 	const initial = untrack(
 		() => payment ?? debts.find((d) => d.from === me?.id || d.to === me?.id) ?? debts[0]
 	);
@@ -61,7 +63,7 @@
 		if (!date) return focusField('date');
 		saving = true;
 		try {
-			await onsave({ from, to, amount, date });
+			await onsave({ from, to, amount, date }, before);
 		} catch (cause) {
 			failure = m.error_save({ reason: reasonOf(cause) });
 			saving = false;

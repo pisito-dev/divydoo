@@ -58,8 +58,8 @@
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
 		lastShares?: Record<string, number>;
 		catalog: Catalog;
-		/** `fill`: apuntar también los que faltan hasta hoy. */
-		onsave: (input: ExpenseInput, fill: boolean) => Promise<unknown>;
+		/** `fill`: apuntar también los que faltan hasta hoy. `before`: el gasto como estaba al abrirlo. */
+		onsave: (input: ExpenseInput, fill: boolean, before?: Expense) => Promise<unknown>;
 	}
 	let { group, people, id, expense, from, repeating, lastShares, catalog, onsave }: Props = $props();
 
@@ -232,7 +232,8 @@
 					// Uno que nunca ha sido de otra moneda no lleva nada.
 					...(original || start.expense?.original ? { original: original ?? null } : {})
 				},
-				Boolean(repeats && missing && repeatDraft.fill)
+				Boolean(repeats && missing && repeatDraft.fill),
+				start.expense
 			);
 		} catch (cause) {
 			failure = m.error_save({ reason: reasonOf(cause) });

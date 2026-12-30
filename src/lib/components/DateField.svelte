@@ -9,6 +9,6 @@
 
 <div class="field">
 	<label for="date">{m.field_date()}</label>
-	<input id="date" type="date" required aria-invalid={missing} aria-describedby="date-error" bind:value />
+	<input id="date" type="date" max="9999-12-31" required aria-invalid={missing} aria-describedby="date-error" bind:value />
 	<FieldError id="date-error" text={missing ? m.date_missing() : ''} />
 </div>

@@ -55,7 +55,7 @@ it('crea, edita y borra gastos sin servidor', async () => {
 		date: '2027-01-01'
 	};
 	await addExpense(group, 'e1', input);
-	await updateExpense('e1', { ...input, splits: { [bea.id]: 700 } });
+	await updateExpense('e1', { ...input, splits: { [bea.id]: 700 } }, (await db.expenses.get('e1'))!);
 	expect(totalOf((await db.expenses.get('e1'))!.splits)).toBe(700);
 	await deleteExpense('e1');
 	expect(await db.expenses.get('e1')).toBeUndefined();
@@ -158,8 +158,26 @@ it('un pago parcial deja el resto de la deuda, y se puede corregir', async () =>
 	const paymentId = await addPayment(group, input);
 	expect(await debts()).toEqual([{ from: bea.id, to: ana.id, amount: 612 }]);
 	// Si paga de más, la deuda se da la vuelta.
-	await updatePayment(paymentId, { ...input, amount: 2000 });
+	await updatePayment(paymentId, { ...input, amount: 2000 }, (await db.payments.get(paymentId))!);
 	expect(await debts()).toEqual([{ from: ana.id, to: bea.id, amount: 888 }]);
+});
+
+it('si dos personas editan lo mismo a la vez, se queda lo de las dos', async () => {
+	const id = await createGroup('Dos', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana, bea] = (await db.people.where({ groupId: id }).sortBy('createdAt')).map((p) => p.id);
+	const input = { title: 'Luz', category: '', note: '', shares: {}, splitMode: 'equal' as const, date: '2027-01-01', paidBy: ana, splits: { [ana]: 5, [bea]: 5 } };
+	await addExpense(group, 'dos', input);
+	const before = (await db.expenses.get('dos'))!;
+	await updateExpense('dos', { ...input, title: 'Luz de enero', paidBy: bea }, before);
+	await updateExpense('dos', { ...input, splits: { [ana]: 10, [bea]: 10 } }, before);
+	expect(await db.expenses.get('dos')).toMatchObject({ title: 'Luz de enero', paidBy: bea, splits: { [ana]: 10, [bea]: 10 } });
+	const paymentId = await addPayment(group, { from: ana, to: bea, amount: 5, date: '2027-01-01' });
+	const paid = (await db.payments.get(paymentId))!;
+	await updatePayment(paymentId, { from: bea, to: ana, amount: 5, date: '2027-01-01' }, paid);
+	await updatePayment(paymentId, { from: ana, to: bea, amount: 9, date: '2027-01-01' }, paid);
+	expect(await db.payments.get(paymentId)).toMatchObject({ from: bea, to: ana, amount: 9 });
+	await deleteGroup(id);
 });
 
 it('saldar todas deja el grupo en paz, y se puede deshacer entero', async () => {
