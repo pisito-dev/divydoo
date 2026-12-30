@@ -47,9 +47,15 @@ it('avisa a quien tiene parte, menos a quien lo ha apuntado', async () => {
 });
 
 it('cada dispositivo, en su idioma, y sin importes si no los quiere', async () => {
-	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', language: 'ca', hideAmounts: true })];
+	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', endpoint: 'https://fcm.googleapis.com/otro', language: 'ca', hideAmounts: true })];
 	await call([upsert(expense())]);
 	expect(sent.map((s) => s.body)).toEqual(['Ana paid €30.00 for Cena\nYour share is €15.00', 'Ana ha pagat Cena']);
+});
+
+it('un dispositivo guardado dos veces recibe un solo aviso', async () => {
+	tables.devices.push(device('bea', { id: 'repetido' }));
+	await call([upsert(expense())]);
+	expect(sent).toHaveLength(1);
 });
 
 it('no repite «grupo» si ya está en el nombre', async () => {
