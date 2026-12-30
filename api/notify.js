@@ -57,7 +57,8 @@ export function newsFor(table, row, person, userId) {
  */
 export function noticesOf(news, group, person, device, nameOf, authorOf) {
 	const t = textsIn(device.language);
-	const title = cut(group.name, 40) || 'Divydoo';
+	const name = cut(group.name, 40);
+	const title = name ? t.group(name) : 'Divydoo';
 	const home = `/groups/${group.id}`;
 	if (news.length > MANY) return [{ title, body: t.many(news.length), tag: group.id, url: home }];
 	return news.map(({ kind, row, share }) => {
@@ -75,7 +76,7 @@ export function noticesOf(news, group, person, device, nameOf, authorOf) {
 		if (row.paidBy === person && !automatic) return { title, tag, url, body: t.youPaid(authorOf(row.owner), what, priced(totalOf(row))) };
 		const yours = share ? priced(share) : '';
 		// Quién ha pagado y no quién lo ha apuntado: es lo que cuenta para los saldos.
-		return { title, tag, url, body: [automatic ? t.repeated(what) : t.paid(nameOf(row.paidBy), what), yours && t.share(yours)].filter(Boolean).join('. ') };
+		return { title, tag, url, body: [automatic ? t.repeated(what) : t.paid(nameOf(row.paidBy), what), yours && t.share(yours)].filter(Boolean).join('\n') };
 	});
 }
 

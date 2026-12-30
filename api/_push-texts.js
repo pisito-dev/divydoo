@@ -6,6 +6,7 @@
 /**
  * @typedef {{
  *   locale: string, untitled: string,
+ *   group: (name: string) => string,
  *   paid: (name: string, title: string) => string,
  *   youPaid: (author: string, title: string, amount: string) => string,
  *   repeated: (title: string) => string,
@@ -21,6 +22,7 @@ const texts = {
 	es: {
 		locale: 'es-ES',
 		untitled: 'un gasto',
+		group: (name) => (/^grupo\b/i.test(name) ? name : `Grupo ${name}`),
 		paid: (name, title) => `${name} ha pagado ${title}`,
 		youPaid: (author, title, amount) => `${author} ha apuntado que pagaste ${title}${amount && `: ${amount}`}`,
 		repeated: (title) => `Ya está apuntado ${title}`,
@@ -32,6 +34,7 @@ const texts = {
 	en: {
 		locale: 'en-GB',
 		untitled: 'an expense',
+		group: (name) => (/\bgroup\b/i.test(name) ? name : `Group: ${name}`),
 		paid: (name, title) => `${name} paid for ${title}`,
 		youPaid: (author, title, amount) => `${author} added that you paid for ${title}${amount && `: ${amount}`}`,
 		repeated: (title) => `${title} has been added`,
@@ -43,6 +46,7 @@ const texts = {
 	ca: {
 		locale: 'ca-ES',
 		untitled: 'una despesa',
+		group: (name) => (/^grup\b/i.test(name) ? name : `Grup ${name}`),
 		paid: (name, title) => `${name} ha pagat ${title}`,
 		youPaid: (author, title, amount) => `${author} ha apuntat que vas pagar ${title}${amount && `: ${amount}`}`,
 		repeated: (title) => `Ja està apuntat ${title}`,
