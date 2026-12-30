@@ -5,7 +5,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
 import { nameKey } from '../category';
 import { hasHistory } from '../people';
-import { db } from './base';
+import { db, historyOf, isExpense, isPayment } from './base';
 import { membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
@@ -36,18 +36,17 @@ export const watchGroups = () =>
 			.map((group) => ({
 				group,
 				people: people.filter((p) => p.groupId === group.id),
-				expenses: expenses.filter((e) => e.groupId === group.id),
-				payments: payments.filter((p) => p.groupId === group.id)
+				expenses: expenses.filter((e) => e.groupId === group.id && isExpense(e)),
+				payments: payments.filter((p) => p.groupId === group.id && isPayment(p))
 			}));
 	});
 
 export const watchGroup = (groupId: string) =>
 	liveQuery(async () => {
-		const [group, people, expenses, payments, categories] = await Promise.all([
+		const [group, people, { expenses, payments }, categories] = await Promise.all([
 			db.groups.get(groupId),
 			db.people.where({ groupId }).toArray(),
-			db.expenses.where({ groupId }).toArray(),
-			db.payments.where({ groupId }).toArray(),
+			historyOf(groupId),
 			db.categories.where({ groupId }).sortBy('createdAt')
 		]);
 		const members = group ? await membersOf(group) : [];

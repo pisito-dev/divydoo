@@ -271,6 +271,16 @@ const first = <T>(live: { subscribe(next: (value: T) => void): { unsubscribe(): 
 		});
 	});
 
+it('una fila que no se entiende no rompe el grupo', async () => {
+	const id = await createGroup('Rota', 'EUR', 'Ana', ['Bea']);
+	const common = { groupId: id, date: '2027-01-01', createdAt: 1 };
+	await db.table('expenses').bulkAdd([{ ...common, id: 'r1' }, { ...common, id: 'r2', paidBy: 'a', splits: { a: '5' } }, { ...common, id: 'r3', paidBy: 'a', splits: { a: 5 }, date: 'ayer' }, { ...common, id: 'r4', paidBy: 'a', splits: { a: 5 } }]);
+	await db.table('payments').add({ ...common, id: 'r5', from: 'a', to: 'b' });
+	const { expenses, payments } = await first(watchGroup(id));
+	expect([expenses.map((e) => e.id), payments]).toEqual([['r4'], []]);
+	await deleteGroup(id);
+});
+
 it('eliminar a alguien no descuadra las cuentas', async () => {
 	const id = await createGroup('Bajas', 'EUR', 'Ana', ['Bea', 'Carla', 'Dora']);
 	const [ana, bea, carla, dora] = await db.people.where({ groupId: id }).sortBy('createdAt');
