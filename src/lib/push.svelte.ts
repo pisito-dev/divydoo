@@ -37,6 +37,54 @@ function keptMuted(): string[] {
 	}
 }
 
+/** El id de este dispositivo, mientras los avisos estén activados. Si el móvil los pierde solo, como a veces el iPhone, se vuelven a activar. */
+const DEVICE = 'push-device';
+function remember(id: string) {
+	try {
+		if (id) localStorage.setItem(DEVICE, id);
+		else localStorage.removeItem(DEVICE);
+	} catch {
+		// Sin esto, si se pierden hay que volver a activarlos a mano.
+	}
+}
+function remembered() {
+	try {
+		return localStorage.getItem(DEVICE) ?? '';
+	} catch {
+		return '';
+	}
+}
+
+/** Pide al navegador una dirección nueva y la guarda. `id`: el dispositivo que la tenía, si sigue ahí. */
+async function subscribe(id = '') {
+	const worker = await navigator.serviceWorker.ready;
+	const made = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
+	const { endpoint, keys } = made.toJSON();
+	if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(m.push_failed(), { cause: 'push' });
+	const fresh = { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } };
+	keepMuted((await hasDevices()) ? await mutedGroups() : keptMuted());
+	if (id) await updateDevice(id, fresh);
+	device = (await findDevice(endpoint)) ?? (await addDevice({ ...fresh, language: getLocale(), muted }));
+	remember(device.id);
+}
+
+let refreshing: Promise<void> | undefined;
+async function look() {
+	const allowed = supported && Notification.permission === 'granted';
+	const current = await subscription();
+	const found = current && allowed ? await findDevice(current.endpoint) : undefined;
+	device = found;
+	if (found) {
+		remember(found.id);
+		keepMuted(await mutedGroups());
+		if (found.language !== getLocale()) await updateDevice(found.id, { language: getLocale() });
+	} else if (allowed && remembered() && navigator.onLine) {
+		// Si el servidor ha quitado el dispositivo es que esa dirección ya no servía.
+		await current?.unsubscribe();
+		await subscribe(remembered());
+	}
+}
+
 const subscription = async () => (supported ? ((await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()) ?? undefined) : undefined);
 
 export const push = {
@@ -54,11 +102,14 @@ export const push = {
 
 	/** Cómo está ahora. De paso, deja el idioma al día: es el de los avisos. */
 	async refresh() {
-		const current = await subscription();
-		const found = current && Notification.permission === 'granted' ? await findDevice(current.endpoint) : undefined;
-		device = found;
-		if (found) keepMuted(await mutedGroups());
-		if (found && found.language !== getLocale()) await updateDevice(found.id, { language: getLocale() });
+		// De uno en uno: dos a la vez apuntarían dos veces el mismo dispositivo.
+		const before = refreshing;
+		const mine = (async () => {
+			await before?.catch(() => {});
+			await look();
+		})();
+		refreshing = mine;
+		await mine;
 	},
 
 	/** Tiene que salir de un toque: el navegador no deja preguntar si no. */
@@ -68,12 +119,7 @@ export const push = {
 			const answer = await Notification.requestPermission();
 			if (answer === 'denied') throw new Refusal(m.push_denied());
 			if (answer !== 'granted') return;
-			const worker = await navigator.serviceWorker.ready;
-			const made = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
-			const { endpoint, keys } = made.toJSON();
-			if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(m.push_failed(), { cause: 'push' });
-			keepMuted((await hasDevices()) ? await mutedGroups() : keptMuted());
-			device = (await findDevice(endpoint)) ?? (await addDevice({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, language: getLocale(), muted }));
+			await subscribe();
 		} finally {
 			busy = false;
 		}
@@ -81,6 +127,7 @@ export const push = {
 
 	async turnOff() {
 		busy = true;
+		remember('');
 		try {
 			await (await subscription())?.unsubscribe();
 			if (device) await removeDevice(device.id);
@@ -96,6 +143,7 @@ export const push = {
 	 */
 	async forget() {
 		device = undefined;
+		remember('');
 		keepMuted([]);
 		await (await subscription())?.unsubscribe().catch(() => {});
 	}

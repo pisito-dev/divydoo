@@ -12,7 +12,7 @@ export async function addDevice(device: Omit<Device, 'id' | 'createdAt' | 'realm
 	return row;
 }
 
-export const updateDevice = (id: string, changes: Partial<Pick<Device, 'language'>>) => db.devices.update(id, changes);
+export const updateDevice = (id: string, changes: Partial<Pick<Device, 'language' | 'endpoint' | 'keys'>>) => db.devices.update(id, changes);
 
 /** Los grupos silenciados. Vale para todos tus dispositivos, aunque se guarde en cada uno. */
 export const mutedGroups = async () => [...new Set((await db.devices.toArray()).flatMap((device) => device.muted ?? []))];
