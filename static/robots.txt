@@ -1,0 +1,8 @@
+# Los grupos y las invitaciones son privados: que los buscadores no los miren.
+User-agent: *
+Disallow: /groups
+Disallow: /expenses
+Disallow: /account
+Disallow: /join
+Disallow: /invitation
+Disallow: /api/
