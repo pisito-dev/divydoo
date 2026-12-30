@@ -66,7 +66,7 @@ export function noticesOf(news, group, person, device, nameOf, authorOf) {
 	}
 	return news.map(({ kind, row, share }) => {
 		/** @param {number} amount */
-		const priced = (amount) => money(amount, group.currency, t.locale);
+		const priced = (amount) => money(amount, row.currency ?? group.currency, t.locale);
 		const what = cut(row.title, 60);
 		const tag = row.id;
 		const url = `${home}/${kind}/${row.id}`;

@@ -30,6 +30,15 @@ export const isExpense = ({ paidBy, splits, date }: Partial<Expense>) =>
 export const isPayment = ({ from, to, amount, date }: Partial<Payment>) =>
 	typeof from === 'string' && typeof to === 'string' && Number.isSafeInteger(amount) && isDay(date);
 
+/**
+ * La moneda en la que están apuntados. Es la del grupo, salvo que alguien la cambiara mientras otra persona
+ * apuntaba algo sin conexión: manda lo apuntado, que si no 10 € pasarían a ser 10 $.
+ */
+export function withCurrency(group: Group, entries: (Expense | Payment)[]): Group {
+	const [first, ...others] = new Set(entries.map((entry) => entry.currency));
+	return first && !others.length && /^[A-Z]{3}$/.test(first) && first !== group.currency ? { ...group, currency: first } : group;
+}
+
 export const historyOf = async (groupId: string) => ({
 	expenses: (await db.expenses.where({ groupId }).toArray()).filter(isExpense),
 	payments: (await db.payments.where({ groupId }).toArray()).filter(isPayment)

@@ -5,7 +5,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
 import { nameKey } from '../category';
 import { hasHistory } from '../people';
-import { db, historyOf, isExpense, isPayment } from './base';
+import { db, historyOf, isExpense, isPayment, withCurrency } from './base';
 import { membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
@@ -33,12 +33,11 @@ export const watchGroups = () =>
 		people.sort(byArrival);
 		return visible
 			.sort((a, b) => b.createdAt - a.createdAt)
-			.map((group) => ({
-				group,
-				people: people.filter((p) => p.groupId === group.id),
-				expenses: expenses.filter((e) => e.groupId === group.id && isExpense(e)),
-				payments: payments.filter((p) => p.groupId === group.id && isPayment(p))
-			}));
+			.map((group) => {
+				const spent = expenses.filter((e) => e.groupId === group.id && isExpense(e));
+				const paid = payments.filter((p) => p.groupId === group.id && isPayment(p));
+				return { group: withCurrency(group, [...spent, ...paid]), people: people.filter((p) => p.groupId === group.id), expenses: spent, payments: paid };
+			});
 	});
 
 export const watchGroup = (groupId: string) =>
@@ -54,7 +53,7 @@ export const watchGroup = (groupId: string) =>
 		people.sort(byArrival);
 		// A quien se quitó sin nada apuntado no hace falta enseñarlo.
 		const seen = people.filter((p) => !p.leftAt || hasHistory(p.id, expenses, payments));
-		return { group, people: withLeavers(seen, members), expenses, payments, categories, members };
+		return { group: group && withCurrency(group, [...expenses, ...payments]), people: withLeavers(seen, members), expenses, payments, categories, members };
 	});
 
 /** Los cambios de ese día. Si no hay, los del más cercano de antes; si tampoco, el primero que haya. */

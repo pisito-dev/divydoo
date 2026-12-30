@@ -301,6 +301,17 @@ it('una fila que no se entiende no rompe el grupo', async () => {
 	await deleteGroup(id);
 });
 
+it('si se cambia la moneda mientras alguien apunta algo sin conexión, manda lo apuntado', async () => {
+	const id = await createGroup('Cruce', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana] = (await db.people.where({ groupId: id }).toArray()).map((p) => p.id);
+	await db.groups.update(id, { currency: 'USD' });
+	expect((await first(watchGroup(id))).group?.currency).toBe('USD');
+	await addExpense(group, 'cruce', { title: '', paidBy: ana, splits: { [ana]: 1000 }, splitMode: 'equal', date: '2027-01-01' });
+	expect((await first(watchGroup(id))).group?.currency).toBe('EUR');
+	await deleteGroup(id);
+});
+
 it('eliminar a alguien no descuadra las cuentas', async () => {
 	const id = await createGroup('Bajas', 'EUR', 'Ana', ['Bea', 'Carla', 'Dora']);
 	const [ana, bea, carla, dora] = await db.people.where({ groupId: id }).sortBy('createdAt');
