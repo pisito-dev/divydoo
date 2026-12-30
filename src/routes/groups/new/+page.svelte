@@ -56,8 +56,8 @@
 	});
 	const others = $derived.by(() => {
 		const taken = [myName.trim(), ...invited.map((c) => c.name)].map((n) => n.toLowerCase());
-		const people = [...new Set(names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean))];
-		return people.filter((n) => !taken.includes(n.toLowerCase()));
+		const people = names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean);
+		return people.filter((n, i) => !taken.includes(n.toLowerCase()) && people.findIndex((other) => sameName(other, n)) === i);
 	});
 	const nameError = $derived(tried && !name.trim() ? m.group_name_missing() : '');
 	const myNameError = $derived(tried && !myName.trim() ? m.group_my_name_missing() : '');
