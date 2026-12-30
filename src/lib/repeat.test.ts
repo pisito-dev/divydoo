@@ -223,6 +223,16 @@ it('solo responde a quien trae el secreto', async () => {
 	vi.unstubAllGlobals();
 });
 
+it('lo cambiado sin conexión para los siguientes pasa a quien lleva la repetición', () => {
+	const then = { splits: { a: 700, b: 700 } };
+	const old = netflix({ repeat: { ...netflix().repeat, then } });
+	const heir = netflix({ id: 's-2027-01-01', date: '2027-01-01', repeat: { ...netflix().repeat, next: '2027-02-01' } });
+	const { rows, added } = plan(world([old, heir]), '2027-01-15');
+	expect(added).toBe(0);
+	expect(rows.map((r) => [r.id, r.repeat?.then ?? null])).toEqual([[heir.id, then], [old.id, null]]);
+	expect(rows[1].repeat).toBeNull();
+});
+
 it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
 	const config = { url: 'https://db', id: 'i', secret: 's' };
 	const tables: Record<string, any[]> = world([netflix(), netflix({ id: 'm', series: 'm' }), netflix({ id: 'z', series: 'z' })]);

@@ -87,7 +87,16 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 				continue;
 			}
 			chain[0] = { ...chain[0], repeat: null };
-			if (known.has(id)) break; // ya se apuntó, y la repetición la lleva ese u otro posterior
+			if (known.has(id)) {
+				// Ya se apuntó, y la repetición la lleva ese u otro posterior. Si los siguientes se han cambiado
+				// aquí sin conexión, el cambio pasa a quien la lleva.
+				const heir = expenses.find((e) => e.repeat && e.series === series && e.groupId === expense.groupId && e.id !== expense.id);
+				if (repeat.then && heir && chain.length === 1) {
+					changes.push({ before: heir, rows: [{ ...heir, repeat: { ...heir.repeat, then: repeat.then } }, chain[0]], added: 0 });
+					return;
+				}
+				break;
+			}
 			known.add(id);
 			last = {
 				...last,
@@ -120,12 +129,13 @@ export async function run(config, date, onBad) {
 	const [groups, people, members, expenses] = await Promise.all(
 		['groups', 'people', 'members', 'expenses'].map((table) => db.all(table))
 	);
+	const known = new Set(expenses.map((e) => e.id));
 	let added = 0;
 	for (const change of plan({ groups, people, members, expenses }, date ? () => date : todayIn, onBad)) {
 		// Guardar reemplaza la fila entera: si alguien la ha cambiado o borrado mientras tanto, se
 		// perdería. Se deja para la próxima vez.
 		if (!same(await db.get('expenses', change.before.id), change.before)) continue;
-		await db.put('expenses', ...change.rows.map((row) => (row.id === change.before.id ? { ...row, resaved: true } : row)));
+		await db.put('expenses', ...change.rows.map((row) => (known.has(row.id) ? { ...row, resaved: true } : row)));
 		added += change.added;
 	}
 	return added;
