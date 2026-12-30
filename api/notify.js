@@ -25,6 +25,8 @@ const SERVERS = /^https:\/\/(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.moz
 
 /** @param {string} text */
 const digest = (text) => createHash('sha256').update(text).digest();
+/** @param {string} text */
+const mark = (text) => digest(text).toString('hex').slice(0, 6);
 /** Sin dar pistas por lo que tarda. @param {string} a @param {string} b */
 const sameSecret = (a, b) => timingSafeEqual(digest(a), digest(b));
 /** @param {unknown} text @param {number} max */
@@ -132,6 +134,8 @@ export async function notify(db, changes, send) {
 
 /** @param {Record<string, string | undefined>} env */
 const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ notice) => {
+	// Para seguir un aviso en los registros sin que salga de quién es ni qué dice.
+	const trace = `aviso ${mark(notice.tag)}, dispositivo ${mark(device.endpoint)} (${new URL(device.endpoint).hostname})`;
 	try {
 		await sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(notice), {
 			vapidDetails: { subject: 'https://divydoo.com', publicKey: env.VITE_VAPID_PUBLIC_KEY ?? '', privateKey: env.VAPID_PRIVATE_KEY ?? '' },
@@ -139,11 +143,12 @@ const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ 
 			topic: digest(notice.tag).toString('base64url').slice(0, 32),
 			timeout: 5000
 		});
+		console.log(`notify: enviado, ${trace}`);
 		return /** @type {const} */ ('sent');
 	} catch (cause) {
 		const status = /** @type {any} */ (cause)?.statusCode;
 		if (status === 404 || status === 410) return /** @type {const} */ ('gone');
-		console.error('notify: envío', status ?? 'sin respuesta');
+		console.error(`notify: ${status ?? 'sin respuesta'}, ${trace}`);
 		return /** @type {const} */ ('failed');
 	}
 };
