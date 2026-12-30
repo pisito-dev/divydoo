@@ -1,3 +1,4 @@
+import { getLocale } from './paraglide/runtime.js';
 import { Refusal } from './errors.ts';
 import { m } from './paraglide/messages.js';
 import { db, syncEnabled } from './data';
@@ -28,7 +29,8 @@ export const joining = $state<{ active: boolean; name: string; email?: string; s
 });
 
 /** El código va detrás de #, que el navegador no manda a ningún servidor ni guarda en registros. */
-export const inviteUrl = (groupId: string, code: string) => `${location.origin}/join#${groupId}.${code}`;
+/** `lang` es para la tarjeta que sale en el chat (scripts/previews.js). */
+export const inviteUrl = (groupId: string, code: string) => `${location.origin}/join?lang=${getLocale()}#${groupId}.${code}`;
 
 const problems: Record<string, () => string> = {
 	link: m.link_bad,

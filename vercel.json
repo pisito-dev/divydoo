@@ -7,7 +7,12 @@
 		"repeat": { "schedule": "0 * * * *", "path": "/api/repeat", "requestMethod": "GET" },
 		"rates": { "schedule": "5 * * * *", "path": "/api/rates", "requestMethod": "GET" }
 	},
-	"rewrites": [{ "source": "/((?!_app/|api/).*)", "destination": "/index.html" }],
+	"rewrites": [
+		{ "source": "/join", "has": [{ "type": "query", "key": "lang", "value": "es" }], "destination": "/join.es.html" },
+		{ "source": "/join", "has": [{ "type": "query", "key": "lang", "value": "ca" }], "destination": "/join.ca.html" },
+		{ "source": "/join", "destination": "/join.en.html" },
+		{ "source": "/((?!_app/|api/).*)", "destination": "/index.html" }
+	],
 	"headers": [
 		{
 			"source": "/(.*)",

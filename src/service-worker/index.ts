@@ -7,7 +7,8 @@ const CACHE = `divydoo:${version}`;
 const SHELL = resolve('/');
 const FILES = [
 	...immutable.map((f) => resolve(f.path)),
-	...assets.map((f) => resolve(asset(f.path)))
+	// Estos son para los chats y los buscadores: la app no los usa.
+	...assets.filter((f) => !/preview\.png|robots\.txt/.test(f.path)).map((f) => resolve(asset(f.path)))
 ];
 
 /**

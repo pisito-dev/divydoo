@@ -1,8 +1,7 @@
-# Los grupos y las invitaciones son privados: que los buscadores no los miren.
+# Los grupos son privados: que los buscadores no los miren. /join no va aquí, que algunos chats no harían la tarjeta.
 User-agent: *
 Disallow: /groups
 Disallow: /expenses
 Disallow: /account
-Disallow: /join
 Disallow: /invitation
 Disallow: /api/
