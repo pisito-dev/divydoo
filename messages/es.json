@@ -618,7 +618,7 @@
 	"settings_group": "Grupo",
 	"settings_rename": "Cambiar nombre",
 	"settings_look": "Cambiar icono y color",
-	"settings_currency_fixed": "{currency}. Se fija con el primer gasto.",
+	"settings_currency_fixed": "{currency}. Ya no se puede cambiar porque hay movimientos.",
 	"settings_currency_late": "Alguien acaba de apuntar algo: la moneda ya no se puede cambiar.",
 	"settings_archive": "Archivar grupo",
 	"archive_title": "¿Archivar con deudas pendientes?",

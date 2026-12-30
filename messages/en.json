@@ -618,7 +618,7 @@
 	"settings_group": "Group",
 	"settings_rename": "Rename",
 	"settings_look": "Change icon and colour",
-	"settings_currency_fixed": "{currency}. Fixed once you add the first expense.",
+	"settings_currency_fixed": "{currency}. It can't be changed any more because the group has expenses or payments.",
 	"settings_currency_late": "Someone has just added something: the currency can't be changed any more.",
 	"settings_archive": "Archive group",
 	"archive_title": "Archive with unpaid debts?",

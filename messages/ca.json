@@ -618,7 +618,7 @@
 	"settings_group": "Grup",
 	"settings_rename": "Canvia el nom",
 	"settings_look": "Canvia la icona i el color",
-	"settings_currency_fixed": "{currency}. Es fixa amb la primera despesa.",
+	"settings_currency_fixed": "{currency}. Ja no es pot canviar perquè hi ha moviments.",
 	"settings_currency_late": "Algú acaba d'apuntar alguna cosa: la moneda ja no es pot canviar.",
 	"settings_archive": "Arxiva el grup",
 	"archive_title": "Vols arxivar amb deutes pendents?",
