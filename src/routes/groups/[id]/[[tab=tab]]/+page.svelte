@@ -50,7 +50,10 @@
 	const expenses = $derived($data?.expenses ?? []);
 	const payments = $derived($data?.payments ?? []);
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));
+	const myBalance = $derived((me && balances.get(me.id)) ?? 0);
 	const debts = $derived(simplifyDebts(balances));
+	const newInvitation = $derived(resolve('/groups/[id]/invitations/new', { id }));
+	const inviteUrl = $derived(syncEnabled && admin && !group?.archivedAt && (linksEnabled || missing.length) ? newInvitation : '');
 	const catalog = $derived(createCatalog($data?.categories, expenses));
 	const spent = $derived(spentIn(expenses));
 	const currency = $derived(group?.currency ?? 'EUR');
@@ -67,7 +70,6 @@
 		await goto(`${groupUrl}?search`, { reset: false });
 		search?.focus();
 	}
-
 </script>
 
 <main>
@@ -103,14 +105,24 @@
 			<div class="appear">
 				{#if !tab}
 					{#if spent}
-						<GroupHero groupId={group.id} color={look.color} summaryUrl={resolve('/groups/[id]/summary', { id })} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {debts} {spent} {currency} {nameOf} />
+						<GroupHero
+							groupId={group.id}
+							color={look.color}
+							summaryUrl={resolve('/groups/[id]/summary', { id })}
+							balance={myBalance}
+							{me}
+							{debts}
+							{spent}
+							{currency}
+							{nameOf}
+						/>
 					{/if}
 					{#if remind && group}
 						<InviteReminder
 							{group}
 							{people}
 							{missing}
-							href={resolve('/groups/[id]/invitations/new', { id })}
+							href={newInvitation}
 							compact={expenses.length + payments.length > 0}
 							onclose={() => {
 								closeReminder(id, missingIds);
@@ -123,13 +135,13 @@
 				{:else if tab === 'balances'}
 					<Balances {group} {people} {balances} {debts} {me} {expenses} {payments} fullNameOf={nameOf} />
 				{:else}
-					<People {group} {people} {owner} inviteUrl={syncEnabled && admin && !group.archivedAt && (linksEnabled || missing.length) ? resolve('/groups/[id]/invitations/new', { id }) : ''} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
+					<People {group} {people} {owner} {inviteUrl} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
 
 					{#if !group.archivedAt}
 						<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 					{/if}
 
-					<GroupSettings {group} {admin} {owner} {me} balance={me ? (balances.get(me.id) ?? 0) : 0} {expenses} {payments} {debts} {nameOf} />
+					<GroupSettings {group} {admin} {owner} {me} balance={myBalance} {expenses} {payments} {debts} {nameOf} />
 				{/if}
 			</div>
 		{/key}
