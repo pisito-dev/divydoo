@@ -18,3 +18,11 @@ export function withPerson(expense: Expense, personId: string): Money | null {
 	const more = { ...shares, [personId]: 1 };
 	return { paidBy, splitMode, shares: more, splits: splitByShares(total, more, expense.id) };
 }
+
+/** Un reparto nuevo, con quienes solo estaban en los siguientes (`then`). Undefined si no hay nadie así. */
+export function keepIncluded(money: Money, before: Money, then?: Partial<Money>): Money | undefined {
+	const only = Object.keys(then?.splits ?? {}).filter((id) => then?.splits?.[id] && !before.splits[id] && !money.splits[id]);
+	let next: Money | undefined;
+	for (const id of only) next = withPerson({ ...(next ?? money), id: '' } as Expense, id) ?? next;
+	return next;
+}

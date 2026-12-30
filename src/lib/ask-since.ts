@@ -1,5 +1,6 @@
 import { m } from './paraglide/messages.js';
 import { confirmChoice } from './confirm.svelte.ts';
+import { keepIncluded } from './include';
 import type { Money, Repeat } from './repeat.js';
 
 /**
@@ -23,7 +24,9 @@ export async function askSince(money: Money, saved: Money, repeat: Repeat, payer
 	});
 	// Si quien paga ya no está, lo elegido para los siguientes se conserva.
 	const payer = payerLeft && repeat.then?.paidBy ? { paidBy: repeat.then.paidBy } : undefined;
-	if (since === 'next') return { money: saved, then: { ...money, ...payer } };
+	// A quien se metió solo en los siguientes no se le saca por cambiar el importe.
+	const included = keepIncluded(money, saved, repeat.then);
+	if (since === 'next') return { money: saved, then: { ...money, ...included, ...payer } };
 	if (since === 'this') return { money, then: { ...saved, ...repeat.then } };
-	return since ? { money, then: payer } : undefined;
+	return since ? { money, then: included ? { ...included, ...payer } : payer } : undefined;
 }
