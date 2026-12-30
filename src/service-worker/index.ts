@@ -44,7 +44,7 @@ self.addEventListener('activate', (event) => {
 // Los avisos los manda api/notify.js. Siempre hay que enseñar algo: si no, Safari quita el permiso.
 self.addEventListener('push', (event) => {
 	const { title = 'Divydoo', body, tag, url = SHELL } = event.data?.json() ?? {};
-	event.waitUntil(self.registration.showNotification(title, { body, tag, icon: resolve('/icon-192.png' as '/'), data: { url } }));
+	event.waitUntil(self.registration.showNotification(title, { body, tag, icon: resolve('/icon-192.png' as '/'), badge: resolve('/badge.png' as '/'), data: { url } }));
 });
 
 self.addEventListener('notificationclick', (event) => {

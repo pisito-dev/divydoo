@@ -43,13 +43,13 @@ beforeEach(() => {
 
 it('avisa a quien tiene parte, menos a quien lo ha apuntado', async () => {
 	expect((await call([upsert(expense())])).status).toBe(200);
-	expect(sent).toEqual([{ to: 'd-bea', title: 'Piso', body: 'Ana ha apuntado Cena. Tu parte: 15,00 €', url: '/groups/piso/expenses/e1' }]);
+	expect(sent).toEqual([{ to: 'd-bea', title: 'Piso', body: 'Ana ha pagado Cena. Tu parte: 15,00 €', url: '/groups/piso/expenses/e1' }]);
 });
 
 it('cada dispositivo, en su idioma, y sin importes si no los quiere', async () => {
 	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', language: 'ca', hideAmounts: true })];
 	await call([upsert(expense())]);
-	expect(sent.map((s) => s.body)).toEqual(['Ana added Cena. Your share: €15.00', 'Ana ha apuntat Cena.']);
+	expect(sent.map((s) => s.body)).toEqual(['Ana paid for Cena. Your share: €15.00', 'Ana ha pagat Cena']);
 });
 
 it('no avisa de lo editado, de lo no compartido, de un grupo archivado ni de uno silenciado', async () => {
@@ -64,19 +64,24 @@ it('no avisa de lo editado, de lo no compartido, de un grupo archivado ni de uno
 
 it('de un gasto que se repite se entera también quien lo creó', async () => {
 	await call([upsert(expense({ series: 's', id: repeatId('s', '2026-12-30'), title: 'Luz' }))]);
-	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Se ha apuntado Luz. Tu parte: 15,00 €'], ['d-bea', 'Se ha apuntado Luz. Tu parte: 15,00 €']]);
+	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Ya está apuntado Luz. Tu parte: 15,00 €'], ['d-bea', 'Ya está apuntado Luz. Tu parte: 15,00 €']]);
 });
 
 it('de un pago, solo la otra persona', async () => {
 	const payment = { id: 'p', groupId: 'piso', realmId, from: 'ana', to: 'bea', amount: 500, owner: 'ana@x.com' };
 	await call([upsert(payment, 'payments')]);
 	await call([upsert({ ...payment, owner: 'bea@x.com' }, 'payments')]);
-	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-bea', 'Ana te ha pagado. 5,00 €'], ['d-ana', 'Bea ha apuntado que le has pagado. 5,00 €']]);
+	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-bea', 'Ana te ha pagado 5,00 €'], ['d-ana', 'Bea ha apuntado tu pago de 5,00 €']]);
+});
+
+it('dice quién ha pagado, aunque lo haya apuntado otra persona', async () => {
+	await call([upsert(expense({ owner: 'leo@x.com', splits: { ana: 1500, bea: 1500 } }))]);
+	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Leo ha apuntado que pagaste Cena: 30,00 €'], ['d-bea', 'Ana ha pagado Cena. Tu parte: 15,00 €']]);
 });
 
 it('muchos de golpe salen en uno solo', async () => {
 	await call(['1', '2', '3', '4'].map((id) => upsert(expense({ id }))));
-	expect(sent).toEqual([{ to: 'd-bea', title: 'Piso', body: 'Hay 4 movimientos nuevos.', url: '/groups/piso' }]);
+	expect(sent).toEqual([{ to: 'd-bea', title: 'Piso', body: '4 movimientos nuevos', url: '/groups/piso' }]);
 });
 
 it('olvida el dispositivo que ya no existe, y no llama a direcciones que no son de avisos', async () => {

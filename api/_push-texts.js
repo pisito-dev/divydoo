@@ -1,41 +1,55 @@
-/** Los textos de los avisos. Aquí y no en messages/ porque los escribe el servidor, en el idioma de cada dispositivo. */
+/**
+ * Los textos de los avisos. Aquí y no en messages/ porque los escribe el servidor, en el idioma de cada
+ * dispositivo. El importe llega vacío si no se quiere enseñar.
+ */
 
-/** @typedef {{ locale: string, expense: (name: string, title: string) => string, repeated: (title: string) => string, untitled: string, share: (amount: string) => string, paidByYou: string, paidYou: (name: string) => string, youPaid: (name: string) => string, many: (count: number) => string }} Texts */
+/**
+ * @typedef {{
+ *   locale: string, untitled: string,
+ *   paid: (name: string, title: string) => string,
+ *   youPaid: (author: string, title: string, amount: string) => string,
+ *   repeated: (title: string) => string,
+ *   share: (amount: string) => string,
+ *   paidYou: (name: string, amount: string) => string,
+ *   yourPayment: (author: string, amount: string) => string,
+ *   many: (count: number) => string
+ * }} Texts
+ */
 
 /** @type {Record<string, Texts>} */
 const texts = {
 	es: {
 		locale: 'es-ES',
-		expense: (name, title) => `${name} ha apuntado ${title}.`,
-		repeated: (title) => `Se ha apuntado ${title}.`,
 		untitled: 'un gasto',
+		paid: (name, title) => `${name} ha pagado ${title}`,
+		youPaid: (author, title, amount) => `${author} ha apuntado que pagaste ${title}${amount && `: ${amount}`}`,
+		repeated: (title) => `Ya está apuntado ${title}`,
 		share: (amount) => `Tu parte: ${amount}`,
-		paidByYou: 'Consta que lo pagaste tú.',
-		paidYou: (name) => `${name} te ha pagado.`,
-		youPaid: (name) => `${name} ha apuntado que le has pagado.`,
-		many: (count) => `Hay ${count} movimientos nuevos.`
+		paidYou: (name, amount) => `${name} te ha pagado${amount && ` ${amount}`}`,
+		yourPayment: (author, amount) => `${author} ha apuntado tu pago${amount && ` de ${amount}`}`,
+		many: (count) => `${count} movimientos nuevos`
 	},
 	en: {
 		locale: 'en-GB',
-		expense: (name, title) => `${name} added ${title}.`,
-		repeated: (title) => `${title} has been added.`,
 		untitled: 'an expense',
+		paid: (name, title) => `${name} paid for ${title}`,
+		youPaid: (author, title, amount) => `${author} added that you paid for ${title}${amount && `: ${amount}`}`,
+		repeated: (title) => `${title} has been added`,
 		share: (amount) => `Your share: ${amount}`,
-		paidByYou: 'It says you paid.',
-		paidYou: (name) => `${name} paid you.`,
-		youPaid: (name) => `${name} says you paid them.`,
-		many: (count) => `There are ${count} new entries.`
+		paidYou: (name, amount) => `${name} paid you${amount && ` ${amount}`}`,
+		yourPayment: (author, amount) => `${author} added your payment${amount && ` of ${amount}`}`,
+		many: (count) => `${count} new entries`
 	},
 	ca: {
 		locale: 'ca-ES',
-		expense: (name, title) => `${name} ha apuntat ${title}.`,
-		repeated: (title) => `S'ha apuntat ${title}.`,
 		untitled: 'una despesa',
+		paid: (name, title) => `${name} ha pagat ${title}`,
+		youPaid: (author, title, amount) => `${author} ha apuntat que vas pagar ${title}${amount && `: ${amount}`}`,
+		repeated: (title) => `Ja està apuntat ${title}`,
 		share: (amount) => `La teva part: ${amount}`,
-		paidByYou: 'Consta que ho vas pagar tu.',
-		paidYou: (name) => `${name} t'ha pagat.`,
-		youPaid: (name) => `${name} ha apuntat que li has pagat.`,
-		many: (count) => `Hi ha ${count} moviments nous.`
+		paidYou: (name, amount) => `${name} t'ha pagat${amount && ` ${amount}`}`,
+		yourPayment: (author, amount) => `${author} ha apuntat el teu pagament${amount && ` de ${amount}`}`,
+		many: (count) => `${count} moviments nous`
 	}
 };
 

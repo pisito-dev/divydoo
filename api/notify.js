@@ -40,6 +40,9 @@ function money(amount, currency, locale) {
 /** Lo ha apuntado api/repeat.js, y no la persona que sale como autora. @param {Row} row */
 const isAutomatic = (row) => Boolean(row.series) && row.id === repeatId(row.series, row.date);
 
+/** @param {Row} row @returns {number} */
+const totalOf = (row) => Object.values(row.splits ?? {}).reduce((sum, part) => sum + (Number(part) || 0), 0);
+
 /** Lo que le toca saber a esa persona, o nada. @param {string} table @param {Row} row @param {string} person @param {string} userId @returns {News | undefined} */
 export function newsFor(table, row, person, userId) {
 	if (row.owner === userId && !isAutomatic(row)) return; // lo ha apuntado ella misma
@@ -61,14 +64,18 @@ export function noticesOf(news, group, person, device, nameOf, authorOf) {
 		/** @param {number} amount */
 		const priced = (amount) => (device.hideAmounts ? '' : money(amount, group.currency, t.locale));
 		const what = cut(row.title, 60) || t.untitled;
-		let lines;
-		if (kind === 'payments') lines = [row.to === person ? t.paidYou(nameOf(row.from)) : t.youPaid(nameOf(row.to)), priced(Number(row.amount) || 0)];
-		else {
-			const automatic = isAutomatic(row);
-			const yours = share ? priced(share) : '';
-			lines = [automatic ? t.repeated(what) : t.expense(authorOf(row.owner), what), row.paidBy === person && !automatic ? t.paidByYou : '', yours && t.share(yours)];
+		const tag = row.id;
+		const url = `${home}/${kind}/${row.id}`;
+		if (kind === 'payments') {
+			const amount = priced(Number(row.amount) || 0);
+			return { title, tag, url, body: row.to === person ? t.paidYou(nameOf(row.from), amount) : t.yourPayment(authorOf(row.owner), amount) };
 		}
-		return { title, body: lines.filter(Boolean).join(' '), tag: row.id, url: `${home}/${kind}/${row.id}` };
+		const automatic = isAutomatic(row);
+		// Con el total, para ver si lo han apuntado bien.
+		if (row.paidBy === person && !automatic) return { title, tag, url, body: t.youPaid(authorOf(row.owner), what, priced(totalOf(row))) };
+		const yours = share ? priced(share) : '';
+		// Quién ha pagado y no quién lo ha apuntado: es lo que cuenta para los saldos.
+		return { title, tag, url, body: [automatic ? t.repeated(what) : t.paid(nameOf(row.paidBy), what), yours && t.share(yours)].filter(Boolean).join('. ') };
 	});
 }
 
