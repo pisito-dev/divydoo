@@ -118,9 +118,11 @@ export async function notify(db, changes, send) {
 			const news = rows.map(({ table, row }) => newsFor(table, row, person.id, member.userId)).filter((item) => item !== undefined);
 			if (!news.length) continue;
 			// Cada persona guarda los suyos en su espacio privado.
-			const saved = (await db.list('devices', member.userId)).filter((d) => SERVERS.test(d.endpoint) && !d.muted?.includes?.(groupId));
+			const saved = await db.list('devices', member.userId);
+			// Silenciar un grupo en un dispositivo vale para todos.
+			if (saved.some((d) => d.muted?.includes?.(groupId))) continue;
 			// El mismo dispositivo puede estar guardado dos veces: un solo aviso.
-			const devices = [...new Map(saved.map((d) => [d.endpoint, d])).values()].slice(0, MAX_DEVICES);
+			const devices = [...new Map(saved.filter((d) => SERVERS.test(d.endpoint)).map((d) => [d.endpoint, d])).values()].slice(0, MAX_DEVICES);
 			await Promise.all(
 				devices.flatMap((device) =>
 					noticesOf(news, group, person.id, device, nameOf, authorOf).map(async (notice) => {

@@ -1,5 +1,5 @@
 /** Los avisos en este dispositivo. Los manda api/notify.js y los enseña el service worker. */
-import { addDevice, findDevice, removeDevice, syncEnabled, updateDevice } from './data';
+import { addDevice, findDevice, mutedGroups, muteGroup, removeDevice, syncEnabled, updateDevice } from './data';
 import type { Device } from './db';
 import { installed, isIos } from './install.svelte';
 import { m } from './paraglide/messages.js';
@@ -14,11 +14,12 @@ export const needsInstall = isIos && !installed;
 export const pushOffered = syncEnabled && Boolean(publicKey) && (supported || needsInstall);
 
 let device = $state.raw<Device>();
+let muted = $state.raw<string[]>([]);
 let busy = $state(false);
 
 const subscription = async () => (supported ? ((await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()) ?? undefined) : undefined);
 
-async function change(changes: Partial<Pick<Device, 'language' | 'hideAmounts' | 'muted'>>) {
+async function change(changes: Partial<Pick<Device, 'language' | 'hideAmounts'>>) {
 	if (!device) return;
 	await updateDevice(device.id, changes);
 	device = { ...device, ...changes };
@@ -35,14 +36,18 @@ export const push = {
 		return !device?.hideAmounts;
 	},
 	showAmounts: (show: boolean) => change({ hideAmounts: !show }),
-	hears: (groupId: string) => !device?.muted?.includes(groupId),
-	hear: (groupId: string, yes: boolean) => change({ muted: [...(device?.muted ?? []).filter((id) => id !== groupId), ...(yes ? [] : [groupId])] }),
+	hears: (groupId: string) => !muted.includes(groupId),
+	async hear(groupId: string, yes: boolean) {
+		await muteGroup(groupId, !yes);
+		muted = await mutedGroups();
+	},
 
 	/** Cómo está ahora. De paso, deja el idioma al día: es el de los avisos. */
 	async refresh() {
 		const current = await subscription();
 		const found = current && Notification.permission === 'granted' ? await findDevice(current.endpoint) : undefined;
 		device = found;
+		muted = await mutedGroups();
 		if (found && found.language !== getLocale()) await change({ language: getLocale() });
 	},
 
@@ -57,7 +62,8 @@ export const push = {
 			const made = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
 			const { endpoint, keys } = made.toJSON();
 			if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(m.push_failed());
-			device = (await findDevice(endpoint)) ?? (await addDevice({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, language: getLocale(), hideAmounts: false, muted: [] }));
+			muted = await mutedGroups();
+			device = (await findDevice(endpoint)) ?? (await addDevice({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, language: getLocale(), hideAmounts: false, muted }));
 		} finally {
 			busy = false;
 		}

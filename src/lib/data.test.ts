@@ -5,6 +5,9 @@ import { today } from './dates';
 import type { Expense } from './db';
 import {
 	addCategory,
+	addDevice,
+	mutedGroups,
+	muteGroup,
 	adoptCategory,
 	watchOtherCategories,
 	addContact,
@@ -79,6 +82,18 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	await revoke(group, (await db.people.get(carlaId))!);
 	expect(await db.members.where({ realmId: group.realmId! }).count()).toBe(2);
 	expect((await db.people.get(carlaId))!.name).toBe('Carla');
+});
+
+it('un grupo se silencia en todos los dispositivos', async () => {
+	const row = { keys: { p256dh: '', auth: '' }, language: 'es' };
+	await addDevice({ ...row, endpoint: 'mac', muted: ['otro'] });
+	await addDevice({ ...row, endpoint: 'movil' });
+	const muted = async () => Object.fromEntries((await db.devices.toArray()).map((d) => [d.endpoint, d.muted]));
+	await muteGroup('piso', true);
+	expect(await muted()).toEqual({ mac: ['otro', 'piso'], movil: ['piso'] });
+	expect((await mutedGroups()).sort()).toEqual(['otro', 'piso']);
+	await muteGroup('piso', false);
+	expect(await muted()).toEqual({ mac: ['otro'], movil: [] });
 });
 
 it('invitar otra vez no repite a nadie', async () => {

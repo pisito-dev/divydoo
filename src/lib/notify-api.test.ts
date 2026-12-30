@@ -52,6 +52,12 @@ it('cada dispositivo, en su idioma, y sin importes si no los quiere', async () =
 	expect(sent.map((s) => s.body)).toEqual(['Ana paid €30.00 for Cena\nYour share is €15.00', 'Ana ha pagat Cena']);
 });
 
+it('silenciar un grupo en un dispositivo vale para todos los de esa persona, y para nadie más', async () => {
+	tables.devices.push(device('bea', { id: 'mac', endpoint: 'https://fcm.googleapis.com/mac', muted: ['piso'] }));
+	await call([upsert(expense({ splits: { bea: 1500, leo: 1500 } }))]);
+	expect(sent.map((s) => s.to)).toEqual(['d-leo']);
+});
+
 it('un dispositivo guardado dos veces recibe un solo aviso', async () => {
 	tables.devices.push(device('bea', { id: 'repetido' }));
 	await call([upsert(expense())]);
