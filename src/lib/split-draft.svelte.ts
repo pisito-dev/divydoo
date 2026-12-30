@@ -1,6 +1,7 @@
 import { splitByShares, splitEvenly, type Splits } from './balances';
 import type { Expense, Person } from './db';
 import { parseMoney, toInput } from './money';
+import { sameMoney } from './repeat.js';
 
 type Mode = Expense['splitMode'];
 interface Start {
@@ -30,12 +31,15 @@ export class SplitDraft {
 	/** El último elegido que no sea «Exacto»: de ahí parten los que no se han escrito. */
 	#base = $state<'equal' | 'shares'>('equal');
 	readonly #id: string;
+	/** Cómo está guardado. */
+	readonly #saved?: { splitMode: Mode; splits: Splits; shares?: Splits };
 	readonly #now: () => Now;
 
 	/** `now` se vuelve a mirar cada vez que cambia algo de lo que devuelve. */
 	constructor({ id, expense, parts, lastShares }: Start, now: () => Now) {
 		this.#id = id;
 		this.#now = now;
+		if (expense && parts) this.#saved = { splitMode: expense.splitMode, splits: parts, shares: expense.shares };
 		const { people, currency } = now();
 		const forEach = <T>(value: (personId: string) => T) => Object.fromEntries(people.map((p) => [p.id, value(p.id)]));
 		this.included = forEach((personId) => !expense || personId in expense.splits);
@@ -55,11 +59,17 @@ export class SplitDraft {
 	addShares = (personId: string, count: number) => (this.shares[personId] += count);
 	write = (personId: string, text: string) => (this.exact[personId] = text);
 
+	/** Si no ha cambiado nada, tal cual estaba: en uno que se repite, el céntimo que sobra va por turnos y no por su id. */
+	#keep(splitMode: Mode, splits: Splits, shares?: Splits) {
+		const saved = this.#saved;
+		return saved && sameMoney({ paidBy: '', splitMode, splits, shares }, { paidBy: '', ...saved }) ? saved.splits : splits;
+	}
+
 	readonly equalSplits = $derived.by(() => {
 		const { people, amount } = this.#now();
-		return splitEvenly(amount ?? 0, people.filter((p) => this.included[p.id]).map((p) => p.id), this.#id);
+		return this.#keep('equal', splitEvenly(amount ?? 0, people.filter((p) => this.included[p.id]).map((p) => p.id), this.#id));
 	});
-	readonly shareSplits = $derived.by(() => splitByShares(this.#now().amount ?? 0, this.shares, this.#id));
+	readonly shareSplits = $derived.by(() => this.#keep('shares', splitByShares(this.#now().amount ?? 0, this.shares, this.#id), this.shares));
 
 	/** Lo escrito, en céntimos. Null si no se entiende. */
 	readonly #written = $derived.by(() => {
