@@ -13,7 +13,7 @@
 	const user = db.cloud.currentUser;
 	const inside = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 	const sections = $derived([
-		{ title: m.privacy_saved(), items: [m.privacy_saved_account(), m.privacy_saved_groups(), m.privacy_saved_invited(), m.privacy_saved_devices()] },
+		{ title: m.privacy_saved(), items: [m.privacy_saved_account(), m.privacy_saved_groups(), m.privacy_saved_invited(), m.privacy_saved_devices(), m.privacy_saved_visits()] },
 		{ title: m.privacy_why(), items: [m.privacy_why_contract(), m.privacy_why_consent(), m.privacy_why_interest(), m.privacy_why_nothing()] },
 		{ title: m.privacy_seen(), items: [m.privacy_seen_group(), m.privacy_seen_us()] },
 		{ title: m.privacy_where(), items: [m.privacy_where_dexie(), m.privacy_where_vercel(), m.privacy_where_fastmail(), m.privacy_where_push(), m.privacy_where_gravatar()] },

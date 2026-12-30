@@ -3,7 +3,7 @@
 	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
 	import '#lib/install.svelte.ts';
 	import { onMount, untrack } from 'svelte';
-	import { goto, onNavigate } from '$app/navigation';
+	import { afterNavigate, goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
@@ -16,6 +16,7 @@
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { changeScreen, reveal } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
+	import { countVisit } from '#lib/visits.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -36,6 +37,7 @@
 	const reading = $derived(page.route.id === '/privacy');
 
 	onNavigate(changeScreen);
+	afterNavigate(({ to }) => countVisit(to?.route.id));
 
 	// Al entrar y al cambiar de idioma.
 	$effect(() => {

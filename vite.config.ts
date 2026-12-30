@@ -39,11 +39,12 @@ const inlineScripts = () =>
 	);
 
 /**
- * De dónde puede cargar cosas la app y con quién puede hablar: con Dexie Cloud y Gravatar, y nadie
- * más. Va dentro de index.html; lo que solo vale como cabecera está en vercel.json.
+ * De dónde puede cargar cosas la app y con quién puede hablar: con Dexie Cloud, Gravatar y
+ * nuestro contador de visitas, y nadie más. Va dentro de index.html; lo que solo vale como cabecera está en vercel.json.
  */
-const contentPolicy = (databaseUrl?: string) => {
+const contentPolicy = (databaseUrl?: string, visitsUrl?: string) => {
 	const database = databaseUrl ? [new URL(databaseUrl).origin, new URL(databaseUrl).origin.replace('https:', 'wss:')] : [];
+	const visits = visitsUrl ? [new URL(visitsUrl).origin] : [];
 	return {
 		mode: 'hash' as const,
 		directives: {
@@ -51,7 +52,7 @@ const contentPolicy = (databaseUrl?: string) => {
 			'script-src': ['self' as const, ...inlineScripts()],
 			'style-src': ['self' as const, 'unsafe-inline' as const], // los style="" de los colores
 			'img-src': ['self' as const, 'data:' as const, 'https://gravatar.com' as const, 'https://*.gravatar.com' as const],
-			'connect-src': ['self' as const, ...(database as `https://${string}.${string}`[])],
+			'connect-src': ['self' as const, ...([...database, ...visits] as `https://${string}.${string}`[])],
 			'object-src': ['none' as const],
 			'base-uri': ['self' as const],
 			'form-action': ['self' as const]
@@ -79,7 +80,7 @@ export default defineConfig(({ mode }) => {
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
 				// SPA: todas las rutas las sirve index.html
-				csp: contentPolicy(env.VITE_DEXIE_CLOUD_URL),
+				csp: contentPolicy(env.VITE_DEXIE_CLOUD_URL, env.VITE_UMAMI_URL),
 				adapter: adapter({ fallback: 'index.html' }),
 				// Rutas absolutas: el mismo index.html cacheado tiene que abrir en /g/... sin conexión
 				paths: { relative: false }
