@@ -17,6 +17,7 @@
 	import { reasonOf } from '#lib/errors.ts';
 	import { suggestInstall } from '#lib/install.svelte.ts';
 	import { guestsOf, isGone, joining, openEmailed, type Invitation } from '#lib/invite-link.svelte.ts';
+	import { logout } from '#lib/logout.ts';
 	import { emailKey, present } from '#lib/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -58,8 +59,7 @@
 	}
 
 	async function changeAccount() {
-		await db.cloud.logout();
-		signedOut = !$user.isLoggedIn; // puede haber dicho que no, si tenía cambios sin enviar
+		signedOut = await logout();
 	}
 
 	onMount(() => {

@@ -91,11 +91,12 @@ export const push = {
 	},
 
 	/**
-	 * Al cerrar sesión. La fila no se borra aquí, que sería un cambio sin enviar: el servidor la quita
+	 * Después de cerrar sesión. La fila no se borra aquí, que sería un cambio sin enviar: el servidor la quita
 	 * cuando el dispositivo ya no contesta.
 	 */
 	async forget() {
 		device = undefined;
+		keepMuted([]);
 		await (await subscription())?.unsubscribe().catch(() => {});
 	}
 };

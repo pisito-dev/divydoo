@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { deleteAccount, whatWillHappen } from '#lib/account.ts';
+	import { logout } from '#lib/logout.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import MyFace from '#lib/components/MyFace.svelte';
@@ -35,11 +36,8 @@
 
 	let showingInstall = $state(false);
 
-	async function logout() {
-		await push.forget().catch(() => {});
-		await db.cloud.logout();
-		// Si se arrepiente al ver que hay cambios sin enviar, sigue aquí.
-		if (!db.cloud.currentUser.value.isLoggedIn) await goto(resolve('/'), { replace: true });
+	async function leave() {
+		if (await logout()) await goto(resolve('/'), { replace: true });
 	}
 
 	/** Mientras se pregunta al servidor qué pasará con cada grupo. */
@@ -150,7 +148,7 @@
 		</li>
 	</ul>
 
-	{#if email}<button class="wide logout" onclick={logout}>{m.logout()}</button>{/if}
+	{#if email}<button class="wide logout" onclick={leave}>{m.logout()}</button>{/if}
 	{#if email && linksEnabled}
 		<button class="link error delete" disabled={asking} onclick={remove}>{asking ? m.action_wait() : m.account_delete()}</button>
 		{#if failure}<p class="error small failed" role="alert">{failure}</p>{/if}
