@@ -32,6 +32,7 @@
 	let aliases = $state<Record<string, string>>({});
 	let tried = $state(false);
 	let failure = $state('');
+	let saving = $state(false);
 
 	const picks = $derived(contacts.filter((c) => chosen.includes(c.email)));
 	/** Emails de quienes necesitan otro nombre: se llaman como tú o como alguien de más arriba. */
@@ -69,6 +70,7 @@
 
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
+		if (saving) return; // un doble toque no crea dos grupos
 		failure = '';
 		tried = true;
 		if (nameError) return focusField('name');
@@ -77,6 +79,7 @@
 		if (wrong) return focusField(`alias-${wrong}`);
 		if (namesError) return focusField('names');
 		const me = myName.trim();
+		saving = true;
 		try {
 			const id = await createGroup(name.trim(), currency, me, others, invited, { ...picked });
 			// El primero que escribes queda por defecto; el de un grupo concreto no lo cambia.
@@ -84,6 +87,7 @@
 			await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
 		} catch (cause) {
 			failure = m.group_create_failed({ reason: reasonOf(cause) });
+			saving = false;
 		}
 	}
 </script>
@@ -155,7 +159,7 @@
 		</div>
 		<CurrencyPicker bind:value={currency} />
 		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-		<button class="primary wide">{m.group_create()}</button>
+		<button class="primary wide" disabled={saving}>{m.group_create()}</button>
 	</form>
 </main>
 
