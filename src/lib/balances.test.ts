@@ -104,6 +104,7 @@ describe('importes', () => {
 	])('%s', (text, expected) => expect(parseMoney(text, 'EUR')).toBe(expected));
 	it('respeta monedas sin decimales', () => {
 		expect(parseMoney('1500', 'JPY')).toBe(1500);
+		expect(['12,', '12.', ',5', '.50', ','].map((text) => parseMoney(text, 'EUR'))).toEqual([1200, 1200, 50, 50, null]);
 		expect(parseMoney('15,5', 'JPY')).toBeNull();
 		expect(toInput(1500, 'JPY')).toBe('1500');
 		expect(parseMoney('1,250', 'KWD')).toBe(1250);

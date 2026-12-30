@@ -26,7 +26,8 @@ export function toInput(minor: number, currency: string): string {
 /** Acepta "12", "12,5", "12.50" y "1.234,50". Devuelve null si no es un importe válido. */
 export function parseMoney(text: string, currency: string): number | null {
 	const d = decimalsOf(currency);
-	const clean = text.replace(/\s/g, '');
+	// "12," y ",50": se entienden igual.
+	const clean = text.replace(/\s/g, '').replace(/^(\d+)[.,]$/, '$1').replace(/^(?=[.,]\d+$)/, '0');
 	let whole: string;
 	let fraction = '';
 
