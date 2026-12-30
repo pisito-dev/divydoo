@@ -35,6 +35,7 @@
 	import { missingDates, sameMoney, stoppedBy, type Money } from '#lib/repeat.js';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { SplitDraft } from '#lib/split-draft.svelte.ts';
+	import { stored } from '#lib/stored.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryPicker from './CategoryPicker.svelte';
 	import ConvertedAmount from './ConvertedAmount.svelte';
@@ -75,8 +76,8 @@
 			original: expense && !fixedCurrency ? originalOf(expense, totalOf(expense.splits)) : undefined,
 			// Quien apunta suele ser quien paga. Si no sabemos quién es, el último que pagó.
 			me: people.find((p) => isMe(p, db.cloud.currentUser.value.email))?.id,
-			lastPayer: people.find((p) => p.id === localStorage.getItem(`payer:${group.id}`))?.id,
-			lastCurrency: localStorage.getItem(`currency:${group.id}`) ?? undefined,
+			lastPayer: people.find((p) => p.id === stored.get(`payer:${group.id}`))?.id,
+			lastCurrency: stored.get(`currency:${group.id}`) || undefined,
 			// Lo habitual va plegado: pagas tú y a partes iguales entre todos.
 			unusual: Boolean(expense && (expense.splitMode !== 'equal' || Object.keys(expense.splits).length < people.length)),
 			/** Lo que vale igual en uno guardado que en uno a medias de otro grupo. */
@@ -176,12 +177,8 @@
 
 	/** Para que el siguiente gasto salga ya con lo mismo. */
 	function remember() {
-		try {
-			localStorage.setItem(`payer:${group.id}`, paidBy);
-			if (!start.expense) localStorage.setItem(`currency:${group.id}`, currency);
-		} catch {
-			// Solo es una comodidad: si falla, no pasa nada.
-		}
+		stored.set(`payer:${group.id}`, paidBy);
+		if (!start.expense) stored.set(`currency:${group.id}`, currency);
 	}
 
 	const moneyOf = ({ paidBy, splitMode, splits, shares }: Money): Money => ({

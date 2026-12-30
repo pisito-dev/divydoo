@@ -347,7 +347,8 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	const store = new Map<string, string>();
 	vi.stubGlobal('localStorage', {
 		getItem: (key: string) => store.get(key) ?? null,
-		setItem: (key: string, value: string) => void store.set(key, value)
+		setItem: (key: string, value: string) => void store.set(key, value),
+		removeItem: (key: string) => void store.delete(key)
 	});
 	const original = db.cloud.currentUser.value;
 	const enter = (email: string) =>
@@ -377,7 +378,7 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	expect(store.get('left-groups')).toContain(id);
 	await db.groups.delete(id);
 	await first(watchGroups());
-	expect(store.get('left-groups')).toBe('[]');
+	expect(store.has('left-groups')).toBe(false);
 	await db.groups.add(saved);
 
 	enter('ana@example.com');

@@ -1,5 +1,6 @@
 import { m } from './paraglide/messages.js';
 import { getLocale, isLocale, localStorageKey, overwriteGetLocale, type Locale } from './paraglide/runtime.js';
+import { stored } from './stored';
 
 /** El inglés tiene varias formas de escribir las fechas: la del dispositivo o, si está en otro idioma, la británica. */
 const english = globalThis.navigator?.languages?.find((language) => /^en-/.test(language)) ?? 'en-GB';
@@ -36,21 +37,12 @@ export const languages = perLanguage((): [Locale | 'auto', string][] => [
 ]);
 
 export function chosenLanguage(): Locale | 'auto' {
-	try {
-		const saved = localStorage.getItem(localStorageKey);
-		return isLocale(saved) ? saved : 'auto';
-	} catch {
-		return 'auto';
-	}
+	const saved = stored.get(localStorageKey);
+	return isLocale(saved) ? saved : 'auto';
 }
 
 export function chooseLanguage(chosen: Locale | 'auto') {
-	try {
-		if (chosen === 'auto') localStorage.removeItem(localStorageKey);
-		else localStorage.setItem(localStorageKey, chosen);
-	} catch {
-		// Sin almacenamiento, el cambio dura hasta cerrar la app.
-	}
+	stored.set(localStorageKey, chosen === 'auto' ? '' : chosen);
 	current = chosen === 'auto' ? detect() : chosen;
 	document.documentElement.lang = current; // para el lector de pantalla y el corrector
 }

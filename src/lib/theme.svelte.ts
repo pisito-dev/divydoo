@@ -1,5 +1,6 @@
 import { perLanguage } from './locale.svelte';
 import { m } from './paraglide/messages.js';
+import { stored } from './stored';
 
 export type Theme = 'auto' | 'light' | 'dark';
 
@@ -10,12 +11,8 @@ export const themes = perLanguage((): [Theme, string][] => [
 ]);
 
 function read(): Theme {
-	try {
-		const saved = localStorage.getItem('theme');
-		return saved === 'light' || saved === 'dark' ? saved : 'auto';
-	} catch {
-		return 'auto';
-	}
+	const saved = stored.get('theme');
+	return saved === 'light' || saved === 'dark' ? saved : 'auto';
 }
 
 let current = $state<Theme>(read());
@@ -27,11 +24,7 @@ export const theme = {
 	},
 	set current(value: Theme) {
 		current = value;
-		try {
-			localStorage.setItem('theme', value);
-		} catch {
-			// Sin almacenamiento, el cambio dura hasta cerrar la app.
-		}
+		stored.set('theme', value);
 		window.applyTheme(value);
 	}
 };

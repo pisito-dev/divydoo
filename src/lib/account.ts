@@ -1,11 +1,11 @@
-import { Refusal } from './errors.ts';
-import { push } from './push.svelte';
-import { m } from './paraglide/messages.js';
 /** Eliminar tu cuenta: qué pasará con cada grupo, y hacerlo. */
+import { Refusal } from './errors.ts';
+import { m } from './paraglide/messages.js';
 import { computeBalances } from './balances';
 import { db, isMe } from './data';
 import { historyOf } from './data/base';
 import { groupLook, type Look } from './look';
+import { wipe } from './logout';
 import { formatMoney } from './money';
 import { freshToken } from './session';
 
@@ -71,7 +71,7 @@ export async function whatWillHappen(): Promise<{ look: Look; name: string; text
 /** Sin vuelta atrás. */
 export async function deleteAccount() {
 	await ask({ confirm: true });
-	await forgetAll();
+	await wipe();
 }
 
 /**
@@ -81,17 +81,6 @@ export async function deleteAccount() {
 export async function leaveIfDeleted(): Promise<boolean> {
 	const { exists } = await ask<{ exists?: boolean }>({ check: true });
 	if (exists !== false) return false;
-	await forgetAll();
+	await wipe();
 	return true;
-}
-
-/** Que no quede nada tuyo en este móvil. */
-async function forgetAll() {
-	try {
-		localStorage.clear();
-	} catch {
-		// Sin permiso para guardar tampoco hay nada guardado.
-	}
-	await push.forget();
-	await db.cloud.logout({ force: true });
 }

@@ -2,6 +2,7 @@
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
 import { emailKey, hasLeft } from '../people';
+import { stored } from '../stored';
 import { db } from './base';
 
 /** Los miembros de un grupo compartido. Vacío si solo es tuyo. */
@@ -41,18 +42,6 @@ export async function saveLeavers(groupId: string) {
  * desaparecen se olvidan, para que se vean si te vuelven a invitar.
  */
 const LEFT = 'left-groups';
-export const leftGroups = (): string[] => {
-	try {
-		return JSON.parse(localStorage.getItem(LEFT) ?? '[]');
-	} catch {
-		return [];
-	}
-};
-export function setLeftGroups(ids: string[]) {
-	try {
-		localStorage.setItem(LEFT, JSON.stringify(ids));
-	} catch {
-		// Sin esto, el grupo se sigue viendo hasta que el servidor lo confirme.
-	}
-}
+export const leftGroups = () => stored.list(LEFT);
+export const setLeftGroups = (ids: string[]) => stored.setList(LEFT, ids);
 export const leaving = (group: Group, members: Member[]) => leftGroups().includes(group.id) && !members.some(isMine);
