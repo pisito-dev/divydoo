@@ -10,7 +10,7 @@
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
-	import { emailKey, sameName } from '#lib/people.ts';
+	import { emailKey, namesIn, sameName } from '#lib/people.ts';
 	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
@@ -55,9 +55,8 @@
 		return errors;
 	});
 	const others = $derived.by(() => {
-		const taken = [myName.trim(), ...invited.map((c) => c.name)].map((n) => n.toLowerCase());
-		const people = names.split(/[,\n]/).map((n) => n.trim()).filter(Boolean);
-		return people.filter((n, i) => !taken.includes(n.toLowerCase()) && people.findIndex((other) => sameName(other, n)) === i);
+		const taken = [myName, ...invited.map((c) => c.name)];
+		return namesIn(names).filter((name) => !taken.some((other) => sameName(other, name)));
 	});
 	const nameError = $derived(tried && !name.trim() ? m.group_name_missing() : '');
 	const myNameError = $derived(tried && !myName.trim() ? m.group_my_name_missing() : '');

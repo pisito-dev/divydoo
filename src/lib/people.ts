@@ -31,6 +31,12 @@ export const notInvited = (people: Person[]) => people.filter((p) => !p.email &&
 /** Para comparar nombres sin contar mayúsculas ni espacios. */
 export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/** Los de una lista escrita a mano, separados por comas. Uno repetido cuenta una vez. */
+export function namesIn(text: string): string[] {
+	const names = text.split(/[,\n]/).map((name) => name.trim()).filter(Boolean);
+	return names.filter((name, i) => names.findIndex((other) => sameName(other, name)) === i);
+}
+
 /** Por qué no vale un nombre: dos personas iguales no se distinguirían en los gastos. */
 export function nameProblem(name: string, people: Person[], ownId = ''): string {
 	if (!name.trim()) return m.person_name_missing();

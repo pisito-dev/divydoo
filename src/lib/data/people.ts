@@ -10,7 +10,7 @@ import { computeBalances } from '../balances';
 import { emailKey, hasHistory, sameName } from '../people';
 import { db, sharedTables, childOf } from './base';
 import { historyOf } from './entries';
-import { isInside, isMine, saveLeavers, leftGroups, setLeftGroups } from './members';
+import { isInside, isMine, isShared, memberRows, saveLeavers, leftGroups, setLeftGroups } from './members';
 import { isOwner, guestPermissions, adminPermissions } from './access';
 import { share, shareLanguage, cancelInviteCode } from './share';
 
@@ -37,7 +37,10 @@ export const isMe = (person: Person, email?: string) =>
 /** Si es alguien a quien se quitó sin nada apuntado, que ya no se ve, vuelve a ser esa persona. */
 export const addPerson = (group: Group, name: string) =>
 	db.transaction('rw', db.people, async () => {
-		const gone = await db.people.where({ groupId: group.id }).filter((p) => Boolean(p.leftAt) && !p.email && sameName(p.name, name)).first();
+		const gone = await db.people
+			.where({ groupId: group.id })
+			.filter((p) => Boolean(p.leftAt) && !p.email && sameName(p.name, name))
+			.first();
 		if (!gone) return db.people.add({ ...childOf(group), name, email: '' });
 		await db.people.update(gone.id, { name, leftAt: 0 });
 		return gone.id;
@@ -76,7 +79,7 @@ export async function invite(group: Group, person: Person, address: string) {
 
 			await share(group);
 			await shareLanguage(group);
-			const existing = db.members.where({ realmId }).filter((member) => emailKey(member.email) === email);
+			const existing = memberRows(groupId, email);
 			if ((await existing.toArray()).some(isInside)) return;
 			await existing.delete(); // una invitación nueva sustituye a la anterior, y sale otro correo
 			await db.members.add({
@@ -100,10 +103,7 @@ export const inviteAll = (group: Group, invitations: { person: Person; email: st
 
 /** Nombra o quita un admin, entre quienes ya tienen invitación o están dentro. */
 export const setAdmin = (group: Group, person: Person, admin: boolean) =>
-	db.members
-		.where({ realmId: getTiedRealmId(group.id) })
-		.filter((member) => emailKey(member.email) === emailKey(person.email))
-		.modify({ permissions: admin ? adminPermissions : guestPermissions });
+	memberRows(group.id, person.email).modify({ permissions: admin ? adminPermissions : guestPermissions });
 
 /**
  * Quita el acceso, pero la persona sigue en la lista con sus gastos. Anula también el enlace
@@ -112,11 +112,7 @@ export const setAdmin = (group: Group, person: Person, admin: boolean) =>
 export const revoke = (group: Group, person: Person) =>
 	db.transaction('rw', db.groups, db.people, db.members, async () => {
 		if ((await db.groups.get(group.id))?.inviteCode) await cancelInviteCode(group.id);
-		const email = emailKey(person.email);
-		await db.members
-			.where({ realmId: getTiedRealmId(group.id) })
-			.filter((member) => emailKey(member.email) === email)
-			.delete();
+		await memberRows(group.id, person.email).delete();
 		await db.people.update(person.id, { email: '' });
 	});
 
@@ -130,8 +126,8 @@ export const removePerson = (group: Group, person: Person) =>
 		const { expenses, payments } = await historyOf(group.id);
 		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Refusal(m.reason_pending());
 		if (person.email) await revoke(group, person);
-		const shared = (await db.groups.get(group.id))?.realmId === getTiedRealmId(group.id);
-		if (shared || hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
+		const current = (await db.groups.get(group.id)) ?? group;
+		if (isShared(current) || hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
 		else await db.people.delete(person.id);
 	});
 

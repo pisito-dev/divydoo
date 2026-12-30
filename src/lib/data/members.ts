@@ -5,10 +5,17 @@ import { emailKey, hasLeft } from '../people';
 import { stored } from '../stored';
 import { db } from './base';
 
+/** Si ya no está solo en tu espacio privado. */
+export const isShared = (group: Pick<Group, 'id' | 'realmId'>) => group.realmId === getTiedRealmId(group.id);
+
 /** Los miembros de un grupo compartido. Vacío si solo es tuyo. */
 export const membersOf = async (group: Group) =>
-	group.realmId === getTiedRealmId(group.id) ? db.members.where({ realmId: group.realmId }).toArray() : [];
+	isShared(group) ? db.members.where({ realmId: group.realmId }).toArray() : [];
 export type Member = Awaited<ReturnType<typeof membersOf>>[number];
+
+/** Las filas de esa persona en un grupo, para cambiarlas o borrarlas. */
+export const memberRows = (groupId: string, email?: string) =>
+	db.members.where({ realmId: getTiedRealmId(groupId) }).filter((member) => emailKey(member.email) === emailKey(email));
 
 export const isMine = (member: Member) => {
 	const { userId, email } = db.cloud.currentUser.value;
