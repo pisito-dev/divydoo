@@ -58,6 +58,14 @@ it('un dispositivo guardado dos veces recibe un solo aviso', async () => {
 	expect(sent).toHaveLength(1);
 });
 
+it('ni quien está dos veces en el grupo ni un gasto que llega dos veces dan avisos de más', async () => {
+	tables.members.push({ ...tables.members[1], id: 'bea-2' });
+	await call([upsert(expense())]);
+	expect(sent).toHaveLength(1);
+	await call([upsert(expense()), upsert(expense({ title: 'Cena buena' }))]);
+	expect(sent.slice(1).map((s) => s.body)).toEqual(['Ana ha pagado 30,00 € de Cena buena\nTu parte es de 15,00 €']);
+});
+
 it('no repite «grupo» si ya está en el nombre', async () => {
 	tables.groups[0].name = 'Grupo de cenas';
 	await call([upsert(expense())]);

@@ -93,7 +93,9 @@ export async function notify(db, changes, send) {
 		if (type !== 'upsert' || (table !== 'expenses' && table !== 'payments')) continue;
 		// Lo que no se ha compartido es solo de quien lo apunta.
 		if (typeof value?.groupId !== 'string' || value.realmId !== `rlm~${value.groupId}`) continue;
-		byGroup.set(value.groupId, [...(byGroup.get(value.groupId) ?? []), { table, row: value }]);
+		// Si el mismo llega dos veces en la llamada, cuenta el último.
+		const others = (byGroup.get(value.groupId) ?? []).filter(({ row }) => row.id !== value.id);
+		byGroup.set(value.groupId, [...others, { table, row: value }]);
 	}
 	let sent = 0;
 	for (const [groupId, rows] of byGroup) {
@@ -108,8 +110,10 @@ export async function notify(db, changes, send) {
 			const author = members.find((member) => member.userId === userId);
 			return cut((author && personOf(author)?.name) || author?.name, 30) || '?';
 		};
-		for (const member of members) {
-			const person = member.userId && personOf(member);
+		// A quien se ha invitado dos veces le quedan dos filas: un solo aviso.
+		const byUser = new Map(members.filter((member) => member.userId && personOf(member)).map((member) => [member.userId, member]));
+		for (const member of byUser.values()) {
+			const person = personOf(member);
 			if (!person) continue;
 			const news = rows.map(({ table, row }) => newsFor(table, row, person.id, member.userId)).filter((item) => item !== undefined);
 			if (!news.length) continue;
