@@ -1,30 +1,30 @@
 <script lang="ts">
 	import '../app.css';
-	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
-	import { installed } from '#lib/install.svelte.ts';
 	import { onMount, untrack } from 'svelte';
 	import { afterNavigate, goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { leaveIfDeleted } from '#lib/account.ts';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
-	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { m } from '#lib/paraglide/messages.js';
-	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, watchEmpty } from '#lib/data.ts';
-	import { leaveIfDeleted } from '#lib/account.ts';
-	import { linksEnabled } from '#lib/invite-link.svelte.ts';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { push, pushOffered } from '#lib/push.svelte.ts';
-	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { changeScreen, reveal } from '#lib/screens.ts';
-	import { animateUnfold } from '#lib/unfold.ts';
-	import { countVisit } from '#lib/visits.ts';
 	import { track } from '#lib/events.ts';
 	import { watchFailures } from '#lib/failures.ts';
+	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
+	import { installed } from '#lib/install.svelte.ts';
+	import { linksEnabled } from '#lib/invite-link.svelte.ts';
+	import { forgetTyping, noticeTyping, watchTaps } from '#lib/notice-tap.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { push, pushOffered } from '#lib/push.svelte.ts';
+	import { changeScreen, reveal } from '#lib/screens.ts';
+	import { toast } from '#lib/toast.svelte.ts';
+	import { animateUnfold } from '#lib/unfold.ts';
+	import { watchUpdates } from '#lib/update.svelte.ts';
+	import { countVisit } from '#lib/visits.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -46,12 +46,9 @@
 
 	onNavigate(changeScreen);
 	afterNavigate(({ to }) => {
-		typed = false;
+		forgetTyping();
 		countVisit(to?.route.id);
 	});
-	/** Si hay algo escrito en un formulario de esta pantalla. En un buscador no se pierde nada. */
-	let typed = false;
-	const notice = ({ target }: Event) => (typed ||= Boolean((target as Element).closest?.('form:not([role=search])')));
 
 	// Al entrar y al cambiar de idioma.
 	$effect(() => {
@@ -70,18 +67,7 @@
 		}, 2000);
 		return () => clearTimeout(timer);
 	});
-	// Al tocar un aviso con la app ya abierta (src/service-worker).
-	onMount(() => {
-		async function open(path: string) {
-			if (typed && !(await confirmAction({ title: m.push_leave_title(), text: m.push_leave_text(), action: m.push_leave_action() }))) return;
-			await goto(path);
-		}
-		const listen = ({ data }: MessageEvent) => {
-			if (typeof data?.open === 'string' && data.open.startsWith('/groups/')) void open(data.open);
-		};
-		navigator.serviceWorker?.addEventListener('message', listen);
-		return () => navigator.serviceWorker?.removeEventListener('message', listen);
-	});
+	onMount(watchTaps);
 
 	onMount(() => {
 		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector
@@ -96,7 +82,7 @@
 	});
 </script>
 
-<svelte:window onclickcapture={animateUnfold} oninput={notice} />
+<svelte:window onclickcapture={animateUnfold} oninput={noticeTyping} />
 <!-- Sin nadie escuchando los toques, Safari no aplica los estilos de :active. -->
 <svelte:body ontouchstart={() => {}} />
 <svelte:head><title>Divydoo</title></svelte:head>
