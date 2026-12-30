@@ -30,9 +30,10 @@
 	const asking = db.cloud.userInteraction;
 	// El logo de app.html se quita cuando ya hay algo que enseñar.
 	$effect(() => {
-		if (ready || inviting || $asking) untrack(reveal);
+		if (ready || inviting || reading || $asking) untrack(reveal);
 	});
 	const inviting = $derived(page.route.id === '/join' || page.route.id === '/invitation');
+	const reading = $derived(page.route.id === '/privacy');
 
 	onNavigate(changeScreen);
 
@@ -68,11 +69,11 @@
 <svelte:head><title>Divydoo</title></svelte:head>
 <UpdateNotice />
 <SyncStatus />
-<!-- Las de invitación se ven sin sesión: cuentan de qué es antes de pedir el email. -->
-{#if inviting || (ready && allowed)}
+<!-- Las de invitación se ven sin sesión, porque cuentan de qué es antes de pedir el email. La de privacidad, también. -->
+{#if inviting || reading || (ready && allowed)}
 	{@render children()}
 {/if}
 <Toast />
 <ConfirmDialog />
 <!-- Sin sesión y sin nada que preguntar (al cerrarla, por ejemplo), se vuelve a la portada. -->
-<Login stranded={ready && !allowed && !inviting} />
+{#if !reading}<Login stranded={ready && !allowed && !inviting} />{/if}

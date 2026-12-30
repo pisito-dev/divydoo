@@ -149,6 +149,7 @@
 			{/if}
 		</div>
 	{/if}
+	<p class="privacy small"><a href={resolve('/privacy')}>{m.privacy()}</a></p>
 </main>
 
 {#snippet installing()}
@@ -206,6 +207,10 @@
 		display: grid;
 		justify-items: center;
 		margin-top: 1.6rem;
+	}
+	.privacy {
+		margin-top: 1.2rem;
+		text-align: center;
 	}
 	.leave p {
 		margin: 0;

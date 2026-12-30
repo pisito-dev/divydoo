@@ -104,6 +104,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
 - **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.
 - **Tu cuenta** (`/account`: tu nombre por defecto, notificaciones, tema, idioma, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos.
+- **Privacidad** (`/privacy`): qué se guarda, quién lo ve y con qué servicios. Enlazada desde «Tu cuenta» y al entrar. Si cambia en el código, hay que cambiarla.
 - `src/lib/data.ts`, con lo que hay en `src/lib/data/`, es el único sitio que habla con la base de datos; las pantallas solo usan `db.cloud` para la sesión y las invitaciones.
 
 ## Prueba antes de usarla en serio

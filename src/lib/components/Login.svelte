@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { resolveText } from 'dexie-cloud-addon';
+	import { resolve } from '$app/paths';
 	import { db } from '#lib/data.ts';
 	import { joining } from '#lib/invite-link.svelte.ts';
 	import { modal } from '#lib/modal.ts';
@@ -177,7 +178,7 @@
 				</div>
 			</form>
 			{#if type === 'email'}
-				<p class="small muted note">{joining.name ? m.login_email_hint_named() : m.login_email_hint()}</p>
+				<p class="small muted note">{joining.name ? m.login_email_hint_named() : m.login_email_hint()} <a href={resolve('/privacy')}>{m.privacy()}</a></p>
 			{/if}
 		</dialog>
 	{/if}
