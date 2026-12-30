@@ -3,6 +3,8 @@
  * que Vercel no lo publique. La clave da acceso a todo: nunca sale de aquí.
  */
 
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 /** @typedef {{ url: string, id: string, secret: string }} Config */
 /** @typedef {Record<string, any>} Row */
 
@@ -126,8 +128,28 @@ export async function whoIs(config, request) {
 /** Si ya ha entrado, y no solo está invitado. @param {Row} member */
 export const isInside = (member) => Boolean(member.userId || member.accepted);
 
+/** @param {string} text */
+export const digest = (text) => createHash('sha256').update(text).digest();
+/** Sin dar pistas por lo que tarda. @param {string} a @param {string} b */
+export const sameSecret = (a, b) => timingSafeEqual(digest(a), digest(b));
+
 /**
- * Lo que rodea a cada función: sin configurar contesta 503, y si algo falla no cuenta el qué.
+ * Si algo falla, no cuenta el qué.
+ * @param {string} name @param {() => Promise<unknown>} work
+ */
+export async function attempt(name, work) {
+	try {
+		return reply(200, await work());
+	} catch (cause) {
+		if (cause instanceof Refused) return reply(cause.status, { error: cause.message });
+		// El mensaje solo lleva la ruta y el código de estado: ni claves ni datos.
+		console.error(name, cause instanceof Error ? cause.message : cause);
+		return reply(502, { error: 'server' });
+	}
+}
+
+/**
+ * Lo que llama la app. Sin configurar contesta 503.
  * @param {string} name
  * @param {(config: Config, request: Request) => Promise<unknown>} handle
  * @param {Request} request
@@ -136,12 +158,19 @@ export const isInside = (member) => Boolean(member.userId || member.accepted);
 export async function answer(name, handle, request, env) {
 	const config = configOf(env);
 	if (!config) return reply(503, { error: 'config' });
-	try {
-		return reply(200, await handle(config, request));
-	} catch (cause) {
-		if (cause instanceof Refused) return reply(cause.status, { error: cause.message });
-		// El mensaje solo lleva la ruta y el código de estado: ni claves ni datos.
-		console.error(name, cause instanceof Error ? cause.message : cause);
-		return reply(502, { error: 'server' });
-	}
+	return attempt(name, () => handle(config, request));
+}
+
+/**
+ * Las tareas de cada hora. Vercel manda CRON_SECRET: así no las puede lanzar cualquiera.
+ * @param {string} name
+ * @param {(config: Config) => Promise<unknown>} work
+ * @param {Request} request
+ * @param {Record<string, string | undefined>} env
+ */
+export async function scheduled(name, work, request, env) {
+	const config = configOf(env);
+	if (!config || !env.CRON_SECRET) return reply(503, { error: 'config' });
+	if (!sameSecret(request.headers.get('authorization') ?? '', `Bearer ${env.CRON_SECRET}`)) return reply(401, { error: 'secret' });
+	return attempt(name, () => work(config));
 }

@@ -7,12 +7,11 @@
  *
  * Para Dexie, reemplazar una fila es como crearla. Lo que vuelve a guardar el servidor lleva `resaved`.
  */
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { sendNotification } from 'web-push';
 import { decimalsOf } from '../src/lib/decimals.js';
 import { repeatId } from '../src/lib/repeat.js';
 import { textsIn } from './_push-texts.js';
-import { configOf, database, normalize, reply } from './_dexie.js';
+import { attempt, configOf, database, digest, normalize, reply, sameSecret } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Row} Row */
 /** @typedef {{ kind: 'expenses' | 'payments', row: Row, share?: number }} News */
@@ -26,11 +25,7 @@ const MAX_DEVICES = 10;
 const SERVERS = /^https:\/\/(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com|([\w-]+\.)*notify\.windows\.com)\//;
 
 /** @param {string} text */
-const digest = (text) => createHash('sha256').update(text).digest();
-/** @param {string} text */
 const mark = (text) => digest(text).toString('hex').slice(0, 6);
-/** Sin dar pistas por lo que tarda. @param {string} a @param {string} b */
-const sameSecret = (a, b) => timingSafeEqual(digest(a), digest(b));
 /** @param {unknown} text @param {number} max */
 const cut = (text, max) => (typeof text === 'string' ? text.trim().slice(0, max) : '');
 
@@ -171,12 +166,7 @@ export async function respond(request, env, send = sender(env)) {
 	if (!sameSecret(request.headers.get('x-dexiecloud-token') ?? '', env.DEXIE_WEBHOOK_SECRET)) return reply(401, { error: 'secret' });
 	const { changes } = (await request.json().catch(() => undefined)) ?? {};
 	if (!Array.isArray(changes)) return reply(400, { error: 'body' });
-	try {
-		return reply(200, { sent: await notify(database(config), changes, send) });
-	} catch (cause) {
-		console.error('notify', cause instanceof Error ? cause.message : cause);
-		return reply(502, { error: 'server' });
-	}
+	return attempt('notify', async () => ({ sent: await notify(database(config), changes, send) }));
 }
 
 /** @param {Request} request */

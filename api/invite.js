@@ -10,22 +10,13 @@
  *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
  */
 
-import { createHash } from 'node:crypto';
-import { answer, database, isInside, normalize, Refused, whoIs } from './_dexie.js';
+import { answer, database, digest, isInside, normalize, Refused, sameSecret, whoIs } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
 /** Lo mismo que `guestPermissions` en src/lib/data/access.ts. Hay un test que lo comprueba. */
 export const permissions = { manage: ['expenses', 'payments', 'categories'] };
-
-/** @param {string} a @param {string} b */
-function sameCode(a, b) {
-	if (a.length !== b.length) return false;
-	let difference = 0;
-	for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
-	return difference === 0;
-}
 
 /** @param {Config} config @param {Request} request */
 async function handle(config, request) {
@@ -39,7 +30,7 @@ async function handle(config, request) {
 	const db = database(config);
 	const group = await db.get('groups', groupId);
 	// La misma respuesta si no existe, si se ha anulado o si el código no es ese: no da pistas.
-	const open = guest || (group?.inviteCode && sameCode(group.inviteCode, code));
+	const open = guest || (group?.inviteCode && sameSecret(group.inviteCode, code));
 	if (!group || !open || group.archivedAt) throw new Refused(404, 'link');
 	const realmId = `rlm~${groupId}`;
 	if (group.realmId !== realmId) throw new Refused(404, 'link');
@@ -76,7 +67,7 @@ async function handle(config, request) {
 	if (!isMine && isTaken(person)) throw new Refused(409, 'taken');
 
 	// Siempre la misma fila para la misma persona: así, dos peticiones a la vez no la meten dos veces.
-	const id = mine.find((m) => !m.rejected)?.id ?? `mmb${createHash('sha256').update(`${groupId}:${user.userId}`).digest('hex').slice(0, 32)}`;
+	const id = mine.find((m) => !m.rejected)?.id ?? `mmb${digest(`${groupId}:${user.userId}`).toString('hex').slice(0, 32)}`;
 	if (!mine.some(isInside)) {
 		await db.put('members', {
 			id,

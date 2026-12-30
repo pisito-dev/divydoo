@@ -6,7 +6,7 @@
  * solo y sirve sin conexión. Así da igual cuánta gente use la app: el plan gratis tiene 1000
  * consultas al mes y, a una por hora como mucho, no pueden salir más de 744.
  */
-import { configOf, database, reply } from './_dexie.js';
+import { database, reply, scheduled } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
@@ -73,16 +73,9 @@ export async function run(config, appId, { now = new Date(), max = MAX_PER_MONTH
 
 /** @param {Request} request @param {Record<string, string | undefined>} env */
 export async function respond(request, env) {
-	const config = configOf(env);
 	const appId = env.OPENEXCHANGERATES_APP_ID;
-	if (!config || !env.CRON_SECRET || !appId) return reply(503, { error: 'config' });
-	if (request.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return reply(401, { error: 'secret' });
-	try {
-		return reply(200, { result: await run(config, appId) });
-	} catch (cause) {
-		console.error('rates', cause instanceof Error ? cause.message : 'error');
-		return reply(502, { error: 'server' });
-	}
+	if (!appId) return reply(503, { error: 'config' });
+	return scheduled('rates', async (config) => ({ result: await run(config, appId) }), request, env);
 }
 
 /** @param {Request} request */

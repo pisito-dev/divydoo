@@ -7,16 +7,13 @@
  * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
  */
 import { firstDate, isRepeat, nextDate, nextOf, passOn, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
-import { configOf, database, reply } from './_dexie.js';
+import { database, normalize, scheduled } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
 /** Por gasto y vez. Si faltan más, siguen en la siguiente. */
 const MAX = 60;
-
-/** @param {unknown} email */
-const normalize = (email) => (typeof email === 'string' ? email.trim().toLowerCase() : '');
 
 const SPAIN = 'Europe/Madrid';
 
@@ -139,18 +136,7 @@ export async function run(config, date) {
 }
 
 /** @param {Request} request @param {Record<string, string | undefined>} env */
-export async function respond(request, env) {
-	const config = configOf(env);
-	if (!config || !env.CRON_SECRET) return reply(503, { error: 'config' });
-	// Vercel manda este secreto. Así no la puede lanzar cualquiera.
-	if (request.headers.get('authorization') !== `Bearer ${env.CRON_SECRET}`) return reply(401, { error: 'secret' });
-	try {
-		return reply(200, { added: await run(config) });
-	} catch (cause) {
-		console.error('repeat', cause instanceof Error ? cause.message : cause);
-		return reply(502, { error: 'server' });
-	}
-}
+export const respond = (request, env) => scheduled('repeat', async (config) => ({ added: await run(config) }), request, env);
 
 /** @param {Request} request */
 export const GET = (request) => respond(request, process.env);
