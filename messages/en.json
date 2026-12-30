@@ -793,7 +793,7 @@
 	"privacy_where_push": "**Apple, Google, Mozilla or Microsoft** deliver the notifications, depending on your browser. They're encrypted, so they can't read them.",
 	"privacy_where_gravatar": "**Gravatar** provides the photos. It receives your IP address and a fingerprint of each person's email, not the email itself.",
 	"privacy_browser": "On your device",
-	"privacy_browser_text": "The app keeps a copy of your groups there so it works offline, along with preferences such as theme and language. It doesn't use advertising or tracking cookies.",
+	"privacy_browser_text": "The app keeps a copy of your groups there so it works offline, along with preferences such as theme and language. Divydoo doesn't use cookies. Dexie Cloud sets a technical one, only used to spread the work across its servers.",
 	"privacy_delete": "How to delete it",
 	"privacy_delete_account": "**Your account** can be deleted at any time from the “Your account” screen. We keep the data for as long as you have it.",
 	"privacy_delete_groups": "**Groups that are only yours** are deleted with it. In the others, your expenses stay under your name and without your email, so everyone else's balances still add up.",

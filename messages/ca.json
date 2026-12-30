@@ -793,7 +793,7 @@
 	"privacy_where_push": "**Apple, Google, Mozilla o Microsoft** lliuren les notificacions, segons el teu navegador. Van xifrades i no les poden llegir.",
 	"privacy_where_gravatar": "**Gravatar** posa les fotos. Rep la teva adreça IP i una empremta del correu de cada persona, no el correu.",
 	"privacy_browser": "Al teu dispositiu",
-	"privacy_browser_text": "L'app hi desa una còpia dels teus grups, per funcionar sense connexió, i les teves preferències, com el tema i l'idioma. No fa servir galetes de publicitat ni de seguiment.",
+	"privacy_browser_text": "L'app hi desa una còpia dels teus grups, per funcionar sense connexió, i les teves preferències, com el tema i l'idioma. Divydoo no fa servir galetes. Dexie Cloud en posa una de tècnica, que només serveix per repartir la feina entre els seus servidors.",
 	"privacy_delete": "Com s'esborra",
 	"privacy_delete_account": "**El teu compte** s'elimina des de la pantalla «El teu compte», en qualsevol moment. Mentre el tinguis, desem les dades.",
 	"privacy_delete_groups": "**Els grups que són només teus** s'esborren amb el compte. Als altres, les teves despeses es queden amb el teu nom i sense el teu correu, perquè els comptes dels altres continuïn quadrant.",

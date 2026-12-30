@@ -793,7 +793,7 @@
 	"privacy_where_push": "**Apple, Google, Mozilla o Microsoft** entregan las notificaciones, según tu navegador. Van cifradas y no pueden leerlas.",
 	"privacy_where_gravatar": "**Gravatar** pone las fotos. Recibe tu dirección IP y una huella del email de cada persona, no el email.",
 	"privacy_browser": "En tu dispositivo",
-	"privacy_browser_text": "La app guarda ahí una copia de tus grupos, para funcionar sin conexión, y tus preferencias, como el tema y el idioma. No usa cookies de publicidad ni de seguimiento.",
+	"privacy_browser_text": "La app guarda ahí una copia de tus grupos, para funcionar sin conexión, y tus preferencias, como el tema y el idioma. Divydoo no usa cookies. Dexie Cloud pone una técnica, que solo sirve para repartir el trabajo entre sus servidores.",
 	"privacy_delete": "Cómo se borra",
 	"privacy_delete_account": "**Tu cuenta** se elimina desde la pantalla «Tu cuenta», en cualquier momento. Mientras la tengas, guardamos los datos.",
 	"privacy_delete_groups": "**Los grupos que son solo tuyos** se borran con ella. En los demás, tus gastos se quedan con tu nombre y sin tu email, para que las cuentas de los otros sigan cuadrando.",
