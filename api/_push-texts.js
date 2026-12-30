@@ -13,7 +13,7 @@
  *   share: (amount: string) => string,
  *   paidYou: (name: string, amount: string) => string,
  *   yourPayment: (author: string, amount: string) => string,
- *   many: (count: number) => string
+ *   many: (count: number, kind: 'expenses' | 'payments' | 'both') => string
  * }} Texts
  */
 
@@ -33,7 +33,7 @@ const texts = {
 		share: (amount) => `Tu parte es de ${amount}`,
 		paidYou: (name, amount) => `${name} te ha pagado${amount && ` ${amount}`}`,
 		yourPayment: (author, amount) => `${author} ha apuntado tu pago${amount && ` de ${amount}`}`,
-		many: (count) => `${count} movimientos nuevos`
+		many: (count, kind) => `${count} ${{ expenses: 'gastos', payments: 'pagos', both: 'gastos y pagos' }[kind]} nuevos`
 	},
 	en: {
 		locale: 'en-GB',
@@ -44,7 +44,7 @@ const texts = {
 		share: (amount) => `Your share is ${amount}`,
 		paidYou: (name, amount) => `${name} paid you${amount && ` ${amount}`}`,
 		yourPayment: (author, amount) => `${author} added your payment${amount && ` of ${amount}`}`,
-		many: (count) => `${count} new entries`
+		many: (count, kind) => `${count} new ${{ expenses: 'expenses', payments: 'payments', both: 'expenses and payments' }[kind]}`
 	},
 	ca: {
 		locale: 'ca-ES',
@@ -55,7 +55,7 @@ const texts = {
 		share: (amount) => `La teva part és de ${amount}`,
 		paidYou: (name, amount) => `${name} t'ha pagat${amount && ` ${amount}`}`,
 		yourPayment: (author, amount) => `${author} ha apuntat el teu pagament${amount && ` de ${amount}`}`,
-		many: (count) => `${count} moviments nous`
+		many: (count, kind) => `${count} ${{ expenses: 'despeses noves', payments: 'pagaments nous', both: 'despeses i pagaments nous' }[kind]}`
 	}
 };
 

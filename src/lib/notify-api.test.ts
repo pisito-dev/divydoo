@@ -107,7 +107,7 @@ it('dice quién ha pagado, aunque lo haya apuntado otra persona', async () => {
 
 it('muchos de golpe salen en uno solo', async () => {
 	await call(['1', '2', '3', '4'].map((id) => upsert(expense({ id }))));
-	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: '4 movimientos nuevos', url: '/groups/piso' }]);
+	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: '4 gastos nuevos', url: '/groups/piso' }]);
 });
 
 it('olvida el dispositivo que ya no existe, y no llama a direcciones que no son de avisos', async () => {

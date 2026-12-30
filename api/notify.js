@@ -62,7 +62,10 @@ export function noticesOf(news, group, person, device, nameOf, authorOf) {
 	const name = cut(group.name, 40);
 	const title = name ? t.group(name) : 'Divydoo';
 	const home = `/groups/${group.id}`;
-	if (news.length > MANY) return [{ title, body: t.many(news.length), tag: group.id, url: home }];
+	if (news.length > MANY) {
+		const kind = news.every((item) => item.kind === news[0].kind) ? news[0].kind : 'both';
+		return [{ title, body: t.many(news.length, kind), tag: group.id, url: home }];
+	}
 	return news.map(({ kind, row, share }) => {
 		/** @param {number} amount */
 		const priced = (amount) => (device.hideAmounts ? '' : money(amount, group.currency, t.locale));
