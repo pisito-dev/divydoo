@@ -57,6 +57,8 @@
 	"install_action": "Instal·la l'app",
 	"install_ios_share": "Toca **Compartir**.",
 	"install_ios_add": "Tria **Afegir a la pantalla d'inici**.",
+	"install_ios_share_hint": "Si no el veus, és al menú de la barra d'adreces.",
+	"install_ios_add_hint": "Si no surt, mira a «Més».",
 	"install_menu": "Al menú del navegador, tria **Instal·la** o **Afegeix a la pantalla d'inici**.",
 	"sync_local": "Mode local",
 	"sync_local_text": "Les dades només són en aquest dispositiu",

@@ -12,9 +12,9 @@
 <p class="muted intro">{m.home_screen_text()}</p>
 {#if isIos}
 	<ol class="list">
-		<li class="row"><b>1</b><span class="grow"><Rich text={m.home_screen_share()} /></span><span class="muted"><Icon name="share" /></span></li>
+		<li class="row"><b>1</b><span class="grow"><Rich text={m.home_screen_share()} /><span class="sub">{m.install_ios_share_hint()}</span></span><span class="muted"><Icon name="share" /></span></li>
 		<li class="row">
-			<b>2</b><span class="grow"><Rich text={m.home_screen_add()} /></span><span class="muted"><Icon name="plus" /></span>
+			<b>2</b><span class="grow"><Rich text={m.home_screen_add()} /><span class="sub">{m.install_ios_add_hint()}</span></span><span class="muted"><Icon name="plus" /></span>
 		</li>
 		<!-- En el iPhone, la app instalada no comparte la sesión con Safari. -->
 		<li class="row">

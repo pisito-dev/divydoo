@@ -108,8 +108,8 @@
 					<button class="primary wide" onclick={() => install.ask()}>{m.install_action()}</button>
 				{:else if isIos}
 					<ol class="small">
-						<li><Rich text={m.install_ios_share()} /></li>
-						<li><Rich text={m.install_ios_add()} /></li>
+						<li><Rich text={m.install_ios_share()} /> <span class="muted">{m.install_ios_share_hint()}</span></li>
+						<li><Rich text={m.install_ios_add()} /> <span class="muted">{m.install_ios_add_hint()}</span></li>
 					</ol>
 				{:else}
 					<p class="small"><Rich text={m.install_menu()} /></p>

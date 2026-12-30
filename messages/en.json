@@ -57,6 +57,8 @@
 	"install_action": "Install app",
 	"install_ios_share": "Tap **Share**.",
 	"install_ios_add": "Choose **Add to Home Screen**.",
+	"install_ios_share_hint": "If you can't see it, it's in the menu in the address bar.",
+	"install_ios_add_hint": "If it's not there, look under “More”.",
 	"install_menu": "In your browser's menu, choose **Install** or **Add to Home Screen**.",
 	"sync_local": "Local mode",
 	"sync_local_text": "Your data is only on this device",
