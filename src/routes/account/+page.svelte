@@ -140,6 +140,16 @@
 		{/if}
 	</ul>
 
+	<ul class="list more">
+		<li>
+			<a class="row" href={resolve('/privacy')}>
+				<span class="tile"><Icon name="shield" /></span>
+				<span class="grow">{m.privacy()}</span>
+				<span class="muted"><Icon name="chevron-right" /></span>
+			</a>
+		</li>
+	</ul>
+
 	{#if email}
 		<div class="leave">
 			<button class="link" onclick={logout}>{m.logout()}</button>
@@ -149,7 +159,6 @@
 			{/if}
 		</div>
 	{/if}
-	<p class="privacy small"><a href={resolve('/privacy')}>{m.privacy()}</a></p>
 </main>
 
 {#snippet installing()}
@@ -208,9 +217,8 @@
 		justify-items: center;
 		margin-top: 1.6rem;
 	}
-	.privacy {
-		margin-top: 1.2rem;
-		text-align: center;
+	.more {
+		margin-top: 1rem;
 	}
 	.leave p {
 		margin: 0;
