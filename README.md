@@ -73,7 +73,7 @@ Desde la versión publicada:
 - **iPhone:** en Safari, Compartir → Añadir a pantalla de inicio. Inicia sesión dentro de la app instalada: no suele compartirla con Safari.
 - **Android:** en Chrome, menú → Instalar aplicación.
 
-La ventana **Tu cuenta** ofrece un botón **Instalar app** donde el navegador lo permite, y si no, los pasos.
+La pantalla **Tu cuenta** la instala con un toque donde el navegador lo permite, y si no, enseña los pasos.
 
 El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en localhost).
 
@@ -103,7 +103,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
 - **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.
-- **Tu cuenta** (tu nombre por defecto, tema, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos.
+- **Tu cuenta** (`/account`: tu nombre por defecto, notificaciones, tema, idioma, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos.
 - `src/lib/data.ts`, con lo que hay en `src/lib/data/`, es el único sitio que habla con la base de datos; las pantallas solo usan `db.cloud` para la sesión y las invitaciones.
 
 ## Prueba antes de usarla en serio

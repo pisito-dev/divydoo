@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { computeBalances, spentIn } from '#lib/balances.ts';
-	import AccountMenu from '#lib/components/AccountMenu.svelte';
+	import AccountLink from '#lib/components/AccountLink.svelte';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
@@ -41,7 +41,7 @@
 <main>
 	<header>
 		<a href={resolve('/')}><span class="logo"><Logo /></span><h1>Divydoo</h1></a>
-		<AccountMenu />
+		<AccountLink />
 	</header>
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}

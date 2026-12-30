@@ -14,7 +14,7 @@ const FILES = [
  * Las pantallas que se abren sin conexión, con la app guardada. Las demás son enlaces que llegan de
  * fuera y necesitan internet. Se piden al servidor porque pueden ser más nuevas que lo guardado.
  */
-const OFFLINE = ['/', '/groups', '/expenses'].map((path) => resolve(path as '/'));
+const OFFLINE = ['/', '/groups', '/expenses', '/account'].map((path) => resolve(path as '/'));
 const isKnown = (path: string) => OFFLINE.some((known) => path === known || (known !== SHELL && path.startsWith(`${known}/`)));
 
 self.addEventListener('install', (event) => {
