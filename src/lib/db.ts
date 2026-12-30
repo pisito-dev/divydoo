@@ -71,6 +71,18 @@ export interface CustomCategory extends Synced, Omit<Category, 'color'> {
 	createdAt: number;
 }
 
+/** Un dispositivo con los avisos activados. Lo lee api/notify.js. */
+export interface Device extends Synced {
+	/** La dirección que le da su navegador, y las claves para que solo él pueda leer el aviso. */
+	endpoint: string;
+	keys: { p256dh: string; auth: string };
+	language: string;
+	hideAmounts?: boolean;
+	/** Grupos silenciados. */
+	muted?: string[];
+	createdAt: number;
+}
+
 export class DivydooDB extends Dexie {
 	groups!: EntityTable<Group, 'id'>;
 	people!: EntityTable<Person, 'id'>;
@@ -79,6 +91,7 @@ export class DivydooDB extends Dexie {
 	categories!: EntityTable<CustomCategory, 'id'>;
 	/** Solo lectura: los pone el servidor y los ven todos. Además de una fila por día, hay una con la cuenta de consultas. */
 	rates!: EntityTable<DayRates, 'id'>;
+	devices!: EntityTable<Device, 'id'>;
 
 	constructor(databaseUrl?: string) {
 		super('divydoo', { addons: [dexieCloud] });
@@ -91,6 +104,7 @@ export class DivydooDB extends Dexie {
 		});
 		this.version(2).stores({ categories: 'id, groupId' });
 		this.version(3).stores({ rates: 'id' });
+		this.version(4).stores({ devices: 'id' });
 		if (databaseUrl) {
 			this.cloud.configure({
 				databaseUrl,

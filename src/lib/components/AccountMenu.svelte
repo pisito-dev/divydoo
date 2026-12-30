@@ -14,9 +14,11 @@
 	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.svelte.ts';
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { push, pushOffered } from '#lib/push.svelte.ts';
 	import DialogTitle from './DialogTitle.svelte';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
+	import PushSettings from './PushSettings.svelte';
 	import Rich from './Rich.svelte';
 
 	const user = db.cloud.currentUser;
@@ -33,7 +35,7 @@
 
 	function logout() {
 		open = false;
-		void db.cloud.logout();
+		void push.forget().finally(() => db.cloud.logout());
 	}
 
 	/** Mientras se pregunta al servidor qué pasará con cada grupo. */
@@ -99,6 +101,8 @@
 				{#each languages() as [value, label] (value)}<option {value}>{label}</option>{/each}
 			</select>
 		</div>
+
+		{#if email && pushOffered}<PushSettings />{/if}
 
 		{#if !installed && !unsupported}
 			<section>

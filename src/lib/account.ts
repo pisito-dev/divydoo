@@ -1,3 +1,4 @@
+import { push } from './push.svelte';
 import { m } from './paraglide/messages.js';
 /** Eliminar tu cuenta: qué pasará con cada grupo, y hacerlo. */
 import { computeBalances } from './balances';
@@ -74,5 +75,6 @@ export async function deleteAccount() {
 	} catch {
 		// Sin permiso para guardar tampoco hay nada guardado.
 	}
+	await push.forget();
 	await db.cloud.logout({ force: true });
 }

@@ -3,7 +3,7 @@
 	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
 	import '#lib/install.svelte.ts';
 	import { onMount, untrack } from 'svelte';
-	import { onNavigate } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
@@ -12,6 +12,7 @@
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import { watchUpdates } from '#lib/update.svelte.ts';
 	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
+	import { push, pushOffered } from '#lib/push.svelte.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { changeScreen, reveal } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
@@ -34,6 +35,20 @@
 	const inviting = $derived(page.route.id === '/join' || page.route.id === '/invitation');
 
 	onNavigate(changeScreen);
+
+	// Al entrar y al cambiar de idioma.
+	$effect(() => {
+		getLocale();
+		if (pushOffered && ready && allowed) untrack(() => void push.refresh().catch(() => {}));
+	});
+	// Al tocar un aviso con la app ya abierta (src/service-worker).
+	onMount(() => {
+		const listen = ({ data }: MessageEvent) => {
+			if (typeof data?.open === 'string' && data.open.startsWith('/groups/')) void goto(data.open);
+		};
+		navigator.serviceWorker?.addEventListener('message', listen);
+		return () => navigator.serviceWorker?.removeEventListener('message', listen);
+	});
 
 	onMount(() => {
 		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector

@@ -41,6 +41,25 @@ self.addEventListener('activate', (event) => {
 	);
 });
 
+// Los avisos los manda api/notify.js. Siempre hay que enseñar algo: si no, Safari quita el permiso.
+self.addEventListener('push', (event) => {
+	const { title = 'Divydoo', body, tag, url = SHELL } = event.data?.json() ?? {};
+	event.waitUntil(self.registration.showNotification(title, { body, tag, icon: resolve('/icon-192.png' as '/'), data: { url } }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const url = new URL(event.notification.data?.url ?? SHELL, self.location.origin);
+	event.waitUntil(
+		(async () => {
+			const [open] = await self.clients.matchAll({ type: 'window' });
+			if (!open) return void (await self.clients.openWindow(url.href));
+			open.postMessage({ open: url.pathname });
+			await open.focus().catch(() => {}); // si el navegador no deja, al menos queda en su sitio
+		})()
+	);
+});
+
 // Solo se cachea la app. Los datos viven en IndexedDB y los sincroniza Dexie Cloud.
 self.addEventListener('fetch', (event) => {
 	if (dev) return;

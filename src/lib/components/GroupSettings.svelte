@@ -11,6 +11,7 @@
 	import { MAX_GROUP_NAME } from '#lib/limits.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { push } from '#lib/push.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyDialog from './CurrencyDialog.svelte';
@@ -187,6 +188,15 @@
 			<div class="row">{@render money(admin && !group.archivedAt)}</div>
 		{/if}
 	</li>
+	{#if push.on && !group.archivedAt}
+		<li>
+			<label class="row">
+				<span class="tile"><Icon name="bell" /></span>
+				<span class="grow">{m.push_group()}</span>
+				<input class="switch" type="checkbox" role="switch" bind:checked={() => push.hears(group.id), (yes) => void push.hear(group.id, yes)} />
+			</label>
+		</li>
+	{/if}
 	{#if admin && !group.archivedAt}
 		<li>
 			<button class="row" onclick={archive}>
@@ -214,6 +224,9 @@
 	}
 	.list form.panel {
 		padding-top: 0.2rem;
+	}
+	label.row {
+		font-weight: 400;
 	}
 	.note {
 		display: block;

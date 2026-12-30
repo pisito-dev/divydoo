@@ -18,12 +18,12 @@ const localApi = (env: Record<string, string>): Plugin => ({
 		// Aquí no hay tarea de cada hora: los cambios de moneda se piden al arrancar.
 		// Los tests también pasan por aquí, y no deben gastar consultas.
 		if (!process.env.VITEST) void server.ssrLoadModule('/scripts/rates.js').then(({ refresh }) => refresh(env)).then(console.log, (cause) => console.warn(`Cambios de moneda: ${cause.message}`));
-		for (const name of ['invite', 'account'])
+		for (const name of ['invite', 'account', 'notify'])
 			server.middlewares.use(`/api/${name}`, async (req, res) => {
 				const chunks: Uint8Array[] = [];
 				for await (const chunk of req) chunks.push(chunk as Uint8Array);
 				const { respond } = await server.ssrLoadModule(`/api/${name}.js`);
-				const headers = { authorization: req.headers.authorization ?? '', origin: req.headers.origin ?? '' };
+				const headers = { authorization: req.headers.authorization ?? '', origin: req.headers.origin ?? '', 'x-dexiecloud-token': String(req.headers['x-dexiecloud-token'] ?? '') };
 				const body = new Blob(chunks as BlobPart[]);
 				const request = new Request(`http://localhost/api/${name}`, { method: 'POST', headers, body });
 				const response: Response = await respond(request, env);

@@ -36,11 +36,18 @@ Para que los **gastos que se repiten** se apunten solos hace falta otra más, `C
 
 Para los **gastos en otra moneda** hace falta `OPENEXCHANGERATES_APP_ID`, el App ID de una cuenta gratuita de [openexchangerates.org](https://openexchangerates.org/signup/free), además de las tres de arriba. `api/rates.js` pide los cambios una vez por hora y los guarda donde los leen todos los móviles. Su plan gratis da 1000 consultas al mes: a una por hora no pasan de 744. Sin ella, hay que escribir a mano cuánto es en la moneda del grupo.
 
+Para los **avisos** en el móvil y el escritorio:
+
+1. `npx web-push generate-vapid-keys` da dos claves: van en `VITE_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. Si se cambian, cada cual tiene que volver a activarlos.
+2. En el panel de Dexie Cloud, **Web Hooks**, uno a `https://tu-dominio/api/notify`, con las tablas `expenses` y `payments` y la operación `upsert`. Su clave va en `DEXIE_WEBHOOK_SECRET`.
+
+Sin la clave pública, la opción no sale. En el iPhone solo funcionan con la app en la pantalla de inicio.
+
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
 ## Idiomas
 
-Los textos están en `messages/`, un archivo por idioma, y en el código se usan como `m.clave()` ([Paraglide](https://paraglidejs.com)). Si falta una clave en un idioma, sale en inglés. Para añadir otro: su archivo, su código en `project.inlang/settings.json` y su nombre y formato en `src/lib/locale.ts`. Al arrancar o compilar se generan solos en `src/lib/paraglide`; también con `npm run messages`.
+Los textos están en `messages/`, un archivo por idioma, y en el código se usan como `m.clave()` ([Paraglide](https://paraglidejs.com)). Si falta una clave en un idioma, sale en inglés. Para añadir otro: su archivo, su código en `project.inlang/settings.json` y su nombre y formato en `src/lib/locale.svelte.ts`. Al arrancar o compilar se generan solos en `src/lib/paraglide`; también con `npm run messages`.
 
 El idioma es el del sistema, o el elegido en «Tu cuenta». Las partes en `**negrita**` las pinta `Rich.svelte`.
 

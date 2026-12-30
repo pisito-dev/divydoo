@@ -1,21 +1,11 @@
 import { m } from './paraglide/messages.js';
 import { decimalMark, locale } from './locale.svelte';
+import { decimalsOf } from './decimals.js';
 import { MAX_DIGITS } from './limits';
 
 /** Todo el dinero se guarda en enteros, en la unidad mínima de la moneda (céntimos en EUR). */
 
-/**
- * Van fijos: cada navegador tiene los suyos (la rupia pakistaní, 0 o 2) y el mismo importe se
- * vería 100 veces mayor en otro móvil. No se pueden cambiar en una moneda que ya se use.
- */
-const decimals = new Map([
-	...'AFN ALL BIF CLP COP DJF GNF HUF IDR IQD IRR ISK JPY KMF KPW KRW LAK LBP MGA MMK PYG RWF SOS SYP UGX VND VUV XAF XOF XPF YER'
-		.split(' ')
-		.map((code) => [code, 0] as const),
-	...'BHD JOD KWD LYD OMR TND'.split(' ').map((code) => [code, 3] as const)
-]);
-
-export const decimalsOf = (currency: string) => decimals.get(currency) ?? 2;
+export { decimalsOf };
 
 export function formatMoney(minor: number, currency: string): string {
 	const d = decimalsOf(currency);
