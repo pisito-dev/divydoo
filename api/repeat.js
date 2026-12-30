@@ -51,6 +51,16 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		return !email || !inside.length || inside.includes(email);
 	};
 
+	/**
+	 * Lo de los siguientes se ha cambiado sin conexión en uno que ya no lleva la repetición: el cambio pasa a quien la lleva.
+	 * @param {Row} expense @param {Row} stopped el mismo, ya sin repetición
+	 */
+	function handOver(expense, stopped) {
+		const heir = expenses.find((e) => e.repeat && e.series === expense.series && e.groupId === expense.groupId && e.id !== expense.id);
+		if (heir) changes.push({ before: heir, rows: [{ ...heir, repeat: { ...heir.repeat, then: expense.repeat.then } }, stopped], added: 0 });
+		else changes.push({ before: expense, rows: [stopped], added: 0 });
+	}
+
 	/** @param {Row} expense */
 	function advance(expense) {
 		const { repeat, series } = expense;
@@ -88,13 +98,8 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 			}
 			chain[0] = { ...chain[0], repeat: null };
 			if (known.has(id)) {
-				// Ya se apuntó, y la repetición la lleva ese u otro posterior. Si los siguientes se han cambiado
-				// aquí sin conexión, el cambio pasa a quien la lleva.
-				const heir = expenses.find((e) => e.repeat && e.series === series && e.groupId === expense.groupId && e.id !== expense.id);
-				if (repeat.then && heir && chain.length === 1) {
-					changes.push({ before: heir, rows: [{ ...heir, repeat: { ...heir.repeat, then: repeat.then } }, chain[0]], added: 0 });
-					return;
-				}
+				// Ya se apuntó, y la repetición la lleva ese u otro posterior.
+				if (chain.length === 1 && repeat.then) return handOver(expense, chain[0]);
 				break;
 			}
 			known.add(id);
@@ -123,7 +128,10 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	return changes;
 }
 
-/** Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes. @param {Config} config @param {string} [date] @param {(cause: unknown) => void} [onBad] */
+/**
+ * Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes.
+ * @param {Config} config @param {string} [date] @param {(cause: unknown) => void} [onBad]
+ */
 export async function run(config, date, onBad) {
 	const db = database(config);
 	const [groups, people, members, expenses] = await Promise.all(
