@@ -81,7 +81,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 
 ## Comandos
 
-- `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`.
+- `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`. GitHub los pasa en cada push, junto con la comprobación de tipos (`.github/workflows/tests.yml`).
 - `npm run check`: tipos.
 - `npm run repeat`: apunta en la base de datos de `.env` los gastos que se repiten y ya tocan, como la tarea de cada hora. Con una fecha (`npm run repeat 2027-02-01`) hace como si fuera ese día.
 - `npm run rates`: guarda en la base de datos de `.env` los cambios de moneda, como la tarea de cada hora. `npm run dev` ya lo hace al arrancar. Gasta de las mismas consultas que la app publicada, así que tiene un tope de 100 al mes, y nunca más de una por hora.
