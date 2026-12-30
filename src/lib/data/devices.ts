@@ -4,6 +4,8 @@ import { db, newRow } from './base';
 
 export const findDevice = (endpoint: string) => db.devices.filter((device) => device.endpoint === endpoint).first();
 
+export const hasDevices = async () => (await db.devices.count()) > 0;
+
 export async function addDevice(device: Omit<Device, 'id' | 'createdAt' | 'realmId' | 'owner'>) {
 	const row = { ...newRow(), ...device };
 	await db.devices.add(row);
