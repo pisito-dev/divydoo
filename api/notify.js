@@ -72,11 +72,11 @@ export function noticesOf(news, group, person, device, nameOf, authorOf) {
 			return { title, tag, url, body: row.to === person ? t.paidYou(nameOf(row.from), amount) : t.yourPayment(authorOf(row.owner), amount) };
 		}
 		const automatic = isAutomatic(row);
-		// Con el total, para ver si lo han apuntado bien.
-		if (row.paidBy === person && !automatic) return { title, tag, url, body: t.youPaid(authorOf(row.owner), what, priced(totalOf(row))) };
+		const total = priced(totalOf(row));
+		if (row.paidBy === person && !automatic) return { title, tag, url, body: t.youPaid(authorOf(row.owner), what, total) };
 		const yours = share ? priced(share) : '';
 		// Quién ha pagado y no quién lo ha apuntado: es lo que cuenta para los saldos.
-		return { title, tag, url, body: [automatic ? t.repeated(what) : t.paid(nameOf(row.paidBy), what), yours && t.share(yours)].filter(Boolean).join('\n') };
+		return { title, tag, url, body: [automatic ? t.repeated(what, total) : t.paid(nameOf(row.paidBy), what, total), yours && t.share(yours)].filter(Boolean).join('\n') };
 	});
 }
 
