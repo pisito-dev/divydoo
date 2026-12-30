@@ -13,6 +13,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import Rich, { plain } from '#lib/components/Rich.svelte';
 	import { present } from '#lib/people.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();
@@ -55,10 +56,10 @@
 							text: m.home_reject_text(),
 							action: m.home_reject()
 						});
-						if (yes) await invite.reject();
+						if (yes) await tryTo(() => invite.reject());
 					}}>{m.home_reject()}</button
 				>
-				<button class="primary" onclick={() => invite.accept()}>{m.home_join()}</button>
+				<button class="primary" onclick={() => tryTo(() => invite.accept())}>{m.home_join()}</button>
 			</div>
 		</section>
 	{/each}

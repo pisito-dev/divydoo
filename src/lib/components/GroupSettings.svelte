@@ -13,6 +13,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { push } from '#lib/push.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyDialog from './CurrencyDialog.svelte';
 	import FieldError from './FieldError.svelte';
@@ -115,7 +116,9 @@
 	async function changeCurrency(code: string) {
 		choosingCurrency = false;
 		message = '';
-		if (!(await setCurrency(group.id, code))) message = m.settings_currency_late();
+		await tryTo(async () => {
+			if (!(await setCurrency(group.id, code))) message = m.settings_currency_late();
+		});
 	}
 
 	async function archive() {
@@ -130,8 +133,7 @@
 			});
 			if (!yes) return;
 		}
-		await setArchived(id, true);
-		toast.show(m.group_archived(), () => setArchived(id, false));
+		if (await tryTo(() => setArchived(id, true))) toast.show(m.group_archived(), () => setArchived(id, false));
 	}
 </script>
 
@@ -193,7 +195,7 @@
 			<label class="row">
 				<span class="tile"><Icon name="bell" /></span>
 				<span class="grow">{m.push_group()}</span>
-				<input class="switch" type="checkbox" role="switch" bind:checked={() => push.hears(group.id), (yes) => void push.hear(group.id, yes)} />
+				<input class="switch" type="checkbox" role="switch" bind:checked={() => push.hears(group.id), (yes) => void tryTo(() => push.hear(group.id, yes))} />
 			</label>
 		</li>
 	{/if}

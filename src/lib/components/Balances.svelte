@@ -8,6 +8,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import Logo from './Logo.svelte';
@@ -52,12 +53,11 @@
 	async function settle(debt: Paid) {
 		if (saving) return; // un doble toque no apunta dos pagos
 		saving = true;
-		try {
+		await tryTo(async () => {
 			const ids = await settleDebts(group, [debt], today());
 			toast.show(m.payment_added(), () => deletePayments(ids));
-		} finally {
-			saving = false;
-		}
+		});
+		saving = false;
 	}
 
 	async function settleAll() {
@@ -72,12 +72,11 @@
 		});
 		if (!yes || saving) return;
 		saving = true;
-		try {
+		await tryTo(async () => {
 			const ids = await settleDebts(group, shown, today());
 			toast.show(m.payments_added({ count: ids.length }), () => deletePayments(ids));
-		} finally {
-			saving = false;
-		}
+		});
+		saving = false;
 	}
 </script>
 

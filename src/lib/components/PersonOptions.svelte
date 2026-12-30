@@ -9,6 +9,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { emailErrors, hasHistory, nameProblem } from '#lib/people.ts';
 	import type { roleOf } from '#lib/roles.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -73,14 +74,14 @@
 	}
 
 	async function toggleAdmin() {
-		if (role.admin) return setAdmin(group, person, false);
+		if (role.admin) return tryTo(() => setAdmin(group, person, false));
 		const yes = await confirmAction({
 			title: m.admin_title({ name: person.name }),
 			text: m.admin_text(),
 			action: m.admin_action(),
 			danger: false
 		});
-		if (yes) await setAdmin(group, person, true);
+		if (yes) await tryTo(() => setAdmin(group, person, true));
 	}
 
 	/** Para corregir un email mal escrito. Quien ya ha entrado solo sale eliminándole. */
@@ -90,7 +91,7 @@
 			text: m.cancel_invite_text({ email: person.email ?? '' }) + linkNote,
 			action: m.person_cancel_invite()
 		});
-		if (yes) await revoke(group, person);
+		if (yes) await tryTo(() => revoke(group, person));
 	}
 
 	async function remove() {

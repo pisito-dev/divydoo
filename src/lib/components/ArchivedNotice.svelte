@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { db, isAdmin, setArchived } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { group, members }: { group: Group; members: Parameters<typeof isAdmin>[2] } = $props();
@@ -13,7 +14,7 @@
 		<strong>{m.group_archived()}</strong>
 		<span class="small muted">{m.group_archived_text()}</span>
 	</p>
-	{#if admin}<button onclick={() => setArchived(group.id, false)}>{m.group_restore()}</button>{/if}
+	{#if admin}<button onclick={() => tryTo(() => setArchived(group.id, false))}>{m.group_restore()}</button>{/if}
 </div>
 
 <style>

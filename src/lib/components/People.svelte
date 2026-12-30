@@ -5,6 +5,7 @@
 	import { repeatsWithout } from '#lib/include.ts';
 	import { emailKey } from '#lib/people.ts';
 	import { roleOf } from '#lib/roles.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import AddPerson from './AddPerson.svelte';
 	import Avatar from './Avatar.svelte';
@@ -55,8 +56,7 @@
 		askToInclude(person);
 	}
 	async function restore({ id, name }: Person) {
-		await restorePerson(id);
-		askToInclude({ id, name });
+		if (await tryTo(() => restorePerson(id))) askToInclude({ id, name });
 	}
 </script>
 

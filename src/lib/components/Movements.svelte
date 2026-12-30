@@ -10,6 +10,7 @@
 	import { formatMoney } from '#lib/money.ts';
 	import { stoppedText } from '#lib/repeat-text.ts';
 	import { arrive, makeRoom } from '#lib/motion.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { byMonth, movementsOf, spentIn, type Movement } from '#lib/movements.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
@@ -43,9 +44,9 @@
 
 	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
 	async function remove({ kind, id }: Movement) {
-		if (kind === 'payments') return askDeletePayment(id);
+		if (kind === 'payments') return tryTo(() => askDeletePayment(id));
 		const expense = expenses.find((e) => e.id === id);
-		if (expense) await askDeleteExpense(expense, expenses);
+		if (expense) await tryTo(() => askDeleteExpense(expense, expenses));
 	}
 </script>
 

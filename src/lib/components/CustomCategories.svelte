@@ -3,6 +3,7 @@
 	import { confirmChoice } from '#lib/confirm.svelte.ts';
 	import { deleteCategory } from '#lib/data.ts';
 	import type { CustomCategory, Expense, Group } from '#lib/db.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
@@ -39,7 +40,7 @@
 			action: m.category_delete()
 		});
 		if (to === undefined) return;
-		await deleteCategory(category.id, to ? { expenses: using(), to } : undefined);
+		await tryTo(() => deleteCategory(category.id, to ? { expenses: using(), to } : undefined));
 	}
 </script>
 

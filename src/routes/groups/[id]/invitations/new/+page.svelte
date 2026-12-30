@@ -17,6 +17,7 @@
 	import { emailErrors, notInvited } from '#lib/people.ts';
 	import { closeReminder } from '#lib/reminder.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
@@ -41,7 +42,7 @@
 			text: m.link_cancel_text(),
 			action: m.link_cancel()
 		});
-		if (yes) await cancelInviteCode(id);
+		if (yes) await tryTo(() => cancelInviteCode(id));
 	}
 
 	async function send(event: SubmitEvent) {
