@@ -8,6 +8,7 @@
  */
 import { firstDate, isRepeat, nextDate, nextOf, passOn, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
 import { database, normalize, scheduled } from './_dexie.js';
+import { report } from './_failures.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
@@ -31,9 +32,10 @@ export function todayIn(zone = SPAIN) {
  * `before`, cómo estaba, para comprobar justo antes de guardar que nadie lo ha tocado.
  * @param {{ groups: Row[], people: Row[], members: Row[], expenses: Row[] }} data
  * @param {(zone?: string) => string} todayIn
+ * @param {(cause: unknown) => void} [onBad] por cada gasto que no se entiende
  * @returns {{ before: Row, rows: Row[], added: number }[]}
  */
-export function plan({ groups, people, members, expenses }, todayIn) {
+export function plan({ groups, people, members, expenses }, todayIn, onBad = () => {}) {
 	const groupOf = new Map(groups.map((g) => [g.id, g]));
 	const known = new Set(expenses.map((e) => e.id));
 	/** @type {{ before: Row, rows: Row[], added: number }[]} */
@@ -102,9 +104,10 @@ export function plan({ groups, people, members, expenses }, todayIn) {
 	for (const expense of expenses) {
 		try {
 			advance(expense);
-		} catch {
+		} catch (cause) {
 			// Una fila mal hecha no deja a los demás grupos sin los suyos.
 			console.error('repeat: gasto con datos que no se entienden');
+			onBad(cause);
 		}
 	}
 	return changes;
@@ -118,14 +121,14 @@ function same(a, b) {
 	return Object.keys({ ...x, ...y }).every((key) => same(x[key], y[key]));
 }
 
-/** Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes. @param {Config} config @param {string} [date] */
-export async function run(config, date) {
+/** Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes. @param {Config} config @param {string} [date] @param {(cause: unknown) => void} [onBad] */
+export async function run(config, date, onBad) {
 	const db = database(config);
 	const [groups, people, members, expenses] = await Promise.all(
 		['groups', 'people', 'members', 'expenses'].map((table) => db.all(table))
 	);
 	let added = 0;
-	for (const change of plan({ groups, people, members, expenses }, date ? () => date : todayIn)) {
+	for (const change of plan({ groups, people, members, expenses }, date ? () => date : todayIn, onBad)) {
 		// Guardar reemplaza la fila entera: si alguien la ha cambiado o borrado mientras tanto, se
 		// perdería. Se deja para la próxima vez.
 		if (!same(await db.get('expenses', change.before.id), change.before)) continue;
@@ -136,7 +139,20 @@ export async function run(config, date) {
 }
 
 /** @param {Request} request @param {Record<string, string | undefined>} env */
-export const respond = (request, env) => scheduled('repeat', async (config) => ({ added: await run(config) }), request, env);
+export const respond = (request, env) =>
+	scheduled(
+		'repeat',
+		async (config) => {
+			/** @type {unknown[]} */
+			const bad = [];
+			const added = await run(config, undefined, (cause) => bad.push(cause));
+			// Con uno basta para enterarse.
+			if (bad.length) await report('repeat', bad[0], env);
+			return { added };
+		},
+		request,
+		env
+	);
 
 /** @param {Request} request */
 export const GET = (request) => respond(request, process.env);

@@ -10,6 +10,7 @@
 import { sendNotification } from 'web-push';
 import { decimalsOf } from '../src/lib/decimals.js';
 import { repeatId } from '../src/lib/repeat.js';
+import { report } from './_failures.js';
 import { textsIn } from './_push-texts.js';
 import { attempt, configOf, database, digest, normalize, reply, sameSecret } from './_dexie.js';
 
@@ -155,6 +156,7 @@ const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ 
 		const status = /** @type {any} */ (cause)?.statusCode;
 		if (status === 404 || status === 410) return /** @type {const} */ ('gone');
 		console.error(`notify: ${status ?? 'sin respuesta'}, ${trace}`);
+		await report('notify', new Error(`Push ${status ?? 'sin respuesta'}`), env);
 		return /** @type {const} */ ('failed');
 	}
 };
@@ -166,7 +168,7 @@ export async function respond(request, env, send = sender(env)) {
 	if (!sameSecret(request.headers.get('x-dexiecloud-token') ?? '', env.DEXIE_WEBHOOK_SECRET)) return reply(401, { error: 'secret' });
 	const { changes } = (await request.json().catch(() => undefined)) ?? {};
 	if (!Array.isArray(changes)) return reply(400, { error: 'body' });
-	return attempt('notify', async () => ({ sent: await notify(database(config), changes, send) }));
+	return attempt('notify', async () => ({ sent: await notify(database(config), changes, send) }), env);
 }
 
 /** @param {Request} request */

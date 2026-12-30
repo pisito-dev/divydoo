@@ -4,6 +4,7 @@
  */
 
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { report } from './_failures.js';
 
 /** @typedef {{ url: string, id: string, secret: string }} Config */
 /** @typedef {Record<string, any>} Row */
@@ -135,15 +136,16 @@ export const sameSecret = (a, b) => timingSafeEqual(digest(a), digest(b));
 
 /**
  * Si algo falla, no cuenta el qué.
- * @param {string} name @param {() => Promise<unknown>} work
+ * @param {string} name @param {() => Promise<unknown>} work @param {Record<string, string | undefined>} env
  */
-export async function attempt(name, work) {
+export async function attempt(name, work, env) {
 	try {
 		return reply(200, await work());
 	} catch (cause) {
 		if (cause instanceof Refused) return reply(cause.status, { error: cause.message });
 		// El mensaje solo lleva la ruta y el código de estado: ni claves ni datos.
 		console.error(name, cause instanceof Error ? cause.message : cause);
+		await report(name, cause, env);
 		return reply(502, { error: 'server' });
 	}
 }
@@ -158,7 +160,7 @@ export async function attempt(name, work) {
 export async function answer(name, handle, request, env) {
 	const config = configOf(env);
 	if (!config) return reply(503, { error: 'config' });
-	return attempt(name, () => handle(config, request));
+	return attempt(name, () => handle(config, request), env);
 }
 
 /**
@@ -172,5 +174,5 @@ export async function scheduled(name, work, request, env) {
 	const config = configOf(env);
 	if (!config || !env.CRON_SECRET) return reply(503, { error: 'config' });
 	if (!sameSecret(request.headers.get('authorization') ?? '', `Bearer ${env.CRON_SECRET}`)) return reply(401, { error: 'secret' });
-	return attempt(name, () => work(config));
+	return attempt(name, () => work(config), env);
 }
