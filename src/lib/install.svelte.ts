@@ -1,4 +1,4 @@
-import { track } from './events.ts';
+import { track } from './events';
 
 /** El aviso de instalación de Chrome y derivados. Safari no lo tiene. */
 interface InstallPrompt extends Event {

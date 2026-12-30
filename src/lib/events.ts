@@ -1,6 +1,6 @@
-import type { Catalog } from './category.ts';
-import { send } from './umami.ts';
-import { currentScreen } from './visits.ts';
+import type { Catalog } from './category';
+import { send } from './umami';
+import { currentScreen } from './visits';
 
 /** Todo lo que se cuenta, con sus opciones. Nunca un nombre, un importe ni lo que alguien ha escrito. */
 interface Events {

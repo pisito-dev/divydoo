@@ -1,4 +1,4 @@
-import { report } from './failures.ts';
+import { report } from './failures';
 
 /** Un «no» con su explicación, como un nombre repetido. No es un fallo de la app, así que no se avisa. */
 export class Refusal extends Error {}

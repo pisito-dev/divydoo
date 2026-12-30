@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { describe as describeFailure, framesOf, scrub } from './failures.ts';
+import { describe as describeFailure, framesOf, scrub } from './failures';
 
 const APP = 'https://divydoo.com/_app/immutable/chunks/a1.js:1:200';
 

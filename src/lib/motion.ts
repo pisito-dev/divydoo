@@ -1,6 +1,6 @@
 import { fly, slide } from 'svelte/transition';
 import { prefersReducedMotion } from 'svelte/motion';
-import { countFromZero } from './count.svelte.ts';
+import { countFromZero } from './count.svelte';
 
 /** Lo que aparece o se va entre otras cosas, como una fila o una franja: se abre hueco o lo cierra. */
 export const makeRoom = (row: Element, { still = false } = {}) =>

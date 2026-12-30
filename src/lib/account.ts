@@ -1,5 +1,5 @@
 /** Eliminar tu cuenta: qué pasará con cada grupo, y hacerlo. */
-import { Refusal } from './errors.ts';
+import { Refusal } from './errors';
 import { m } from './paraglide/messages.js';
 import { computeBalances } from './balances';
 import { db, isMe } from './data';

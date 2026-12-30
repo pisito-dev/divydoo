@@ -1,6 +1,6 @@
 /** Al tocar un aviso con la app ya abierta (lo cuenta el service worker), sin perder lo que se esté escribiendo. */
 import { goto } from '$app/navigation';
-import { confirmAction } from './confirm.svelte.ts';
+import { confirmAction } from './confirm.svelte';
 import { m } from './paraglide/messages.js';
 
 /** Si hay algo escrito en un formulario de esta pantalla. En un buscador no se pierde nada. */

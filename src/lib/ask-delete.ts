@@ -1,5 +1,5 @@
 import { m } from './paraglide/messages.js';
-import { confirmAction, confirmChoice } from './confirm.svelte.ts';
+import { confirmAction, confirmChoice } from './confirm.svelte';
 import { deleteExpense, deleteOnlyThis, deletePayment, previousInSeries } from './data';
 import type { Expense } from './db';
 

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Expense, Person } from './db';
-import { SplitDraft } from './split-draft.svelte.ts';
+import { SplitDraft } from './split-draft.svelte';
 
 const people = ['a', 'b', 'c'].map((id) => ({ id, name: id })) as Person[];
 const saved = { splitMode: 'equal', splits: { a: 333, b: 333, c: 334 } } as unknown as Expense;

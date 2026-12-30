@@ -1,5 +1,5 @@
 import { m } from './paraglide/messages.js';
-import { confirmChoice } from './confirm.svelte.ts';
+import { confirmChoice } from './confirm.svelte';
 import { keepIncluded } from './include';
 import type { Money, Repeat } from './repeat.js';
 

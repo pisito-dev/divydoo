@@ -1,4 +1,4 @@
-import { send } from './umami.ts';
+import { send } from './umami';
 
 /** «/groups/[id]/expenses/[expenseId]» pasa a «/groups/id/expenses/expenseId», y las partes opcionales no cuentan. */
 export const screenOf = (routeId: string) => routeId.replace(/\/\[\[.*?\]\]/g, '').replace(/[[\]]/g, '') || '/';

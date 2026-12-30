@@ -1,6 +1,6 @@
 /** Las personas de un grupo y sus invitaciones. */
-import { Refusal } from '../errors.ts';
-import { track } from '../events.ts';
+import { Refusal } from '../errors';
+import { track } from '../events';
 import { m } from '../paraglide/messages.js';
 import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';

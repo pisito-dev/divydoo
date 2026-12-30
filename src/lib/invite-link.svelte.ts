@@ -1,5 +1,5 @@
 import { getLocale } from './paraglide/runtime.js';
-import { Refusal } from './errors.ts';
+import { Refusal } from './errors';
 import { m } from './paraglide/messages.js';
 import { db, syncEnabled } from './data';
 import { freshToken } from './session';

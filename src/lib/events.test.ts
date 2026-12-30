@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { createCatalog } from './category.ts';
-import { categoryResult } from './events.ts';
+import { createCatalog } from './category';
+import { categoryResult } from './events';
 
 it('sabe si la categoría propuesta vale', () => {
 	const catalog = createCatalog();

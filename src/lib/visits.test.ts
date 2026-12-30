@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { screenOf, siteOf } from './visits.ts';
+import { screenOf, siteOf } from './visits';
 
 it('cuenta el tipo de pantalla, no la dirección', () => {
 	expect(screenOf('/')).toBe('/');

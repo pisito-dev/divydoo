@@ -1,5 +1,5 @@
-import { counting, send } from './umami.ts';
-import { currentScreen } from './visits.ts';
+import { counting, send } from './umami';
+import { currentScreen } from './visits';
 
 declare const __RELEASE__: string;
 

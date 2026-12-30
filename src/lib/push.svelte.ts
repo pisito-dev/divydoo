@@ -1,5 +1,5 @@
 /** Los avisos en este dispositivo. Los manda api/notify.js y los enseña el service worker. */
-import { Refusal } from './errors.ts';
+import { Refusal } from './errors';
 import { addDevice, findDevice, hasDevices, mutedGroups, muteGroup, removeDevice, syncEnabled, updateDevice } from './data';
 import type { Device } from './db';
 import { installed, isIos } from './install.svelte';
