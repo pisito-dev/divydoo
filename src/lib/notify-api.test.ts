@@ -43,13 +43,13 @@ beforeEach(() => {
 
 it('avisa a quien tiene parte, menos a quien lo ha apuntado', async () => {
 	expect((await call([upsert(expense())])).status).toBe(200);
-	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: 'Ana ha pagado Cena: 30,00 €\nTu parte: 15,00 €', url: '/groups/piso/expenses/e1' }]);
+	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: 'Ana ha pagado 30,00 € de Cena\nTu parte es de 15,00 €', url: '/groups/piso/expenses/e1' }]);
 });
 
 it('cada dispositivo, en su idioma, y sin importes si no los quiere', async () => {
 	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', language: 'ca', hideAmounts: true })];
 	await call([upsert(expense())]);
-	expect(sent.map((s) => s.body)).toEqual(['Ana paid for Cena: €30.00\nYour share: €15.00', 'Ana ha pagat Cena']);
+	expect(sent.map((s) => s.body)).toEqual(['Ana paid €30.00 for Cena\nYour share is €15.00', 'Ana ha pagat Cena']);
 });
 
 it('no repite «grupo» si ya está en el nombre', async () => {
@@ -70,7 +70,7 @@ it('no avisa de lo editado, de lo no compartido, de un grupo archivado ni de uno
 
 it('de un gasto que se repite se entera también quien lo creó', async () => {
 	await call([upsert(expense({ series: 's', id: repeatId('s', '2026-12-30'), title: 'Luz' }))]);
-	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Ya está apuntado Luz: 30,00 €\nTu parte: 15,00 €'], ['d-bea', 'Ya está apuntado Luz: 30,00 €\nTu parte: 15,00 €']]);
+	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Se ha apuntado Luz de 30,00 €\nTu parte es de 15,00 €'], ['d-bea', 'Se ha apuntado Luz de 30,00 €\nTu parte es de 15,00 €']]);
 });
 
 it('de un pago, solo la otra persona', async () => {
@@ -82,7 +82,7 @@ it('de un pago, solo la otra persona', async () => {
 
 it('dice quién ha pagado, aunque lo haya apuntado otra persona', async () => {
 	await call([upsert(expense({ owner: 'leo@x.com', splits: { ana: 1500, bea: 1500 } }))]);
-	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Leo ha apuntado que pagaste Cena: 30,00 €'], ['d-bea', 'Ana ha pagado Cena: 30,00 €\nTu parte: 15,00 €']]);
+	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Leo ha apuntado que pagaste 30,00 € de Cena'], ['d-bea', 'Ana ha pagado 30,00 € de Cena\nTu parte es de 15,00 €']]);
 });
 
 it('muchos de golpe salen en uno solo', async () => {
