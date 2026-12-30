@@ -1,4 +1,5 @@
 /** Las personas de un grupo y sus invitaciones. */
+import { Refusal } from '../errors.ts';
 import { m } from '../paraglide/messages.js';
 import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';
@@ -42,7 +43,7 @@ export const addContact = (group: Group, contact: Contact) =>
 		await saveLeavers(group.id);
 		const namesakes = await db.people.where({ groupId: group.id }).filter((p) => sameName(p.name, contact.name)).toArray();
 		const free = namesakes.find((p) => !p.email);
-		if (!free && namesakes.length) throw new Error(m.reason_same_name({ name: contact.name }));
+		if (!free && namesakes.length) throw new Refusal(m.reason_same_name({ name: contact.name }));
 		const id = free?.id ?? (await addPerson((await db.groups.get(group.id)) ?? group, contact.name));
 		await restorePerson(id);
 		await invite(group, (await db.people.get(id))!, contact.email);
@@ -60,7 +61,7 @@ export async function invite(group: Group, person: Person, address: string) {
 		sharedTables(),
 		async () => {
 			const taken = await db.people.where({ groupId }).filter((p) => emailKey(p.email) === email).first();
-			if (taken && taken.id !== person.id) throw new Error(m.reason_email_taken({ name: taken.name }));
+			if (taken && taken.id !== person.id) throw new Refusal(m.reason_email_taken({ name: taken.name }));
 			await db.people.update(person.id, { email });
 			if (email === emailKey(me.email)) return; // eres tú: ya tienes acceso
 
@@ -115,7 +116,7 @@ export const revoke = (group: Group, person: Person) =>
 export const removePerson = (group: Group, person: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
 		const { expenses, payments } = await historyOf(group.id);
-		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Error(m.reason_pending());
+		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Refusal(m.reason_pending());
 		if (person.email) await revoke(group, person);
 		if (hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
 		else await db.people.delete(person.id);
@@ -135,10 +136,10 @@ export const restorePerson = (personId: string) =>
  */
 export const leaveGroup = (group: Group, me?: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
-		if (isOwner(group, db.cloud.currentUserId)) throw new Error(m.reason_your_group());
+		if (isOwner(group, db.cloud.currentUserId)) throw new Refusal(m.reason_your_group());
 		if (me && !(await db.groups.get(group.id))?.archivedAt) {
 			const { expenses, payments } = await historyOf(group.id);
-			if (computeBalances([me.id], expenses, payments).get(me.id)) throw new Error(m.reason_you_pending());
+			if (computeBalances([me.id], expenses, payments).get(me.id)) throw new Refusal(m.reason_you_pending());
 		}
 		setLeftGroups([...new Set([...leftGroups(), group.id])]);
 		await db.members.where({ realmId: getTiedRealmId(group.id) }).filter(isMine).delete();

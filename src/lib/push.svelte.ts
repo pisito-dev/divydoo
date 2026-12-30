@@ -1,4 +1,5 @@
 /** Los avisos en este dispositivo. Los manda api/notify.js y los enseña el service worker. */
+import { Refusal } from './errors.ts';
 import { addDevice, findDevice, mutedGroups, muteGroup, removeDevice, syncEnabled, updateDevice } from './data';
 import type { Device } from './db';
 import { installed, isIos } from './install.svelte';
@@ -46,12 +47,12 @@ export const push = {
 		busy = true;
 		try {
 			const answer = await Notification.requestPermission();
-			if (answer === 'denied') throw new Error(m.push_denied());
+			if (answer === 'denied') throw new Refusal(m.push_denied());
 			if (answer !== 'granted') return;
 			const worker = await navigator.serviceWorker.ready;
 			const made = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
 			const { endpoint, keys } = made.toJSON();
-			if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(m.push_failed());
+			if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(m.push_failed(), { cause: 'push' });
 			muted = await mutedGroups();
 			device = (await findDevice(endpoint)) ?? (await addDevice({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, language: getLocale(), muted }));
 		} finally {

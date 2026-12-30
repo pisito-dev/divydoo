@@ -1,3 +1,4 @@
+import { Refusal } from './errors.ts';
 import { m } from './paraglide/messages.js';
 import { db, syncEnabled } from './data';
 import { freshToken } from './session';
@@ -43,10 +44,14 @@ async function ask<T>(body: object, token?: string): Promise<T> {
 	try {
 		response = await fetch('/api/invite', { method: 'POST', headers, body: JSON.stringify(body) });
 	} catch {
-		throw new Error(m.error_offline());
+		throw new Refusal(m.error_offline());
 	}
 	const answer = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error((problems[answer.error] ?? m.link_error)(), { cause: answer.error });
+	if (!response.ok) {
+		const problem = problems[answer.error];
+		if (problem) throw new Refusal(problem(), { cause: answer.error });
+		throw new Error(m.link_error(), { cause: `invite ${response.status}` });
+	}
 	return answer;
 }
 

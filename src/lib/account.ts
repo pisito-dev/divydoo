@@ -1,3 +1,4 @@
+import { Refusal } from './errors.ts';
 import { push } from './push.svelte';
 import { m } from './paraglide/messages.js';
 /** Eliminar tu cuenta: qué pasará con cada grupo, y hacerlo. */
@@ -26,10 +27,10 @@ async function ask<T>(body: object): Promise<T> {
 			body: JSON.stringify(body)
 		});
 	} catch {
-		throw new Error(offline);
+		throw new Refusal(offline);
 	}
-	if (response.status === 401) throw new Error(m.error_session());
-	if (!response.ok) throw new Error(m.error_unknown());
+	if (response.status === 401) throw new Refusal(m.error_session());
+	if (!response.ok) throw new Error(m.error_unknown(), { cause: `account ${response.status}` });
 	return response.json();
 }
 
@@ -53,7 +54,7 @@ function what({ fate, to }: Fate) {
 
 /** Grupo a grupo. Antes se envía lo que falte, para que el servidor lo sepa todo. */
 export async function whatWillHappen(): Promise<{ look: Look; name: string; text: string }[]> {
-	if (!navigator.onLine) throw new Error(m.account_offline());
+	if (!navigator.onLine) throw new Refusal(m.account_offline());
 	await db.cloud.sync({ purpose: 'push', wait: true });
 	const { groups } = await ask<{ groups: Fate[] }>({});
 	const order = ['give', 'leave', 'delete'];

@@ -17,6 +17,7 @@
 	import { changeScreen, reveal } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import { countVisit } from '#lib/visits.ts';
+	import { watchFailures } from '#lib/failures.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -55,6 +56,7 @@
 
 	onMount(() => {
 		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector
+		watchFailures();
 		watchUpdates();
 		db.open()
 			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))

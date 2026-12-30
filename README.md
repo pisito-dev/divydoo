@@ -106,6 +106,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - **Tu cuenta** (`/account`: tu nombre por defecto, notificaciones, tema, idioma, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos.
 - **Privacidad** (`/privacy`): qué se guarda, quién lo ve y con qué servicios. Enlazada desde «Tu cuenta» y al entrar. Si cambia en el código, hay que cambiarla.
 - **Visitas**: se cuentan en un Umami propio, sin cookies (`src/lib/visits.ts`). Solo se manda el tipo de pantalla, nunca la dirección. Hacen falta `VITE_UMAMI_URL` y `VITE_UMAMI_WEBSITE_ID` en Vercel; sin ellas no cuenta nada.
+- **Fallos**: van al mismo Umami (`src/lib/failures.ts`): el tipo, las líneas de nuestro código, el tipo de pantalla y el commit. El mensaje solo si es del navegador, y limpio. Un «no» que se le explica a la gente es un `Refusal` y no se avisa.
 - `src/lib/data.ts`, con lo que hay en `src/lib/data/`, es el único sitio que habla con la base de datos; las pantallas solo usan `db.cloud` para la sesión y las invitaciones.
 
 ## Prueba antes de usarla en serio

@@ -66,6 +66,8 @@ export default defineConfig(({ mode }) => {
 	const inviteLink = Boolean(env.DEXIE_CLOUD_CLIENT_ID && env.DEXIE_CLOUD_CLIENT_SECRET);
 	return {
 		define: {
+			// El commit publicado, para saber de qué versión es un fallo.
+			__RELEASE__: JSON.stringify(env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? ''),
 			__INVITE_LINK__: JSON.stringify(inviteLink),
 			// En local no hay tarea programada, pero se puede lanzar con `npm run repeat`.
 			__REPEATS__: JSON.stringify(inviteLink && Boolean(env.CRON_SECRET || !env.VERCEL))
