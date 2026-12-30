@@ -60,8 +60,8 @@ beforeEach(() => {
 		}
 		expect(headers.get('authorization')).toBe('Bearer servidor');
 		const [, all, table, id] = pathname.split('/').map(decodeURIComponent);
-		if (init.method !== 'GET') writes++;
-		if (all === 'users') return removedUsers.push(table), json({});
+		if ((init.method ?? 'GET') !== 'GET') writes++;
+		if (all === 'users') return init.method === 'DELETE' ? (removedUsers.push(table), json({})) : json({}, removedUsers.includes(table) ? 404 : 200);
 		const key = table === 'realms' ? 'realmId' : 'id';
 		if (init.method === 'GET' && id) {
 			const row = tables[table].find((r) => r[key] === id);
@@ -75,6 +75,13 @@ beforeEach(() => {
 	});
 });
 afterEach(() => vi.unstubAllGlobals());
+
+it('dice si la cuenta sigue existiendo, sin tocar nada', async () => {
+	expect((await call({ check: true })).body).toEqual({ exists: true });
+	expect(writes).toBe(0);
+	removedUsers.push('ana@x.com');
+	expect((await call({ check: true })).body).toEqual({ exists: false });
+});
 
 async function call(body: unknown, token = 'ana@x.com') {
 	const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};

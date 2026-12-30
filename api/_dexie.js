@@ -94,6 +94,12 @@ export function database(config) {
 			});
 			if (!response.ok && response.status !== 404) throw new Error(`Dexie Cloud DELETE users: ${response.status}`);
 		},
+		/** @param {string} userId */
+		hasUser: async (userId) => {
+			const response = await fetch(`${config.url}/users/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${await serverToken(config)}` } });
+			if (!response.ok && response.status !== 404) throw new Error(`Dexie Cloud GET users: ${response.status}`);
+			return response.ok;
+		},
 		/** @param {string} table @param {string} id */
 		remove: (table, id) => call('DELETE', `${table}/${encodeURIComponent(id)}`)
 	};

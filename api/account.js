@@ -3,6 +3,7 @@
  * permisos de los que tiene la app. Siempre es la cuenta de quien tiene la sesión: no se elige cuál.
  *
  *   {}                 -> qué pasará con cada grupo, sin tocar nada
+ *   { check: true }    -> si la cuenta sigue existiendo. La sesión de otro dispositivo vale un rato más.
  *   { confirm: true }  -> lo hace. Si se corta a medias, se puede repetir.
  */
 
@@ -105,8 +106,9 @@ async function depart(db, user, { group, members, mine, heir }) {
 /** @param {Config} config @param {Request} request */
 async function handle(config, request) {
 	const user = await whoIs(config, request);
-	const { confirm } = (await request.json().catch(() => undefined)) ?? {};
+	const { confirm, check } = (await request.json().catch(() => undefined)) ?? {};
 	const db = database(config);
+	if (check === true) return { exists: await db.hasUser(user.userId) };
 	const plans = await planOf(db, user);
 	if (confirm !== true) {
 		return {

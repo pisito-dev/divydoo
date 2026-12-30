@@ -4,6 +4,7 @@
 	import { installed } from '#lib/install.svelte.ts';
 	import { onMount, untrack } from 'svelte';
 	import { afterNavigate, goto, onNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
@@ -13,7 +14,10 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { watchUpdates } from '#lib/update.svelte.ts';
-	import { db, syncEnabled } from '#lib/data.ts';
+	import { db, syncEnabled, watchEmpty } from '#lib/data.ts';
+	import { leaveIfDeleted } from '#lib/account.ts';
+	import { linksEnabled } from '#lib/invite-link.svelte.ts';
+	import { toast } from '#lib/toast.svelte.ts';
 	import { push, pushOffered } from '#lib/push.svelte.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { changeScreen, reveal } from '#lib/screens.ts';
@@ -53,6 +57,18 @@
 	$effect(() => {
 		getLocale();
 		if (pushOffered && ready && allowed) untrack(() => void push.refresh().catch(() => {}));
+	});
+	// Solo se pregunta sin grupos: es como se queda si la cuenta se ha eliminado desde otro dispositivo.
+	const empty = watchEmpty();
+	$effect(() => {
+		if (!linksEnabled || !ready || !$user.isLoggedIn || !$empty || page.route.id === '/account') return;
+		const timer = setTimeout(async () => {
+			// Sin conexión o si no contesta, ya se mirará la próxima vez.
+			if (!(await leaveIfDeleted().catch(() => false))) return;
+			await goto(resolve('/'), { replace: true });
+			toast.show(m.account_deleted());
+		}, 2000);
+		return () => clearTimeout(timer);
 	});
 	// Al tocar un aviso con la app ya abierta (src/service-worker).
 	onMount(() => {

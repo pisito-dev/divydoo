@@ -83,3 +83,6 @@ export const watchOtherCategories = (groupId: string) =>
 
 export const watchMembers = (groupId: string) =>
 	liveQuery(() => db.members.where({ realmId: getTiedRealmId(groupId) }).toArray());
+
+/** Si no hay ningún grupo aquí. Al eliminar una cuenta, a sus otros dispositivos se les van todos. */
+export const watchEmpty = () => liveQuery(async () => !(await db.groups.count()));

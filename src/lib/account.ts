@@ -68,9 +68,25 @@ export async function whatWillHappen(): Promise<{ look: Look; name: string; text
 	);
 }
 
-/** Sin vuelta atrás. Después no queda nada tuyo en este móvil. */
+/** Sin vuelta atrás. */
 export async function deleteAccount() {
 	await ask({ confirm: true });
+	await forgetAll();
+}
+
+/**
+ * Si la cuenta se ha eliminado desde otro dispositivo, sale también en este. Si no, seguiría dentro un rato
+ * y lo que apuntara se guardaría a nombre de nadie. Devuelve si ha salido.
+ */
+export async function leaveIfDeleted(): Promise<boolean> {
+	const { exists } = await ask<{ exists?: boolean }>({ check: true });
+	if (exists !== false) return false;
+	await forgetAll();
+	return true;
+}
+
+/** Que no quede nada tuyo en este móvil. */
+async function forgetAll() {
 	try {
 		localStorage.clear();
 	} catch {
