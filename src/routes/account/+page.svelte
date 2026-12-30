@@ -148,16 +148,19 @@
 				<span class="muted"><Icon name="chevron-right" /></span>
 			</a>
 		</li>
+		{#if email}
+			<li>
+				<button class="row" onclick={logout}>
+					<span class="tile"><Icon name="log-out" /></span>
+					<span class="grow">{m.logout()}</span>
+				</button>
+			</li>
+		{/if}
 	</ul>
 
-	{#if email}
-		<div class="leave">
-			<button class="link" onclick={logout}>{m.logout()}</button>
-			{#if linksEnabled}
-				<button class="link error" disabled={asking} onclick={remove}>{asking ? m.action_wait() : m.account_delete()}</button>
-				{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
-			{/if}
-		</div>
+	{#if email && linksEnabled}
+		<button class="link error delete" disabled={asking} onclick={remove}>{asking ? m.action_wait() : m.account_delete()}</button>
+		{#if failure}<p class="error small failed" role="alert">{failure}</p>{/if}
 	{/if}
 </main>
 
@@ -212,15 +215,14 @@
 		margin: 0;
 		padding-left: 1.2rem;
 	}
-	.leave {
-		display: grid;
-		justify-items: center;
-		margin-top: 1.6rem;
+	.delete {
+		display: flex;
+		margin: 1rem auto 0;
 	}
 	.more {
 		margin-top: 1rem;
 	}
-	.leave p {
-		margin: 0;
+	.failed {
+		text-align: center;
 	}
 </style>
