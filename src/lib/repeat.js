@@ -126,12 +126,15 @@ const people = (splits) => Object.keys(splits).filter((id) => splits[id]).sort()
 /** @param {Record<string, number>} splits */
 const total = (splits) => Object.values(splits).reduce((sum, part) => sum + part, 0);
 
+/** Si se paga y se reparte igual. @param {Money} a @param {Money} b */
+export const sameMoney = (a, b) => a.paidBy === b.paidBy && sameSplit(a, b);
+
 /**
- * Si se paga y se reparte igual. A quién le toca el céntimo que sobra no cuenta.
- * @param {Money} a @param {Money} b
+ * Si se reparte igual. A quién le toca el céntimo que sobra no cuenta.
+ * @param {Omit<Money, 'paidBy'>} a @param {Omit<Money, 'paidBy'>} b
  */
-export function sameMoney(a, b) {
-	if (a.paidBy !== b.paidBy || a.splitMode !== b.splitMode || total(a.splits) !== total(b.splits)) return false;
+export function sameSplit(a, b) {
+	if (a.splitMode !== b.splitMode || total(a.splits) !== total(b.splits)) return false;
 	if (people(a.splits) !== people(b.splits)) return false;
 	if (a.splitMode === 'equal') return true;
 	const [x, y] = a.splitMode === 'shares' ? [a.shares ?? {}, b.shares ?? {}] : [a.splits, b.splits];

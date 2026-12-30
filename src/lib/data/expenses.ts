@@ -1,7 +1,7 @@
 import type { Expense, Group } from '../db';
 import { today } from '../dates';
 import { withPerson } from '../include';
-import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../repeat.js';
+import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, sameSplit, splitAmong, splitsOfNext, stoppedBy } from '../repeat.js';
 import { same } from '../same.js';
 import { db, sharedTables, childOf } from './base';
 import { membersOf, withLeavers } from './members';
@@ -20,9 +20,10 @@ export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
  */
 export function updateExpense(id: string, input: ExpenseInput, before: Expense) {
 	const { splits, splitMode, shares, original, ...rest } = input;
-	const changes: Partial<ExpenseInput> = Object.fromEntries(Object.entries(rest).filter(([key, value]) => !same(value || '', before[key as keyof Expense] || '')));
-	const sameSplit = sameMoney({ paidBy: '', splitMode, splits, shares }, { ...before, paidBy: '' }) && same(original ?? null, before.original ?? null);
-	if (!sameSplit) Object.assign(changes, { splits, splitMode, shares, ...('original' in input ? { original } : {}) });
+	const fields = Object.entries(rest) as [keyof typeof rest, unknown][];
+	const changes: Partial<ExpenseInput> = Object.fromEntries(fields.filter(([key, value]) => !same(value || '', before[key] || '')));
+	const sameAmount = sameSplit(input, before) && same(original ?? null, before.original ?? null);
+	if (!sameAmount) Object.assign(changes, { splits, splitMode, shares, ...('original' in input ? { original } : {}) });
 	return db.expenses.update(id, changes);
 }
 

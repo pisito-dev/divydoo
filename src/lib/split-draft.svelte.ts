@@ -1,7 +1,7 @@
 import { splitByShares, splitEvenly, type Splits } from './balances';
 import type { Expense, Person } from './db';
 import { parseMoney, toInput } from './money';
-import { sameMoney } from './repeat.js';
+import { sameSplit, type Money } from './repeat.js';
 
 type Mode = Expense['splitMode'];
 interface Start {
@@ -32,7 +32,7 @@ export class SplitDraft {
 	#base = $state<'equal' | 'shares'>('equal');
 	readonly #id: string;
 	/** Cómo está guardado. */
-	readonly #saved?: { splitMode: Mode; splits: Splits; shares?: Splits };
+	readonly #saved?: Omit<Money, 'paidBy'>;
 	readonly #now: () => Now;
 
 	/** `now` se vuelve a mirar cada vez que cambia algo de lo que devuelve. */
@@ -60,16 +60,18 @@ export class SplitDraft {
 	write = (personId: string, text: string) => (this.exact[personId] = text);
 
 	/** Si no ha cambiado nada, tal cual estaba: en uno que se repite, el céntimo que sobra va por turnos y no por su id. */
-	#keep(splitMode: Mode, splits: Splits, shares?: Splits) {
-		const saved = this.#saved;
-		return saved && sameMoney({ paidBy: '', splitMode, splits, shares }, { paidBy: '', ...saved }) ? saved.splits : splits;
+	#keep(split: Omit<Money, 'paidBy'>): Splits {
+		return this.#saved && sameSplit(split, this.#saved) ? this.#saved.splits : split.splits;
 	}
 
 	readonly equalSplits = $derived.by(() => {
 		const { people, amount } = this.#now();
-		return this.#keep('equal', splitEvenly(amount ?? 0, people.filter((p) => this.included[p.id]).map((p) => p.id), this.#id));
+		const ids = people.filter((p) => this.included[p.id]).map((p) => p.id);
+		return this.#keep({ splitMode: 'equal', splits: splitEvenly(amount ?? 0, ids, this.#id) });
 	});
-	readonly shareSplits = $derived.by(() => this.#keep('shares', splitByShares(this.#now().amount ?? 0, this.shares, this.#id), this.shares));
+	readonly shareSplits = $derived.by(() =>
+		this.#keep({ splitMode: 'shares', shares: this.shares, splits: splitByShares(this.#now().amount ?? 0, this.shares, this.#id) })
+	);
 
 	/** Lo escrito, en céntimos. Null si no se entiende. */
 	readonly #written = $derived.by(() => {
