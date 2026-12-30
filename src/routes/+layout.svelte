@@ -11,7 +11,7 @@
 	import Toast from '#lib/components/Toast.svelte';
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
 	import { watchUpdates } from '#lib/update.svelte.ts';
-	import { db, syncEnabled, upgradeOldData } from '#lib/data.ts';
+	import { db, syncEnabled } from '#lib/data.ts';
 	import { push, pushOffered } from '#lib/push.svelte.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { changeScreen, reveal } from '#lib/screens.ts';
@@ -65,7 +65,6 @@
 			.finally(() => (ready = true));
 		// Pide al navegador que no borre los datos por falta de espacio. Puede denegarlo.
 		void navigator.storage?.persist?.();
-		upgradeOldData().catch((cause) => console.warn('No se han podido actualizar datos antiguos', cause));
 	});
 </script>
 

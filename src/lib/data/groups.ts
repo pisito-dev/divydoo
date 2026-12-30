@@ -3,7 +3,6 @@ import type { Group } from '../db';
 import type { Look } from '../look';
 import { emailKey } from '../people';
 import { db, sharedTables, childTables, childOf, newRow } from './base';
-import { isOwner, guestPermissions } from './access';
 import { addContact, type Contact } from './people';
 
 /**
@@ -65,22 +64,3 @@ export const deleteGroup = (groupId: string) =>
 		await db.groups.delete(groupId);
 		await db.realms.delete(getTiedRealmId(groupId));
 	});
-
-/**
- * Pone al día datos de antes de la primera versión publicada: borra lo que solo estaba
- * marcado como borrado y da a los invitados los permisos actuales. Se puede quitar cuando
- * todos los móviles hayan abierto la app una vez.
- */
-export async function upgradeOldData() {
-	const flagged = (row: object) => Boolean((row as { deletedAt?: number }).deletedAt);
-	await db.expenses.filter(flagged).delete();
-	await db.payments.filter(flagged).delete();
-	const mine = new Set(
-		(await db.groups.toArray())
-			.filter((group) => group.realmId && isOwner(group, db.cloud.currentUserId))
-			.map((group) => group.realmId)
-	);
-	await db.members
-		.filter((m) => Boolean(m.invite) && !m.permissions?.manage?.includes('categories') && mine.has(m.realmId))
-		.modify({ permissions: guestPermissions });
-}
