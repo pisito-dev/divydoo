@@ -14,6 +14,9 @@ export const isMine = (member: Member) => {
 	return member.userId === userId || (Boolean(email) && emailKey(member.email) === emailKey(email));
 };
 
+/** Ha entrado, y no solo está invitado. */
+export const isInside = (member: Member) => !member.invite || Boolean(member.accepted);
+
 /** Enseña como eliminados a los que han salido por su cuenta. */
 export function withLeavers(people: Person[], members: Member[]): Person[] {
 	const emails = members.map((m) => emailKey(m.email));

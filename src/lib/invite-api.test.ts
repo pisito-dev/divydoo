@@ -130,6 +130,13 @@ it('da acceso con los permisos de invitado y liga su email', async () => {
 	expect(emailOf('Dora')).toBe('dora@x.com');
 });
 
+it('dos peticiones a la vez no meten dos veces a la misma persona', async () => {
+	await Promise.all([1, 2].map(() => call({ ...link, personId: 'Bea' }, 'zoe@x.com')));
+	expect(tables.members.filter((m) => m.email === 'zoe@x.com')).toHaveLength(1);
+	await Promise.all([1, 2].map(() => call({ ...link, personId: 'Dora' }, 'dora@x.com')));
+	expect(tables.members.filter((m) => m.email === 'dora@x.com')).toMatchObject([{ userId: 'dora@x.com', invite: false }]);
+});
+
 it.each(['Ana', 'Carla'])('no deja ocupar el sitio de %s', async (personId) => {
 	expect((await call({ ...link, personId }, 'zoe@x.com')).status).toBe(409);
 	expect(writes).toEqual([]);

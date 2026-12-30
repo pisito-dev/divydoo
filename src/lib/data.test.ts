@@ -81,6 +81,22 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	expect((await db.people.get(carlaId))!.name).toBe('Carla');
 });
 
+it('invitar otra vez no repite a nadie', async () => {
+	const id = await createGroup('Otra vez', 'EUR', 'Ana', ['Bea']);
+	const bea = async () => (await db.people.where({ groupId: id }).filter((p) => p.name === 'Bea').first())!;
+	const again = async () => invite((await db.groups.get(id))!, await bea(), 'bea@example.com');
+	const rows = () => db.members.where({ realmId: `rlm~${id}` }).filter((m) => m.email === 'bea@example.com').toArray();
+	await again();
+	const [first] = await rows();
+	await again();
+	const [second, ...others] = await rows();
+	expect(others).toEqual([]);
+	expect(second.id).not.toBe(first.id); // pendiente: sale otro correo
+	await db.members.update(second.id!, { accepted: new Date() });
+	await again();
+	expect((await rows()).map((m) => m.id)).toEqual([second.id]); // dentro: se queda como está
+});
+
 it('eliminar un grupo borra todo lo suyo y nada de los demás', async () => {
 	const keep = await createGroup('Otro', 'EUR', 'Ana', ['Bea']);
 	const id = await createGroup('Fuera', 'EUR', 'Ana', ['Bea']);

@@ -10,6 +10,7 @@
  *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
  */
 
+import { createHash } from 'node:crypto';
 import { answer, database, isInside, normalize, Refused, whoIs } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -74,9 +75,11 @@ async function handle(config, request) {
 	const isMine = normalize(person.email) === user.email;
 	if (!isMine && isTaken(person)) throw new Refused(409, 'taken');
 
+	// Siempre la misma fila para la misma persona: así, dos peticiones a la vez no la meten dos veces.
+	const id = mine.find((m) => !m.rejected)?.id ?? `mmb${createHash('sha256').update(`${groupId}:${user.userId}`).digest('hex').slice(0, 32)}`;
 	if (!mine.some(isInside)) {
 		await db.put('members', {
-			id: `mmb${crypto.randomUUID()}`,
+			id,
 			realmId,
 			owner: group.owner,
 			userId: user.userId,
@@ -89,7 +92,7 @@ async function handle(config, request) {
 	}
 	// Las invitaciones por email que quedaran pendientes ya no hacen falta.
 	const replaced = [user.email, normalize(person.email)].filter(Boolean);
-	const pending = members.filter((m) => !isInside(m) && replaced.includes(normalize(m.email)));
+	const pending = members.filter((m) => m.id !== id && !isInside(m) && replaced.includes(normalize(m.email)));
 	for (const member of pending) await db.remove('members', member.id);
 	if (!isMine) await db.put('people', { ...person, email: user.email });
 	return { joined: person.id };

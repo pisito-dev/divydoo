@@ -7,7 +7,7 @@ import type { Group, Person } from '../db';
 import { computeBalances } from '../balances';
 import { emailKey, hasHistory, sameName } from '../people';
 import { db, sharedTables, childOf, historyOf } from './base';
-import { isMine, saveLeavers, leftGroups, setLeftGroups } from './members';
+import { isInside, isMine, saveLeavers, leftGroups, setLeftGroups } from './members';
 import { isOwner, guestPermissions, adminPermissions } from './access';
 import { share, shareLanguage, cancelInviteCode } from './share';
 
@@ -66,6 +66,9 @@ export async function invite(group: Group, person: Person, address: string) {
 
 			await share(group);
 			await shareLanguage(group);
+			const existing = db.members.where({ realmId }).filter((member) => emailKey(member.email) === email);
+			if ((await existing.toArray()).some(isInside)) return;
+			await existing.delete(); // una invitación nueva sustituye a la anterior, y sale otro correo
 			await db.members.add({
 				realmId,
 				email,
