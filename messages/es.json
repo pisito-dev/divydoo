@@ -55,7 +55,6 @@
 	"push_title": "Notificaciones",
 	"push_device": "En este dispositivo",
 	"push_text": "Cuando apunten un gasto o un pago tuyo.",
-	"push_amounts": "Enseñar los importes",
 	"push_group": "Notificaciones de este grupo",
 	"push_install_first": "En el iPhone, primero añade la app a la pantalla de inicio y ábrela desde ahí.",
 	"push_denied": "Las notificaciones están bloqueadas. Permítelas en los ajustes del navegador o del móvil y vuelve a probar.",

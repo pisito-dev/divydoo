@@ -25,12 +25,6 @@
 			<span>{m.push_device()}<span class="small muted">{m.push_text()}</span></span>
 			<input class="switch" type="checkbox" role="switch" disabled={push.busy} bind:checked={() => push.on, (on) => void toggle(on)} />
 		</label>
-		{#if push.on}
-			<label>
-				<span>{m.push_amounts()}</span>
-				<input class="switch" type="checkbox" role="switch" bind:checked={() => push.showsAmounts, (show) => void push.showAmounts(show)} />
-			</label>
-		{/if}
 		{#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 	{/if}
 </section>

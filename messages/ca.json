@@ -55,7 +55,6 @@
 	"push_title": "Notificacions",
 	"push_device": "En aquest dispositiu",
 	"push_text": "Quan apuntin una despesa o un pagament teu.",
-	"push_amounts": "Mostra els imports",
 	"push_group": "Notificacions d'aquest grup",
 	"push_install_first": "A l'iPhone, primer afegeix l'app a la pantalla d'inici i obre-la des d'allà.",
 	"push_denied": "Les notificacions estan bloquejades. Permet-les a la configuració del navegador o del mòbil i torna-ho a provar.",

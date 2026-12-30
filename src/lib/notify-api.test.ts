@@ -46,10 +46,10 @@ it('avisa a quien tiene parte, menos a quien lo ha apuntado', async () => {
 	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: 'Ana ha pagado 30,00 € de Cena\nTu parte es de 15,00 €', url: '/groups/piso/expenses/e1' }]);
 });
 
-it('cada dispositivo, en su idioma, y sin importes si no los quiere', async () => {
-	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', endpoint: 'https://fcm.googleapis.com/otro', language: 'ca', hideAmounts: true })];
+it('cada dispositivo, en su idioma', async () => {
+	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', endpoint: 'https://fcm.googleapis.com/otro', language: 'ca' })];
 	await call([upsert(expense())]);
-	expect(sent.map((s) => s.body)).toEqual(['Ana paid €30.00 for Cena\nYour share is €15.00', 'Ana ha pagat Cena']);
+	expect(sent.map((s) => s.body)).toEqual(['Ana paid €30.00 for Cena\nYour share is €15.00', 'Ana ha pagat 30,00 € per Cena\nLa teva part és de 15,00 €']);
 });
 
 it('silenciar un grupo en un dispositivo vale para todos los de esa persona, y para nadie más', async () => {

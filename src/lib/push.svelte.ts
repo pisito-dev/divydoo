@@ -19,12 +19,6 @@ let busy = $state(false);
 
 const subscription = async () => (supported ? ((await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()) ?? undefined) : undefined);
 
-async function change(changes: Partial<Pick<Device, 'language' | 'hideAmounts'>>) {
-	if (!device) return;
-	await updateDevice(device.id, changes);
-	device = { ...device, ...changes };
-}
-
 export const push = {
 	get on() {
 		return Boolean(device);
@@ -32,10 +26,6 @@ export const push = {
 	get busy() {
 		return busy;
 	},
-	get showsAmounts() {
-		return !device?.hideAmounts;
-	},
-	showAmounts: (show: boolean) => change({ hideAmounts: !show }),
 	hears: (groupId: string) => !muted.includes(groupId),
 	async hear(groupId: string, yes: boolean) {
 		await muteGroup(groupId, !yes);
@@ -48,7 +38,7 @@ export const push = {
 		const found = current && Notification.permission === 'granted' ? await findDevice(current.endpoint) : undefined;
 		device = found;
 		muted = await mutedGroups();
-		if (found && found.language !== getLocale()) await change({ language: getLocale() });
+		if (found && found.language !== getLocale()) await updateDevice(found.id, { language: getLocale() });
 	},
 
 	/** Tiene que salir de un toque: el navegador no deja preguntar si no. */
@@ -63,7 +53,7 @@ export const push = {
 			const { endpoint, keys } = made.toJSON();
 			if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(m.push_failed());
 			muted = await mutedGroups();
-			device = (await findDevice(endpoint)) ?? (await addDevice({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, language: getLocale(), hideAmounts: false, muted }));
+			device = (await findDevice(endpoint)) ?? (await addDevice({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, language: getLocale(), muted }));
 		} finally {
 			busy = false;
 		}

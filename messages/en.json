@@ -55,7 +55,6 @@
 	"push_title": "Notifications",
 	"push_device": "On this device",
 	"push_text": "When someone adds an expense or payment of yours.",
-	"push_amounts": "Show amounts",
 	"push_group": "Notifications for this group",
 	"push_install_first": "On iPhone, first add the app to your Home Screen and open it from there.",
 	"push_denied": "Notifications are blocked. Allow them in your browser or phone settings and try again.",

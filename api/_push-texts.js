@@ -1,6 +1,6 @@
 /**
  * Los textos de los avisos. Aquí y no en messages/ porque los escribe el servidor, en el idioma de cada
- * dispositivo. El importe llega vacío si no se quiere enseñar, y el concepto, si el gasto no lo tiene.
+ * dispositivo. El concepto llega vacío si el gasto no lo tiene.
  */
 
 /**
@@ -17,10 +17,10 @@
  * }} Texts
  */
 
-/** «30 € de Cena», «Cena», «un gasto de 30 €» o «un gasto». @param {string} title @param {string} total */
-const spent = (title, total) => (title ? [total, title].filter(Boolean).join(' de ') : ['un gasto', total].filter(Boolean).join(' de '));
+/** «30 € de Cena» o «un gasto de 30 €». @param {string} title @param {string} total */
+const spent = (title, total) => (title ? `${total} de ${title}` : `un gasto de ${total}`);
 /** Con «per» no hay que apostrofar. @param {string} title @param {string} total */
-const gastat = (title, total) => (title ? [total, title].filter(Boolean).join(' per ') : ['una despesa', total].filter(Boolean).join(' de '));
+const gastat = (title, total) => (title ? `${total} per ${title}` : `una despesa de ${total}`);
 
 /** @type {Record<string, Texts>} */
 const texts = {
@@ -29,21 +29,21 @@ const texts = {
 		group: (name) => (/^grupo\b/i.test(name) ? name : `Grupo ${name}`),
 		paid: (name, title, total) => `${name} ha pagado ${spent(title, total)}`,
 		youPaid: (author, title, total) => `${author} ha apuntado que pagaste ${spent(title, total)}`,
-		repeated: (title, total) => `Se ha apuntado ${title || 'un gasto'}${total && ` de ${total}`}`,
+		repeated: (title, total) => `Se ha apuntado ${title || 'un gasto'} de ${total}`,
 		share: (amount) => `Tu parte es de ${amount}`,
-		paidYou: (name, amount) => `${name} te ha pagado${amount && ` ${amount}`}`,
-		yourPayment: (author, amount) => `${author} ha apuntado tu pago${amount && ` de ${amount}`}`,
+		paidYou: (name, amount) => `${name} te ha pagado ${amount}`,
+		yourPayment: (author, amount) => `${author} ha apuntado tu pago de ${amount}`,
 		many: (count, kind) => `${count} ${{ expenses: 'gastos', payments: 'pagos', both: 'gastos y pagos' }[kind]} nuevos`
 	},
 	en: {
 		locale: 'en-GB',
 		group: (name) => (/\bgroup\b/i.test(name) ? name : `${name} group`),
-		paid: (name, title, total) => `${name} paid ${total && `${total} `}for ${title || 'an expense'}`,
-		youPaid: (author, title, total) => `${author} added that you paid ${total && `${total} `}for ${title || 'an expense'}`,
-		repeated: (title, total) => `${title || 'An expense'}${total && ` for ${total}`} has been added`,
+		paid: (name, title, total) => `${name} paid ${total} for ${title || 'an expense'}`,
+		youPaid: (author, title, total) => `${author} added that you paid ${total} for ${title || 'an expense'}`,
+		repeated: (title, total) => `${title || 'An expense'} for ${total} has been added`,
 		share: (amount) => `Your share is ${amount}`,
-		paidYou: (name, amount) => `${name} paid you${amount && ` ${amount}`}`,
-		yourPayment: (author, amount) => `${author} added your payment${amount && ` of ${amount}`}`,
+		paidYou: (name, amount) => `${name} paid you ${amount}`,
+		yourPayment: (author, amount) => `${author} added your payment of ${amount}`,
 		many: (count, kind) => `${count} new ${{ expenses: 'expenses', payments: 'payments', both: 'expenses and payments' }[kind]}`
 	},
 	ca: {
@@ -51,10 +51,10 @@ const texts = {
 		group: (name) => (/^grup\b/i.test(name) ? name : `Grup ${name}`),
 		paid: (name, title, total) => `${name} ha pagat ${gastat(title, total)}`,
 		youPaid: (author, title, total) => `${author} ha apuntat que vas pagar ${gastat(title, total)}`,
-		repeated: (title, total) => `S'ha apuntat ${title || 'una despesa'}${total && ` de ${total}`}`,
+		repeated: (title, total) => `S'ha apuntat ${title || 'una despesa'} de ${total}`,
 		share: (amount) => `La teva part és de ${amount}`,
-		paidYou: (name, amount) => `${name} t'ha pagat${amount && ` ${amount}`}`,
-		yourPayment: (author, amount) => `${author} ha apuntat el teu pagament${amount && ` de ${amount}`}`,
+		paidYou: (name, amount) => `${name} t'ha pagat ${amount}`,
+		yourPayment: (author, amount) => `${author} ha apuntat el teu pagament de ${amount}`,
 		many: (count, kind) => `${count} ${{ expenses: 'despeses noves', payments: 'pagaments nous', both: 'despeses i pagaments nous' }[kind]}`
 	}
 };
