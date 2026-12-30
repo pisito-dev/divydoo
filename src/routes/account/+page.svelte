@@ -75,7 +75,10 @@
 
 	<div class="me">
 		<div class="face"><MyFace {name} /></div>
-		{#if email}<p class="email small muted">{email}</p>{/if}
+		{#if email}
+			<p class="email small muted">{email}</p>
+			<button class="link small logout" onclick={logout}>{m.logout()}</button>
+		{/if}
 	</div>
 	<div class="field">
 		<label for="default-name">{m.account_name()}</label>
@@ -138,14 +141,6 @@
 				{/if}
 			</li>
 		{/if}
-		{#if email}
-			<li>
-				<button class="row" onclick={logout}>
-					<span class="tile"><Icon name="log-out" /></span>
-					<span class="grow">{m.logout()}</span>
-				</button>
-			</li>
-		{/if}
 	</ul>
 
 	<ul class="list more">
@@ -184,6 +179,10 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 		text-align: center;
+	}
+	.logout {
+		min-height: 2.75rem;
+		margin-block: -0.6rem;
 	}
 	label.row {
 		font-weight: 400;
