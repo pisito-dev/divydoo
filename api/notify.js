@@ -6,7 +6,7 @@
  * dispositivo cambia uno por otro en vez de enseñar dos.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
-import webpush from 'web-push';
+import { sendNotification } from 'web-push';
 import { decimalsOf } from '../src/lib/decimals.js';
 import { repeatId } from '../src/lib/repeat.js';
 import { textsIn } from './_push-texts.js';
@@ -123,7 +123,7 @@ export async function notify(db, changes, send) {
 /** @param {Record<string, string | undefined>} env */
 const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ notice) => {
 	try {
-		await webpush.sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(notice), {
+		await sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(notice), {
 			vapidDetails: { subject: 'https://divydoo.com', publicKey: env.VITE_VAPID_PUBLIC_KEY ?? '', privateKey: env.VAPID_PRIVATE_KEY ?? '' },
 			TTL: 3 * 24 * 3600, // tres días con el móvil apagado
 			topic: digest(notice.tag).toString('base64url').slice(0, 32),
