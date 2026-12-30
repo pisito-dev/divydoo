@@ -75,10 +75,7 @@
 
 	<div class="me">
 		<div class="face"><MyFace {name} /></div>
-		{#if email}
-			<p class="email small muted">{email}</p>
-			<button class="link small logout" onclick={logout}>{m.logout()}</button>
-		{/if}
+		{#if email}<p class="email small muted">{email}</p>{/if}
 	</div>
 	<div class="field">
 		<label for="default-name">{m.account_name()}</label>
@@ -153,6 +150,7 @@
 		</li>
 	</ul>
 
+	{#if email}<button class="wide logout" onclick={logout}>{m.logout()}</button>{/if}
 	{#if email && linksEnabled}
 		<button class="link error delete" disabled={asking} onclick={remove}>{asking ? m.action_wait() : m.account_delete()}</button>
 		{#if failure}<p class="error small failed" role="alert">{failure}</p>{/if}
@@ -181,8 +179,7 @@
 		text-align: center;
 	}
 	.logout {
-		min-height: 2.75rem;
-		margin-block: -0.6rem;
+		margin-top: 1rem;
 	}
 	label.row {
 		font-weight: 400;
