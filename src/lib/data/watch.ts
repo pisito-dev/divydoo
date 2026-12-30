@@ -5,7 +5,8 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
 import { nameKey } from '../category';
 import { hasHistory } from '../people';
-import { db, historyOf, isExpense, isPayment, withCurrency } from './base';
+import { db } from './base';
+import { historyOf, readable, withCurrency } from './entries';
 import { membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
@@ -13,12 +14,13 @@ const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id <
 /** Todos los grupos con lo necesario para enseñar el saldo de cada uno en la portada. */
 export const watchGroups = () =>
 	liveQuery(async () => {
-		const [groups, everyone, expenses, payments] = await Promise.all([
+		const [groups, everyone, allExpenses, allPayments] = await Promise.all([
 			db.groups.toArray(),
 			db.people.toArray(),
 			db.expenses.toArray(),
 			db.payments.toArray()
 		]);
+		const { expenses, payments } = readable({ expenses: allExpenses, payments: allPayments });
 		const left = leftGroups();
 		const pending = left.filter((id) => groups.some((group) => group.id === id));
 		if (pending.length < left.length) setLeftGroups(pending);
@@ -34,15 +36,15 @@ export const watchGroups = () =>
 		return visible
 			.sort((a, b) => b.createdAt - a.createdAt)
 			.map((group) => {
-				const spent = expenses.filter((e) => e.groupId === group.id && isExpense(e));
-				const paid = payments.filter((p) => p.groupId === group.id && isPayment(p));
-				return { group: withCurrency(group, [...spent, ...paid]), people: people.filter((p) => p.groupId === group.id), expenses: spent, payments: paid };
+				const isHere = (row: { groupId: string }) => row.groupId === group.id;
+				const history = { expenses: expenses.filter(isHere), payments: payments.filter(isHere) };
+				return { group: withCurrency(group, history), people: people.filter(isHere), ...history };
 			});
 	});
 
 export const watchGroup = (groupId: string) =>
 	liveQuery(async () => {
-		const [group, people, { expenses, payments }, categories] = await Promise.all([
+		const [group, people, history, categories] = await Promise.all([
 			db.groups.get(groupId),
 			db.people.where({ groupId }).toArray(),
 			historyOf(groupId),
@@ -52,8 +54,8 @@ export const watchGroup = (groupId: string) =>
 		if (group && leaving(group, members)) return { people: [], expenses: [], payments: [], categories: [] };
 		people.sort(byArrival);
 		// A quien se quitó sin nada apuntado no hace falta enseñarlo.
-		const seen = people.filter((p) => !p.leftAt || hasHistory(p.id, expenses, payments));
-		return { group: group && withCurrency(group, [...expenses, ...payments]), people: withLeavers(seen, members), expenses, payments, categories, members };
+		const seen = people.filter((p) => !p.leftAt || hasHistory(p.id, history.expenses, history.payments));
+		return { group: group && withCurrency(group, history), people: withLeavers(seen, members), expenses: history.expenses, payments: history.payments, categories, members };
 	});
 
 /** Los cambios de ese día. Si no hay, los del más cercano de antes; si tampoco, el primero que haya. */

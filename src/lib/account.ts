@@ -3,7 +3,7 @@ import { Refusal } from './errors.ts';
 import { m } from './paraglide/messages.js';
 import { computeBalances } from './balances';
 import { db, isMe } from './data';
-import { historyOf } from './data/base';
+import { historyOf, withCurrency } from './data/entries';
 import { groupLook, type Look } from './look';
 import { wipe } from './logout';
 import { formatMoney } from './money';
@@ -39,10 +39,10 @@ async function pendingIn(groupId: string) {
 	const group = await db.groups.get(groupId);
 	const me = await db.people.where({ groupId }).filter((p) => isMe(p, db.cloud.currentUser.value.email)).first();
 	if (!group || !me) return '';
-	const { expenses, payments } = await historyOf(groupId);
-	const balance = computeBalances([me.id], expenses, payments).get(me.id) ?? 0;
+	const history = await historyOf(groupId);
+	const balance = computeBalances([me.id], history.expenses, history.payments).get(me.id) ?? 0;
 	if (!balance) return '';
-	const amount = formatMoney(Math.abs(balance), group.currency);
+	const amount = formatMoney(Math.abs(balance), withCurrency(group, history).currency);
 	return `\n${balance > 0 ? m.account_owed({ amount }) : m.account_owes({ amount })}`;
 }
 
