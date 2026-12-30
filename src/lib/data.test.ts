@@ -263,6 +263,14 @@ it('la moneda solo se cambia mientras no hay nada apuntado', async () => {
 	expect(await currency()).toBe('USD');
 });
 
+const first = <T>(live: { subscribe(next: (value: T) => void): { unsubscribe(): void } }) =>
+	new Promise<T>((done) => {
+		const sub = live.subscribe((value) => {
+			done(value);
+			setTimeout(() => sub.unsubscribe());
+		});
+	});
+
 it('eliminar a alguien no descuadra las cuentas', async () => {
 	const id = await createGroup('Bajas', 'EUR', 'Ana', ['Bea', 'Carla', 'Dora']);
 	const [ana, bea, carla, dora] = await db.people.where({ groupId: id }).sortBy('createdAt');
@@ -281,8 +289,14 @@ it('eliminar a alguien no descuadra las cuentas', async () => {
 	expect(await db.members.where({ realmId: group.realmId! }).filter((m) => m.email === 'bea@example.com').count()).toBe(0);
 	expect((await db.expenses.get('b1'))!.splits[bea.id]).toBe(500);
 
+	// En un grupo compartido, alguien puede estar apuntándole algo sin conexión.
+	const seen = async () => (await first(watchGroup(id))).people.map((p) => p.name);
 	await removePerson(group, dora);
-	expect(await db.people.get(dora.id)).toBeUndefined();
+	expect(await seen()).toEqual(['Ana', 'Bea', 'Carla']);
+	expect(await addPerson(group, 'dora')).toBe(dora.id);
+	await removePerson(group, await read(dora.id));
+	await addExpense(group, 'tarde', { ...input, splits: { [ana.id]: 5, [dora.id]: 5 } });
+	expect(await seen()).toContain('dora');
 
 	await restorePerson(bea.id);
 	expect((await read(bea.id)).leftAt).toBe(0);
@@ -294,13 +308,6 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 		getItem: (key: string) => store.get(key) ?? null,
 		setItem: (key: string, value: string) => void store.set(key, value)
 	});
-	const first = <T>(live: { subscribe(next: (value: T) => void): { unsubscribe(): void } }) =>
-		new Promise<T>((done) => {
-			const sub = live.subscribe((value) => {
-				done(value);
-				setTimeout(() => sub.unsubscribe());
-			});
-		});
 	const original = db.cloud.currentUser.value;
 	const enter = (email: string) =>
 		db.cloud.currentUser.next({ ...original, userId: email, email, name: email, isLoggedIn: true });

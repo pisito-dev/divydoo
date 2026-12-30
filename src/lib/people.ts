@@ -1,7 +1,7 @@
 import { m } from './paraglide/messages.js';
 import type { Expense, Payment, Person } from './db';
 
-type Spent = Pick<Expense, 'paidBy' | 'splits'>;
+type Spent = Pick<Expense, 'paidBy' | 'splits' | 'repeat'>;
 type Moved = Pick<Payment, 'from' | 'to'>;
 
 /** Para comparar emails: cada uno puede haberlo escrito a su manera. */
@@ -9,7 +9,7 @@ export const emailKey = (email = '') => email.trim().toLowerCase();
 
 /** Si sale en algún gasto o pago: borrarla descuadraría las cuentas. */
 export const hasHistory = (personId: string, expenses: Spent[], payments: Moved[]) =>
-	expenses.some((e) => e.paidBy === personId || personId in e.splits) ||
+	expenses.some(({ paidBy, splits, repeat }) => [paidBy, repeat?.then?.paidBy].includes(personId) || personId in { ...splits, ...repeat?.then?.splits }) ||
 	payments.some((p) => p.from === personId || p.to === personId);
 
 /** Quienes siguen en el grupo, más los eliminados que hagan falta aquí. */

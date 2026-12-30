@@ -4,6 +4,7 @@ import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
 import { nameKey } from '../category';
+import { hasHistory } from '../people';
 import { db } from './base';
 import { membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';
 
@@ -52,7 +53,9 @@ export const watchGroup = (groupId: string) =>
 		const members = group ? await membersOf(group) : [];
 		if (group && leaving(group, members)) return { people: [], expenses: [], payments: [], categories: [] };
 		people.sort(byArrival);
-		return { group, people: withLeavers(people, members), expenses, payments, categories, members };
+		// A quien se quitó sin nada apuntado no hace falta enseñarlo.
+		const seen = people.filter((p) => !p.leftAt || hasHistory(p.id, expenses, payments));
+		return { group, people: withLeavers(seen, members), expenses, payments, categories, members };
 	});
 
 /** Los cambios de ese día. Si no hay, los del más cercano de antes; si tampoco, el primero que haya. */

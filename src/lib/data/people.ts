@@ -33,8 +33,14 @@ export const watchContacts = () =>
 export const isMe = (person: Person, email?: string) =>
 	Boolean(email) && emailKey(person.email) === emailKey(email);
 
+/** Si es alguien a quien se quitó sin nada apuntado, que ya no se ve, vuelve a ser esa persona. */
 export const addPerson = (group: Group, name: string) =>
-	db.people.add({ ...childOf(group), name, email: '' });
+	db.transaction('rw', db.people, async () => {
+		const gone = await db.people.where({ groupId: group.id }).filter((p) => Boolean(p.leftAt) && !p.email && sameName(p.name, name)).first();
+		if (!gone) return db.people.add({ ...childOf(group), name, email: '' });
+		await db.people.update(gone.id, { name, leftAt: 0 });
+		return gone.id;
+	});
 
 export const renamePerson = (personId: string, name: string) => db.people.update(personId, { name });
 
@@ -115,14 +121,16 @@ export const revoke = (group: Group, person: Person) =>
 
 /**
  * Saca a alguien del grupo. Si tiene gastos o pagos, se conserva su nombre para que las
- * cuentas cuadren, y se le puede recuperar.
+ * cuentas cuadren, y se le puede recuperar. En un grupo compartido se conserva siempre, aunque no se
+ * vea: alguien sin conexión puede haberle apuntado algo que aún no ha llegado.
  */
 export const removePerson = (group: Group, person: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
 		const { expenses, payments } = await historyOf(group.id);
 		if (computeBalances([person.id], expenses, payments).get(person.id)) throw new Refusal(m.reason_pending());
 		if (person.email) await revoke(group, person);
-		if (hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
+		const shared = (await db.groups.get(group.id))?.realmId === getTiedRealmId(group.id);
+		if (shared || hasHistory(person.id, expenses, payments)) await db.people.update(person.id, { leftAt: Date.now() });
 		else await db.people.delete(person.id);
 	});
 
