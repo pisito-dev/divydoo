@@ -138,6 +138,14 @@
 				{/if}
 			</li>
 		{/if}
+		{#if email}
+			<li>
+				<button class="row" onclick={logout}>
+					<span class="tile"><Icon name="log-out" /></span>
+					<span class="grow">{m.logout()}</span>
+				</button>
+			</li>
+		{/if}
 	</ul>
 
 	<ul class="list more">
@@ -148,14 +156,6 @@
 				<span class="muted"><Icon name="chevron-right" /></span>
 			</a>
 		</li>
-		{#if email}
-			<li>
-				<button class="row" onclick={logout}>
-					<span class="tile"><Icon name="log-out" /></span>
-					<span class="grow">{m.logout()}</span>
-				</button>
-			</li>
-		{/if}
 	</ul>
 
 	{#if email && linksEnabled}
