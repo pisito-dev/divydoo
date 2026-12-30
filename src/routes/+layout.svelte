@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
-	import '#lib/install.svelte.ts';
+	import { installed } from '#lib/install.svelte.ts';
 	import { onMount, untrack } from 'svelte';
 	import { afterNavigate, goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -17,6 +17,7 @@
 	import { changeScreen, reveal } from '#lib/screens.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import { countVisit } from '#lib/visits.ts';
+	import { track } from '#lib/events.ts';
 	import { watchFailures } from '#lib/failures.ts';
 	import type { LayoutProps } from './$types';
 
@@ -57,6 +58,7 @@
 	onMount(() => {
 		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector
 		watchFailures();
+		if (installed) track('app-opened');
 		watchUpdates();
 		db.open()
 			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))

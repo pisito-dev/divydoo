@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { createInviteCode } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
+	import { track } from '#lib/events.ts';
 	import { inviteUrl } from '#lib/invite-link.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -19,6 +20,7 @@
 				await navigator.clipboard.writeText(url);
 				toast.show(m.link_copied());
 			}
+			track('invite-shared', { by: 'link' });
 		} catch (cause) {
 			if (!(cause instanceof Error && cause.name === 'AbortError')) toast.show(m.share_failed());
 		}

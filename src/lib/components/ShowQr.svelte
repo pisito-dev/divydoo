@@ -4,6 +4,7 @@
 	import { renderSVG } from 'uqr';
 	import { createInviteCode } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
+	import { track } from '#lib/events.ts';
 	import { inviteUrl } from '#lib/invite-link.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { modal } from '#lib/modal.ts';
@@ -19,6 +20,7 @@
 		if (!navigator.onLine) return toast.show(m.qr_offline());
 		try {
 			qr = renderSVG(inviteUrl(group.id, await createInviteCode(group)), { border: 2 });
+			track('invite-shared', { by: 'qr' });
 		} catch {
 			toast.show(m.qr_failed());
 		}

@@ -776,7 +776,7 @@
 	"privacy_saved_groups": "**Lo que apuntas en tus grupos**, que son los nombres de las personas, los gastos, los pagos, las notas y las categorías.",
 	"privacy_saved_invited": "**El email de quien invitas.** Si alguien te ha invitado, tenemos el tuyo porque lo ha escrito esa persona, aunque no hayas entrado nunca.",
 	"privacy_saved_devices": "**Tus dispositivos**, solo si activas las notificaciones. Es la dirección a la que hay que mandarlas, tu idioma y los grupos que has silenciado.",
-	"privacy_saved_visits": "**Las visitas**, para saber cuánta gente usa la app. Contamos qué tipo de pantalla se abre, desde qué país y ciudad aproximada, con qué dispositivo y navegador, y desde qué web se llega. No sabemos de quién es cada visita ni qué grupo abre.",
+	"privacy_saved_visits": "**Las visitas**, para saber cuánta gente usa la app. Contamos qué tipo de pantalla se abre, desde qué país y ciudad aproximada, con qué dispositivo, navegador, idioma y tamaño de pantalla, y desde qué web se llega. También cuánto se usan algunas cosas, como el buscador o las invitaciones. No sabemos de quién es cada visita ni qué grupo abre.",
 	"privacy_saved_failures": "**Los fallos de la app**, para arreglarlos. Nos llega qué ha fallado, en qué tipo de pantalla y con qué navegador, sin nombres, emails ni nada de tus grupos.",
 	"privacy_why": "Por qué podemos usarlos",
 	"privacy_why_contract": "**Para darte el servicio** que has pedido usamos tu email y lo que apuntas. Sin ellos la app no puede funcionar.",

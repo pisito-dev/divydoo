@@ -1,3 +1,5 @@
+import { track } from './events.ts';
+
 /** El aviso de instalación de Chrome y derivados. Safari no lo tiene. */
 interface InstallPrompt extends Event {
 	prompt(): Promise<unknown>;
@@ -24,7 +26,10 @@ window.addEventListener('beforeinstallprompt', (event) => {
 	event.preventDefault();
 	deferred = event as InstallPrompt;
 });
-window.addEventListener('appinstalled', () => (deferred = undefined));
+window.addEventListener('appinstalled', () => {
+	deferred = undefined;
+	track('app-installed');
+});
 
 export const install = {
 	get available() {

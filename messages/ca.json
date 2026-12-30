@@ -776,7 +776,7 @@
 	"privacy_saved_groups": "**El que apuntes als teus grups**, que són els noms de les persones, les despeses, els pagaments, les notes i les categories.",
 	"privacy_saved_invited": "**El correu de qui convides.** Si algú t'ha convidat, tenim el teu perquè l'ha escrit aquesta persona, encara que no hagis entrat mai.",
 	"privacy_saved_devices": "**Els teus dispositius**, només si actives les notificacions. És l'adreça on s'han d'enviar, el teu idioma i els grups que has silenciat.",
-	"privacy_saved_visits": "**Les visites**, per saber quanta gent fa servir l'app. Comptem quin tipus de pantalla s'obre, des de quin país i ciutat aproximada, amb quin dispositiu i navegador, i des de quin web s'hi arriba. No sabem de qui és cada visita ni quin grup obre.",
+	"privacy_saved_visits": "**Les visites**, per saber quanta gent fa servir l'app. Comptem quin tipus de pantalla s'obre, des de quin país i ciutat aproximada, amb quin dispositiu, navegador, idioma i mida de pantalla, i des de quin web s'hi arriba. També quant es fan servir algunes coses, com el cercador o les invitacions. No sabem de qui és cada visita ni quin grup obre.",
 	"privacy_saved_failures": "**Els errors de l'app**, per arreglar-los. Ens arriba què ha fallat, en quin tipus de pantalla i amb quin navegador, sense noms, correus ni res dels teus grups.",
 	"privacy_why": "Per què les podem fer servir",
 	"privacy_why_contract": "**Per donar-te el servei** que has demanat fem servir el teu correu i el que apuntes. Sense això l'app no pot funcionar.",

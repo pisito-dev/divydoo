@@ -1,5 +1,6 @@
 /** Las personas de un grupo y sus invitaciones. */
 import { Refusal } from '../errors.ts';
+import { track } from '../events.ts';
 import { m } from '../paraglide/messages.js';
 import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';
@@ -56,6 +57,7 @@ export async function invite(group: Group, person: Person, address: string) {
 	const realmId = getTiedRealmId(group.id);
 	const groupId = group.id;
 	const me = db.cloud.currentUser.value;
+	let sent = false;
 	await db.transaction(
 		'rw',
 		sharedTables(),
@@ -77,8 +79,10 @@ export async function invite(group: Group, person: Person, address: string) {
 				invite: true,
 				permissions: guestPermissions
 			});
+			sent = true;
 		}
 	);
+	if (sent) track('invite-shared', { by: 'email' });
 }
 
 /** Varias invitaciones a la vez: o salen todas, o ninguna. */

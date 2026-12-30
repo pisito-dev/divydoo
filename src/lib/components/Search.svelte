@@ -2,7 +2,11 @@
 <script lang="ts" module>
 	/** Lo escrito se conserva al abrir un gasto y volver. Al abrir el buscador, se vacía. */
 	const last = $state({ group: '', query: '', payer: '' });
-	export const clearSearch = (group = '') => Object.assign(last, { group, query: '', payer: '' });
+	let counted = false;
+	export function clearSearch(group = '') {
+		Object.assign(last, { group, query: '', payer: '' });
+		counted = false;
+	}
 </script>
 
 <script lang="ts">
@@ -11,6 +15,7 @@
 	import { spentIn } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
+	import { track } from '#lib/events.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { matches, wordsOf } from '#lib/search.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -42,6 +47,11 @@
 	/** Si ya no hay nada suyo, su botón no sale: no puede seguir filtrando. */
 	const payer = $derived(payers.some((p) => p.id === last.payer) ? last.payer : '');
 	const words = $derived(wordsOf(last.query));
+	$effect(() => {
+		if (!words.length || counted) return;
+		counted = true;
+		track('search-used');
+	});
 	const found = $derived(
 		expenses.filter(
 			(e) =>

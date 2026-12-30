@@ -9,6 +9,8 @@
 	import { resolve } from '$app/paths';
 	import { createCatalog } from '#lib/category.ts';
 	import { addExpense, deleteExpense, fillSeries, watchGroup } from '#lib/data.ts';
+	import { categoryResult, track } from '#lib/events.ts';
+	import { currentScreen } from '#lib/visits.ts';
 	import { reveal } from '#lib/folded-months.svelte.ts';
 	import { rememberGroup } from '#lib/last-group.ts';
 	import { present } from '#lib/people.ts';
@@ -36,6 +38,7 @@
 	<ArchivedNotice group={$data.group} members={$data.members} />
 {:else if $data?.group}
 	{const group = $derived($data.group)}
+	{const catalog = $derived(createCatalog($data.categories, $data.expenses))}
 	<ExpenseForm
 		bind:this={form}
 		{group}
@@ -43,9 +46,13 @@
 		people={present($data.people)}
 		id={expenseId}
 		{lastShares}
-		catalog={createCatalog($data.categories, $data.expenses)}
+		{catalog}
 		onsave={async (input, fill) => {
+			// Antes de guardarlo: al apuntarlo, la app aprende de él.
+			const result = categoryResult(catalog, input.title, input.category ?? '');
 			await addExpense(group, expenseId, input);
+			track('expense-added', { from: currentScreen() === '/expenses/new' ? 'home' : 'group' });
+			track('category', { result });
 			rememberGroup(group.id);
 			reveal(group.id, input.date);
 			markAdded(expenseId);

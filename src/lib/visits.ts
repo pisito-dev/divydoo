@@ -22,5 +22,5 @@ export function countVisit(routeId: string | null | undefined) {
 	if (screen === last) return;
 	const referrer = last ? '' : siteOf(document.referrer, location.origin);
 	last = screen;
-	send('event', { url: screen, title: '', hostname: location.hostname, referrer });
+	send('event', { url: screen, title: '', referrer });
 }
