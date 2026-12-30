@@ -56,7 +56,7 @@
 		padding: 1.2rem 1.25rem;
 		border-radius: 22px;
 		background: var(--cat-card);
-		color: #fff;
+		color: var(--cat-on);
 	}
 	p {
 		margin: 0;

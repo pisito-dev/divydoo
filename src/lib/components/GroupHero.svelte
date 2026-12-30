@@ -66,7 +66,7 @@
 		margin: 1rem 0;
 		border-radius: 22px;
 		background: var(--cat-card);
-		color: #fff;
+		color: var(--cat-on);
 	}
 	.main {
 		position: relative;
@@ -115,11 +115,11 @@
 		min-height: 3rem;
 		padding: 0.6rem 0.9rem 0.6rem 1.25rem;
 		background: rgb(0 0 0 / 0.16);
-		color: #fff;
+		color: inherit;
 		text-decoration: none;
 	}
 	a:focus-visible {
-		outline-color: #fff;
+		outline-color: currentColor;
 		outline-offset: -5px;
 		border-radius: 0 0 22px 22px;
 	}
