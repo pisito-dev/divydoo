@@ -712,6 +712,7 @@
 		}
 	],
 	"invite_all_done": "Ja has convidat per correu tot el grup.",
+	"invite_full": "Tots els del grup ja són dins. Per convidar algú més, afegeix-ne el nom.",
 	"invite_missing": "Escriu almenys un correu.",
 	"link_cancel": "Anul·la l'enllaç",
 	"link_cancel_title": "Vols anul·lar l'enllaç?",

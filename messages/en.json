@@ -712,6 +712,7 @@
 		}
 	],
 	"invite_all_done": "You've already invited everyone in the group by email.",
+	"invite_full": "Everyone in the group is already in. To invite someone else, add their name.",
 	"invite_missing": "Enter at least one email.",
 	"link_cancel": "Cancel link",
 	"link_cancel_title": "Cancel the link?",

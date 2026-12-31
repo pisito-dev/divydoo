@@ -712,6 +712,7 @@
 		}
 	],
 	"invite_all_done": "Ya has invitado por email a todo el grupo.",
+	"invite_full": "Todos los del grupo ya están dentro. Para invitar a alguien más, añade su nombre.",
 	"invite_missing": "Escribe al menos un email.",
 	"link_cancel": "Anular enlace",
 	"link_cancel_title": "¿Anular el enlace?",

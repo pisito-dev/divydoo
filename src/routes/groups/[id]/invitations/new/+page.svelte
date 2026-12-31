@@ -2,19 +2,25 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import AddPerson from '#lib/components/AddPerson.svelte';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import IncludeDialog from '#lib/components/IncludeDialog.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
 	import ShowQr from '#lib/components/ShowQr.svelte';
+	import { createCatalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { cancelInviteCode, db, inviteAll, isAdmin, watchGroup } from '#lib/data.ts';
+	import { cancelInviteCode, db, inviteAll, isAdmin, isMe, watchGroup } from '#lib/data.ts';
+	import type { Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
+	import { repeatsWithout } from '#lib/include.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
-	import { emailErrors, notInvited } from '#lib/people.ts';
+	import { emailErrors, notInvited, present } from '#lib/people.ts';
+	import { roleOf } from '#lib/roles.ts';
 	import { closeReminder } from '#lib/reminder.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { tryTo } from '#lib/try-to.ts';
@@ -26,6 +32,13 @@
 	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }));
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(notInvited(people));
+	/** Nadie de la lista puede entrar ya con el enlace: no serviría de nada. */
+	const full = $derived(present(people).every((person) => isMe(person, $user.email) || roleOf(person, $data?.members).entered));
+	/** Quien se acaba de añadir, mientras se pregunta si va en los gastos que se repiten. */
+	let joining = $state<Pick<Person, 'id' | 'name'>>();
+	const added = (person: Pick<Person, 'id' | 'name'>) => {
+		if (repeatsWithout(person.id, $data?.expenses ?? []).length) joining = person;
+	};
 
 	/** Por id de persona. */
 	let emails = $state<Record<string, string>>({});
@@ -81,6 +94,9 @@
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && !isAdmin($data.group, $user.userId, $data.members)}
 		<p>{m.invite_only_admin()}</p>
+	{:else if $data?.group && linksEnabled && full}
+		<p>{m.invite_full()}</p>
+		<AddPerson group={$data.group} {people} onadd={added} />
 	{:else if $data?.group}
 		{#if linksEnabled}
 			<p class="muted">{m.invite_link_text()}</p>
@@ -124,6 +140,16 @@
 		{/if}
 	{/if}
 </main>
+{#if joining && $data?.group}
+	<IncludeDialog
+		person={joining}
+		group={$data.group}
+		{people}
+		expenses={$data.expenses}
+		catalog={createCatalog($data.categories, $data.expenses)}
+		onclose={() => (joining = undefined)}
+	/>
+{/if}
 
 <style>
 	.link-button {
