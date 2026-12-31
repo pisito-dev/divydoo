@@ -1,6 +1,7 @@
 /** Lo que comparten las funciones del servidor para contestar: quién llama, si puede, y qué se dice si algo falla. */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { configOf, normalize } from './_dexie.js';
+import { watchJobs } from './_alert.js';
 import { report } from './_failures.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
@@ -81,5 +82,13 @@ export async function scheduled(name, work, request, env) {
 	const config = configOf(env);
 	if (!config || !env.CRON_SECRET) return reply(503, { error: 'config' });
 	if (!sameSecret(request.headers.get('authorization') ?? '', `Bearer ${env.CRON_SECRET}`)) return reply(401, { error: 'secret' });
-	return attempt(name, () => work(config), env);
+	return attempt(
+		name,
+		async () => {
+			const done = await work(config);
+			await watchJobs(name, config, env);
+			return done;
+		},
+		env
+	);
 }

@@ -43,6 +43,8 @@ Para los **avisos** en el móvil y el escritorio:
 
 Sin la clave pública, la opción no sale. En el iPhone solo funcionan con la app en la pantalla de inicio.
 
+Para recibir un **correo si algo falla** en el servidor, o si una de las tareas de cada hora se para: `ALERT_EMAIL`, a quién; `SMTP_USER`, tu usuario de Fastmail, y `SMTP_PASSWORD`, una contraseña de aplicación con permiso para SMTP. Como mucho llega uno al día por cada cosa. Con las tres en `.env`, `npm run alert` manda uno de prueba.
+
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 
 ## Idiomas

@@ -1,6 +1,7 @@
 /**
  * Los fallos del servidor, al mismo Umami que los de la app (src/lib/failures.ts). Sin configurar, solo a los registros.
  */
+import { alert } from './_alert.js';
 
 /** Solo se mandan los mensajes nuestros: la ruta y el código de estado. Los demás pueden llevar datos. */
 const OURS = /^(Dexie Cloud|Open Exchange Rates|Push)\b[\w /:]*$/;
@@ -19,10 +20,23 @@ export function describe(cause) {
 }
 
 /**
- * Hay que esperarla: Vercel para la función en cuanto contesta. Nunca falla, y tarda dos segundos como mucho.
+ * A Umami y, el primero del día de cada función, también por correo. Hay que esperarla: Vercel para la función en
+ * cuanto contesta. Nunca falla.
  * @param {string} name @param {unknown} cause @param {Record<string, string | undefined>} env
  */
 export async function report(name, cause, env) {
+	const { message, stack } = describe(cause);
+	await Promise.all([
+		count(name, cause, env),
+		alert(name, {
+			subject: `Divydoo: ha fallado ${name}`,
+			text: `${[`Ha fallado /api/${name}.`, message, stack].filter(Boolean).join('\n\n')}\n\nMira en Vercel, en Logs. Hoy no llegará otro correo de esta función.`
+		}, env)
+	]);
+}
+
+/** Tarda dos segundos como mucho. @param {string} name @param {unknown} cause @param {Record<string, string | undefined>} env */
+async function count(name, cause, env) {
 	const { VITE_UMAMI_URL: url, VITE_UMAMI_WEBSITE_ID: website } = env;
 	if (!url || !website) return;
 	const payload = {
