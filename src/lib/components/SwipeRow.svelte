@@ -2,6 +2,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
+	import { isZoomed } from '#lib/zoom.ts';
 
 	/** Without `ondelete`, the row doesn't move. */
 	let { ondelete, children }: { ondelete?: () => unknown; children: Snippet } = $props();
@@ -18,8 +19,10 @@
 	const close = () => (offset = 0);
 
 	function down(event: PointerEvent) {
+		// A second finger is a pinch, and in an enlarged page dragging moves around it.
+		if (!event.isPrimary) return end();
 		swiped = false;
-		if (!ondelete || event.pointerType === 'mouse') return;
+		if (!ondelete || event.pointerType === 'mouse' || isZoomed()) return;
 		if ((event.target as HTMLElement).closest('.delete')) return;
 		start = { x: event.clientX, y: event.clientY, from: offset, open: offset < 0 };
 	}
@@ -67,7 +70,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
 	bind:this={row}
-	class={['swipe', { active: ondelete }]}
+	class={['swipe', { active: ondelete && !isZoomed() }]}
 	onpointerdown={down}
 	onpointermove={move}
 	onpointerup={end}
@@ -86,7 +89,7 @@
 		overflow: hidden;
 	}
 	.active {
-		touch-action: pan-y; /* vertical scrolling still belongs to the browser */
+		touch-action: pan-y pinch-zoom; /* vertical scrolling and zoom still belong to the browser */
 	}
 	.delete {
 		position: absolute;
