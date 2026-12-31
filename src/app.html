@@ -50,6 +50,8 @@
 					stuck.hidden = false;
 					stuck.firstElementChild.textContent = text;
 					stuck.lastElementChild.textContent = action;
+					// Aquí y no con `onclick`, que la política de seguridad (vite.config.ts) no deja.
+					stuck.lastElementChild.addEventListener('click', () => location.reload());
 					addEventListener('online', () => document.getElementById('starting').hidden || location.reload());
 				};
 				addEventListener('unhandledrejection', () => setTimeout(show, 1000));
@@ -172,7 +174,7 @@
 		</div>
 		<div id="stuck" role="alert" hidden>
 			<p></p>
-			<button type="button" onclick="location.reload()"></button>
+			<button type="button"></button>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
