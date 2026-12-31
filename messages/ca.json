@@ -769,6 +769,8 @@
 	"page_failed_text": "Torna-ho a provar d'aquí a un moment.",
 	"category_delete_where": "A quina categoria passem les seves despeses?",
 	"group_others_placeholder": "Berta, Carla",
+	"account_contact": "Hi ha res que no va bé?",
+	"account_contact_text": "Escriu-nos a {email}",
 	"account_language": "Idioma",
 	"language_auto": "Automàtic",
 	"privacy": "Privacitat",

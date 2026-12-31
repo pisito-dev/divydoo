@@ -16,6 +16,7 @@
 	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.svelte.ts';
 	import { logout } from '#lib/logout.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
+	import { CONTACT } from '#lib/contact.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { needsInstall, push, pushOffered } from '#lib/push.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
@@ -115,6 +116,12 @@
 	</ul>
 
 	<ul class="list more">
+		<li>
+			<a class="row" href="mailto:{CONTACT}">
+				<span class="tile"><Icon name="mail" /></span>
+				<span class="grow">{m.account_contact()}<span class="small muted note">{m.account_contact_text({ email: CONTACT })}</span></span>
+			</a>
+		</li>
 		<li>
 			<a class="row" href={resolve('/privacy')}>
 				<span class="tile"><Icon name="shield" /></span>

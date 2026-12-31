@@ -769,6 +769,8 @@
 	"page_failed_text": "Try again in a moment.",
 	"category_delete_where": "Which category should its expenses move to?",
 	"group_others_placeholder": "Beth, Charlie",
+	"account_contact": "Something wrong?",
+	"account_contact_text": "Write to us at {email}",
 	"account_language": "Language",
 	"language_auto": "Automatic",
 	"privacy": "Privacy",

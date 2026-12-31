@@ -769,6 +769,8 @@
 	"page_failed_text": "Prueba otra vez en un momento.",
 	"category_delete_where": "¿A qué categoría pasamos sus gastos?",
 	"group_others_placeholder": "Bea, Carla",
+	"account_contact": "¿Algo no va bien?",
+	"account_contact_text": "Escríbenos a {email}",
 	"account_language": "Idioma",
 	"language_auto": "Automático",
 	"privacy": "Privacidad",

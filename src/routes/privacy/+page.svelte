@@ -5,10 +5,10 @@
 	import Rich from '#lib/components/Rich.svelte';
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { locale } from '#lib/locale.svelte.ts';
+	import { CONTACT } from '#lib/contact.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const UPDATED = new Date(2026, 11, 30);
-	const CONTACT = 'hola@divydoo.com';
 
 	const user = db.cloud.currentUser;
 	const inside = $derived(!syncEnabled || Boolean($user.isLoggedIn));
