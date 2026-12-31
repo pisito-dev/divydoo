@@ -1,4 +1,4 @@
-<!-- For things that can't be undone: the button stays off until the right thing is typed. -->
+<!-- For things that can't be undone: the button stays off until the right thing is typed. With `easy`, there's nothing to type. -->
 <script lang="ts">
 	import { reasonOf } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -14,8 +14,9 @@
 		/** What the button says. */
 		action: string;
 		task: () => Promise<unknown>;
+		easy?: boolean;
 	}
-	let { expected, type = 'text', label, mismatch, action, task }: Props = $props();
+	let { expected, type = 'text', label, mismatch, action, task, easy = false }: Props = $props();
 
 	let typed = $state('');
 	/** They've left the field: until then they aren't told it doesn't match. */
@@ -24,7 +25,7 @@
 	let failure = $state('');
 
 	const key = (text: string) => text.trim().toLowerCase();
-	const matches = $derived(key(expected) !== '' && key(typed) === key(expected));
+	const matches = $derived(easy || (key(expected) !== '' && key(typed) === key(expected)));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -42,16 +43,18 @@
 </script>
 
 <form onsubmit={submit}>
-	<TextField
-		id="confirm-typed"
-		{type}
-		{label}
-		placeholder={expected}
-		bind:value={typed}
-		disabled={running}
-		error={left && typed && !matches ? mismatch : ''}
-		onblur={() => (left = true)}
-	/>
+	{#if !easy}
+		<TextField
+			id="confirm-typed"
+			{type}
+			{label}
+			placeholder={expected}
+			bind:value={typed}
+			disabled={running}
+			error={left && typed && !matches ? mismatch : ''}
+			onblur={() => (left = true)}
+		/>
+	{/if}
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	<button class="danger wide" disabled={!matches || running}>{running ? m.action_deleting() : action}</button>
 </form>

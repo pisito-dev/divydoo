@@ -668,7 +668,7 @@
 	"archive_action": "Archivar",
 	"debt_owes": "{from} debe {amount} a {to}",
 	"group_delete": "Eliminar grupo",
-	"group_delete_text": "Se eliminará para todas las personas del grupo, con todos sus gastos y pagos. No se puede deshacer.",
+	"group_delete_alone": "No se puede deshacer.",
 	"group_delete_for": [
 		{
 			"declarations": [

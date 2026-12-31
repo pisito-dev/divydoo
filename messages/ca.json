@@ -668,7 +668,7 @@
 	"archive_action": "Arxiva",
 	"debt_owes": "{from} deu {amount} a {to}",
 	"group_delete": "Elimina el grup",
-	"group_delete_text": "S'eliminarà per a totes les persones del grup, amb totes les despeses i els pagaments. No es pot desfer.",
+	"group_delete_alone": "No es pot desfer.",
 	"group_delete_for": [
 		{
 			"declarations": [

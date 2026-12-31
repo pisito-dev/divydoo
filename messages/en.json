@@ -668,7 +668,7 @@
 	"archive_action": "Archive",
 	"debt_owes": "{from} owes {to} {amount}",
 	"group_delete": "Delete group",
-	"group_delete_text": "It will be deleted for everyone in the group, with all its expenses and payments. This can't be undone.",
+	"group_delete_alone": "This can't be undone.",
 	"group_delete_for": [
 		{
 			"declarations": [

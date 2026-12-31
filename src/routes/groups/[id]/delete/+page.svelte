@@ -1,4 +1,4 @@
-<!-- Deleting a group with more people in it: what everyone loses and, so that it isn't done by accident, typing its name first. -->
+<!-- Deleting a group: what gets lost and, if there are more people in it, typing its name first, so that it isn't done by accident. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -32,6 +32,8 @@
 
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));
 	const debts = $derived(simplifyDebts(balances));
+	/** Whether someone else loses something. */
+	const shared = $derived(Boolean(lost) && (present(people).length > 1 || debts.length > 0));
 	const me = $derived(people.find((p) => isMe(p, $user.email)));
 	const mine = $derived((me && balances.get(me.id)) ?? 0);
 	const amount = $derived(formatMoney(Math.abs(mine), group?.currency ?? 'EUR'));
@@ -59,7 +61,7 @@
 	{#if group && !isOwner(group, $user.userId)}
 		<p>{m.group_delete_only_owner()}</p>
 	{:else if group}
-		<p>{m.group_delete_for({ count: present(people).length })}</p>
+		<p>{present(people).length > 1 ? m.group_delete_for({ count: present(people).length }) : m.group_delete_alone()}</p>
 		{#if lost}
 			<ul class="list">
 				{@render row('coins', lost, m.group_delete_lost())}
@@ -72,6 +74,7 @@
 			mismatch={m.group_delete_mismatch()}
 			action={m.group_delete()}
 			task={remove}
+			easy={!shared}
 		/>
 		{#if !group.archivedAt}<button class="link archive" onclick={archive}>{m.group_delete_archive()}</button>{/if}
 	{/if}

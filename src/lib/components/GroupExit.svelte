@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { deleteGroup, leaveGroup } from '#lib/data.ts';
+	import { leaveGroup } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -16,23 +16,10 @@
 		me?: Person;
 		/** Your balance in the group. */
 		balance: number;
-		/** Whether someone else loses something when it's deleted: then it's done on its own screen. */
-		shared: boolean;
 	}
-	let { group, owner, me, balance, shared }: Props = $props();
+	let { group, owner, me, balance }: Props = $props();
 
 	let failure = $state('');
-
-	async function remove() {
-		failure = '';
-		if (shared) return goto(resolve('/groups/[id]/delete', { id: group.id }));
-		const yes = await confirmAction({
-			title: m.delete_title({ title: group.name }),
-			text: m.group_delete_text(),
-			action: m.group_delete()
-		});
-		if (yes) await exit(() => deleteGroup(group.id), m.error_delete);
-	}
 
 	async function leave() {
 		failure = '';
@@ -48,24 +35,25 @@
 			text: balance ? pending({ amount }) : m.group_leave_text(),
 			action: m.group_leave()
 		});
-		if (yes) await exit(() => leaveGroup(group, me), m.group_leave_failed);
-	}
-
-	async function exit(task: () => Promise<unknown>, explain: (data: { reason: string }) => string) {
+		if (!yes) return;
 		try {
-			await task();
+			await leaveGroup(group, me);
 			await goto(resolve('/'), { replace: true });
 		} catch (cause) {
-			failure = explain({ reason: reasonOf(cause) });
+			failure = m.group_leave_failed({ reason: reasonOf(cause) });
 		}
 	}
 </script>
 
-<button class="link error" onclick={owner ? remove : leave}>{owner ? m.group_delete() : m.group_leave()}</button>
+{#if owner}
+	<a class="button link error" href={resolve('/groups/[id]/delete', { id: group.id })}>{m.group_delete()}</a>
+{:else}
+	<button class="link error" onclick={leave}>{m.group_leave()}</button>
+{/if}
 {#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 
 <style>
-	button {
+	.link {
 		display: flex;
 		margin: 1rem auto 0;
 	}

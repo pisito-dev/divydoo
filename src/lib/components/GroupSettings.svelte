@@ -4,7 +4,6 @@
 	import { currencyOf } from '#lib/currencies.ts';
 	import { setCurrency } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { present } from '#lib/people.ts';
 	import { push } from '#lib/push.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { tryTo } from '#lib/try-to.ts';
@@ -38,8 +37,6 @@
 	let choosingCurrency = $state(false);
 	const currency = $derived(currencyOf(group.currency));
 	const empty = $derived(!expenses.length && !payments.length);
-	/** Whether someone else loses something when it's deleted. */
-	const shared = $derived(!empty && (present(people).length > 1 || debts.length > 0));
 	const editable = $derived(admin && !group.archivedAt);
 
 	async function changeCurrency(code: string) {
@@ -100,7 +97,7 @@
 {#if choosingCurrency}
 	<CurrencyDialog value={group.currency} onchoose={changeCurrency} onclose={() => (choosingCurrency = false)} />
 {/if}
-<GroupExit {group} {owner} {me} {balance} {shared} />
+<GroupExit {group} {owner} {me} {balance} />
 
 <style>
 	label.row {
