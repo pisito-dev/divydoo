@@ -35,6 +35,7 @@
 	}
 	a > :global(svg) {
 		flex: none;
+		color: var(--brand); /* la flecha es siempre igual, sea del color que sea el grupo */
 	}
 	.mini {
 		flex: none;
