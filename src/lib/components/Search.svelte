@@ -50,6 +50,7 @@
 			.filter((p) => expenses.some((e) => e.paidBy === p.id))
 			.sort((a, b) => Number(b.id === me?.id) - Number(a.id === me?.id) || a.name.localeCompare(b.name, locale()))
 	);
+	const filterable = $derived(payers.length > 1);
 	/** Si ya no hay nada suyo, su botón no sale: no puede seguir filtrando. */
 	const payer = $derived(payers.some((p) => p.id === last.payer) ? last.payer : '');
 	const textOf = (person: Person) => (person.id === me?.id ? m.paid_by_you() : m.paid_by({ name: person.name }));
@@ -73,6 +74,10 @@
 	const total = $derived(spentIn(found));
 </script>
 
+{#snippet payerFilter()}
+	<PayerFilter {payers} {me} {textOf} bind:value={() => payer, (id) => (last.payer = id)} />
+{/snippet}
+
 <BackLink href={back} {group} />
 <h1 class="hidden">{m.search_title({ group: group.name })}</h1>
 <form
@@ -83,17 +88,13 @@
 		input?.blur();
 	}}
 >
-	<SearchBox bind:this={input} bind:value={last.query} label={m.search_open()} />
+	<SearchBox bind:this={input} bind:value={last.query} label={m.search_open()} placeholder={filterable ? m.search_short() : undefined} filter={filterable ? payerFilter : undefined} />
 </form>
 <StickyBar title={sought || m.search_open()} look={groupLook(group)} href={back} place={group.name}>
 	{#snippet action()}
 		<button class="link" aria-label={m.search_open()} onclick={focus}><Icon name="search" /></button>
 	{/snippet}
 </StickyBar>
-
-{#if payers.length > 1}
-	<PayerFilter {payers} {textOf} bind:value={() => payer, (id) => (last.payer = id)} />
-{/if}
 
 <p class="sum" role="status">
 	{#if found.length}

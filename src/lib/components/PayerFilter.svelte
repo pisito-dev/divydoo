@@ -1,4 +1,4 @@
-<!-- En el buscador, quedarse con los gastos que ha pagado una persona. Con color cuando está puesto. -->
+<!-- Dentro del buscador: quedarse con los gastos que ha pagado una persona. Con color cuando está puesto. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -8,56 +8,69 @@
 		payers: Person[];
 		/** El id, o vacío si vale cualquiera. */
 		value: string;
+		/** Quién eres tú, si estás. */
+		me?: Person;
+		/** Lo que dice cada uno en la lista: «Pagó Eva». */
 		textOf: (payer: Person) => string;
 	}
-	let { payers, value = $bindable(), textOf }: Props = $props();
+	let { payers, value = $bindable(), me, textOf }: Props = $props();
+
+	/** Cerrado solo cabe el nombre. */
+	const chosen = $derived(payers.find((p) => p.id === value));
+	const short = $derived(!chosen ? m.search_everyone() : chosen.id === me?.id ? m.you() : chosen.name);
 </script>
 
 <div class={{ on: value }}>
+	<span class="pill" aria-hidden="true"><span class="name">{short}</span><Arrow muted={false} /></span>
+	<!-- Invisible y encima de todo el alto de la caja, para acertar con el dedo. -->
 	<select bind:value aria-label={m.search_payer()}>
 		<option value="">{m.search_all()}</option>
 		{#each payers as person (person.id)}<option value={person.id}>{textOf(person)}</option>{/each}
 	</select>
-	<Arrow muted={false} />
 </div>
 
 <style>
 	div {
 		position: relative;
-		width: fit-content;
-		max-width: 100%;
-		margin-top: 0.75rem;
-		border-radius: 99px;
-		background: var(--tint);
+		flex: none;
+		display: flex;
+		max-width: 42%;
+		padding: 0.35rem;
 	}
-	.on {
+	.pill {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-width: 0;
+		padding: 0 0.5rem 0 0.8rem;
+		border-radius: 10px;
+		background: var(--tint);
+		font-size: 0.95rem;
+		font-weight: 600;
+	}
+	.on .pill {
 		background: var(--brand);
 		color: var(--on-brand);
 	}
-	select {
-		field-sizing: content; /* donde se sepa, del ancho de lo elegido */
-		width: auto;
-		max-width: 100%;
-		min-height: 2.75rem;
-		padding: 0.3rem 2.5rem 0.3rem 1rem;
-		border-color: transparent;
-		border-radius: inherit;
-		background: none;
-		color: inherit;
-		font-size: 0.95rem;
-		font-weight: 600;
+	.name {
+		overflow: hidden;
 		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
-	/* La lista que se abre no lleva el color del botón. */
-	option {
-		background: var(--surface);
-		color: var(--ink);
-	}
-	div > :global(.arrow) {
-		position: absolute;
-		inset: 0 0.8rem 0 auto;
+	.pill > :global(.arrow) {
+		flex: none;
 		display: grid;
-		place-items: center;
-		pointer-events: none;
+	}
+	div:has(:focus-visible) .pill {
+		outline: 3px solid var(--brand);
+		outline-offset: 2px;
+	}
+	select {
+		position: absolute;
+		inset: 0;
+		height: 100%;
+		min-height: 0;
+		opacity: 0;
+		cursor: pointer;
 	}
 </style>

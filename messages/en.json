@@ -373,6 +373,7 @@
 	"search_title": "Search in {group}",
 	"search_payer": "Who paid",
 	"search_all": "Paid by anyone",
+	"search_everyone": "Everyone",
 	"search_none": "No expenses like that",
 	"search_none_text": "Try another word.",
 	"search_none_filter": "Try another word or remove the filter.",
