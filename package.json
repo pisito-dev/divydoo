@@ -17,7 +17,7 @@
 		"test": "vitest run",
 		"repeat": "node --env-file=.env scripts/repeat.js",
 		"rates": "node --env-file=.env scripts/rates.js",
-		"backup": "mkdir -p backups && npx dexie-cloud export backups/divydoo-$(date +%F).zip",
+		"backup": "node scripts/backup.js",
 		"messages": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy localStorage preferredLanguage baseLocale"
 	},
 	"devDependencies": {

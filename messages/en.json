@@ -802,6 +802,7 @@
 	"privacy_delete": "How to delete it",
 	"privacy_delete_account": "**Your account** can be deleted at any time from the “Your account” screen. We keep the data for as long as you have it.",
 	"privacy_delete_groups": "**Groups that are only yours** are deleted with it. In the others, your expenses stay under your name and without your email, so everyone else's balances still add up.",
+	"privacy_delete_backups": "**Backups** are made every week in case data is lost, and whoever maintains Divydoo keeps them on their computer. Anything you delete is gone from them in about eight weeks.",
 	"privacy_delete_email": "**If you can't sign in**, or you've been invited and don't want to be there, write to us and we'll delete it.",
 	"privacy_rights": "Your rights",
 	"privacy_rights_text": "You can ask for a copy of your data, take it to another service, correct it, delete it, limit or object to its use, and withdraw any permission you've given. Write to us and we'll reply within a month. If you think something hasn't been handled properly, you can complain to the Spanish Data Protection Agency.",

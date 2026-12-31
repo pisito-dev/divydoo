@@ -802,6 +802,7 @@
 	"privacy_delete": "Cómo se borra",
 	"privacy_delete_account": "**Tu cuenta** se elimina desde la pantalla «Tu cuenta», en cualquier momento. Mientras la tengas, guardamos los datos.",
 	"privacy_delete_groups": "**Los grupos que son solo tuyos** se borran con ella. En los demás, tus gastos se quedan con tu nombre y sin tu email, para que las cuentas de los otros sigan cuadrando.",
+	"privacy_delete_backups": "**Las copias de seguridad** se hacen cada semana, por si se pierden los datos, y las guarda quien mantiene Divydoo en su ordenador. Lo que borres desaparece de ellas en unas ocho semanas.",
 	"privacy_delete_email": "**Si no puedes entrar** o te han invitado y no quieres estar, escríbenos y lo borramos.",
 	"privacy_rights": "Tus derechos",
 	"privacy_rights_text": "Puedes pedir una copia de tus datos, llevártelos a otro servicio, corregirlos, borrarlos, limitar su uso u oponerte a él, y retirar un permiso que hayas dado. Escríbenos y te contestamos en un mes como mucho. Si crees que algo no se ha hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos.",
