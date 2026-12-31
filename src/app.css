@@ -628,6 +628,17 @@ dialog > .actions button {
 	}
 }
 
+/* Al dejar el dedo puesto, nada de seleccionar letras, arrastrar el enlace ni abrir el menú de Safari: en una app no pasa.
+   Los párrafos, los campos y las direcciones de correo sí se pueden copiar. */
+@media (pointer: coarse) {
+	:is(a, button, summary, label, .row, h1, h2):not([href^='mailto:']) {
+		-webkit-touch-callout: none;
+		-webkit-user-drag: none;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+}
+
 /* Con la letra o el zoom muy grandes casi no cabe nada a lo ancho: lo que iba en una línea pasa a varias.
    Los componentes con lo suyo usan la misma medida. */
 @media (max-width: 19.5em) {
