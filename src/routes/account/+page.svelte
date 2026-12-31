@@ -2,19 +2,19 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { deleteAccount, whatWillHappen } from '#lib/account.ts';
-	import { logout } from '#lib/logout.ts';
 	import Arrow from '#lib/components/Arrow.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import InstallRow from '#lib/components/InstallRow.svelte';
 	import MyFace from '#lib/components/MyFace.svelte';
-	import Rich from '#lib/components/Rich.svelte';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
-	import { install, installed, isIos, unsupported } from '#lib/install.svelte.ts';
+	import { installed, unsupported } from '#lib/install.svelte.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.svelte.ts';
+	import { logout } from '#lib/logout.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { needsInstall, push, pushOffered } from '#lib/push.svelte.ts';
@@ -34,8 +34,6 @@
 			pushFailure = reasonOf(cause);
 		}
 	}
-
-	let showingInstall = $state(false);
 
 	async function leave() {
 		if (await logout()) await goto(resolve('/'), { replace: true });
@@ -113,30 +111,7 @@
 				</select>
 			</label>
 		</li>
-		{#if !installed && !unsupported}
-			<li>
-				{#if install.available}
-					<button class="row" onclick={() => install.ask()}>{@render installing()}</button>
-				{:else}
-					<button class="row" aria-expanded={showingInstall} onclick={() => (showingInstall = !showingInstall)}>
-						{@render installing()}
-						<Arrow open={showingInstall} />
-					</button>
-					{#if showingInstall}
-						<div class="panel small">
-							{#if isIos}
-								<ol>
-									<li><Rich text={m.install_ios_share()} /> <span class="muted">{m.install_ios_share_hint()}</span></li>
-									<li><Rich text={m.install_ios_add()} /> <span class="muted">{m.install_ios_add_hint()}</span></li>
-								</ol>
-							{:else}
-								<Rich text={m.install_menu()} />
-							{/if}
-						</div>
-					{/if}
-				{/if}
-			</li>
-		{/if}
+		{#if !installed && !unsupported}<li><InstallRow /></li>{/if}
 	</ul>
 
 	<ul class="list more">
@@ -155,11 +130,6 @@
 		{#if failure}<p class="error small failed" role="alert">{failure}</p>{/if}
 	{/if}
 </main>
-
-{#snippet installing()}
-	<span class="tile"><Icon name="download" /></span>
-	<span class="grow">{m.install_title()}<span class="small muted note">{m.install_text()}</span></span>
-{/snippet}
 
 <style>
 	.me {
@@ -202,13 +172,6 @@
 	.failure {
 		margin: 0;
 		padding: 0 0.82rem 0.8rem;
-	}
-	.panel {
-		padding-top: 0;
-	}
-	ol {
-		margin: 0;
-		padding-left: 1.2rem;
 	}
 	.delete {
 		display: flex;
