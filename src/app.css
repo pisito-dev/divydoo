@@ -196,6 +196,9 @@ button.row {
 	color: var(--brand);
 	font-weight: 650;
 }
+.row.new .sub {
+	font-weight: 400;
+}
 .grow {
 	flex: 1;
 	min-width: 0;

@@ -19,7 +19,6 @@
 	import Search, { clearSearch } from '#lib/components/Search.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
-	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
@@ -52,8 +51,6 @@
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));
 	const myBalance = $derived((me && balances.get(me.id)) ?? 0);
 	const debts = $derived(simplifyDebts(balances));
-	const newInvitation = $derived(resolve('/groups/[id]/invitations/new', { id }));
-	const inviteUrl = $derived(syncEnabled && admin && !group?.archivedAt && (linksEnabled || missing.length) ? newInvitation : '');
 	const catalog = $derived(createCatalog($data?.categories, expenses));
 	const spent = $derived(spentIn(expenses));
 	const currency = $derived(group?.currency ?? 'EUR');
@@ -122,7 +119,7 @@
 							{group}
 							{people}
 							{missing}
-							href={newInvitation}
+							href={resolve('/groups/[id]/people/new', { id })}
 							compact={expenses.length + payments.length > 0}
 							onclose={() => {
 								closeReminder(id, missingIds);
@@ -135,7 +132,7 @@
 				{:else if tab === 'balances'}
 					<Balances {group} {people} {balances} {debts} {me} {expenses} {payments} fullNameOf={nameOf} />
 				{:else}
-					<People {group} {people} {owner} {inviteUrl} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
+					<People {group} {people} {owner} {missing} admin={admin && !group.archivedAt} {balances} {expenses} {payments} {catalog} />
 
 					{#if !group.archivedAt}
 						<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />

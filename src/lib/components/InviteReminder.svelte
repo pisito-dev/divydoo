@@ -3,6 +3,7 @@
 	import type { Group, Person } from '#lib/db.ts';
 	import { makeRoom } from '#lib/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import { notInvitedText } from '#lib/people.ts';
 	import Avatar from './Avatar.svelte';
 
 	interface Props {
@@ -15,9 +16,6 @@
 		onclose: () => void;
 	}
 	let { group, people, missing, href, compact, onclose }: Props = $props();
-
-	// Quiénes son ya se ve en los círculos.
-	const text = $derived(missing.length > 1 ? m.reminder_many({ count: missing.length }) : m.reminder_one({ name: missing[0]?.name ?? '' }));
 </script>
 
 {#snippet faces()}
@@ -32,7 +30,7 @@
 <section class={{ compact }} aria-label={m.reminder_label({ group: group.name })} transition:makeRoom>
 	{#if compact}
 		{@render faces()}
-		<span class="who">{text}</span>
+		<span class="who">{notInvitedText(missing)}</span>
 		<a class="go" {href}>{m.action_invite()}</a>
 	{:else}
 		{@render faces()}

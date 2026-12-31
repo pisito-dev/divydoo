@@ -1,6 +1,5 @@
 <!-- Añadir gente a un grupo: por su nombre, o de las personas que ya conoces de otros. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { addContact, addPerson, db, syncEnabled, watchContacts, type Contact } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
@@ -8,6 +7,8 @@
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { emailKey, nameProblem, sameName } from '#lib/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
+	import Icon from './Icon.svelte';
 	import TextField from './TextField.svelte';
 
 	interface Props {
@@ -33,7 +34,6 @@
 	const clashError = $derived(clash.tried ? nameProblem(clash.name, people) : '');
 
 	const focus = () => focusField('person');
-	onMount(focus);
 
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
@@ -78,33 +78,41 @@
 {#snippet submit()}<button class="primary">{m.person_add()}</button>{/snippet}
 
 <form class="add" novalidate onsubmit={add}>
-	<TextField id="person" label={m.field_name()} maxlength={MAX_PERSON_NAME} error={nameError} action={submit} bind:value={name} />
+	<TextField id="person" label={m.field_name()} maxlength={MAX_PERSON_NAME} error={nameError} action={submit} bind:value={name}>
+		{#if syncEnabled}<p class="small muted">{m.person_add_hint()}</p>{/if}
+	</TextField>
 </form>
 {#if syncEnabled && suggestions.length}
-	<h3>{m.person_known()}</h3>
-	<ul>
-		{#each suggestions as contact (contact.email)}
-			<li>
-				<span class="grow">{contact.name}<span class="sub">{contact.email}</span></span>
-				{#if clash.email !== contact.email}
-					<button class="link" aria-label={m.person_add_invite_label({ name: contact.name })} onclick={() => addKnown(contact)}>
-						{m.person_add_invite()}
-					</button>
-				{:else}
-					<form class="clash" novalidate onsubmit={addRenamed}>
-						<TextField
-							id="clash-name"
-							label={m.person_repeated()}
-							maxlength={MAX_PERSON_NAME}
-							error={clashError}
-							action={submit}
-							bind:value={clash.name}
-						/>
-					</form>
-				{/if}
-			</li>
-		{/each}
-	</ul>
+	<details class="list">
+		<summary class="row">
+			<span class="tile"><Icon name="users" /></span>
+			<span class="grow">{m.person_known({ count: suggestions.length })}</span>
+			<Arrow />
+		</summary>
+		<ul>
+			{#each suggestions as contact (contact.email)}
+				<li class="row">
+					<span class="grow">{contact.name}<span class="sub">{contact.email}</span></span>
+					{#if clash.email !== contact.email}
+						<button class="link" aria-label={m.person_add_invite_label({ name: contact.name })} onclick={() => addKnown(contact)}>
+							{m.person_add_invite()}
+						</button>
+					{:else}
+						<form class="clash" novalidate onsubmit={addRenamed}>
+							<TextField
+								id="clash-name"
+								label={m.person_repeated()}
+								maxlength={MAX_PERSON_NAME}
+								error={clashError}
+								action={submit}
+								bind:value={clash.name}
+							/>
+						</form>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	</details>
 {/if}
 {#if failure}<p class="error small" role="alert">{failure}</p>{/if}
 
@@ -112,21 +120,17 @@
 	form {
 		margin: 0;
 	}
-	h3 {
-		margin: 1.3rem 0 0;
-		font-size: 1rem;
+	.add {
+		margin-top: 1.2rem;
 	}
-	ul {
+	.add p {
 		margin: 0;
-		padding: 0;
-		list-style: none;
+	}
+	details {
+		margin-top: 1rem;
 	}
 	li {
-		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-		padding-top: 0.6rem;
 	}
 	.clash {
 		flex-basis: 100%;

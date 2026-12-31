@@ -1,14 +1,14 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
 	import { db, isMe, restorePerson, syncEnabled, watchMembers } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { repeatsWithout } from '#lib/include.ts';
-	import { emailKey, present } from '#lib/people.ts';
+	import { emailKey, notInvitedText, present } from '#lib/people.ts';
 	import { roleOf } from '#lib/roles.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
-	import AddPerson from './AddPerson.svelte';
 	import Avatar from './Avatar.svelte';
 	import GonePeople from './GonePeople.svelte';
 	import Icon from './Icon.svelte';
@@ -21,21 +21,20 @@
 		admin: boolean;
 		/** Si creaste tú el grupo: solo así se nombran admins. */
 		owner: boolean;
-		/** Vacío si no falta nadie por invitar. */
-		inviteUrl: string;
+		/** Quienes faltan por invitar. */
+		missing: Person[];
 		balances: Map<string, number>;
 		expenses: Expense[];
 		payments: Payment[];
 		catalog: Catalog;
 	}
-	let { group, people, admin, owner, inviteUrl, balances, expenses, payments, catalog }: Props = $props();
+	let { group, people, admin, owner, missing, balances, expenses, payments, catalog }: Props = $props();
 
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
 	const gone = $derived(people.filter((p) => p.leftAt));
 
-	/** Lo que está desplegado, de uno en uno: el id de una persona, o `NEW` para añadir a otra. */
-	const NEW = 'new';
+	/** El id de la persona desplegada, de una en una. */
 	let open = $state('');
 	const toggle = (id: string) => (open = open === id ? '' : id);
 
@@ -48,17 +47,10 @@
 		return rejected ? m.person_rejected() : m.person_invited();
 	}
 
-	/** Quien acaba de entrar, mientras se pregunta si va en los gastos que se repiten. */
+	/** Quien acaba de volver, mientras se pregunta si va en los gastos que se repiten. */
 	let joining = $state<Pick<Person, 'id' | 'name'>>();
-	function askToInclude(person: Pick<Person, 'id' | 'name'>) {
-		if (repeatsWithout(person.id, expenses).length) joining = person;
-	}
-	function added(person: Pick<Person, 'id' | 'name'>) {
-		open = '';
-		askToInclude(person);
-	}
 	async function restore({ id, name }: Person) {
-		if (await tryTo(() => restorePerson(id))) askToInclude({ id, name });
+		if ((await tryTo(() => restorePerson(id))) && repeatsWithout(id, expenses).length) joining = { id, name };
 	}
 </script>
 
@@ -100,22 +92,10 @@
 	{/each}
 	{#if admin}
 		<li>
-			<button class="row new" aria-expanded={open === NEW} onclick={() => toggle(NEW)}>
+			<a class="row new" href="{resolve('/groups/[id]/people/new', { id: group.id })}?settings">
 				<span class="tile new"><Icon name="plus" /></span>
-				<span class="grow">{m.people_add()}</span>
-				<Arrow open={open === NEW} muted={false} />
-			</button>
-			{#if open === NEW}
-				<div class="panel"><AddPerson {group} {people} onadd={added} /></div>
-			{/if}
-		</li>
-	{/if}
-	{#if inviteUrl}
-		<li>
-			<a class="row new" href={inviteUrl}>
-				<span class="tile new"><Icon name="mail" /></span>
-				<span class="grow">{m.action_invite()}</span>
-				<Icon name="chevron-right" />
+				<span class="grow">{m.people_add()}{#if missing.length}<span class="sub">{notInvitedText(missing)}</span>{/if}</span>
+				<Arrow go muted={false} />
 			</a>
 		</li>
 	{/if}
@@ -132,9 +112,3 @@
 		onclose={() => (joining = undefined)}
 	/>
 {/if}
-
-<style>
-	.list .panel {
-		padding-top: 0;
-	}
-</style>
