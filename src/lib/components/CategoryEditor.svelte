@@ -3,7 +3,7 @@
 	import type { ColorName } from '#lib/colors.ts';
 	import { addCategory, updateCategory } from '#lib/data.ts';
 	import type { CustomCategory, Group } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
+	import { saveError } from '#lib/errors.ts';
 	import type { IconName } from '#lib/icons.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -54,7 +54,7 @@
 				ondone(category.id);
 			} else ondone(await addCategory(group, { name: trimmed, icon, color }));
 		} catch (cause) {
-			failure = m.error_save({ reason: reasonOf(cause) });
+			failure = saveError(cause);
 			saving = false;
 		}
 	}

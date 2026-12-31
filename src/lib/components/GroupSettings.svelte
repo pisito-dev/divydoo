@@ -6,7 +6,7 @@
 	import { currencyOf } from '#lib/currencies.ts';
 	import { deleteGroup, leaveGroup, renameGroup, setArchived, setCurrency, setGroupLook } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
+	import { reasonOf, saveError } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { MAX_GROUP_NAME } from '#lib/limits.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -98,7 +98,7 @@
 			await renameGroup(group, name.trim());
 			renaming = false;
 		} catch (cause) {
-			message = m.error_save({ reason: reasonOf(cause) });
+			message = saveError(cause);
 		}
 	}
 
@@ -110,7 +110,7 @@
 			await setGroupLook(group, look);
 			look = undefined;
 		} catch (cause) {
-			message = m.error_save({ reason: reasonOf(cause) });
+			message = saveError(cause);
 		}
 	}
 

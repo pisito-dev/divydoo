@@ -1,5 +1,4 @@
-import { reasonOf } from './errors';
-import { m } from './paraglide/messages.js';
+import { saveError } from './errors';
 import { toast } from './toast.svelte';
 
 /** Para lo que se hace con un toque y no tiene dónde enseñar un fallo. Devuelve si ha salido bien. */
@@ -8,7 +7,7 @@ export async function tryTo(task: () => unknown): Promise<boolean> {
 		await task();
 		return true;
 	} catch (cause) {
-		toast.show(m.error_save({ reason: reasonOf(cause) }));
+		toast.show(saveError(cause));
 		return false;
 	}
 }

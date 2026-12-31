@@ -25,7 +25,7 @@
 	import { adoptCategory, db, isMe, watchRates, type ExpenseInput } from '#lib/data.ts';
 	import { theOneOf, today } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
+	import { saveError } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { MAX_TITLE } from '#lib/limits.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
@@ -234,7 +234,7 @@
 				start.expense
 			);
 		} catch (cause) {
-			failure = m.error_save({ reason: reasonOf(cause) });
+			failure = saveError(cause);
 			saving = false;
 		}
 	}

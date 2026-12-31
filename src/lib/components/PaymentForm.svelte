@@ -4,7 +4,7 @@
 	import { type PaymentInput } from '#lib/data.ts';
 	import { today } from '#lib/dates.ts';
 	import type { Group, Payment, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
+	import { saveError } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -65,7 +65,7 @@
 		try {
 			await onsave({ from, to, amount, date }, before);
 		} catch (cause) {
-			failure = m.error_save({ reason: reasonOf(cause) });
+			failure = saveError(cause);
 			saving = false;
 		}
 	}

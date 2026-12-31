@@ -3,7 +3,7 @@
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { invite, removePerson, renamePerson, revoke, setAdmin, syncEnabled } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
+	import { reasonOf, saveError } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -56,7 +56,7 @@
 			await renamePerson(person.id, name.trim());
 			onclose();
 		} catch (cause) {
-			message = m.error_save({ reason: reasonOf(cause) });
+			message = saveError(cause);
 		}
 	}
 
