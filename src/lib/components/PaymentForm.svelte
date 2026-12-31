@@ -119,4 +119,10 @@
 	#hint {
 		margin: 0;
 	}
+	/* Con la letra o el zoom muy grandes (app.css). */
+	@media (max-width: 19.5em) {
+		.pair {
+			grid-template-columns: 1fr;
+		}
+	}
 </style>

@@ -124,4 +124,23 @@
 		gap: 0 0.6rem;
 		text-align: right;
 	}
+	/* Con la letra o el zoom muy grandes (app.css). */
+	@media (max-width: 19.5em) {
+		.line {
+			display: flex;
+			flex-wrap: wrap;
+		}
+		.line > .tile {
+			display: none;
+		}
+		.line > .grow,
+		.track {
+			flex: 1 0 100%;
+		}
+		.amounts {
+			margin-left: 0;
+			grid-template-columns: auto;
+			text-align: left;
+		}
+	}
 </style>

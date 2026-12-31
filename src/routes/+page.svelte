@@ -105,4 +105,13 @@
 	.logo {
 		width: 2.5rem;
 	}
+	/* Con la letra o el zoom muy grandes (app.css). */
+	@media (max-width: 19.5em) {
+		.logo {
+			display: none;
+		}
+		h1 {
+			font-size: 1.35rem;
+		}
+	}
 </style>

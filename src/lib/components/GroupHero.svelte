@@ -123,4 +123,19 @@
 		outline-offset: -5px;
 		border-radius: 0 0 22px 22px;
 	}
+	/* Con la letra o el zoom muy grandes (app.css). */
+	@media (max-width: 19.5em) {
+		.heading {
+			max-width: none;
+		}
+		a {
+			flex-wrap: wrap;
+		}
+		a .grow {
+			flex-basis: 100%;
+		}
+		.main {
+			padding-inline: 0.9rem;
+		}
+	}
 </style>

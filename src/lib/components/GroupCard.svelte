@@ -80,4 +80,17 @@
 		gap: 0.3rem;
 		margin-top: 0.5rem;
 	}
+	/* Con la letra o el zoom muy grandes (app.css). */
+	@media (max-width: 19.5em) {
+		.faces {
+			flex-wrap: wrap;
+		}
+		.card > *,
+		.card > .mark-tile {
+			grid-area: auto / 1 / auto / 3;
+		}
+		.card > .mark-tile {
+			display: none;
+		}
+	}
 </style>

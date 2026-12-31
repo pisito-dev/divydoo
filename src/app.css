@@ -25,7 +25,7 @@
 	--radius: 14px;
 	font-family: 'Bricolage Grotesque', system-ui, sans-serif;
 	font-optical-sizing: auto; /* la forma de las letras se adapta al tamaño */
-	font-size: 17px;
+	font-size: 106.25%; /* 17px, o más si la persona ha elegido una letra mayor en su navegador */
 	line-height: 1.4;
 }
 /* El tema elegido a mano; en automático manda el del sistema. */
@@ -617,5 +617,44 @@ dialog > .actions button {
 	}
 	.segmented > * {
 		transition: color 0.18s var(--snap);
+	}
+}
+
+/* Con la letra o el zoom muy grandes casi no cabe nada a lo ancho: lo que iba en una línea pasa a varias.
+   Los componentes con lo suyo usan la misma medida. */
+@media (max-width: 19.5em) {
+	main {
+		padding-inline: 0.6rem;
+	}
+	h1 {
+		font-size: 1.6rem;
+	}
+	.row {
+		flex-wrap: wrap;
+	}
+	/* El sitio es para el texto. */
+	.row > :is(.tile, span[aria-hidden='true']) {
+		display: none;
+	}
+	.row > .grow {
+		flex-basis: 65%;
+	}
+	.sub {
+		white-space: normal;
+	}
+	.inline {
+		flex-wrap: wrap;
+	}
+	.inline > input {
+		flex: 1 0 100%;
+	}
+	.segmented {
+		grid-template-columns: 1fr;
+	}
+	.segmented::before {
+		display: none;
+	}
+	.segmented > :is([aria-current], :has(:checked)) {
+		background: light-dark(#ffffff, #5a49b5);
 	}
 }
