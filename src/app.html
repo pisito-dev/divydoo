@@ -32,6 +32,29 @@
 				event.preventDefault();
 				window.installPrompt = event;
 			});
+			// Si la app no llega a arrancar, porque se corta la conexión o tarda demasiado, el logo no se queda ahí para siempre.
+			(() => {
+				const texts = {
+					es: ['No se ha podido abrir. Comprueba tu conexión.', 'Reintentar'],
+					ca: ["No s'ha pogut obrir. Comprova la connexió.", 'Torna-ho a provar'],
+					en: ["Couldn't open the app. Check your connection.", 'Try again']
+				};
+				const show = () => {
+					const stuck = document.getElementById('stuck');
+					if (!stuck?.hidden || document.getElementById('starting').hidden) return;
+					let language = '';
+					try {
+						language = localStorage.getItem('PARAGLIDE_LOCALE') || '';
+					} catch {}
+					const [text, action] = texts[language] || texts[navigator.language.slice(0, 2)] || texts.en;
+					stuck.hidden = false;
+					stuck.firstElementChild.textContent = text;
+					stuck.lastElementChild.textContent = action;
+					addEventListener('online', () => document.getElementById('starting').hidden || location.reload());
+				};
+				addEventListener('unhandledrejection', () => setTimeout(show, 1000));
+				setTimeout(show, 30_000);
+			})();
 		</script>
 		<style>
 			/* Mientras arranca: el fondo del tema, para que no salga en blanco, y el logo si tarda. */
@@ -70,6 +93,36 @@
 				width: 84px;
 				height: 84px;
 				animation: starting 0.3s 0.1s both;
+			}
+			#stuck {
+				position: fixed;
+				inset: calc(50% + 72px) 24px auto;
+				z-index: 2;
+				text-align: center;
+				font: 17px/1.4 system-ui, sans-serif;
+				color: #231653;
+			}
+			html[data-theme='dark'] #stuck {
+				color: #f1eefc;
+			}
+			@media (prefers-color-scheme: dark) {
+				html[data-theme='auto'] #stuck {
+					color: #f1eefc;
+				}
+			}
+			#stuck[hidden],
+			#starting[hidden] + #stuck {
+				display: none;
+			}
+			#stuck button {
+				min-height: 48px;
+				border: 0;
+				border-radius: 14px;
+				padding: 0 24px;
+				font: inherit;
+				font-weight: 650;
+				background: #5b36d6;
+				color: #ffffff;
 			}
 			/* Al recargar, el logo ya estaba a la vista (`reload` en src/lib/screens.ts). */
 			html[data-reloading] #starting svg {
@@ -116,6 +169,10 @@
 					</g>
 				</g>
 			</svg>
+		</div>
+		<div id="stuck" role="alert" hidden>
+			<p></p>
+			<button type="button" onclick="location.reload()"></button>
 		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
