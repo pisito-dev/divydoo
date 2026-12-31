@@ -410,9 +410,10 @@ input.amount {
 	outline: 3px solid var(--brand);
 	outline-offset: 2px;
 }
+/* Side by side, the main one goes on the right. When they don't fit, on top. */
 .actions {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: wrap-reverse;
 	gap: 0.6rem;
 }
 /* A checkbox with role="switch". Off is grey, not lilac, to tell it apart at a glance. */
