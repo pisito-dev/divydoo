@@ -1,0 +1,111 @@
+<!-- Cuánto es el gasto y en qué moneda. Si no es la del grupo, debajo sale cuánto es en ella. -->
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import type { Conversion } from '#lib/conversion.svelte.ts';
+	import { currencyOf } from '#lib/currencies.ts';
+	import { focusField } from '#lib/focus.ts';
+	import { parseMoney, toInput } from '#lib/money.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import ConvertedAmount from './ConvertedAmount.svelte';
+	import CurrencyDialog from './CurrencyDialog.svelte';
+	import FieldError from './FieldError.svelte';
+	import Icon from './Icon.svelte';
+
+	interface Props {
+		/** Lo escrito. */
+		text: string;
+		currency: string;
+		/** La del grupo. */
+		home: string;
+		/** Uno que se repite va siempre en la del grupo. */
+		fixed: boolean;
+		/** Las que salen primero al elegir. */
+		mine: string[];
+		conversion: Conversion;
+		/** Para empezar a escribir nada más abrir. */
+		focused: boolean;
+		error: string;
+		totalError: string;
+	}
+	let { text = $bindable(), currency = $bindable(), home, fixed, mine, conversion, focused, error, totalError }: Props = $props();
+
+	let choosing = $state(false);
+	let input: HTMLInputElement | undefined;
+	onMount(() => {
+		if (focused) input?.focus();
+	});
+
+	const amount = $derived(parseMoney(text, currency));
+
+	function write(value: string) {
+		text = value;
+		if (conversion.known) conversion.clear();
+	}
+	function choose(code: string) {
+		choosing = false;
+		if (!amount) void focusField('amount');
+		if (code === currency) return;
+		currency = code;
+		conversion.clear();
+	}
+</script>
+
+<div class="field">
+	<label for="amount">{fixed ? m.amount_label_in({ currency: home }) : m.amount_label()}</label>
+	<div class={{ with: !fixed }}>
+		<input
+			id="amount"
+			class="amount num"
+			bind:this={input}
+			inputmode="decimal"
+			autocomplete="off"
+			placeholder={toInput(0, currency)}
+			aria-invalid={Boolean(error)}
+			aria-describedby="amount-error"
+			bind:value={() => text, write}
+		/>
+		{#if !fixed}
+			<button
+				type="button"
+				class="currency"
+				aria-haspopup="dialog"
+				aria-label={m.expense_currency({ currency: currencyOf(currency).name })}
+				onclick={() => (choosing = true)}
+			>
+				{currency}<Icon name="chevron-right" />
+			</button>
+		{/if}
+	</div>
+	<FieldError id="amount-error" text={error} />
+	{#if conversion.foreign && amount}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
+</div>
+{#if choosing}
+	<CurrencyDialog value={currency} {mine} onchoose={choose} onclose={() => (choosing = false)} />
+{/if}
+
+<style>
+	.with {
+		position: relative;
+	}
+	.with .amount {
+		padding-right: 6.2rem;
+	}
+	.currency {
+		position: absolute;
+		top: 50%;
+		right: 0.5rem;
+		translate: 0 -50%;
+		gap: 0.15rem;
+		min-height: 2.75rem;
+		padding: 0.3rem 0.5rem 0.3rem 0.8rem;
+		border: 0;
+		border-radius: 11px;
+		background: var(--tint);
+	}
+	.currency :global(svg) {
+		width: 1rem;
+		height: 1rem;
+		stroke-width: 2.5;
+		rotate: 90deg;
+	}
+</style>

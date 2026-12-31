@@ -1,0 +1,29 @@
+<!-- En uno de antes de una serie: cada cuánto se repite, y cómo ir al último, que es donde se cambia. -->
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { theOneOf } from '#lib/dates.ts';
+	import type { Repeating } from '#lib/include.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { everyText } from '#lib/repeat-text.ts';
+	import Arrow from './Arrow.svelte';
+	import Icon from './Icon.svelte';
+
+	let { last }: { last: Repeating } = $props();
+</script>
+
+<div class="list">
+	<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: last.groupId, expenseId: last.id })}?last">
+		<span class="tile"><Icon name="repeat" /></span>
+		<span class="grow">
+			{m.expense_repeats_every({ every: everyText(last.repeat) })}<span class="sub go">{m.expense_go_last({ which: theOneOf(last.date) })}</span>
+		</span>
+		<Arrow go />
+	</a>
+</div>
+
+<style>
+	.go {
+		color: var(--brand);
+		font-weight: 650;
+	}
+</style>

@@ -9,6 +9,7 @@
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DateField from './DateField.svelte';
+	import SaveButton from './SaveButton.svelte';
 	import TextField from './TextField.svelte';
 
 	interface Props {
@@ -104,9 +105,8 @@
 		</p>
 	</TextField>
 	<DateField bind:value={date} {tried} />
-	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	{#if people.length < 2}<p class="small muted">{m.payment_alone()}</p>{/if}
-	<button class="primary wide" disabled={saving || !to}>{m.payment_save()}</button>
+	<SaveButton label={m.payment_save()} {failure} disabled={saving || !to} />
 </form>
 
 <style>

@@ -126,6 +126,14 @@ const people = (splits) => Object.keys(splits).filter((id) => splits[id]).sort()
 /** @param {Record<string, number>} splits */
 const total = (splits) => Object.values(splits).reduce((sum, part) => sum + part, 0);
 
+/** Solo lo que dice quién paga y cómo se reparte. @param {Money} money @returns {Money} */
+export const moneyOf = ({ paidBy, splitMode, splits, shares }) => ({
+	paidBy,
+	splitMode,
+	splits,
+	...(splitMode === 'shares' ? { shares: { ...shares } } : {})
+});
+
 /** Si se paga y se reparte igual. @param {Money} a @param {Money} b */
 export const sameMoney = (a, b) => a.paidBy === b.paidBy && sameSplit(a, b);
 

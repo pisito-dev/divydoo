@@ -14,6 +14,7 @@
 	import { dayLabel, isNamedDay } from '#lib/dates.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
+	import { isRepeating } from '#lib/include.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
@@ -21,7 +22,7 @@
 	const data = $derived(watchGroup(id));
 	const expense = $derived($data?.expenses.find((e) => e.id === expenseId));
 	/** Si ya salió el siguiente, la repetición la lleva ese. */
-	const repeating = $derived($data?.expenses.find((e) => e.repeat && e.series === expense?.series && e.id !== expenseId));
+	const repeating = $derived($data?.expenses.filter(isRepeating).find((e) => e.series === expense?.series && e.id !== expenseId));
 	/** Si se abrió desde el buscador, se vuelve a lo encontrado. */
 	const group = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }) + (page.url.searchParams.has('search') ? '?search' : ''));
 	const back = () => goto(group, { replace: true });

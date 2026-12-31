@@ -1,13 +1,15 @@
 import { m } from './paraglide/messages.js';
 import { confirmChoice } from './confirm.svelte';
 import { keepIncluded } from './include';
-import type { Money, Repeat } from './repeat.js';
+import { sameMoney, type Money, type Repeat } from './repeat.js';
 
 /**
  * Sube el alquiler, o este mes es distinto: sin preguntar, se cambiaría también lo ya cerrado.
+ * Si no ha cambiado el dinero, no pregunta nada.
  * Devuelve cómo queda este gasto y en qué cambian los siguientes, o undefined si se cancela.
  */
 export async function askSince(money: Money, saved: Money, repeat: Repeat, payerLeft: boolean) {
+	if (sameMoney(money, saved)) return { money: saved, then: repeat.then };
 	const since = await confirmChoice({
 		title: m.delete_expense_repeats(),
 		text: m.since_text(),

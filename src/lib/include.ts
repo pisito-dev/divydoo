@@ -3,10 +3,11 @@ import type { Expense } from './db';
 import { nextOf, type Money, type Repeat } from './repeat.js';
 
 export type Repeating = Expense & { repeat: Repeat };
+export const isRepeating = (expense: Expense): expense is Repeating => Boolean(expense.repeat);
 
 /** Los que se repiten y donde esa persona no está. */
 export const repeatsWithout = (personId: string, expenses: Expense[]) =>
-	expenses.filter((e): e is Repeating => Boolean(e.repeat) && !nextOf(e).splits[personId]);
+	expenses.filter(isRepeating).filter((e) => !nextOf(e).splits[personId]);
 
 /** Cómo serían los siguientes con una persona más: el mismo total. Null si es exacto, que va a mano. */
 export function withPerson(expense: Expense, personId: string): Money | null {

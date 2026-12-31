@@ -1,6 +1,7 @@
 import { splitByShares, splitEvenly, type Splits } from './balances';
 import type { Expense, Person } from './db';
-import { parseMoney, toInput } from './money';
+import { formatMoney, parseMoney, toInput } from './money';
+import { m } from './paraglide/messages.js';
 import { sameSplit, type Money } from './repeat.js';
 
 type Mode = Expense['splitMode'];
@@ -101,6 +102,20 @@ export class SplitDraft {
 		if (this.mode === 'equal') return this.equalSplits;
 		if (this.mode === 'shares') return this.shareSplits;
 		return Object.fromEntries(this.#parts.flatMap(({ id, part }) => (part ? [[id, part]] : [])));
+	});
+	/** Lo mismo en otra moneda, donde el total es ese. En «Exacto», en proporción a lo escrito. */
+	scaledTo(total: number): Splits {
+		if (this.mode === 'equal') return splitEvenly(total, Object.keys(this.splits), this.#id);
+		return splitByShares(total, this.mode === 'shares' ? this.shares : this.splits, this.#id);
+	}
+	/** Por qué no se puede guardar así. Un importe que no se entiende se explica en su campo. */
+	readonly problem = $derived.by(() => {
+		const { amount, currency } = this.#now();
+		if (this.badPart) return '';
+		if (this.mode !== 'exact') return Object.keys(this.splits).length ? '' : m.split_pick_someone();
+		if (!amount || this.remaining === 0) return '';
+		const difference = formatMoney(Math.abs(this.remaining), currency);
+		return (this.remaining > 0 ? m.split_missing_error : m.split_extra_error)({ amount: difference });
 	});
 	/** El campo al que hay que ir si algo no cuadra. */
 	readonly wrongField = $derived.by(() => {

@@ -15,36 +15,34 @@
 </script>
 
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { untrack } from 'svelte';
 	import { askSince } from '#lib/ask-since.ts';
-	import { splitByShares, splitEvenly, totalOf } from '#lib/balances.ts';
+	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import { Conversion } from '#lib/conversion.svelte.ts';
-	import { currencyOf } from '#lib/currencies.ts';
 	import { adoptCategory, db, isMe, watchRates, type ExpenseInput } from '#lib/data.ts';
-	import { theOneOf, today } from '#lib/dates.ts';
+	import { today } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { saveError } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
+	import type { Repeating } from '#lib/include.ts';
 	import { MAX_TITLE } from '#lib/limits.ts';
-	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { amountProblem, parseMoney, toInput } from '#lib/money.ts';
 	import { originalOf } from '#lib/rates.ts';
 	import { draftOf, repeatChange, repeatOf, ruleOf } from '#lib/repeat-draft.ts';
-	import { changeText, everyText } from '#lib/repeat-text.ts';
-	import { missingDates, sameMoney, stoppedBy, type Money } from '#lib/repeat.js';
+	import { changeText } from '#lib/repeat-text.ts';
+	import { missingDates, moneyOf, stoppedBy } from '#lib/repeat.js';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
 	import { SplitDraft } from '#lib/split-draft.svelte.ts';
 	import { stored } from '#lib/stored.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import Arrow from './Arrow.svelte';
+	import AmountField from './AmountField.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
-	import ConvertedAmount from './ConvertedAmount.svelte';
-	import CurrencyDialog from './CurrencyDialog.svelte';
 	import DateField from './DateField.svelte';
-	import FieldError from './FieldError.svelte';
-	import Icon from './Icon.svelte';
+	import NoteField from './NoteField.svelte';
 	import RepeatField from './RepeatField.svelte';
+	import RepeatingLink from './RepeatingLink.svelte';
+	import SaveButton from './SaveButton.svelte';
 	import SplitField from './SplitField.svelte';
 	import TextField from './TextField.svelte';
 
@@ -57,7 +55,7 @@
 		/** Lo escrito antes de cambiar de grupo. */
 		from?: ExpenseDraft;
 		/** El que lleva la repetición de su serie, si no es este. */
-		repeating?: Expense;
+		repeating?: Repeating;
 		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
 		lastShares?: Record<string, number>;
 		catalog: Catalog;
@@ -91,7 +89,6 @@
 
 	/** En la que se escribe el gasto. */
 	let currency = $state((start.expense ? original?.currency : (start.from?.currency ?? start.lastCurrency)) ?? home);
-	let choosingCurrency = $state(false);
 	let amountText = $state(untrack(() =>
 		start.expense ? toInput(original?.amount ?? totalOf(start.expense.splits), currency) : (start.from?.amountText ?? '')
 	));
@@ -99,16 +96,11 @@
 	let date = $state(start.texts?.date ?? today());
 	let category = $state(start.texts?.category ?? '');
 	let note = $state(start.texts?.note ?? '');
-	let showNote = $state(Boolean(start.texts?.note));
 	let paidBy = $state(start.expense?.paidBy ?? me ?? start.lastPayer ?? untrack(() => people[0]?.id) ?? '');
 	let splitOpen = $state(start.unusual);
 	let tried = $state(false);
 	let failure = $state('');
 	let saving = $state(false);
-	let amountInput: HTMLInputElement | undefined;
-	onMount(() => {
-		if (!start.expense && !start.from) amountInput?.focus();
-	});
 
 	const amount = $derived(parseMoney(amountText, currency));
 	const day = $derived(watchRates(date || today()));
@@ -118,18 +110,14 @@
 		() =>
 			new SplitDraft({ id, expense, parts: original?.splits ?? expense?.splits, lastShares }, () => ({ people, amount, currency }))
 	);
-	/** Las partes en la moneda del grupo. En «Exacto», en proporción a lo escrito. */
-	const homeSplits = $derived.by(() => {
-		if (!foreign || !total) return split.splits;
-		if (split.mode === 'equal') return splitEvenly(total, Object.keys(split.splits), id);
-		return splitByShares(total, split.mode === 'shares' ? split.shares : split.splits, id);
-	});
+	const homeSplits = $derived(foreign && total ? split.scaledTo(total) : split.splits);
 
 	const saved = start.expense?.repeat;
 	let repeatDraft = $state<RepeatDraft>(
 		start.from ? { ...start.from.repeat, on: start.from.repeat.on && untrack(() => !foreign) } : draftOf(saved)
 	);
-	const repeat = $derived(repeatOf($state.snapshot(repeatDraft), date || today(), saved));
+	/** Solo se puede en la moneda del grupo. */
+	const repeat = $derived(foreign ? undefined : repeatOf($state.snapshot(repeatDraft), date || today(), saved));
 	const missing = $derived(repeat ? missingDates(repeat, date || today(), today()).length : 0);
 	/** Quien paga, si ya no está en el grupo. */
 	const gone = $derived(people.find((p) => p.id === paidBy && p.leftAt));
@@ -149,14 +137,8 @@
 			? amountProblem(conversion.text ?? '', m.amount_hint_in({ currency: home, example: toInput(1250, home) }))
 			: ''
 	);
-	const splitError = $derived.by(() => {
-		if (!tried || split.badPart) return '';
-		if (split.mode !== 'exact') return Object.keys(split.splits).length ? '' : m.split_pick_someone();
-		if (!amount || split.remaining === 0) return '';
-		const difference = formatMoney(Math.abs(split.remaining), currency);
-		return split.remaining > 0 ? m.split_missing_error({ amount: difference }) : m.split_extra_error({ amount: difference });
-	});
-	const repeatError = $derived(tried && repeatDraft.on && !ruleOf(repeatDraft, 1) ? m.repeat_every_error() : '');
+	const splitError = $derived(tried ? split.problem : '');
+	const repeatError = $derived(tried && !foreign && repeatDraft.on && !ruleOf(repeatDraft, 1) ? m.repeat_every_error() : '');
 
 	export const draft = (): ExpenseDraft => ({
 		title,
@@ -168,27 +150,11 @@
 		repeat: $state.snapshot(repeatDraft)
 	});
 
-	function chooseCurrency(code: string) {
-		choosingCurrency = false;
-		if (!amount) void focusField('amount');
-		if (code === currency) return;
-		currency = code;
-		conversion.clear();
-		if (code !== home) repeatDraft.on = false;
-	}
-
 	/** Para que el siguiente gasto salga ya con lo mismo. */
 	function remember() {
 		stored.set(`payer:${group.id}`, paidBy);
 		if (!start.expense) stored.set(`currency:${group.id}`, currency);
 	}
-
-	const moneyOf = ({ paidBy, splitMode, splits, shares }: Money): Money => ({
-		paidBy,
-		splitMode,
-		splits,
-		...(splitMode === 'shares' ? { shares: { ...shares } } : {})
-	});
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -203,17 +169,11 @@
 		}
 		if (repeatError) return focusField('repeat-every');
 
-		let money = moneyOf({ paidBy, splitMode: split.mode, splits: homeSplits, shares: split.shares });
-		let then = repeat?.then;
-		if (expense && saved && repeat && !repeating) {
-			const before = moneyOf(expense);
-			if (sameMoney(money, before)) money = before;
-			else {
-				const answer = await askSince(money, before, repeat, Boolean(gone));
-				if (!answer) return;
-				({ money, then } = answer);
-			}
-		}
+		const written = moneyOf({ paidBy, splitMode: split.mode, splits: homeSplits, shares: split.shares });
+		const changes = expense && repeat && saved && !repeating;
+		const answer = changes ? await askSince(written, moneyOf(expense), repeat, Boolean(gone)) : { money: written, then: repeat?.then };
+		if (!answer) return;
+		const { money, then } = answer;
 		const original = conversion.original(split.mode === 'exact' ? split.splits : undefined);
 		const repeats = repeatsEnabled && !repeating;
 		saving = true;
@@ -242,119 +202,28 @@
 </script>
 
 <form onsubmit={submit} novalidate>
-	<div class="field">
-		<label for="amount">{start.fixedCurrency ? m.amount_label_in({ currency: home }) : m.amount_label()}</label>
-		<div class={{ with: !start.fixedCurrency }}>
-			<input
-				id="amount"
-				class="amount num"
-				bind:this={amountInput}
-				inputmode="decimal"
-				autocomplete="off"
-				placeholder={toInput(0, currency)}
-				aria-invalid={Boolean(amountError)}
-				aria-describedby="amount-error"
-				bind:value={
-					() => amountText,
-					(text) => {
-						amountText = text;
-						if (conversion.known) conversion.clear();
-					}
-				}
-			/>
-			{#if !start.fixedCurrency}
-				<button
-					type="button"
-					class="currency"
-					aria-haspopup="dialog"
-					aria-label={m.expense_currency({ currency: currencyOf(currency).name })}
-					onclick={() => (choosingCurrency = true)}
-				>
-					{currency}<Icon name="chevron-right" />
-				</button>
-			{/if}
-		</div>
-		<FieldError id="amount-error" text={amountError} />
-		{#if foreign && amount}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
-	</div>
+	<AmountField
+		bind:text={amountText}
+		bind:currency
+		{home}
+		fixed={start.fixedCurrency}
+		mine={[home, start.lastCurrency ?? home, currency]}
+		{conversion}
+		focused={!start.expense && !start.from}
+		error={amountError}
+		{totalError}
+	/>
 	<TextField id="title" label={m.expense_title()} maxlength={MAX_TITLE} placeholder={m.expense_title_placeholder()} bind:value={title} />
 	<DateField bind:value={date} {tried} />
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<SplitField {split} {people} {me} {amount} {currency} {tried} error={splitError} bind:paidBy bind:open={splitOpen} />
 
-	{#if repeatsEnabled && repeating?.repeat}
-		<div class="list">
-			<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: repeating.id })}?last">
-				<span class="tile"><Icon name="repeat" /></span>
-				<span class="grow">
-					{m.expense_repeats_every({ every: everyText(repeating.repeat) })}<span class="sub go">{m.expense_go_last({ which: theOneOf(repeating.date) })}</span>
-				</span>
-				<Arrow go />
-			</a>
-		</div>
+	{#if repeatsEnabled && repeating}
+		<RepeatingLink last={repeating} />
 	{:else if repeatsEnabled && !foreign}
 		<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {alone} {change} />
 	{/if}
 
-	{#if showNote}
-		<div class="field">
-			<label for="note">{m.expense_note()}</label>
-			<textarea id="note" rows="2" maxlength="500" bind:value={note}></textarea>
-		</div>
-	{:else}
-		<button
-			type="button"
-			class="link note"
-			onclick={() => {
-				showNote = true;
-				void focusField('note');
-			}}>{m.expense_add_note()}</button
-		>
-	{/if}
-
-	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-	<button class="primary wide" disabled={saving}>{m.expense_save()}</button>
+	<NoteField bind:value={note} />
+	<SaveButton label={m.expense_save()} {failure} disabled={saving} />
 </form>
-{#if choosingCurrency}
-	<CurrencyDialog
-		value={currency}
-		mine={[home, start.lastCurrency ?? home, currency]}
-		onchoose={chooseCurrency}
-		onclose={() => (choosingCurrency = false)}
-	/>
-{/if}
-
-<style>
-	.with {
-		position: relative;
-	}
-	.with .amount {
-		padding-right: 6.2rem;
-	}
-	.currency {
-		position: absolute;
-		top: 50%;
-		right: 0.5rem;
-		translate: 0 -50%;
-		gap: 0.15rem;
-		min-height: 2.75rem;
-		padding: 0.3rem 0.5rem 0.3rem 0.8rem;
-		border: 0;
-		border-radius: 11px;
-		background: var(--tint);
-	}
-	.currency :global(svg) {
-		width: 1rem;
-		height: 1rem;
-		stroke-width: 2.5;
-		rotate: 90deg;
-	}
-	.go {
-		color: var(--brand);
-		font-weight: 650;
-	}
-	.note {
-		justify-self: start;
-		margin: -0.6rem 0;
-	}
-</style>

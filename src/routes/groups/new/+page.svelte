@@ -6,6 +6,7 @@
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
+	import SaveButton from '#lib/components/SaveButton.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -155,8 +156,7 @@
 			bind:value={names}
 		/>
 		<CurrencyPicker bind:value={currency} />
-		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-		<button class="primary wide" disabled={saving}>{m.group_create()}</button>
+		<SaveButton label={m.group_create()} {failure} disabled={saving} />
 	</form>
 </main>
 
