@@ -2,11 +2,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { renderSVG } from 'uqr';
-	import { createInviteCode } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
-	import { track } from '#lib/events.ts';
-	import { inviteUrl } from '#lib/invite-link.svelte.ts';
-	import { toast } from '#lib/toast.svelte.ts';
+	import { shareInvite } from '#lib/share-invite.ts';
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -15,16 +12,11 @@
 	/** El SVG, mientras la ventana está abierta. Se dibuja aquí: el código no sale del móvil. */
 	let qr = $state('');
 
-	async function show() {
-		// Sin conexión, el enlace no funcionaría hasta que este móvil enviara el código.
-		if (!navigator.onLine) return toast.show(m.qr_offline());
-		try {
-			qr = renderSVG(inviteUrl(group.id, await createInviteCode(group)), { border: 2 });
-			track('invite-shared', { by: 'qr' });
-		} catch {
-			toast.show(m.qr_failed());
-		}
-	}
+	const show = () =>
+		shareInvite(group, 'qr', (url) => {
+			qr = renderSVG(url, { border: 2 });
+			return true;
+		});
 </script>
 
 <button type="button" class={kind} onclick={show}>{@render children()}</button>

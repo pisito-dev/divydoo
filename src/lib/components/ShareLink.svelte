@@ -1,26 +1,15 @@
 <!-- Botón que comparte el enlace de invitación. Lo que se ve lo pone quien lo usa. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { createInviteCode } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
-	import { track } from '#lib/events.ts';
-	import { inviteUrl } from '#lib/invite-link.svelte.ts';
+	import { shareInvite } from '#lib/share-invite.ts';
 	import { shareOut } from '#lib/share-out.ts';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { group, class: kind, children }: { group: Group; class: string; children: Snippet } = $props();
 
-	async function share() {
-		// Sin conexión, el enlace no funcionaría hasta que este móvil enviara el código.
-		if (!navigator.onLine) return toast.show(m.link_offline());
-		await tryTo(async () => {
-			const url = inviteUrl(group.id, await createInviteCode(group));
-			const shared = await shareOut({ title: 'Divydoo', text: m.link_text({ group: group.name }), url }, m.link_copied());
-			if (shared) track('invite-shared', { by: 'link' });
-		});
-	}
+	const share = () =>
+		shareInvite(group, 'link', (url) => shareOut({ title: 'Divydoo', text: m.link_text({ group: group.name }), url }, m.link_copied()));
 </script>
 
 <button type="button" class={kind} onclick={share}>{@render children()}</button>
