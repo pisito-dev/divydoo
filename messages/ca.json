@@ -429,6 +429,7 @@
 	"year_empty": "No hi ha despeses ni pagaments del {year}.",
 	"summary_what": "En què",
 	"summary_who": "Qui",
+	"summary_you_paid": "Has posat",
 	"summary_paid": "Ha posat",
 	"summary_share": "Li toca",
 	"summary_note": "Només compta les despeses, no els pagaments entre vosaltres.",

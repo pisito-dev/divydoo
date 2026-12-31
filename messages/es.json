@@ -429,6 +429,7 @@
 	"year_empty": "No hay gastos ni pagos de {year}.",
 	"summary_what": "En qué",
 	"summary_who": "Quién",
+	"summary_you_paid": "Has puesto",
 	"summary_paid": "Ha puesto",
 	"summary_share": "Le toca",
 	"summary_note": "Solo cuenta los gastos, no los pagos entre vosotros.",

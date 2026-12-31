@@ -83,12 +83,13 @@
 		<ul class="list">
 			{#each present(people, (id) => Boolean(summary.people.get(id)?.paid || summary.people.get(id)?.share)) as person (person.id)}
 				{const row = $derived(summary.people.get(person.id) ?? { paid: 0, share: 0 })}
+				{const you = $derived(isMe(person, $user.email))}
 				<li class="row who">
 					<Avatar {person} {people} />
-					<span class="grow">{isMe(person, $user.email) ? m.person_you({ name: person.name }) : person.name}</span>
+					<span class="grow">{you ? m.person_you({ name: person.name }) : person.name}</span>
 					<span class="amounts num">
-						<span class="small muted">{m.summary_paid()}</span><strong>{money(row.paid)}</strong>
-						<span class="small muted">{m.summary_share()}</span><span>{money(row.share)}</span>
+						<span class="small muted">{you ? m.summary_you_paid() : m.summary_paid()}</span><strong>{money(row.paid)}</strong>
+						<span class="small muted">{you ? m.expense_your_share() : m.summary_share()}</span><span>{money(row.share)}</span>
 					</span>
 				</li>
 			{/each}
@@ -131,8 +132,12 @@
 	.who {
 		flex-wrap: wrap;
 	}
+	/* The amounts fit beside it on almost any phone: a long name gets cut. */
 	.who .grow {
-		min-width: 6rem;
+		min-width: 4.4rem;
+		overflow: hidden;
+		overflow-wrap: normal;
+		text-overflow: ellipsis;
 	}
 	.amounts {
 		margin-left: auto;
