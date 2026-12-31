@@ -62,7 +62,8 @@
 		color: var(--muted);
 		pointer-events: none;
 	}
-	input {
+	/* Con la clase delante: los estilos de los campos (app.css) valen lo mismo que `input` solo, y ganaría el último en cargar. */
+	.text input {
 		appearance: none;
 		display: block;
 		min-height: calc(2.9rem - 2px);
