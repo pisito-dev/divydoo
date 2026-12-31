@@ -11,14 +11,17 @@
 
 	interface Props {
 		title: string;
-		look: Look;
-		/** A dónde vuelve la flecha, y cómo se llama. */
-		href: string;
-		place: string;
+		/** El icono y el color del grupo. */
+		look?: Look;
+		/** A dónde vuelve la flecha, y cómo se llama. Sin él no hay flecha. */
+		href?: string;
+		place?: string;
+		/** El logo donde no hay flecha ni grupo. */
+		mark?: Snippet;
 		/** El botón del final. */
 		action?: Snippet;
 	}
-	let { title, look, href, place, action }: Props = $props();
+	let { title, look, href, place, mark, action }: Props = $props();
 
 	let passed = $state(false);
 	const watch: Attachment = (mark) => {
@@ -34,8 +37,9 @@
 {#if passed}
 	<div class="sticky-bar" transition:fly={{ y: '-100%', duration: prefersReducedMotion.current ? 0 : 180 }}>
 		<div class="inside">
-			<a {href} aria-label={m.back_to({ place })}><Icon name="chevron-left" /></a>
-			<CategoryTile category={look} />
+			{#if href}<a class="back" {href} aria-label={place ? m.back_to({ place }) : m.back_to_group()}><Icon name="chevron-left" /></a>{/if}
+			{@render mark?.()}
+			{#if look}<CategoryTile category={look} />{/if}
 			<strong>{title}</strong>
 			{@render action?.()}
 		</div>
@@ -49,8 +53,7 @@
 		z-index: 4;
 		padding: env(safe-area-inset-top) 1rem 0;
 		border-bottom: 1px solid var(--line);
-		background: color-mix(in srgb, var(--bg) 96%, transparent);
-		backdrop-filter: blur(12px);
+		background: var(--bg);
 	}
 	.inside {
 		display: flex;
@@ -60,7 +63,7 @@
 		min-height: 3rem;
 		margin: 0 auto;
 	}
-	a {
+	.back {
 		display: grid;
 		place-items: center;
 		flex: none;

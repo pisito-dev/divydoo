@@ -3,8 +3,8 @@
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/dates.ts';
@@ -41,8 +41,7 @@
 {/snippet}
 
 <main>
-	<BackLink href={back} group={$data?.group} />
-	<h1>{m.hero_expenses()}</h1>
+	<ScreenTitle title={m.hero_expenses()} href={back} group={$data?.group} />
 	{#if $data && !expenses.length}
 		<p>{m.summary_empty()}</p>
 	{:else if $data}

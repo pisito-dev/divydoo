@@ -1,8 +1,8 @@
 <!-- Qué se guarda y quién lo ve. Se lee también sin sesión. Si cambia algo de esto en el código, hay que cambiarlo aquí. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import Rich from '#lib/components/Rich.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { locale } from '#lib/locale.svelte.ts';
 	import { CONTACT } from '#lib/contact.ts';
@@ -24,8 +24,7 @@
 </script>
 
 <main>
-	{#if inside}<BackLink href={resolve('/account')} label={m.account_title()} />{:else}<BackLink href={resolve('/')} label="Divydoo" />{/if}
-	<h1>{m.privacy()}</h1>
+	<ScreenTitle title={m.privacy()} href={inside ? resolve('/account') : resolve('/')} label={inside ? m.account_title() : 'Divydoo'} />
 	<p class="small muted">{m.privacy_updated({ date: UPDATED.toLocaleDateString(locale(), { dateStyle: 'long' }) })}</p>
 	<p>{m.privacy_intro()}</p>
 	{#each sections as { title, text, items } (title)}

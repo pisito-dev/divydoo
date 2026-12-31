@@ -5,11 +5,11 @@
 	import { askDeleteExpense } from '#lib/ask-delete.ts';
 	import { createCatalog } from '#lib/category.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
 	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import Rich from '#lib/components/Rich.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
 	import { dayLabel, isNamedDay } from '#lib/dates.ts';
 	import { listUrl } from '#lib/list-url.ts';
@@ -31,8 +31,11 @@
 </script>
 
 <main>
-	<BackLink href={listOf(expense?.date)} group={$data?.group} />
-	<h1>{$data?.group?.archivedAt ? expense?.title || m.expense_untitled() : m.expense_edit()}</h1>
+	<ScreenTitle
+		title={$data?.group?.archivedAt ? expense?.title || m.expense_untitled() : m.expense_edit()}
+		href={listOf(expense?.date)}
+		group={$data?.group}
+	/>
 	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
 	{#if expense?.repeat && page.url.searchParams.has('last')}
 		<div class="jumped" role="status">

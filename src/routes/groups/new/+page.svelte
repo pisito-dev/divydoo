@@ -2,11 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Arrow from '#lib/components/Arrow.svelte';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -93,8 +93,7 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/')} label={m.back_groups()} />
-	<h1>{m.group_new()}</h1>
+	<ScreenTitle title={m.group_new()} href={resolve('/')} label={m.back_groups()} />
 	<form onsubmit={create}>
 		<TextField id="name" label={m.group_name()} maxlength={MAX_GROUP_NAME} placeholder={m.group_name_placeholder()} error={nameError} bind:value={name} />
 		<details class="list">
@@ -161,9 +160,6 @@
 </main>
 
 <style>
-	h1 {
-		margin-top: 0.6rem;
-	}
 	.look {
 		display: grid;
 		gap: 1rem;

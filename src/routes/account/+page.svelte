@@ -2,10 +2,10 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Arrow from '#lib/components/Arrow.svelte';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import InstallRow from '#lib/components/InstallRow.svelte';
 	import MyFace from '#lib/components/MyFace.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { installed, unsupported } from '#lib/install.svelte.ts';
@@ -39,8 +39,7 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/')} label={m.back_groups()} />
-	<h1>{m.account_title()}</h1>
+	<ScreenTitle title={m.account_title()} href={resolve('/')} label={m.back_groups()} />
 
 	<div class="me">
 		<div class="face"><MyFace {name} /></div>

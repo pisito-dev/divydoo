@@ -5,10 +5,10 @@
 	import { page } from '$app/state';
 	import AddPerson from '#lib/components/AddPerson.svelte';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import IncludeDialog from '#lib/components/IncludeDialog.svelte';
 	import InviteByEmail from '#lib/components/InviteByEmail.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
 	import ShowQr from '#lib/components/ShowQr.svelte';
 	import { createCatalog } from '#lib/category.ts';
@@ -57,8 +57,7 @@
 </script>
 
 <main>
-	<BackLink href={back} {group} />
-	<h1>{m.people_add()}</h1>
+	<ScreenTitle title={m.people_add()} href={back} {group} />
 	{#if group?.archivedAt}
 		<ArchivedNotice {group} members={$data?.members} />
 	{:else if group && !isAdmin(group, $user.userId, $data?.members)}

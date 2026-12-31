@@ -5,8 +5,8 @@
 	import { page } from '$app/state';
 	import { askArchive } from '#lib/ask-archive.ts';
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
 	import { db, deleteGroup, isMe, isOwner, watchGroup } from '#lib/data.ts';
 	import { listOf } from '#lib/locale.svelte.ts';
@@ -55,8 +55,7 @@
 {/snippet}
 
 <main>
-	<BackLink href={settings} {group} />
-	<h1>{m.group_delete()}</h1>
+	<ScreenTitle title={m.group_delete()} href={settings} {group} />
 	{#if group && !isOwner(group, $user.userId)}
 		<p>{m.group_delete_only_owner()}</p>
 	{:else if group}

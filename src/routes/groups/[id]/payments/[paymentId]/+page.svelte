@@ -5,8 +5,8 @@
 	import { askDeletePayment } from '#lib/ask-delete.ts';
 	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { reveal } from '#lib/folded-months.svelte.ts';
 	import { listUrl } from '#lib/list-url.ts';
@@ -32,8 +32,7 @@
 </script>
 
 <main>
-	<BackLink href={back(payment?.date)} group={$data?.group} />
-	<h1>{editing ? m.payment_edit() : m.balances_add_payment()}</h1>
+	<ScreenTitle title={editing ? m.payment_edit() : m.balances_add_payment()} href={back(payment?.date)} group={$data?.group} />
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && (!editing || payment)}

@@ -7,6 +7,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import InviteNotice from '#lib/components/InviteNotice.svelte';
 	import Logo from '#lib/components/Logo.svelte';
+	import StickyBar from '#lib/components/StickyBar.svelte';
 	import { db, watchGroups } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -25,6 +26,10 @@
 		<a href={resolve('/')}><span class="logo"><Logo /></span><h1>Divydoo</h1></a>
 		<AccountLink />
 	</header>
+	<StickyBar title="Divydoo">
+		{#snippet mark()}<span class="mini"><Logo /></span>{/snippet}
+		{#snippet action()}<AccountLink />{/snippet}
+	</StickyBar>
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
 		<InviteNotice {invite} />
@@ -104,6 +109,10 @@
 	}
 	.logo {
 		width: 2.5rem;
+	}
+	.mini {
+		flex: none;
+		width: 1.9rem;
 	}
 	/* Con la letra o el zoom muy grandes (app.css). */
 	@media (max-width: 19.5em) {

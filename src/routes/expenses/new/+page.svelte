@@ -1,9 +1,9 @@
 <!-- Añadir un gasto desde la portada: como el de cada grupo, pero eligiendo en cuál. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import GroupPicker from '#lib/components/GroupPicker.svelte';
 	import NewExpense, { type ExpenseDraft } from '#lib/components/NewExpense.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { watchGroups } from '#lib/data.ts';
 	import { suggestedGroup } from '#lib/last-group.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -27,8 +27,7 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/')} label={m.back_groups()} />
-	<h1>{m.expense_new()}</h1>
+	<ScreenTitle title={m.expense_new()} href={resolve('/')} label={m.back_groups()} />
 	{#if id}
 		{#if open.length > 1}
 			<GroupPicker groups={open.map(({ group }) => group)} value={id} onchoose={choose} />

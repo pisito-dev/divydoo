@@ -16,12 +16,15 @@
 	import type { Catalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { track } from '#lib/events.ts';
+	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { matches, wordsOf } from '#lib/search.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import BackLink from './BackLink.svelte';
+	import Icon from './Icon.svelte';
 	import Movements from './Movements.svelte';
 	import SearchBox from './SearchBox.svelte';
+	import StickyBar from './StickyBar.svelte';
 
 	interface Props {
 		group: Group;
@@ -35,6 +38,7 @@
 	let { group, expenses, people, me, catalog, nameOf, gone }: Props = $props();
 	untrack(() => last.group !== group.id && clearSearch(group.id));
 
+	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id: group.id }));
 	let input = $state<SearchBox>();
 	export const focus = () => input?.focus();
 
@@ -66,7 +70,7 @@
 	<button type="button" class="chip" aria-pressed={payer === id} onclick={() => (last.payer = id)}>{label}</button>
 {/snippet}
 
-<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id: group.id })} {group} />
+<BackLink href={back} {group} />
 <h1 class="hidden">{m.search_title({ group: group.name })}</h1>
 <form
 	role="search"
@@ -78,6 +82,11 @@
 >
 	<SearchBox bind:this={input} bind:value={last.query} label={m.search_open()} />
 </form>
+<StickyBar title={last.query.trim() ? `«${last.query.trim()}»` : m.search_open()} look={groupLook(group)} href={back} place={group.name}>
+	{#snippet action()}
+		<button class="link" aria-label={m.search_open()} onclick={focus}><Icon name="search" /></button>
+	{/snippet}
+</StickyBar>
 
 {#if payers.length > 1}
 	<div class="chips" role="group" aria-label={m.search_payer()}>

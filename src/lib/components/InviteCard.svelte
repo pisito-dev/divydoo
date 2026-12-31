@@ -9,6 +9,7 @@
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 	import LogoHalves from './LogoHalves.svelte';
+	import StickyBar from './StickyBar.svelte';
 
 	interface Props {
 		group: Invitation['group'];
@@ -46,6 +47,7 @@
 		</p>
 	{/if}
 </section>
+<StickyBar title={group.name} {look} />
 
 <style>
 	section {

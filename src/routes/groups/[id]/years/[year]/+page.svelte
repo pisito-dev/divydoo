@@ -3,10 +3,9 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/category.ts';
-	import BackLink from '#lib/components/BackLink.svelte';
 	import FoldedMonths from '#lib/components/FoldedMonths.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
-	import StickyBar from '#lib/components/StickyBar.svelte';
+	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/dates.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -36,9 +35,7 @@
 </script>
 
 <main>
-	<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id })} {group} />
-	<h1>{year}</h1>
-	{#if group}<StickyBar title={year} look={groupLook(group)} href={resolve('/groups/[id]/[[tab=tab]]', { id })} place={group.name} />{/if}
+	<ScreenTitle title={year} href={resolve('/groups/[id]/[[tab=tab]]', { id })} {group} />
 	{#if group && movements.length}
 		<!-- Sin el saldo: las deudas no van por años. -->
 		{#if spent}
