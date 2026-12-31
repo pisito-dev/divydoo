@@ -6,12 +6,12 @@
 
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { createCatalog } from '#lib/category.ts';
 	import { addExpense, deleteExpense, fillSeries, watchGroup } from '#lib/data.ts';
 	import { categoryResult, track } from '#lib/events.ts';
 	import { currentScreen } from '#lib/visits.ts';
 	import { reveal } from '#lib/folded-months.svelte.ts';
+	import { listUrl } from '#lib/list-url.ts';
 	import { rememberGroup } from '#lib/last-group.ts';
 	import { present } from '#lib/people.ts';
 	import { markAdded } from '#lib/motion.ts';
@@ -61,7 +61,7 @@
 				await filled?.undo();
 				await deleteExpense(expenseId);
 			});
-			await goto(resolve('/groups/[id]/[[tab=tab]]', { id: group.id }), { replace: true });
+			await goto(listUrl(group.id, input.date, $data), { replace: true });
 		}}
 	/>
 {/if}

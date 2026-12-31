@@ -407,6 +407,8 @@
 	"summary_empty": "Quan hi hagi despeses, aquí veuràs on van els diners.",
 	"summary_period": "Període",
 	"summary_all": "Des del principi",
+	"summary_year": "Tot el {year}",
+	"year_empty": "No hi ha despeses ni pagaments del {year}.",
 	"summary_what": "En què",
 	"summary_who": "Qui",
 	"summary_paid": "Ha posat",

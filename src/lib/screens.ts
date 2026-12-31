@@ -6,7 +6,8 @@ const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Las pestañas de un grupo son la misma pantalla. */
 const withoutTab = ({ pathname }: URL) => pathname.replace(/^(\/groups\/[^/]+)\/(balances|settings)$/, '$1');
-const depth = (url: URL) => withoutTab(url).split('/').filter(Boolean).length + Number(url.searchParams.has('search'));
+/** Un año está por encima de sus gastos: su dirección tiene una parte de más. */
+const depth = (url: URL) => withoutTab(url).replace('/years/', '/').split('/').filter(Boolean).length + Number(url.searchParams.has('search'));
 
 /** Lo que cambia sin salir de la pantalla: solo un fundido. */
 function fadeIn(selector: string) {

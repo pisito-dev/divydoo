@@ -407,6 +407,8 @@
 	"summary_empty": "Cuando haya gastos, aquí verás en qué se va el dinero.",
 	"summary_period": "Periodo",
 	"summary_all": "Desde el principio",
+	"summary_year": "Todo {year}",
+	"year_empty": "No hay gastos ni pagos de {year}.",
 	"summary_what": "En qué",
 	"summary_who": "Quién",
 	"summary_paid": "Ha puesto",

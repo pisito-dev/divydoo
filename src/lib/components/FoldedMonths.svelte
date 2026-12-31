@@ -1,0 +1,44 @@
+<!-- Meses plegados, cada uno con lo que se gastó. Al tocarlos se ve lo que hay dentro. -->
+<script lang="ts">
+	import type { Expense, Group } from '#lib/db.ts';
+	import { isOpen, toggle } from '#lib/folded-months.svelte.ts';
+	import { formatMoney } from '#lib/money.ts';
+	import { spentIn, type Movement } from '#lib/movements.ts';
+	import Arrow from './Arrow.svelte';
+	import MonthRows from './MonthRows.svelte';
+
+	interface Props {
+		group: Group;
+		/** «2026-12» y lo de ese mes. */
+		months: [string, Movement[]][];
+		/** Todos los del grupo. */
+		expenses: Expense[];
+		nameOf: (month: string) => string;
+	}
+	let { group, months, expenses, nameOf }: Props = $props();
+</script>
+
+<ul class="list">
+	{#each months as [month, entries] (month)}
+		{const open = $derived(isOpen(group.id, month))}
+		<li>
+			<button class="row" aria-expanded={open} onclick={() => toggle(group.id, month)}>
+				<span class="grow">{nameOf(month)}</span>
+				<span class="num muted">{formatMoney(spentIn(entries), group.currency)}</span>
+				<Arrow {open} />
+			</button>
+			{#if open}<ul class="inside"><MonthRows {group} {entries} {expenses} /></ul>{/if}
+		</li>
+	{/each}
+</ul>
+
+<style>
+	.inside {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.inside > :global(li) {
+		border-top: 1px solid var(--line);
+	}
+</style>

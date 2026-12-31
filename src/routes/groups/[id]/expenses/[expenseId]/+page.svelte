@@ -12,6 +12,7 @@
 	import Rich from '#lib/components/Rich.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
 	import { dayLabel, isNamedDay } from '#lib/dates.ts';
+	import { listUrl } from '#lib/list-url.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { isRepeating } from '#lib/include.ts';
@@ -23,13 +24,14 @@
 	const expense = $derived($data?.expenses.find((e) => e.id === expenseId));
 	/** Si ya salió el siguiente, la repetición la lleva ese. */
 	const repeating = $derived($data?.expenses.filter(isRepeating).find((e) => e.series === expense?.series && e.id !== expenseId));
-	/** Si se abrió desde el buscador, se vuelve a lo encontrado. */
-	const group = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }) + (page.url.searchParams.has('search') ? '?search' : ''));
-	const back = () => goto(group, { replace: true });
+	/** A donde se ve en la lista. Si se abrió desde el buscador, a lo encontrado. */
+	const listOf = (date = '') =>
+		page.url.searchParams.has('search') ? `${resolve('/groups/[id]/[[tab=tab]]', { id })}?search` : listUrl(id, date, $data);
+	const leave = (date: string) => goto(listOf(date), { replace: true });
 </script>
 
 <main>
-	<BackLink href={group} group={$data?.group} />
+	<BackLink href={listOf(expense?.date)} group={$data?.group} />
 	<h1>{$data?.group?.archivedAt ? expense?.title || m.expense_untitled() : m.expense_edit()}</h1>
 	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
 	{#if expense?.repeat && page.url.searchParams.has('last')}
@@ -60,14 +62,15 @@
 						const { count, undo } = await fillSeries(expenseId);
 						if (count) toast.show(m.expenses_filled({ count }), undo);
 					}
-					await back();
+					await leave(input.date);
 				}}
 			/>
 		{/key}
 		<button
 			class="link error wide"
 			onclick={async () => {
-				if (await askDeleteExpense(expense, $data.expenses)) await back();
+				const { date } = expense; // después ya no existe
+				if (await askDeleteExpense(expense, $data.expenses)) await leave(date);
 			}}>{m.delete_expense()}</button
 		>
 	{:else if $data}

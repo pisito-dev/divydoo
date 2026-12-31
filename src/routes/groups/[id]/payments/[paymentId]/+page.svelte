@@ -9,6 +9,7 @@
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { reveal } from '#lib/folded-months.svelte.ts';
+	import { listUrl } from '#lib/list-url.ts';
 	import { hasHistory, present } from '#lib/people.ts';
 	import { markAdded } from '#lib/motion.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -25,12 +26,13 @@
 		const { people, expenses, payments } = $data;
 		return simplifyDebts(computeBalances(people.map((p) => p.id), expenses, payments));
 	});
-	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id, tab: editing ? undefined : 'balances' }));
-	const leave = () => goto(back, { replace: true });
+	/** Uno nuevo se apunta desde las cuentas. Los demás se abren desde la lista. */
+	const back = (date = '') => (editing ? listUrl(id, date, $data) : resolve('/groups/[id]/[[tab=tab]]', { id, tab: 'balances' }));
+	const leave = (date: string) => goto(back(date), { replace: true });
 </script>
 
 <main>
-	<BackLink href={back} group={$data?.group} />
+	<BackLink href={back(payment?.date)} group={$data?.group} />
 	<h1>{editing ? m.payment_edit() : m.balances_add_payment()}</h1>
 	{#if $data?.group?.archivedAt}
 		<ArchivedNotice group={$data.group} members={$data.members} />
@@ -50,14 +52,15 @@
 					markAdded(paymentId);
 					toast.show(m.payment_added(), () => deletePayment(paymentId));
 				}
-				await leave();
+				await leave(input.date);
 			}}
 		/>
 		{#if payment}
 			<button
 				class="link error wide"
 				onclick={async () => {
-					if (await askDeletePayment(payment.id)) await leave();
+					const { id, date } = payment; // después ya no existe
+					if (await askDeletePayment(id)) await leave(date);
 				}}>{m.delete_payment()}</button
 			>
 		{/if}

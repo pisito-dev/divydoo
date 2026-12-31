@@ -407,6 +407,8 @@
 	"summary_empty": "Once there are expenses, you'll see where the money goes here.",
 	"summary_period": "Period",
 	"summary_all": "All time",
+	"summary_year": "All of {year}",
+	"year_empty": "There are no expenses or payments from {year}.",
 	"summary_what": "What",
 	"summary_who": "Who",
 	"summary_paid": "Paid",

@@ -8,6 +8,7 @@
 	import { colorStyle } from '#lib/colors.ts';
 	import { db, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/dates.ts';
+	import { groupBy } from '#lib/group-by.ts';
 	import { locale } from '#lib/locale.svelte.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { present } from '#lib/people.ts';
@@ -17,31 +18,49 @@
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	let month = $state('');
+	/** Desde la pantalla de un año se abre con ese año, y se vuelve a ella. */
+	const year = $derived(page.url.searchParams.get('year') ?? '');
+	const back = $derived(year ? resolve('/groups/[id]/years/[year]', { id, year }) : resolve('/groups/[id]/[[tab=tab]]', { id }));
+	/** «2025», «2025-12» o, si es todo, nada. */
+	let period = $derived(year);
 
 	const people = $derived($data?.people ?? []);
 	const expenses = $derived($data?.expenses ?? []);
 	const months = $derived([...new Set(expenses.map((e) => e.date.slice(0, 7)))].sort().reverse());
+	const years = $derived(groupBy(months, (month) => month.slice(0, 4)));
 	const summary = $derived(
-		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(month)), createCatalog($data?.categories, expenses))
+		summarize(people.map((p) => p.id), expenses.filter((e) => e.date.startsWith(period)), createCatalog($data?.categories, expenses))
 	);
 	const money = (amount: number) => formatMoney(amount, $data?.group?.currency ?? 'EUR');
 	const percent = (amount: number) =>
 		(amount / summary.total).toLocaleString(locale(), { style: 'percent', maximumFractionDigits: 0 });
 </script>
 
+{#snippet options(months: string[])}
+	{#each months as value (value)}<option {value}>{monthLabel(value, true)}</option>{/each}
+{/snippet}
+
 <main>
-	<BackLink href={resolve('/groups/[id]/[[tab=tab]]', { id })} group={$data?.group} />
+	<BackLink href={back} group={$data?.group} />
 	<h1>{m.hero_expenses()}</h1>
 	{#if $data && !expenses.length}
 		<p>{m.summary_empty()}</p>
 	{:else if $data}
 		{#if months.length > 1}
 			<div class="field period">
-				<label for="month">{m.summary_period()}</label>
-				<select id="month" bind:value={month}>
+				<label for="period">{m.summary_period()}</label>
+				<select id="period" bind:value={period}>
 					<option value="">{m.summary_all()}</option>
-					{#each months as value (value)}<option {value}>{monthLabel(value, true)}</option>{/each}
+					{#each years as [value, months] (value)}
+						{#if years.size > 1}
+							<optgroup label={value}>
+								<option {value}>{m.summary_year({ year: value })}</option>
+								{@render options(months)}
+							</optgroup>
+						{:else}
+							{@render options(months)}
+						{/if}
+					{/each}
 				</select>
 			</div>
 		{/if}
