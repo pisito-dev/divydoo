@@ -105,7 +105,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
 - **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
 - **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.
-- **Tu cuenta** (`/account`: tu nombre por defecto, notificaciones, tema, idioma, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos.
+- **Tu cuenta** (`/account`: tu nombre por defecto, notificaciones, tema, idioma, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos. Eliminarla está en `/account/delete`, y hay que escribir su email.
 - **Privacidad** (`/privacy`): qué se guarda, quién lo ve y con qué servicios. Enlazada desde «Tu cuenta» y al entrar. Si cambia en el código, hay que cambiarla.
 - **Visitas**: se cuentan en un Umami propio, sin cookies (`src/lib/visits.ts`). Solo se manda el tipo de pantalla, nunca la dirección. Hacen falta `VITE_UMAMI_URL` y `VITE_UMAMI_WEBSITE_ID` en Vercel; sin ellas no cuenta nada. Con `VITE_UMAMI_SKIP` no cuentan las de algunas cuentas (`.env.example` dice cómo).
 - **Eventos**: los pocos que ni Dexie ni las visitas pueden decir (`src/lib/events.ts`). El nombre y una opción, nada más.

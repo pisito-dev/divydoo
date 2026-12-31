@@ -63,7 +63,7 @@
 	// Solo se pregunta sin grupos: es como se queda si la cuenta se ha eliminado desde otro dispositivo.
 	const empty = watchEmpty();
 	$effect(() => {
-		if (!linksEnabled || !ready || !$user.isLoggedIn || !$empty || page.route.id === '/account') return;
+		if (!linksEnabled || !ready || !$user.isLoggedIn || !$empty || page.route.id?.startsWith('/account')) return;
 		const timer = setTimeout(async () => {
 			// Sin conexión o si no contesta, ya se mirará la próxima vez.
 			if (!(await leaveIfDeleted().catch(() => false))) return;

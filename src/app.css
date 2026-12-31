@@ -242,6 +242,11 @@ button:disabled {
 	padding: 0 0.25rem;
 	color: var(--brand);
 }
+.danger {
+	background: light-dark(#b92546, #ff8fa5);
+	border-color: transparent;
+	color: light-dark(#ffffff, #140e2b);
+}
 .link.error {
 	color: var(--minus);
 }

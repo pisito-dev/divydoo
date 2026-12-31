@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { deleteAccount, whatWillHappen } from '#lib/account.ts';
 	import Arrow from '#lib/components/Arrow.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import InstallRow from '#lib/components/InstallRow.svelte';
 	import MyFace from '#lib/components/MyFace.svelte';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { installed, unsupported } from '#lib/install.svelte.ts';
@@ -20,7 +18,6 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { needsInstall, push, pushOffered } from '#lib/push.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
-	import { toast } from '#lib/toast.svelte.ts';
 
 	const user = db.cloud.currentUser;
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
@@ -38,32 +35,6 @@
 
 	async function leave() {
 		if (await logout()) await goto(resolve('/'), { replace: true });
-	}
-
-	/** Mientras se pregunta al servidor qué pasará con cada grupo. */
-	let asking = $state(false);
-	let failure = $state('');
-
-	async function remove() {
-		failure = '';
-		asking = true;
-		try {
-			const items = await whatWillHappen();
-			const yes = await confirmAction({
-				title: m.account_delete_title(),
-				text: items.length ? m.account_delete_text_groups() : m.account_delete_text(),
-				items,
-				action: m.account_delete(),
-				run: { label: m.account_deleting(), task: deleteAccount }
-			});
-			if (!yes) return;
-			await goto(resolve('/'), { replace: true });
-			toast.show(m.account_deleted());
-		} catch (cause) {
-			failure = reasonOf(cause);
-		} finally {
-			asking = false;
-		}
 	}
 </script>
 
@@ -132,10 +103,7 @@
 	</ul>
 
 	{#if email}<button class="wide logout" onclick={leave}>{m.logout()}</button>{/if}
-	{#if email && linksEnabled}
-		<button class="link error delete" disabled={asking} onclick={remove}>{asking ? m.action_wait() : m.account_delete()}</button>
-		{#if failure}<p class="error small failed" role="alert">{failure}</p>{/if}
-	{/if}
+	{#if email && linksEnabled}<a class="error delete" href={resolve('/account/delete')}>{m.account_delete()}</a>{/if}
 </main>
 
 <style>
@@ -182,12 +150,14 @@
 	}
 	.delete {
 		display: flex;
+		align-items: center;
+		width: fit-content;
+		min-height: 2.75rem;
 		margin: 1rem auto 0;
+		padding: 0 0.25rem;
+		text-decoration: none;
 	}
 	.more {
 		margin-top: 1rem;
-	}
-	.failed {
-		text-align: center;
 	}
 </style>
