@@ -29,6 +29,7 @@ const expenseRow = (e: Expense, { me, catalog, nameOf, gone, words }: Context) =
 	note: e.note && highlight(e.note, words).some((part) => part.hit) ? e.note : '',
 	repeats: Boolean(e.repeat),
 	stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
+	payer: e.paidBy === me?.id ? m.you() : nameOf(e.paidBy),
 	detail: e.paidBy === me?.id ? m.paid_by_you() : m.paid_by({ name: nameOf(e.paidBy) }),
 	amount: totalOf(e.splits),
 	original: originalOf(e, totalOf(e.splits)),

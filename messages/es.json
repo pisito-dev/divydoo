@@ -402,7 +402,7 @@
 	"payment_paid": "{from} pagó a {to}",
 	"payment": "Pago",
 	"expense_repeats": "Se repite",
-	"expense_your_share": "Tu parte",
+	"expense_your_share": "Te toca",
 	"expense_not_in": "No participas",
 	"list_empty_archived": "No tiene gastos",
 	"list_empty": "Apunta el primer gasto",

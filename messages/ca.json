@@ -402,7 +402,7 @@
 	"payment_paid": "{from} ha pagat a {to}",
 	"payment": "Pagament",
 	"expense_repeats": "Es repeteix",
-	"expense_your_share": "La teva part",
+	"expense_your_share": "Et toca",
 	"expense_not_in": "No hi participes",
 	"list_empty_archived": "No té despeses",
 	"list_empty": "Apunta la primera despesa",
