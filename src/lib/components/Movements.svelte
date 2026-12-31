@@ -3,21 +3,18 @@
 	import { resolve } from '$app/paths';
 	import { askDeleteExpense, askDeletePayment } from '#lib/ask-delete.ts';
 	import type { Catalog } from '#lib/category.ts';
-	import { dayLabel, monthLabel } from '#lib/dates.ts';
+	import { monthLabel } from '#lib/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { foldMonths, isOpen, toggle } from '#lib/folded-months.svelte.ts';
-	import { highlight } from '#lib/search.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { stoppedText } from '#lib/repeat-text.ts';
 	import { arrive, makeRoom } from '#lib/motion.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { byMonth, movementsOf, spentIn, type Movement } from '#lib/movements.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
-	import CategoryTile from './CategoryTile.svelte';
-	import CountedMoney from './CountedMoney.svelte';
-	import Icon from './Icon.svelte';
+	import ExpenseRow from './ExpenseRow.svelte';
 	import Logo from './Logo.svelte';
+	import PaymentRow from './PaymentRow.svelte';
 	import SwipeRow from './SwipeRow.svelte';
 
 	interface Props {
@@ -51,47 +48,18 @@
 	}
 </script>
 
-{#snippet marked(text: string)}{#each highlight(text, words) as part}{#if part.hit}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{/snippet}
-
-<!-- La marca va pegada a la última palabra, para que no caiga sola a otra línea. -->
-{#snippet repeated(title: string)}
-	{const cut = $derived(title.lastIndexOf(' ') + 1)}
-	{@render marked(title.slice(0, cut))}<span class={{ together: title.length - cut < 20 }}
-		>{@render marked(title.slice(cut))}<span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span></span
-	>
-{/snippet}
-
-{#snippet payment(entry: Movement)}
-	<span class="tile"><Icon name="payment" /></span>
-	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
-	<strong class="num"><CountedMoney id={entry.id} value={entry.amount} currency={group.currency} /></strong>
-{/snippet}
-
 {#snippet rows(month: string)}
 	{#each months.get(month) ?? [] as entry (entry.id)}
 		<li transition:makeRoom={{ still: Boolean(found) }} {@attach arrive(entry.id)}>
 			<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
 				{#if entry.kind === 'expenses'}
-					<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: group.id, expenseId: entry.id })}{found ? '?search' : ''}">
-						<CategoryTile category={entry.category} />
-						<span class="grow"><strong>{#if entry.repeats}{@render repeated(entry.title)}{:else}{@render marked(entry.title)}{/if}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span>
-							{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]()}</span>{/if}
-							{#if entry.note}<span class="note small muted">{@render marked(entry.note)}</span>{/if}</span
-						>
-						<span class="end num">
-							<strong><CountedMoney id={entry.id} value={entry.amount} currency={group.currency} /></strong>
-							{#if entry.original}<br /><span class="small muted">{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
-							{#if entry.share !== undefined}
-								<br /><span class="small muted">{#if entry.share}{m.expense_your_share()} <CountedMoney id="{entry.id}:share" value={entry.share} currency={group.currency} />{:else}{m.expense_not_in()}{/if}</span>
-							{/if}
-						</span>
-					</a>
+					<ExpenseRow {entry} groupId={group.id} currency={group.currency} searching={Boolean(found)} {words} />
 				{:else}
-					{#if group.archivedAt}
-						<div class="row">{@render payment(entry)}</div>
-					{:else}
-						<a class="row" href="{resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: entry.id })}">{@render payment(entry)}</a>
-					{/if}
+					<PaymentRow
+						{entry}
+						currency={group.currency}
+						href={group.archivedAt ? undefined : resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: entry.id })}
+					/>
 				{/if}
 			</SwipeRow>
 		</li>
@@ -147,41 +115,6 @@
 		margin: 1.4rem 0 0.5rem;
 		color: var(--muted);
 	}
-	.tile {
-		background: light-dark(#e6f3ee, #24413a);
-		color: light-dark(#3b7a66, #9fcfbf);
-	}
-	.note {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-		font-style: italic;
-	}
-	.stopped {
-		display: block;
-		color: var(--minus);
-	}
-	.together {
-		white-space: nowrap;
-	}
-	.repeats {
-		display: inline-block;
-		margin-left: 0.35rem;
-		color: var(--muted);
-		vertical-align: -0.15em;
-	}
-	.repeats :global(svg) {
-		width: 1rem;
-		height: 1rem;
-		stroke-width: 2;
-	}
-	mark {
-		border-radius: 3px;
-		background: light-dark(#ffe08a, #6b5200);
-		color: var(--ink);
-	}
 	.inside {
 		margin: 0;
 		padding: 0;
@@ -194,8 +127,5 @@
 	.inside button.row {
 		padding-left: 2rem;
 		background: var(--bg);
-	}
-	.end {
-		text-align: right;
 	}
 </style>

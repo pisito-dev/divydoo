@@ -1,0 +1,28 @@
+<!-- Un pago en la lista del grupo. -->
+<script lang="ts">
+	import { dayLabel } from '#lib/dates.ts';
+	import type { Movement } from '#lib/movements.ts';
+	import CountedMoney from './CountedMoney.svelte';
+	import Icon from './Icon.svelte';
+
+	interface Props {
+		entry: Movement;
+		currency: string;
+		/** Sin él, solo se mira. */
+		href?: string;
+	}
+	let { entry, currency, href }: Props = $props();
+</script>
+
+<svelte:element this={href ? 'a' : 'div'} class="row" {href}>
+	<span class="tile"><Icon name="payment" /></span>
+	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
+	<strong class="num"><CountedMoney id={entry.id} value={entry.amount} {currency} /></strong>
+</svelte:element>
+
+<style>
+	.tile {
+		background: light-dark(#e6f3ee, #24413a);
+		color: light-dark(#3b7a66, #9fcfbf);
+	}
+</style>
