@@ -8,7 +8,9 @@
 <script lang="ts">
 	import { resolveText } from 'dexie-cloud-addon';
 	import { resolve } from '$app/paths';
+	import { CONTACT } from '#lib/contact.ts';
 	import { joining } from '#lib/invite-link.svelte.ts';
+	import { focusField } from '#lib/focus.ts';
 	import { modal } from '#lib/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DialogTitle from './DialogTitle.svelte';
@@ -22,8 +24,10 @@
 		onsubmit: (event: SubmitEvent) => void;
 		onclose: () => void;
 		oncancel: () => void;
+		/** Pide otro código para el mismo email. */
+		onagain: () => void;
 	}
-	let { step, busy, values = $bindable(), onsubmit, onclose, oncancel }: Props = $props();
+	let { step, busy, values = $bindable(), onsubmit, onclose, oncancel, onagain }: Props = $props();
 
 	const copy: Record<string, { title: string; label: string; submit: string }> = $derived({
 		email: { title: m.login_email_title(), label: m.login_email_label(), submit: m.login_email_submit() },
@@ -38,12 +42,31 @@
 		INVALID_EMAIL: m.login_bad_email(),
 		INVALID_OTP: m.login_bad_code(),
 		LOGOUT_CONFIRMATION: m.logout_unsent({ count: '{numUnsyncedChanges}' }),
-		GENERIC_ERROR: m.login_failed()
+		// Dexie usa el mismo código para dos cosas: que el servidor no quiera o que no se llegue a él.
+		GENERIC_ERROR: step.title === 'Token request failed' ? m.login_unsent({ email: CONTACT }) : m.login_failed()
 	});
 	const translate = (alert: Parameters<typeof resolveText>[0]) =>
 		resolveText({ ...alert, message: messages[alert.messageCode] ?? alert.message });
 
 	const type = $derived(step.type);
+	/** Si el código ya debería haber llegado. */
+	let late = $state(false);
+	/** Cuántos se han pedido de más: con cada uno se vuelve a esperar. */
+	let extra = $state(0);
+	$effect(() => {
+		void extra;
+		if (type !== 'otp') return;
+		const timer = setTimeout(() => (late = true), 30_000);
+		return () => {
+			clearTimeout(timer);
+			late = false;
+		};
+	});
+	function again() {
+		extra++;
+		onagain();
+		void focusField('login-otp');
+	}
 	const text = $derived(copy[type]);
 </script>
 
@@ -93,6 +116,14 @@
 			<button class="primary grow" disabled={busy}>{busy ? m.action_wait() : (text?.submit ?? m.action_accept())}</button>
 		</div>
 	</form>
+	{#if type === 'otp' && extra && !late && !busy}<p class="small muted note" role="status">{m.login_code_resent()}</p>{/if}
+	{#if late}
+		<div class="late small" role="status">
+			<p class="muted">{m.login_code_late()}</p>
+			<button type="button" class="link" onclick={again}>{m.login_code_again()}</button>
+			<a href="mailto:{CONTACT}">{m.login_code_contact()}</a>
+		</div>
+	{/if}
 	{#if type === 'email'}
 		<p class="small muted note">{joining.name ? m.login_email_hint_named() : m.login_email_hint()} <a href={resolve('/privacy')}>{m.privacy()}</a></p>
 	{/if}
@@ -117,6 +148,18 @@
 	}
 	.under {
 		margin: -0.25rem 0 0;
+	}
+	.late {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0 1rem;
+		margin-top: 0.8rem;
+	}
+	.late p {
+		flex-basis: 100%;
+		margin: 0;
 	}
 	.note {
 		margin: 0.8rem 0 0;

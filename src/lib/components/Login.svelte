@@ -16,12 +16,15 @@
 	 * la vista lo que había, para que no se quede la pantalla en blanco.
 	 */
 	let held = $state.raw<Interaction>();
-	const busy = $derived(!$interaction && Boolean(held));
+	/** El email al que hay que mandar otro código, en cuanto Dexie vuelva a preguntar por él. */
+	let resending = $state('');
+	const busy = $derived((!$interaction || Boolean(resending)) && Boolean(held));
 	/** Para que la espera de un intento cancelado no suelte lo que sujeta el siguiente. */
 	let attempt = 0;
 	/** La portada sin ventana, mientras Dexie vuelve a preguntar por el email. */
 	const home = { type: 'email', title: '', alerts: [], fields: {} } as unknown as Interaction;
-	const current = $derived($interaction ?? held ?? (stranded ? home : undefined));
+	// Mientras tanto se sigue viendo el paso del código, y no el del email.
+	const current = $derived((resending ? held : $interaction) ?? held ?? (stranded ? home : undefined));
 	let values = $state<Record<string, string>>({});
 	/** Si se ha pulsado el botón de la portada. Los pasos siguientes abren la ventana solos. */
 	let started = $state(false);
@@ -58,6 +61,30 @@
 		await reopen().catch(() => {});
 		held = undefined;
 	}
+
+	/** Dexie no sabe mandar otro: se cancela y se empieza de nuevo con el mismo email. */
+	async function again() {
+		const asking = $interaction;
+		const email = asking?.type === 'otp' && asking.alerts.map((alert) => alert.messageParams.email).find(Boolean);
+		if (!asking || !email) return;
+		attempt++;
+		values = {};
+		held = asking;
+		resending = email;
+		asking.onCancel();
+		await db.open().catch(() => {});
+		await reopen().catch(() => {});
+	}
+	$effect(() => {
+		const asking = $interaction;
+		if (!resending || asking?.type !== 'email') return;
+		untrack(() => {
+			const [step, email] = [held, resending];
+			resending = '';
+			answer(asking, { email });
+			held = step;
+		});
+	});
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -109,6 +136,6 @@
 
 	<!-- Mientras se envía, la espera se enseña en el botón de la invitación. -->
 	{#if current !== home && !joining.sending && (started || joining.name || type !== 'email')}
-		<LoginDialog step={current} {busy} bind:values onsubmit={submit} onclose={close} oncancel={cancel} />
+		<LoginDialog step={current} {busy} bind:values onsubmit={submit} onclose={close} oncancel={cancel} onagain={again} />
 	{/if}
 {/if}
