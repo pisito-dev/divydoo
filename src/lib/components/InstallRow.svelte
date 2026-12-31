@@ -2,26 +2,18 @@
 <script lang="ts">
 	import { install, isIos } from '#lib/install.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import Arrow from './Arrow.svelte';
 	import Icon from './Icon.svelte';
 	import Rich from './Rich.svelte';
-
-	let open = $state(false);
+	import UnfoldRow from './UnfoldRow.svelte';
 </script>
 
-{#snippet label()}
-	<span class="tile"><Icon name="download" /></span>
-	<span class="grow">{m.install_title()}<span class="small muted note">{m.install_text()}</span></span>
-{/snippet}
-
 {#if install.available}
-	<button class="row" onclick={() => install.ask()}>{@render label()}</button>
-{:else}
-	<button class="row" aria-expanded={open} onclick={() => (open = !open)}>
-		{@render label()}
-		<Arrow {open} />
+	<button class="row" onclick={() => install.ask()}>
+		<span class="tile"><Icon name="download" /></span>
+		<span class="grow">{m.install_title()}<span class="small muted note">{m.install_text()}</span></span>
 	</button>
-	{#if open}
+{:else}
+	<UnfoldRow icon="download" label={m.install_title()} note={m.install_text()}>
 		<div class="panel small">
 			{#if isIos}
 				<ol>
@@ -32,7 +24,7 @@
 				<Rich text={m.install_menu()} />
 			{/if}
 		</div>
-	{/if}
+	</UnfoldRow>
 {/if}
 
 <style>

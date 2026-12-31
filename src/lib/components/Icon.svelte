@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { icons, uiIcons, type IconName } from '#lib/icons.ts';
+	import { icons, uiIcons, type AnyIcon } from '#lib/icons.ts';
 
-	let { name }: { name: IconName | keyof typeof uiIcons } = $props();
+	let { name }: { name: AnyIcon } = $props();
 	const all: Record<string, string> = { ...icons, ...uiIcons };
 </script>
 

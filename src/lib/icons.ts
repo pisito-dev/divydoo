@@ -73,6 +73,8 @@ export const icons = {
 };
 
 export type IconName = keyof typeof icons;
+/** También los de los botones, que no se pueden elegir para una categoría. */
+export type AnyIcon = IconName | keyof typeof uiIcons;
 
 /** Los que se pueden elegir para una categoría. */
 export const pickableIcons = (Object.keys(icons) as IconName[]).filter((name) => name !== 'payment');
