@@ -5,8 +5,8 @@
 	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
-	import FieldError from '#lib/components/FieldError.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
+	import TextField from '#lib/components/TextField.svelte';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
@@ -95,11 +95,7 @@
 	<BackLink href={resolve('/')} label={m.back_groups()} />
 	<h1>{m.group_new()}</h1>
 	<form onsubmit={create}>
-		<div class="field">
-			<label for="name">{m.group_name()}</label>
-			<input id="name" maxlength={MAX_GROUP_NAME} autocomplete="off" placeholder={m.group_name_placeholder()} aria-invalid={Boolean(nameError)} aria-describedby="name-error" bind:value={name} />
-			<FieldError id="name-error" text={nameError} />
-		</div>
+		<TextField id="name" label={m.group_name()} maxlength={MAX_GROUP_NAME} placeholder={m.group_name_placeholder()} error={nameError} bind:value={name} />
 		<details class="list">
 			<summary class="row">
 				<CategoryTile category={look} />
@@ -116,11 +112,14 @@
 				/>
 			</div>
 		</details>
-		<div class="field">
-			<label for="my-name">{m.group_my_name()}</label>
-			<input id="my-name" maxlength={MAX_PERSON_NAME} autocomplete="given-name" aria-invalid={Boolean(myNameError)} aria-describedby="my-name-error" bind:value={myName} />
-			<FieldError id="my-name-error" text={myNameError} />
-		</div>
+		<TextField
+			id="my-name"
+			label={m.group_my_name()}
+			maxlength={MAX_PERSON_NAME}
+			autocomplete="given-name"
+			error={myNameError}
+			bind:value={myName}
+		/>
 		{#if contacts.length}
 			<fieldset>
 				<legend>{m.group_known()}</legend>
@@ -133,17 +132,14 @@
 								<span class="grow">{contact.name}<br /><span class="small muted email">{contact.email}</span></span>
 							</label>
 							{#if clashes.includes(contact.email)}
-								<div class="field alias">
-									<label for="alias-{contact.email}">{m.person_repeated()}</label>
-									<input
+								<div class="alias">
+									<TextField
 										id="alias-{contact.email}"
+										label={m.person_repeated()}
 										maxlength={MAX_PERSON_NAME}
-										autocomplete="off"
-										aria-invalid={Boolean(aliasErrors[contact.email])}
-										aria-describedby="alias-{contact.email}-error"
+										error={aliasErrors[contact.email]}
 										bind:value={() => aliases[contact.email] ?? contact.name, (value) => (aliases[contact.email] = value)}
 									/>
-									<FieldError id="alias-{contact.email}-error" text={aliasErrors[contact.email] ?? ''} />
 								</div>
 							{/if}
 						</li>
@@ -151,11 +147,13 @@
 				</ul>
 			</fieldset>
 		{/if}
-		<div class="field">
-			<label for="names">{contacts.length ? m.group_others_more() : m.group_others()}</label>
-			<input id="names" autocomplete="off" placeholder={m.group_others_placeholder()} aria-invalid={Boolean(namesError)} aria-describedby="names-error" bind:value={names} />
-			<FieldError id="names-error" text={namesError} />
-		</div>
+		<TextField
+			id="names"
+			label={contacts.length ? m.group_others_more() : m.group_others()}
+			placeholder={m.group_others_placeholder()}
+			error={namesError}
+			bind:value={names}
+		/>
 		<CurrencyPicker bind:value={currency} />
 		{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 		<button class="primary wide" disabled={saving}>{m.group_create()}</button>

@@ -46,6 +46,7 @@
 	import Icon from './Icon.svelte';
 	import RepeatField from './RepeatField.svelte';
 	import SplitField from './SplitField.svelte';
+	import TextField from './TextField.svelte';
 
 	interface Props {
 		group: Group;
@@ -276,10 +277,7 @@
 		<FieldError id="amount-error" text={amountError} />
 		{#if foreign && amount}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
 	</div>
-	<div class="field">
-		<label for="title">{m.expense_title()}</label>
-		<input id="title" maxlength={MAX_TITLE} autocomplete="off" placeholder={m.expense_title_placeholder()} bind:value={title} />
-	</div>
+	<TextField id="title" label={m.expense_title()} maxlength={MAX_TITLE} placeholder={m.expense_title_placeholder()} bind:value={title} />
 	<DateField bind:value={date} {tried} />
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
 	<SplitField {split} {people} {me} {amount} {currency} {tried} error={splitError} bind:paidBy bind:open={splitOpen} />

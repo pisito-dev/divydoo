@@ -11,8 +11,8 @@
 	import type { roleOf } from '#lib/roles.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
+	import TextField from './TextField.svelte';
 
 	interface Props {
 		person: Person;
@@ -120,40 +120,16 @@
 </script>
 
 <form novalidate onsubmit={rename}>
-	<div class="field">
-		<label for="new-name">{m.field_name()}</label>
-		<div class="inline">
-			<input
-				id="new-name"
-				maxlength={MAX_PERSON_NAME}
-				autocomplete="off"
-				aria-invalid={Boolean(nameError)}
-				aria-describedby="new-name-error"
-				bind:value={name}
-			/>
-			<button disabled={name.trim() === person.name}>{m.action_save()}</button>
-		</div>
-		<FieldError id="new-name-error" text={nameError} />
-	</div>
+	<TextField id="new-name" label={m.field_name()} maxlength={MAX_PERSON_NAME} error={nameError} bind:value={name}>
+		{#snippet action()}<button disabled={name.trim() === person.name}>{m.action_save()}</button>{/snippet}
+	</TextField>
 </form>
 {#if removable}
 	{#if syncEnabled && !person.email}
 		<form novalidate onsubmit={send}>
-			<div class="field">
-				<label for="email">{m.person_email({ name: person.name })}</label>
-				<div class="inline">
-					<input
-						id="email"
-						type="email"
-						autocomplete="off"
-						aria-invalid={Boolean(emailError)}
-						aria-describedby="email-error"
-						bind:value={email}
-					/>
-					<button class="primary">{m.action_invite()}</button>
-				</div>
-				<FieldError id="email-error" text={emailError} />
-			</div>
+			<TextField id="email" type="email" label={m.person_email({ name: person.name })} error={emailError} bind:value={email}>
+				{#snippet action()}<button class="primary">{m.action_invite()}</button>{/snippet}
+			</TextField>
 		</form>
 	{/if}
 	{#if invited}<p class="small muted sent">{m.person_invited_with({ email: person.email ?? '' })}</p>{/if}

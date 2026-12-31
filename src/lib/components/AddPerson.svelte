@@ -8,7 +8,7 @@
 	import { MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { emailKey, nameProblem, sameName } from '#lib/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import FieldError from './FieldError.svelte';
+	import TextField from './TextField.svelte';
 
 	interface Props {
 		group: Group;
@@ -70,22 +70,10 @@
 	}
 </script>
 
+{#snippet submit()}<button class="primary">{m.person_add()}</button>{/snippet}
+
 <form class="add" novalidate onsubmit={add}>
-	<div class="field">
-		<label for="person">{m.field_name()}</label>
-		<div class="inline">
-			<input
-				id="person"
-				maxlength={MAX_PERSON_NAME}
-				autocomplete="off"
-				aria-invalid={Boolean(nameError)}
-				aria-describedby="person-error"
-				bind:value={name}
-			/>
-			<button class="primary">{m.person_add()}</button>
-		</div>
-		<FieldError id="person-error" text={nameError} />
-	</div>
+	<TextField id="person" label={m.field_name()} maxlength={MAX_PERSON_NAME} error={nameError} action={submit} bind:value={name} />
 </form>
 {#if syncEnabled && suggestions.length}
 	<h3>{m.person_known()}</h3>
@@ -99,21 +87,14 @@
 					</button>
 				{:else}
 					<form class="clash" novalidate onsubmit={addRenamed}>
-						<div class="field">
-							<label for="clash-name">{m.person_repeated()}</label>
-							<div class="inline">
-								<input
-									id="clash-name"
-									maxlength={MAX_PERSON_NAME}
-									autocomplete="off"
-									aria-invalid={Boolean(clashError)}
-									aria-describedby="clash-name-error"
-									bind:value={clash.name}
-								/>
-								<button class="primary">{m.person_add()}</button>
-							</div>
-							<FieldError id="clash-name-error" text={clashError} />
-						</div>
+						<TextField
+							id="clash-name"
+							label={m.person_repeated()}
+							maxlength={MAX_PERSON_NAME}
+							error={clashError}
+							action={submit}
+							bind:value={clash.name}
+						/>
 					</form>
 				{/if}
 			</li>

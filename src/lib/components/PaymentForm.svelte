@@ -9,7 +9,7 @@
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DateField from './DateField.svelte';
-	import FieldError from './FieldError.svelte';
+	import TextField from './TextField.svelte';
 
 	interface Props {
 		group: Group;
@@ -86,26 +86,23 @@
 			</select>
 		</div>
 	</div>
-	<div class="field">
-		<label for="amount">{m.amount_label_in({ currency })}</label>
-		<input
-			id="amount"
-			class="amount num"
-			inputmode="decimal"
-			autocomplete="off"
-			placeholder={toInput(0, currency)}
-			aria-invalid={Boolean(amountError)}
-			aria-describedby="amount-error hint"
-			bind:value={amountText}
-		/>
-		<FieldError id="amount-error" text={amountError} />
+	<TextField
+		id="amount"
+		class="amount num"
+		label={m.amount_label_in({ currency })}
+		inputmode="decimal"
+		placeholder={toInput(0, currency)}
+		error={amountError}
+		aria-describedby="amount-error hint"
+		bind:value={amountText}
+	>
 		<p class="small muted under">
 			<span id="hint" aria-live="polite">{hint}</span>
 			{#if debt && amount !== debt.amount}
 				<button type="button" class="link tight" onclick={() => (amountText = toInput(debt.amount, currency))}>{m.payment_all()}</button>
 			{/if}
 		</p>
-	</div>
+	</TextField>
 	<DateField bind:value={date} {tried} />
 	{#if failure}<p class="error" role="alert">{failure}</p>{/if}
 	{#if people.length < 2}<p class="small muted">{m.payment_alone()}</p>{/if}

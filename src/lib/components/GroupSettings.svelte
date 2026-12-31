@@ -17,9 +17,9 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
-	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
 	import LookPicker from './LookPicker.svelte';
+	import TextField from './TextField.svelte';
 
 	interface Props {
 		group: Group;
@@ -158,21 +158,15 @@
 			</button>
 			{#if renaming}
 				<form class="panel" novalidate onsubmit={rename}>
-					<div class="field">
-						<label for="group-name">{m.group_name()}</label>
-						<div class="inline">
-							<input
-								id="group-name"
-								maxlength={MAX_GROUP_NAME}
-								autocomplete="off"
-								aria-invalid={!name.trim()}
-								aria-describedby="group-name-error"
-								bind:value={name}
-							/>
-							<button disabled={name.trim() === group.name}>{m.action_save()}</button>
-						</div>
-						<FieldError id="group-name-error" text={name.trim() ? '' : m.group_name_missing()} />
-					</div>
+					<TextField
+						id="group-name"
+						label={m.group_name()}
+						maxlength={MAX_GROUP_NAME}
+						error={name.trim() ? '' : m.group_name_missing()}
+						bind:value={name}
+					>
+						{#snippet action()}<button disabled={name.trim() === group.name}>{m.action_save()}</button>{/snippet}
+					</TextField>
 				</form>
 			{/if}
 		</li>
