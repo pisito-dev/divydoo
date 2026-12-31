@@ -1,18 +1,17 @@
 <!-- Lo que un admin puede hacer con alguien del grupo: sale al desplegar su fila. -->
 <script lang="ts">
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { invite, removePerson, renamePerson, revoke, setAdmin, syncEnabled } from '#lib/data.ts';
+	import { removePerson, revoke, setAdmin, syncEnabled } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { reasonOf, saveError } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { MAX_PERSON_NAME } from '#lib/limits.ts';
+	import { reasonOf } from '#lib/errors.ts';
 	import { formatMoney } from '#lib/money.ts';
-	import { emailErrors, hasHistory, nameProblem } from '#lib/people.ts';
+	import { hasHistory } from '#lib/people.ts';
 	import type { roleOf } from '#lib/roles.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
-	import TextField from './TextField.svelte';
+	import InvitePerson from './InvitePerson.svelte';
+	import RenamePerson from './RenamePerson.svelte';
 
 	interface Props {
 		person: Person;
@@ -30,48 +29,13 @@
 	}
 	let { person, role, isMe, group, people, owner, balance, expenses, payments, onclose }: Props = $props();
 
-	// svelte-ignore state_referenced_locally
-	let name = $state(person.name);
-	let email = $state('');
-	let triedEmail = $state(false);
-	let message = $state('');
-	let removeError = $state('');
+	let failure = $state('');
 
-	const nameError = $derived(nameProblem(name, people, person.id));
-	const emailError = $derived.by(() => {
-		if (!triedEmail) return '';
-		return email.trim() ? (emailErrors({ [person.id]: email }, people)[person.id] ?? '') : m.email_missing();
-	});
 	/** A quien creó el grupo no se le puede sacar, y a un admin solo le saca quien lo creó. */
 	const removable = $derived(!isMe && !role.creator && (owner || !role.admin));
 	const invited = $derived(Boolean(syncEnabled && person.email && !role.entered));
 	/** Si no, quien sale podría volver a entrar con el enlace. */
 	const linkNote = $derived(group.inviteCode ? ` ${m.remove_link_note()}` : '');
-
-	async function rename(event: SubmitEvent) {
-		event.preventDefault();
-		message = '';
-		if (nameError) return focusField('new-name');
-		try {
-			await renamePerson(person.id, name.trim());
-			onclose();
-		} catch (cause) {
-			message = saveError(cause);
-		}
-	}
-
-	async function send(event: SubmitEvent) {
-		event.preventDefault();
-		message = '';
-		triedEmail = true;
-		if (emailError) return focusField('email');
-		try {
-			await invite(group, person, email);
-			onclose();
-		} catch (cause) {
-			message = m.invite_failed({ reason: reasonOf(cause) });
-		}
-	}
 
 	async function toggleAdmin() {
 		if (role.admin) return tryTo(() => setAdmin(group, person, false));
@@ -95,10 +59,10 @@
 	}
 
 	async function remove() {
-		removeError = '';
+		failure = '';
 		if (balance) {
 			const amount = formatMoney(Math.abs(balance), group.currency);
-			removeError = (balance > 0 ? m.remove_owed : m.remove_owes)({ name: person.name, amount });
+			failure = (balance > 0 ? m.remove_owed : m.remove_owes)({ name: person.name, amount });
 			return;
 		}
 		const what = hasHistory(person.id, expenses, payments)
@@ -114,24 +78,14 @@
 			await removePerson(group, person);
 			onclose();
 		} catch (cause) {
-			removeError = m.error_delete({ reason: reasonOf(cause) });
+			failure = m.error_delete({ reason: reasonOf(cause) });
 		}
 	}
 </script>
 
-<form novalidate onsubmit={rename}>
-	<TextField id="new-name" label={m.field_name()} maxlength={MAX_PERSON_NAME} error={nameError} bind:value={name}>
-		{#snippet action()}<button disabled={name.trim() === person.name}>{m.action_save()}</button>{/snippet}
-	</TextField>
-</form>
+<RenamePerson {person} {people} ondone={onclose} />
 {#if removable}
-	{#if syncEnabled && !person.email}
-		<form novalidate onsubmit={send}>
-			<TextField id="email" type="email" label={m.person_email({ name: person.name })} error={emailError} bind:value={email}>
-				{#snippet action()}<button class="primary">{m.action_invite()}</button>{/snippet}
-			</TextField>
-		</form>
-	{/if}
+	{#if syncEnabled && !person.email}<InvitePerson {person} {group} {people} ondone={onclose} />{/if}
 	{#if invited}<p class="small muted sent">{m.person_invited_with({ email: person.email ?? '' })}</p>{/if}
 	{#if syncEnabled && ((owner && role.member) || invited)}
 		<ul class="options">
@@ -165,15 +119,10 @@
 		</ul>
 	{/if}
 	<button class="link error delete" onclick={remove}>{m.person_remove()}</button>
-	{#if removeError}<p class="error small removal" role="alert">{removeError}</p>{/if}
+	{#if failure}<p class="error small removal" role="alert">{failure}</p>{/if}
 {/if}
-{#if message}<p class="error small removal" role="alert">{message}</p>{/if}
 
 <style>
-	form {
-		margin: 0;
-		padding: 0 0.82rem 0.8rem;
-	}
 	.sent {
 		margin: 0;
 		padding: 0 0.82rem 0.8rem;
