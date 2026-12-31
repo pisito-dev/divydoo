@@ -3,13 +3,14 @@
 	import { db, isMe, restorePerson, syncEnabled, watchMembers } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { repeatsWithout } from '#lib/include.ts';
-	import { emailKey } from '#lib/people.ts';
+	import { emailKey, present } from '#lib/people.ts';
 	import { roleOf } from '#lib/roles.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import AddPerson from './AddPerson.svelte';
 	import Avatar from './Avatar.svelte';
+	import GonePeople from './GonePeople.svelte';
 	import Icon from './Icon.svelte';
 	import IncludeDialog from './IncludeDialog.svelte';
 	import PersonOptions from './PersonOptions.svelte';
@@ -31,6 +32,7 @@
 
 	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
+	const gone = $derived(people.filter((p) => p.leftAt));
 
 	/** Lo que está desplegado, de uno en uno: el id de una persona, o `NEW` para añadir a otra. */
 	const NEW = 'new';
@@ -38,7 +40,6 @@
 	const toggle = (id: string) => (open = open === id ? '' : id);
 
 	function status(person: Person) {
-		if (person.leftAt) return m.person_gone();
 		if (!person.email) return m.person_not_invited();
 		const { entered, rejected, admin, creator } = roleOf(person, $members);
 		// Sin compartir aún no hay miembros, pero sí quien lo ha creado.
@@ -65,15 +66,15 @@
 	<Avatar {person} {people} />
 	<span class="grow">
 		{#if isMe(person, $user.email)}<strong>{m.person_you({ name: person.name })}</strong>{:else}{person.name}{/if}
-		{#if person.leftAt || syncEnabled}<span class="sub">{status(person)}</span>{/if}
+		{#if syncEnabled}<span class="sub">{status(person)}</span>{/if}
 	</span>
 {/snippet}
 
 <h2>{m.people_title()}</h2>
 <ul class="list">
-	{#each people as person (person.id)}
+	{#each present(people) as person (person.id)}
 		<li>
-			{#if admin && !person.leftAt}
+			{#if admin}
 				<button class="row" aria-expanded={open === person.id} onclick={() => toggle(person.id)}>
 					{@render who(person)}
 					<Arrow open={open === person.id} />
@@ -93,12 +94,7 @@
 					/>
 				{/if}
 			{:else}
-				<div class="row">
-					{@render who(person)}
-					{#if admin}
-						<button class="link" aria-label={m.person_restore({ name: person.name })} onclick={() => restore(person)}>{m.action_restore()}</button>
-					{/if}
-				</div>
+				<div class="row">{@render who(person)}</div>
 			{/if}
 		</li>
 	{/each}
@@ -124,6 +120,7 @@
 		</li>
 	{/if}
 </ul>
+{#if gone.length}<GonePeople {gone} {people} {expenses} onrestore={admin ? restore : undefined} />{/if}
 
 {#if joining}
 	<IncludeDialog
