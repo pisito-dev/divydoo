@@ -60,43 +60,49 @@ async function erase(db, { group, members }) {
 	await db.remove('realms', realmId);
 }
 
+/** Pone a otra persona al mando. Primero los permisos: si se corta a medias, el grupo sigue teniendo quien lo lleve. @param {ReturnType<typeof database>} db @param {Row} group @param {Row} heir */
+async function handOver(db, group, heir) {
+	const realm = await db.get('realms', group.realmId);
+	await db.put('members', { ...heir, permissions: { manage: '*' } });
+	if (realm) await db.put('realms', { ...realm, owner: heir.userId });
+	await db.put('groups', { ...group, owner: heir.userId });
+}
+
 /**
- * Sale de un grupo sin dejar su email: ni en la lista de personas ni como autor de lo que apuntó.
+ * Sale de un grupo sin dejar su email: ni en la lista de personas, ni como autor de lo que apuntó, ni como
+ * quien invitó a los demás.
  * @param {ReturnType<typeof database>} db @param {{ userId: string, email: string }} user @param {Plan} plan
  */
 async function depart(db, user, { group, members, mine, heir }) {
-	const { realmId } = group;
 	const owner = heir?.userId ?? group.owner;
-	const people = await db.list('people', realmId);
+	/** @param {Row} row */
+	const ownerOf = (row) => (row.owner === user.userId ? owner : row.owner);
 	const entered = mine.some(isInside);
-	if (heir) {
-		const realm = await db.get('realms', realmId);
-		// Primero los permisos: si esto se corta aquí, el grupo sigue teniendo quien lo lleve.
-		await db.put('members', { ...heir, permissions: { manage: '*' } });
-		if (realm) await db.put('realms', { ...realm, owner });
-		await db.put('groups', { ...group, owner });
-	}
+	if (heir) await handOver(db, group, heir);
+
 	for (const table of CHILDREN) {
-		const rows = table === 'people' ? people : await db.list(table, realmId);
-		const changed = rows
-			.filter((row) => row.owner === user.userId || (table === 'people' && normalize(row.email) === user.email))
+		const isEntry = table === 'expenses' || table === 'payments';
+		/** @param {Row} row */
+		const isMe = (row) => table === 'people' && normalize(row.email) === user.email;
+		const changed = (await db.list(table, group.realmId))
+			.filter((row) => row.owner === user.userId || isMe(row))
 			.map((row) => ({
 				...row,
-				owner: row.owner === user.userId ? owner : row.owner,
-				...(table === 'expenses' || table === 'payments' ? { resaved: true } : {}),
-				...(table === 'people' && normalize(row.email) === user.email ? { email: '', ...(entered ? { leftAt: row.leftAt || Date.now() } : {}) } : {})
+				owner: ownerOf(row),
+				...(isEntry ? { resaved: true } : {}),
+				...(isMe(row) ? { email: '', ...(entered ? { leftAt: row.leftAt || Date.now() } : {}) } : {})
 			}));
 		if (changed.length) await db.put(table, ...changed);
 	}
-	for (const member of members) {
-		if (mine.includes(member)) continue;
+
+	for (const member of members.filter((m) => !mine.includes(m))) {
 		const { invitedBy, ...rest } = member;
 		const invited = invitedBy?.userId === user.userId;
 		if (member.owner !== user.userId && !invited) continue;
 		await db.put('members', {
 			...rest,
-			...(invited ? {} : invitedBy ? { invitedBy } : {}),
-			owner: member.owner === user.userId ? owner : member.owner,
+			...(invitedBy && !invited ? { invitedBy } : {}),
+			owner: ownerOf(member),
 			permissions: member.id === heir?.id ? { manage: '*' } : member.permissions
 		});
 	}
