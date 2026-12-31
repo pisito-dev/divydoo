@@ -16,7 +16,7 @@
 
 <svelte:element this={href ? 'a' : 'div'} class="row" {href}>
 	<span class="tile"><Icon name="payment" /></span>
-	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · {dayLabel(entry.date, true)}</span></span>
+	<span class="grow"><strong>{entry.title}</strong><br /><span class="small muted">{entry.detail} · <span class="num">{dayLabel(entry.date, true)}</span></span></span>
 	<strong class="num"><CountedMoney id={entry.id} value={entry.amount} {currency} /></strong>
 </svelte:element>
 

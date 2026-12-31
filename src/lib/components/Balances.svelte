@@ -85,7 +85,7 @@
 	<ul class="list">
 		{#each debts as debt (debt.from + debt.to)}
 			{const from = $derived(byId.get(debt.from))}
-			<li class="row">
+			<li class="row debt">
 				{#if from}<Avatar person={from} {people} />{/if}
 				<span class="grow">
 					<Rich text={whoPays(debt)} />
@@ -128,15 +128,27 @@
 	.share {
 		margin-top: 1.4rem;
 	}
+	/* On a very narrow screen, the button goes below. */
+	.debt {
+		flex-wrap: wrap;
+		row-gap: 0.4rem;
+	}
+	.debt > .grow {
+		min-width: 7.5rem;
+	}
+	.debt > button {
+		margin-left: auto;
+	}
 	.more {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.6rem;
 		margin-top: 0.6rem;
 	}
 	.more > * {
 		text-align: center;
-		flex: 1;
-		padding-inline: 0.4rem;
+		flex: 1 0 auto;
+		padding-inline: 0.8rem;
 	}
 	.other {
 		margin-top: 0.75rem;

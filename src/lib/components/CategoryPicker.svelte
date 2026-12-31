@@ -116,6 +116,25 @@
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
+	/* On a phone, everything slightly smaller and each column as wide as its longest word, so that none gets split. */
+	@media (min-width: 22em) and (max-width: 27em) {
+		.grid {
+			grid-template-columns: repeat(2, minmax(min-content, 1fr));
+		}
+		.grid > label {
+			gap: 0.35rem;
+			font-size: 0.83rem;
+		}
+		.grid > label > :global(.tile),
+		.grid .cross {
+			width: 2.3rem;
+			height: 2.3rem;
+		}
+		/* These are written by people: they can be endless. */
+		.custom + .grid .text {
+			overflow-wrap: anywhere;
+		}
+	}
 	label,
 	.new {
 		position: relative;

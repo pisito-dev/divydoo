@@ -34,10 +34,13 @@ const expenseRow = (e: Expense, { me, catalog, nameOf, gone, words }: Context) =
 	share: me ? (e.splits[me.id] ?? 0) : undefined
 });
 
+/** Both names have to fit in the title: cutting it at the end would leave out who gets paid. Without line breaks inside. */
+const short = (name: string) => (name.length > 14 ? `${name.slice(0, 12).trim()}…` : name).replaceAll(' ', '\u00a0');
+
 function paymentTitle({ from, to }: Payment, { me, nameOf }: Context) {
-	if (from === me?.id) return m.payment_you_paid({ name: nameOf(to) });
-	if (to === me?.id) return m.payment_paid_you({ name: nameOf(from) });
-	return m.payment_paid({ from: nameOf(from), to: nameOf(to) });
+	if (from === me?.id) return m.payment_you_paid({ name: short(nameOf(to)) });
+	if (to === me?.id) return m.payment_paid_you({ name: short(nameOf(from)) });
+	return m.payment_paid({ from: short(nameOf(from)), to: short(nameOf(to)) });
 }
 
 /** What a payment's row shows. */

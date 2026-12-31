@@ -24,6 +24,7 @@
 	const back = $derived(!page.url.searchParams.has('search') ? '' : page.params.year ? `?search=${page.params.year}` : '?search');
 </script>
 
+<!-- When searching it shows whole: what was found could be in the part that gets cut. -->
 {#snippet title()}
 	<span class="title">
 		<strong class={{ cut: !words.length }}><Marked text={entry.title} {words} /></strong>
@@ -37,8 +38,8 @@
 
 <!-- Only the name shows, to fit on one line. Screen readers get the whole sentence. -->
 {#snippet payer()}
-	<span class="payer"
-		><span class="hidden">{entry.detail}</span><span class="name" aria-hidden="true">{entry.payer}</span><span class="date">· {dayLabel(entry.date, true)}</span></span
+	<span class={{ payer: true, long: entry.payer.length > 8 }}
+		><span class="hidden">{entry.detail}</span><span class="cut" aria-hidden="true">{entry.payer}</span><span class="date">· {dayLabel(entry.date, true)}</span></span
 	>
 {/snippet}
 
@@ -77,19 +78,15 @@
 		flex-wrap: wrap;
 	}
 	.details > .payer {
-		flex: 1 1 6.5rem;
+		flex: 1 1 auto;
+	}
+	.details > .long {
+		flex-basis: 6.5rem;
 	}
 	.title,
 	.payer {
 		display: flex;
 		gap: 0.3em;
-	}
-	/* The title and the name are what gets cut, never the date or the amounts. When searching, the title shows whole. */
-	.cut,
-	.name {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 	.date {
 		flex: none;
@@ -124,9 +121,6 @@
 		.line,
 		.payer {
 			flex-wrap: wrap;
-		}
-		.cut {
-			white-space: normal;
 		}
 	}
 </style>

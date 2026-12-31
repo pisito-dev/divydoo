@@ -47,7 +47,7 @@
 		{#if mine.length > 1}
 			<dl>
 				{#each mine as debt (debt.from + debt.to)}
-					<dt>{nameOf(debt.from === me?.id ? debt.to : debt.from)}</dt>
+					<dt class="cut">{nameOf(debt.from === me?.id ? debt.to : debt.from)}</dt>
 					<dd class="num">{formatMoney(debt.amount, currency)}</dd>
 				{/each}
 			</dl>
@@ -96,12 +96,9 @@
 	}
 	dl {
 		display: grid;
-		grid-template-columns: 1fr auto;
+		grid-template-columns: minmax(0, 1fr) auto;
 		gap: 0.25rem 1rem;
 		margin: 0.7rem 0 0;
-	}
-	dt {
-		overflow-wrap: anywhere;
 	}
 	dd {
 		margin: 0;

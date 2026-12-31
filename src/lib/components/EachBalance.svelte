@@ -16,7 +16,7 @@
 		{const value = $derived(balances.get(person.id) ?? 0)}
 		<li class="line">
 			<Avatar {person} {people} />
-			<span class="grow">{person.id === me?.id ? m.person_you({ name: person.name }) : person.name}</span>
+			<span class="grow cut">{person.id === me?.id ? m.person_you({ name: person.name }) : person.name}</span>
 			<strong class={['num', { plus: value > 0, minus: value < 0 }]}>
 				{value > 0 ? '+' : ''}{formatMoney(value, currency)}
 			</strong>

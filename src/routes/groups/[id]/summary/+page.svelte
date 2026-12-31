@@ -70,7 +70,7 @@
 			{#each summary.categories as [category, amount] (category.id)}
 				<li class="line" style={colorStyle(category.color)}>
 					<div class="tile"><CategoryTile {category} /></div>
-					<span class="grow">{category.name} <span class="small muted">{percent(amount)}</span></span>
+					<span class="grow category"><span class="cut">{category.name}</span><span class="small muted num">{percent(amount)}</span></span>
 					<strong class="num">{money(amount)}</strong>
 					<span class="track" aria-hidden="true">
 						<span style:width="{(amount / summary.categories[0][1]) * 100}%"></span>
@@ -86,7 +86,7 @@
 				{const you = $derived(isMe(person, $user.email))}
 				<li class="row who">
 					<Avatar {person} {people} />
-					<span class="grow">{you ? m.person_you({ name: person.name }) : person.name}</span>
+					<span class="grow cut">{you ? m.person_you({ name: person.name }) : person.name}</span>
 					<span class="amounts num">
 						<span class="small muted">{you ? m.summary_you_paid() : m.summary_paid()}</span><strong>{money(row.paid)}</strong>
 						<span class="small muted">{you ? m.expense_your_share() : m.summary_share()}</span><span>{money(row.share)}</span>
@@ -115,6 +115,11 @@
 	.tile {
 		grid-row: span 2;
 	}
+	.category {
+		display: flex;
+		align-items: baseline;
+		gap: 0.35em;
+	}
 	.track {
 		grid-column: 2 / -1;
 		height: 0.5rem;
@@ -131,13 +136,11 @@
 	/* With a long amount, it goes below the name. */
 	.who {
 		flex-wrap: wrap;
+		row-gap: 0;
 	}
 	/* The amounts fit beside it on almost any phone: a long name gets cut. */
 	.who .grow {
 		min-width: 4.4rem;
-		overflow: hidden;
-		overflow-wrap: normal;
-		text-overflow: ellipsis;
 	}
 	.amounts {
 		margin-left: auto;
