@@ -16,6 +16,7 @@
 	import People from '#lib/components/People.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import RepeatingList from '#lib/components/RepeatingList.svelte';
+	import StickyBar from '#lib/components/StickyBar.svelte';
 	import Search, { clearSearch } from '#lib/components/Search.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
@@ -65,9 +66,17 @@
 		clearSearch(id);
 		openKeyboard(event, 'search', m.search_short());
 		await goto(`${groupUrl}?search`, { reset: false });
+		scrollTo(0, 0); // desde la barra fija se llega a media lista
 		search?.focus();
 	}
 </script>
+
+{#snippet searchButton()}
+	<!-- Con pocos se ven todos de un vistazo. -->
+	{#if !tab && expenses.length >= 10}
+		<button class="link" aria-label={m.search_open()} onclick={openSearch}><Icon name="search" /></button>
+	{/if}
+{/snippet}
 
 <main>
 	{#if !group || !searching}<BackLink href={resolve('/')} label={m.back_groups()} />{/if}
@@ -79,11 +88,9 @@
 	{:else if group}
 		<div class="top">
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
-			<!-- Con pocos se ven todos de un vistazo. -->
-			{#if !tab && expenses.length >= 10}
-				<button class="link" aria-label={m.search_open()} onclick={openSearch}><Icon name="search" /></button>
-			{/if}
+			{@render searchButton()}
 		</div>
+		<StickyBar title={group.name} {look} href={resolve('/')} place={m.back_groups()} action={searchButton} />
 		{#if group.archivedAt}<ArchivedNotice {group} members={$data?.members} />{/if}
 
 		<nav class="segmented" aria-label={m.group_sections()}>
