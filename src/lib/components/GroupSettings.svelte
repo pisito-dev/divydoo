@@ -1,15 +1,9 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import type { Paid } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { currencyOf } from '#lib/currencies.ts';
-	import { deleteGroup, leaveGroup, renameGroup, setArchived, setCurrency, setGroupLook } from '#lib/data.ts';
+	import { setArchived, setCurrency } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { reasonOf, saveError } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { MAX_GROUP_NAME } from '#lib/limits.ts';
-	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { push } from '#lib/push.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
@@ -17,9 +11,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
+	import GroupExit from './GroupExit.svelte';
+	import GroupLookForm from './GroupLookForm.svelte';
 	import Icon from './Icon.svelte';
-	import LookPicker from './LookPicker.svelte';
-	import TextField from './TextField.svelte';
+	import RenameGroup from './RenameGroup.svelte';
+	import UnfoldRow from './UnfoldRow.svelte';
 
 	interface Props {
 		group: Group;
@@ -37,92 +33,16 @@
 	let { group, admin, owner, me, balance, expenses, payments, debts, nameOf }: Props = $props();
 
 	let renaming = $state(false);
-	let name = $state('');
-	/** Lo que se está eligiendo. Vacío, el selector está cerrado. */
-	let look = $state<ReturnType<typeof groupLook>>();
+	let choosingLook = $state(false);
 	let choosingCurrency = $state(false);
 	const currency = $derived(currencyOf(group.currency));
 	const empty = $derived(!expenses.length && !payments.length);
 	const editable = $derived(admin && !group.archivedAt);
-	let message = $state('');
-	let leaveError = $state('');
-
-	async function remove() {
-		const yes = await confirmAction({
-			title: m.delete_title({ title: group.name }),
-			text: debts.length ? m.group_delete_text_debts() : m.group_delete_text(),
-			action: m.group_delete()
-		});
-		if (!yes) return;
-		try {
-			await deleteGroup(group.id);
-			await goto(resolve('/'), { replace: true });
-		} catch (cause) {
-			message = m.error_delete({ reason: reasonOf(cause) });
-		}
-	}
-
-	async function leave() {
-		leaveError = '';
-		const amount = formatMoney(Math.abs(balance), group.currency);
-		// Archivado no se puede saldar nada: se avisa, pero no se deja a nadie atrapado.
-		if (balance && !group.archivedAt) {
-			leaveError = balance > 0 ? m.group_leave_first_owed({ amount }) : m.group_leave_first_owes({ amount });
-			return;
-		}
-		const pending = balance > 0 ? m.group_leave_text_owed({ amount }) : m.group_leave_text_owes({ amount });
-		const yes = await confirmAction({
-			title: m.group_leave_title({ group: group.name }),
-			text: balance ? pending : m.group_leave_text(),
-			action: m.group_leave()
-		});
-		if (!yes) return;
-		try {
-			await leaveGroup(group, me);
-			await goto(resolve('/'), { replace: true });
-		} catch (cause) {
-			leaveError = m.group_leave_failed({ reason: reasonOf(cause) });
-		}
-	}
-
-	async function save(task: () => Promise<void>) {
-		message = '';
-		try {
-			await task();
-		} catch (cause) {
-			message = saveError(cause);
-		}
-	}
-
-	function openRename() {
-		name = group.name;
-		renaming = true;
-		focusField('group-name');
-	}
-
-	async function rename(event: SubmitEvent) {
-		event.preventDefault();
-		if (!name.trim()) return focusField('group-name');
-		await save(async () => {
-			await renameGroup(group, name.trim());
-			renaming = false;
-		});
-	}
-
-	async function saveLook(event: SubmitEvent) {
-		event.preventDefault();
-		const chosen = look;
-		if (!chosen) return;
-		await save(async () => {
-			await setGroupLook(group, chosen);
-			look = undefined;
-		});
-	}
 
 	async function changeCurrency(code: string) {
 		choosingCurrency = false;
-		await save(async () => {
-			if (!(await setCurrency(group.id, code))) message = m.settings_currency_late();
+		await tryTo(async () => {
+			if (!(await setCurrency(group.id, code))) toast.show(m.settings_currency_late());
 		});
 	}
 
@@ -151,39 +71,14 @@
 <ul class="list">
 	{#if editable}
 		<li>
-			<button class="row" aria-expanded={renaming} onclick={() => (renaming ? (renaming = false) : openRename())}>
-				<span class="tile"><Icon name="pencil" /></span>
-				<span class="grow">{m.settings_rename()}</span>
-				<Arrow open={renaming} />
-			</button>
-			{#if renaming}
-				<form class="panel" novalidate onsubmit={rename}>
-					<TextField
-						id="group-name"
-						label={m.group_name()}
-						maxlength={MAX_GROUP_NAME}
-						error={name.trim() ? '' : m.group_name_missing()}
-						bind:value={name}
-					>
-						{#snippet action()}<button disabled={name.trim() === group.name}>{m.action_save()}</button>{/snippet}
-					</TextField>
-				</form>
-			{/if}
+			<UnfoldRow icon="pencil" label={m.settings_rename()} bind:open={renaming}>
+				<RenameGroup {group} ondone={() => (renaming = false)} />
+			</UnfoldRow>
 		</li>
 		<li>
-			<button class="row" aria-expanded={Boolean(look)} onclick={() => (look = look ? undefined : { ...groupLook(group) })}>
-				<span class="tile"><Icon name="palette" /></span>
-				<span class="grow">{m.settings_look()}</span>
-				<Arrow open={Boolean(look)} />
-			</button>
-			{#if look}
-				<form class="panel" aria-label={m.group_look()} onsubmit={saveLook}>
-					<LookPicker bind:icon={look.icon} bind:color={look.color} />
-					<div class="actions end">
-						<button class="primary">{m.action_save()}</button>
-					</div>
-				</form>
-			{/if}
+			<UnfoldRow icon="palette" label={m.settings_look()} bind:open={choosingLook}>
+				<GroupLookForm {group} ondone={() => (choosingLook = false)} />
+			</UnfoldRow>
 		</li>
 	{/if}
 	<li>
@@ -214,36 +109,16 @@
 		</li>
 	{/if}
 </ul>
-<p role="status">{message}</p>
 {#if choosingCurrency}
 	<CurrencyDialog value={group.currency} onchoose={changeCurrency} onclose={() => (choosingCurrency = false)} />
 {/if}
-{#if owner}
-	<button class="link error delete" onclick={remove}>{m.group_delete()}</button>
-{:else}
-	<button class="link error delete" onclick={leave}>{m.group_leave()}</button>
-	{#if leaveError}<p class="error small leave-error" role="alert">{leaveError}</p>{/if}
-{/if}
+<GroupExit {group} {owner} {me} {balance} unsettled={debts.length > 0} />
 
 <style>
-	form {
-		margin: 0;
-		gap: 0.8rem;
-	}
-	.list form.panel {
-		padding-top: 0.2rem;
-	}
 	label.row {
 		font-weight: 400;
 	}
 	.note {
 		display: block;
-	}
-	.leave-error {
-		text-align: center;
-	}
-	.delete {
-		display: flex;
-		margin: 1rem auto 0;
 	}
 </style>
