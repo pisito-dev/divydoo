@@ -43,7 +43,12 @@
 		const trimmed = name.trim();
 		name = '';
 		tried = false;
-		onadd({ id: await addPerson(group, trimmed), name: trimmed });
+		try {
+			onadd({ id: await addPerson(group, trimmed), name: trimmed });
+		} catch (cause) {
+			name = trimmed;
+			failure = m.person_add_failed({ reason: reasonOf(cause) });
+		}
 	}
 
 	async function addKnown(contact: Contact) {
