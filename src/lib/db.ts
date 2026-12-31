@@ -52,7 +52,7 @@ export interface Expense extends Entry {
 	splitMode: 'equal' | 'shares' | 'exact';
 	/** Only with `shares`: how many shares each person counts as, to be able to edit it again. */
 	shares?: Record<string, number>;
-	date: string; // AAAA-MM-DD
+	date: string; // YYYY-MM-DD
 	createdAt: number;
 	/** What a repeating expense and the ones that came out of it have in common. */
 	series?: string;
