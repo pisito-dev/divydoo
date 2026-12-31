@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { draftOf, repeatChange, repeatOf } from './repeat-draft';
+import { draftOf, forNextOf, repeatChange, repeatOf } from './repeat-draft';
+import type { Expense } from './db';
 import type { Repeat } from './repeat.js';
 
 const saved: Repeat = { every: 1, unit: 'month', day: 20, next: '2030-02-20', zone: 'Europe/Madrid' };
@@ -24,4 +25,20 @@ it('lo que cambiaba en los siguientes se quita si ya van a ser como este', () =>
 it('lo que no se entiende no se guarda', () => {
 	expect(repeatOf({ ...draftOf(saved), every: '0' }, '2030-01-20', saved)).toBeUndefined();
 	expect(repeatOf({ ...draftOf(saved), on: false }, '2030-01-20', saved)).toBeUndefined();
+});
+
+it('lo cambiado para los siguientes se guarda con cómo eran antes', () => {
+	const money = (part: number) => ({ paidBy: 'ana', splitMode: 'equal' as const, splits: { ana: part, bea: part } });
+	const expense = { id: 'x', ...money(400), repeat: saved } as unknown as Expense;
+	expect(forNextOf(expense, true)).toEqual({});
+	expect(forNextOf(expense, true, money(400))).toEqual({});
+	const first = forNextOf(expense, true, money(425));
+	expect(first).toEqual({ forNext: { was: [money(400)], now: money(425) } });
+	// Otro cambio antes de que se apunte ninguno: el siguiente puede ser de cualquiera de los dos.
+	expect(forNextOf({ ...expense, ...money(425), ...first }, true, money(450)).forNext).toEqual({ was: [money(400), money(425)], now: money(450) });
+	// Los siguientes ya iban a ser distintos de este.
+	expect(forNextOf({ ...expense, repeat: { ...saved, then: money(500) } }, true, money(450)).forNext).toEqual({ was: [money(500)], now: money(450) });
+	expect(forNextOf(expense, false)).toEqual({ forNext: { stop: true } });
+	expect(forNextOf({ ...expense, repeat: null, forNext: { stop: true } }, true)).toEqual({ forNext: null });
+	expect(forNextOf({ ...expense, repeat: null }, false)).toEqual({});
 });

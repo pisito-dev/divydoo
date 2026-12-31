@@ -29,7 +29,7 @@
 	import { MAX_TITLE } from '#lib/limits.ts';
 	import { amountProblem, parseMoney, toInput } from '#lib/money.ts';
 	import { originalOf } from '#lib/rates.ts';
-	import { draftOf, repeatChange, repeatOf, ruleOf } from '#lib/repeat-draft.ts';
+	import { draftOf, forNextOf, repeatChange, repeatOf, ruleOf } from '#lib/repeat-draft.ts';
 	import { changeText } from '#lib/repeat-text.ts';
 	import { missingDates, moneyOf, stoppedBy } from '#lib/repeat.js';
 	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
@@ -171,9 +171,9 @@
 
 		const written = moneyOf({ paidBy, splitMode: split.mode, splits: homeSplits, shares: split.shares });
 		const changes = expense && repeat && saved && !repeating;
-		const answer = changes ? await askSince(written, moneyOf(expense), repeat, Boolean(gone)) : { money: written, then: repeat?.then };
+		const answer = changes ? await askSince(written, moneyOf(expense), repeat, Boolean(gone)) : { money: written, then: repeat?.then, now: undefined };
 		if (!answer) return;
-		const { money, then } = answer;
+		const { money, then, now } = answer;
 		const original = conversion.original(split.mode === 'exact' ? split.splits : undefined);
 		const repeats = repeatsEnabled && !repeating;
 		saving = true;
@@ -188,6 +188,7 @@
 					shares: {},
 					...money,
 					...(repeats ? repeatChange(repeat && { ...repeat, then }, saved, expense?.series) : {}),
+					...(repeats && expense ? forNextOf(expense, Boolean(repeat), now) : {}),
 					// Uno que nunca ha sido de otra moneda no lleva nada.
 					...(original || start.expense?.original ? { original: original ?? null } : {})
 				},

@@ -1,6 +1,7 @@
 /** Lo que se escribe en «Se repite», y cómo pasa a ser lo que se guarda. */
+import type { Expense } from './db';
 import { today } from './dates';
-import { defaultDay, firstDate, isRule, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
+import { defaultDay, firstDate, isRule, moneyOf, nextOf, sameMoney, type ForNext, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
 
 /** `every` es texto porque se escribe a mano. */
 export interface RepeatDraft {
@@ -54,4 +55,18 @@ export function repeatChange(
 	const same = JSON.stringify(then) === JSON.stringify(saved?.then);
 	if (same && sameRule(repeat, saved) && repeat.next === saved?.next) return {};
 	return { repeat: then ? { ...rest, then } : rest, series: (saved && series) || crypto.randomUUID() };
+}
+
+/** Los cambios seguidos que se recuerdan. Con uno apuntado se empieza de nuevo. */
+const REMEMBERED = 5;
+
+/** Lo que hay que guardar para los siguientes de un gasto que se repetía. `now` es cómo serán; sin él, no han cambiado. */
+export function forNextOf(expense: Expense, repeats: boolean, now?: Money): { forNext?: ForNext | null } {
+	const { repeat, forNext } = expense;
+	if (!repeat) return forNext ? { forNext: null } : {};
+	if (!repeats) return { forNext: { stop: true } };
+	const was = moneyOf(nextOf(expense));
+	if (!now || sameMoney(now, was)) return {};
+	const before = forNext && 'was' in forNext ? forNext.was : [];
+	return { forNext: { was: [...before, was].slice(-REMEMBERED), now: moneyOf(now) } };
 }

@@ -16,6 +16,12 @@
  * puso, que decide cuándo empieza ese día; sin ella, la de España.
  * @typedef {Rule & { next: string, then?: Partial<Money>, zone?: string }} Repeat
  */
+/**
+ * Lo que se ha cambiado para los siguientes. Sin conexión puede llegar cuando ya se ha apuntado alguno,
+ * y entonces api/repeat.js se lo pasa. `was` es cómo eran: a uno que alguien ha tocado no se le cambia.
+ * `stop`, que ya no se repite.
+ * @typedef {{ was: Money[], now: Money } | { stop: true }} ForNext
+ */
 
 const MAX_EVERY = 99;
 const DAY = 86_400_000;
@@ -109,10 +115,10 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 
 /**
  * Cómo será el siguiente. De `then` solo se coge lo que toca: lo escribe la app de cualquiera.
- * `resaved` es del que se copia, no del nuevo.
- * @template {Money & { repeat?: { then?: Partial<Money> } | null, resaved?: boolean }} T @param {T} expense @returns {T}
+ * `resaved` y `forNext` son del que se copia, no del nuevo.
+ * @template {Money & { repeat?: { then?: Partial<Money> } | null, resaved?: boolean, forNext?: ForNext | null }} T @param {T} expense @returns {T}
  */
-export function nextOf({ resaved: _, ...rest }) {
+export function nextOf({ resaved: _, forNext: __, ...rest }) {
 	const expense = /** @type {T} */ (rest);
 	const { paidBy, splitMode, splits, shares } = { ...expense, ...expense.repeat?.then };
 	return { ...expense, paidBy, splitMode, splits, ...(shares ? { shares } : {}) };
@@ -162,6 +168,16 @@ export function stoppedBy(expense, isIn) {
 	const stay = ids.filter(isIn);
 	return stay.length < ids.length && stay.every((id) => id === paidBy) ? 'alone' : undefined;
 }
+
+/** @param {any} money @returns {money is Money} */
+const isMoney = (money) =>
+	typeof money?.paidBy === 'string' &&
+	['equal', 'shares', 'exact'].includes(money.splitMode) &&
+	Object.keys(money.splits ?? {}).length > 0 &&
+	Object.values(money.splits).every((part) => Number.isInteger(part) && part >= 0);
+
+/** @param {any} change @returns {change is ForNext} */
+export const isForNext = (change) => change?.stop === true || (isMoney(change?.now) && Array.isArray(change.was) && change.was.every(isMoney));
 
 /** @param {any} rule @returns {rule is Rule} */
 export const isRule = (rule) =>

@@ -8,7 +8,7 @@ import { membersOf, withLeavers } from './members';
 
 export type ExpenseInput = Pick<
 	Expense,
-	'title' | 'category' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date' | 'series' | 'repeat' | 'original'
+	'title' | 'category' | 'note' | 'paidBy' | 'splits' | 'splitMode' | 'shares' | 'date' | 'series' | 'repeat' | 'forNext' | 'original'
 >;
 
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
@@ -34,7 +34,7 @@ export function updateExpense(id: string, input: ExpenseInput, before: Expense) 
 export const fillSeries = (id: string) =>
 	db.transaction('rw', sharedTables(), async () => {
 		const expense = await db.expenses.get(id);
-		const { repeat, series } = expense ?? {};
+		const { repeat, series, forNext = null } = expense ?? {};
 		const nothing = { count: 0, undo: async () => {} };
 		if (!expense || !repeat || !series) return nothing;
 		// Igual que en el servidor: a quien ya no está no se le cobra, y sin quien pague no se apunta.
@@ -60,12 +60,12 @@ export const fillSeries = (id: string) =>
 			const last = added[added.length - 1];
 			last.repeat = passOn(repeat, repeat.next > today() ? repeat.next : firstDate(repeat, last.date, today()));
 			await db.expenses.bulkAdd(added);
-			await db.expenses.update(id, { repeat: null });
+			await db.expenses.update(id, { repeat: null, forNext: null });
 		}
 		const undo = () =>
 			db.transaction('rw', db.expenses, async () => {
 				await db.expenses.bulkDelete(added.map((e) => e.id));
-				await db.expenses.update(id, { repeat });
+				await db.expenses.update(id, { repeat, forNext });
 			});
 		return { count: added.length, undo };
 	});

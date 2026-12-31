@@ -6,10 +6,10 @@ import { sameMoney, type Money, type Repeat } from './repeat.js';
 /**
  * Sube el alquiler, o este mes es distinto: sin preguntar, se cambiaría también lo ya cerrado.
  * Si no ha cambiado el dinero, no pregunta nada.
- * Devuelve cómo queda este gasto y en qué cambian los siguientes, o undefined si se cancela.
+ * Devuelve cómo queda este gasto, en qué cambian los siguientes y, si cambian, cómo serán (`now`). Undefined si se cancela.
  */
 export async function askSince(money: Money, saved: Money, repeat: Repeat, payerLeft: boolean) {
-	if (sameMoney(money, saved)) return { money: saved, then: repeat.then };
+	if (sameMoney(money, saved)) return { money: saved, then: repeat.then, now: undefined };
 	const since = await confirmChoice({
 		title: m.delete_expense_repeats(),
 		text: m.since_text(),
@@ -28,7 +28,8 @@ export async function askSince(money: Money, saved: Money, repeat: Repeat, payer
 	const payer = payerLeft && repeat.then?.paidBy ? { paidBy: repeat.then.paidBy } : undefined;
 	// A quien se metió solo en los siguientes no se le saca por cambiar el importe.
 	const included = keepIncluded(money, saved, repeat.then);
-	if (since === 'next') return { money: saved, then: { ...money, ...included, ...payer } };
-	if (since === 'this') return { money, then: { ...saved, ...repeat.then } };
-	return since ? { money, then: included ? { ...included, ...payer } : payer } : undefined;
+	const now = { ...money, ...included, ...payer };
+	if (since === 'next') return { money: saved, then: now, now };
+	if (since === 'this') return { money, then: { ...saved, ...repeat.then }, now: undefined };
+	return since ? { money, then: included ? { ...included, ...payer } : payer, now } : undefined;
 }

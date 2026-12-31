@@ -3,7 +3,7 @@ import dexieCloud from 'dexie-cloud-addon';
 import type { Splits } from './balances';
 import type { Category } from './category';
 import type { DayRates, Original } from './rates';
-import type { Repeat } from './repeat.js';
+import type { ForNext, Repeat } from './repeat.js';
 
 /** `realmId` y `owner` los rellena Dexie Cloud: el realm es lo que se comparte. */
 interface Synced {
@@ -58,6 +58,8 @@ export interface Expense extends Entry {
 	series?: string;
 	/** Solo en el último de la serie: los siguientes los apunta api/repeat.js. null: ya no se repite. */
 	repeat?: Repeat | null;
+	/** Lo último que se ha cambiado para los siguientes, hasta que se apunte uno. */
+	forNext?: ForNext | null;
 }
 export interface Payment extends Entry {
 	groupId: string;
