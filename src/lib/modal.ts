@@ -1,10 +1,20 @@
 import { fadeOut } from './leaving-dialog';
 
+/** Al cerrarse, el teclado sigue desde lo que la abrió, si nadie ha llevado ya el foco a otro sitio. */
+function giveBack(opener: Element | null) {
+	requestAnimationFrame(() => {
+		if (document.activeElement !== document.body || !(opener instanceof HTMLElement) || !opener.isConnected) return;
+		// En un móvil, volver a un campo abriría el teclado sin venir a cuento.
+		if (opener.matches('a, button, summary') || matchMedia('(pointer: fine)').matches) opener.focus({ preventScroll: true });
+	});
+}
+
 /**
  * Abre la ventana y deja cerrarla tocando fuera, que es lo mismo que pulsar Escape: quien no
  * quiera cerrarse, que lo pare en `oncancel`. (`closedby` lo hace solo, pero no en todos los móviles.)
  */
 export function modal(dialog: HTMLDialogElement) {
+	const opener = document.activeElement;
 	dialog.showModal();
 	// Lo de fuera también cuenta como la ventana: se distingue por dónde se ha tocado.
 	const isOutside = ({ target, clientX: x, clientY: y }: MouseEvent) => {
@@ -36,6 +46,7 @@ export function modal(dialog: HTMLDialogElement) {
 	dialog.addEventListener('cancel', cancel);
 	return () => {
 		fadeOut(dialog, scrolled);
+		giveBack(opener);
 		dialog.removeEventListener('pointerdown', down);
 		dialog.removeEventListener('click', click);
 		dialog.removeEventListener('cancel', cancel);
