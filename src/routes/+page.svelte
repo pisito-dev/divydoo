@@ -1,43 +1,23 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { computeBalances, spentIn } from '#lib/balances.ts';
-	import Arrow from '#lib/components/Arrow.svelte';
 	import AccountLink from '#lib/components/AccountLink.svelte';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import Avatar from '#lib/components/Avatar.svelte';
+	import Arrow from '#lib/components/Arrow.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
+	import GroupCard from '#lib/components/GroupCard.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import InviteNotice from '#lib/components/InviteNotice.svelte';
 	import Logo from '#lib/components/Logo.svelte';
-	import { db, isMe, watchGroups } from '#lib/data.ts';
+	import { db, watchGroups } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import Rich, { plain } from '#lib/components/Rich.svelte';
-	import { present } from '#lib/people.ts';
-	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();
 	const invites = db.cloud.invites;
 	const user = db.cloud.currentUser;
 
-	const cards = $derived(
-		($groups ?? []).map(({ group, people, expenses, payments }) => {
-			const me = people.find((p) => isMe(p, $user.email));
-			const balance = me
-				? (computeBalances(people.map((p) => p.id), expenses, payments).get(me.id) ?? 0)
-				: 0;
-			const spent = spentIn(expenses);
-			const money = (n: number) => formatMoney(n, group.currency);
-			let status = m.home_no_expenses();
-			if (balance > 0) status = m.account_owed({ amount: money(balance) });
-			else if (balance < 0) status = m.account_owes({ amount: money(-balance) });
-			else if (spent) status = me ? m.home_settled() : m.home_spent({ amount: money(spent) });
-			return { group, people, balance, status };
-		})
-	);
-	const active = $derived(cards.filter((c) => !c.group.archivedAt));
-	const archived = $derived(cards.filter((c) => c.group.archivedAt));
+	const active = $derived(($groups ?? []).filter((g) => !g.group.archivedAt));
+	const archived = $derived(($groups ?? []).filter((g) => g.group.archivedAt));
 </script>
 
 <main>
@@ -47,35 +27,12 @@
 	</header>
 
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
-		<section class="invite">
-			<p><Rich text={m.home_invite({ inviter: plain(invite.invitedBy?.name ?? m.home_invite_someone()), group: plain(invite.realm?.name ?? m.home_invite_a_group()) })} /></p>
-			<div class="actions end">
-				<button
-					onclick={async () => {
-						const yes = await confirmAction({
-							title: m.home_reject_title({ group: invite.realm?.name ?? m.home_invite_this_group() }),
-							text: m.home_reject_text(),
-							action: m.home_reject()
-						});
-						if (yes) await tryTo(() => invite.reject());
-					}}>{m.home_reject()}</button
-				>
-				<button class="primary" onclick={() => tryTo(() => invite.accept())}>{m.home_join()}</button>
-			</div>
-		</section>
+		<InviteNotice {invite} />
 	{/each}
 
 	{#if $groups}
-		{#each active as { group, people, balance, status } (group.id)}
-			<a class="card" href={resolve('/groups/[id]/[[tab=tab]]', { id: group.id })}>
-				<span class="mark-tile"><CategoryTile category={groupLook(group)} /></span>
-				<strong class="name">{group.name}</strong>
-				<span class={['num', { plus: balance > 0, minus: balance < 0, muted: balance === 0 }]}>{status}</span>
-				<span class="faces">
-					{#each present(people).slice(0, 6) as person (person.id)}<Avatar {person} {people} small />{/each}
-					{#if present(people).length > 6}<span class="small muted">{m.home_more_people({ count: present(people).length - 6 })}</span>{/if}
-				</span>
-			</a>
+		{#each active as entry (entry.group.id)}
+			<GroupCard {...entry} email={$user.email} />
 		{:else}
 			<div class="empty">
 				<div class="mark"><Logo /></div>
@@ -147,45 +104,5 @@
 	}
 	.logo {
 		width: 2.5rem;
-	}
-	.card {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: 0 0.8rem;
-		margin-bottom: 0.75rem;
-		padding: 1rem;
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: 18px;
-		color: inherit;
-		text-decoration: none;
-	}
-	.card > * {
-		grid-column: 2;
-	}
-	.card > .mark-tile {
-		grid-area: 1 / 1 / 3 / 2;
-	}
-	.name {
-		font-size: 1.2rem;
-		line-height: 1.15;
-		overflow-wrap: anywhere;
-	}
-	.card .num {
-		white-space: normal;
-		font-weight: 650;
-	}
-	.faces {
-		display: flex;
-		align-items: center;
-		gap: 0.3rem;
-		margin-top: 0.5rem;
-	}
-	.invite {
-		margin: 0 0 1rem;
-		padding: 0.6rem 1rem 1rem;
-		background: var(--surface);
-		border: 2px solid var(--brand);
-		border-radius: var(--radius);
 	}
 </style>
