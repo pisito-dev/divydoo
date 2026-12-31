@@ -1,3 +1,4 @@
+import { groupBy } from './group-by';
 import { totalOf } from './balances';
 import type { Catalog } from './category';
 import type { Expense, Payment, Person } from './db';
@@ -59,17 +60,8 @@ export const movementsOf = (expenses: Expense[], payments: Payment[], context: C
 		(a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt
 	);
 
-/** Por mes («2026-12»), en el orden en que vienen. Sin Map.groupBy: en iPhones algo antiguos no existe. */
-export function byMonth(movements: Movement[]) {
-	const months = new Map<string, Movement[]>();
-	for (const movement of movements) {
-		const month = movement.date.slice(0, 7);
-		const entries = months.get(month);
-		if (entries) entries.push(movement);
-		else months.set(month, [movement]);
-	}
-	return months;
-}
+/** Por mes («2026-12»), en el orden en que vienen. */
+export const byMonth = (movements: Movement[]) => groupBy(movements, ({ date }) => date.slice(0, 7));
 
 /** Lo gastado. Los pagos no son gastos. */
 export const spentIn = (movements: Movement[]) =>

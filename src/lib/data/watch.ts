@@ -2,12 +2,13 @@
 import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
-import type { Group, Person } from '../db';
+import type { CustomCategory, Expense, Group, Payment, Person } from '../db';
 import { nameKey } from '../category';
+import { groupBy } from '../group-by';
 import { hasHistory } from '../people';
 import { db } from './base';
 import { historyOf, readable, withCurrency } from './entries';
-import { membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';
+import { type Member, membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
 
@@ -24,26 +25,30 @@ export const watchGroups = () =>
 		const left = leftGroups();
 		const pending = left.filter((id) => groups.some((group) => group.id === id));
 		if (pending.length < left.length) setLeftGroups(pending);
-		const visible: Group[] = [];
-		const people: Person[] = [];
+		const here = ({ groupId }: { groupId: string }) => groupId;
+		const [peopleOf, expensesOf, paymentsOf] = [groupBy(everyone, here), groupBy(expenses, here), groupBy(payments, here)];
+		const visible = [];
 		for (const group of groups) {
 			const members = await membersOf(group);
 			if (leaving(group, members)) continue;
-			visible.push(group);
-			people.push(...withLeavers(everyone.filter((p) => p.groupId === group.id), members));
+			const history = { expenses: expensesOf.get(group.id) ?? [], payments: paymentsOf.get(group.id) ?? [] };
+			const people = withLeavers(peopleOf.get(group.id) ?? [], members).sort(byArrival);
+			visible.push({ group: withCurrency(group, history), people, ...history });
 		}
-		people.sort(byArrival);
-		return visible
-			.sort((a, b) => b.createdAt - a.createdAt)
-			.map((group) => {
-				const isHere = (row: { groupId: string }) => row.groupId === group.id;
-				const history = { expenses: expenses.filter(isHere), payments: payments.filter(isHere) };
-				return { group: withCurrency(group, history), people: people.filter(isHere), ...history };
-			});
+		return visible.sort((a, b) => b.group.createdAt - a.group.createdAt);
 	});
 
+interface GroupContents {
+	group?: Group;
+	people: Person[];
+	expenses: Expense[];
+	payments: Payment[];
+	categories: CustomCategory[];
+	members?: Member[];
+}
+
 export const watchGroup = (groupId: string) =>
-	liveQuery(async () => {
+	liveQuery(async (): Promise<GroupContents> => {
 		const [group, people, history, categories] = await Promise.all([
 			db.groups.get(groupId),
 			db.people.where({ groupId }).toArray(),
@@ -55,7 +60,7 @@ export const watchGroup = (groupId: string) =>
 		people.sort(byArrival);
 		// A quien se quitó sin nada apuntado no hace falta enseñarlo.
 		const seen = people.filter((p) => !p.leftAt || hasHistory(p.id, history.expenses, history.payments));
-		return { group: group && withCurrency(group, history), people: withLeavers(seen, members), expenses: history.expenses, payments: history.payments, categories, members };
+		return { group: group && withCurrency(group, history), people: withLeavers(seen, members), ...history, categories, members };
 	});
 
 /** Los cambios de ese día. Si no hay, los del más cercano de antes; si tampoco, el primero que haya. */
