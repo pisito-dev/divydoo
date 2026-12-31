@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { alert, watchJobs } from '../../api/_alert.js';
 import { attempt } from '../../api/_http.js';
+import { MANY_INVITES, watchInvites } from '../../api/_invites.js';
 
 const sent = vi.hoisted(() => [] as { to: string; subject: string; text: string }[]);
 vi.mock('nodemailer', () => ({ createTransport: () => ({ sendMail: async (mail: (typeof sent)[number]) => sent.push(mail) }) }));
@@ -72,4 +73,26 @@ it('lo que falla llega sin datos de nadie, y la respuesta es la misma', async ()
 	expect((await attempt('invite', () => Promise.reject(new Error('Cena con Ana')), env)).status).toBe(502);
 	expect(sent[0].subject).toBe('Divydoo: ha fallado invite');
 	expect(JSON.stringify(sent)).not.toContain('Ana');
+});
+
+const invitation = (id: string, more = {}) => ({ type: 'upsert', table: 'members', value: { id, invite: true, email: 'leo@x.com', owner: 'pesado@x.com', ...more } });
+
+it('avisa una vez si salen demasiadas invitaciones, y quién manda la última', async () => {
+	const now = at('2026-12-31T10:00:00Z');
+	for (let i = 0; i < MANY_INVITES; i++) await watchInvites([invitation(`m${i}`), invitation(`m${i}`)], config, env, now);
+	expect(sent).toHaveLength(0);
+	for (let i = 0; i < 5; i++) await watchInvites([invitation(`n${i}`)], config, env, now);
+	expect(sent).toHaveLength(1);
+	expect(sent[0].text).toContain('pesado@x.com');
+	expect(JSON.stringify(health)).not.toContain('@'); // esa fila les llega a todos los móviles
+	await watchInvites([invitation('otro')], config, env, at('2027-01-01T10:00:00Z'));
+	expect(health?.invites.sent).toHaveLength(1);
+});
+
+it('no cuenta lo que no es una invitación nueva', async () => {
+	const now = at('2026-12-31T10:00:00Z');
+	const old = { invited: '2026-12-01T10:00:00Z' };
+	const others = [invitation('a', { accepted: '2026-12-31' }), invitation('b', old), invitation('c', { invite: false }), { type: 'delete', table: 'members' }, { ...invitation('d'), table: 'people' }];
+	await watchInvites(others, config, env, now);
+	expect(writes).toBe(0);
 });

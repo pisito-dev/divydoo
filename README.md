@@ -39,11 +39,11 @@ Para los **gastos en otra moneda** hace falta `OPENEXCHANGERATES_APP_ID`, el App
 Para los **avisos** en el móvil y el escritorio:
 
 1. `npx web-push generate-vapid-keys` da dos claves: van en `VITE_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. Si se cambian, cada cual tiene que volver a activarlos.
-2. En el panel de Dexie Cloud, **Web Hooks**, uno a `https://tu-dominio/api/notify`, con las tablas `expenses` y `payments` y la operación `upsert`. Su clave va en `DEXIE_WEBHOOK_SECRET`.
+2. En el panel de Dexie Cloud, **Web Hooks**, uno a `https://tu-dominio/api/notify`, con las tablas `expenses`, `payments` y `members` y la operación `upsert`. Su clave va en `DEXIE_WEBHOOK_SECRET`.
 
 Sin la clave pública, la opción no sale. En el iPhone solo funcionan con la app en la pantalla de inicio.
 
-Para recibir un **correo si algo falla** en el servidor, o si una de las tareas de cada hora se para: `ALERT_EMAIL`, a quién; `SMTP_USER`, tu usuario de Fastmail, y `SMTP_PASSWORD`, una contraseña de aplicación con permiso para SMTP. Como mucho llega uno al día por cada cosa. Con las tres en `.env`, `npm run alert` manda uno de prueba.
+Para recibir un **correo si algo falla** en el servidor, o si una de las tareas de cada hora se para: `ALERT_EMAIL`, a quién; `SMTP_USER`, tu usuario de Fastmail, y `SMTP_PASSWORD`, una contraseña de aplicación con permiso para SMTP. También si en un día salen más de 30 invitaciones por email. Como mucho llega uno al día por cada cosa. Con las tres en `.env`, `npm run alert` manda uno de prueba.
 
 Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
 

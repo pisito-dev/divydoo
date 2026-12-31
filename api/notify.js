@@ -13,6 +13,7 @@ import { repeatId } from '../src/lib/repeat.js';
 import { configOf, database, groupIdOf, normalize, realmOf } from './_dexie.js';
 import { report } from './_failures.js';
 import { attempt, digest, reply, sameSecret } from './_http.js';
+import { watchInvites } from './_invites.js';
 import { textsIn } from './_push-texts.js';
 
 /** @typedef {import('./_dexie.js').Row} Row */
@@ -193,7 +194,10 @@ export async function respond(request, env, send = sender(env)) {
 	if (!sameSecret(request.headers.get('x-dexiecloud-token') ?? '', env.DEXIE_WEBHOOK_SECRET)) return reply(401, { error: 'secret' });
 	const { changes } = (await request.json().catch(() => undefined)) ?? {};
 	if (!Array.isArray(changes)) return reply(400, { error: 'body' });
-	return attempt('notify', async () => ({ sent: await notify(database(config), changes, send) }), env);
+	return attempt('notify', async () => {
+		await watchInvites(changes, config, env);
+		return { sent: await notify(database(config), changes, send) };
+	}, env);
 }
 
 /** @param {Request} request */

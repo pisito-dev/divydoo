@@ -20,7 +20,7 @@ const OTHER = { repeat: 'rates', rates: 'repeat' };
 const JOBS = { repeat: 'los gastos que se repiten', rates: 'el cambio de moneda' };
 
 /** Lo que hay que recordar de una vez a otra. Va con los cambios de moneda, que es donde solo escribe el servidor. @param {Config} config */
-function memory(config) {
+export function memory(config) {
 	const db = database(config);
 	return {
 		read: async () => (await db.get('rates', 'health')) ?? {},
@@ -30,7 +30,7 @@ function memory(config) {
 }
 
 /** @param {Env} env */
-const ready = ({ SMTP_USER, SMTP_PASSWORD, ALERT_EMAIL }) => Boolean(SMTP_USER && SMTP_PASSWORD && ALERT_EMAIL);
+export const ready = ({ SMTP_USER, SMTP_PASSWORD, ALERT_EMAIL }) => Boolean(SMTP_USER && SMTP_PASSWORD && ALERT_EMAIL);
 
 /** Devuelve si está configurado. @param {{ subject: string, text: string }} mail @param {Env} env */
 export async function sendMail({ subject, text }, env) {
