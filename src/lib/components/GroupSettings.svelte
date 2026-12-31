@@ -43,6 +43,7 @@
 	let choosingCurrency = $state(false);
 	const currency = $derived(currencyOf(group.currency));
 	const empty = $derived(!expenses.length && !payments.length);
+	const editable = $derived(admin && !group.archivedAt);
 	let message = $state('');
 	let leaveError = $state('');
 
@@ -84,6 +85,15 @@
 		}
 	}
 
+	async function save(task: () => Promise<void>) {
+		message = '';
+		try {
+			await task();
+		} catch (cause) {
+			message = saveError(cause);
+		}
+	}
+
 	function openRename() {
 		name = group.name;
 		renaming = true;
@@ -93,31 +103,25 @@
 	async function rename(event: SubmitEvent) {
 		event.preventDefault();
 		if (!name.trim()) return focusField('group-name');
-		message = '';
-		try {
+		await save(async () => {
 			await renameGroup(group, name.trim());
 			renaming = false;
-		} catch (cause) {
-			message = saveError(cause);
-		}
+		});
 	}
 
 	async function saveLook(event: SubmitEvent) {
 		event.preventDefault();
-		if (!look) return;
-		message = '';
-		try {
-			await setGroupLook(group, look);
+		const chosen = look;
+		if (!chosen) return;
+		await save(async () => {
+			await setGroupLook(group, chosen);
 			look = undefined;
-		} catch (cause) {
-			message = saveError(cause);
-		}
+		});
 	}
 
 	async function changeCurrency(code: string) {
 		choosingCurrency = false;
-		message = '';
-		await tryTo(async () => {
+		await save(async () => {
 			if (!(await setCurrency(group.id, code))) message = m.settings_currency_late();
 		});
 	}
@@ -145,7 +149,7 @@
 
 <h2>{m.settings_group()}</h2>
 <ul class="list">
-	{#if admin && !group.archivedAt}
+	{#if editable}
 		<li>
 			<button class="row" aria-expanded={renaming} onclick={() => (renaming ? (renaming = false) : openRename())}>
 				<span class="tile"><Icon name="pencil" /></span>
@@ -157,7 +161,14 @@
 					<div class="field">
 						<label for="group-name">{m.group_name()}</label>
 						<div class="inline">
-							<input id="group-name" maxlength={MAX_GROUP_NAME} autocomplete="off" aria-invalid={!name.trim()} aria-describedby="group-name-error" bind:value={name} />
+							<input
+								id="group-name"
+								maxlength={MAX_GROUP_NAME}
+								autocomplete="off"
+								aria-invalid={!name.trim()}
+								aria-describedby="group-name-error"
+								bind:value={name}
+							/>
 							<button disabled={name.trim() === group.name}>{m.action_save()}</button>
 						</div>
 						<FieldError id="group-name-error" text={name.trim() ? '' : m.group_name_missing()} />
@@ -182,13 +193,13 @@
 		</li>
 	{/if}
 	<li>
-		{#if admin && !group.archivedAt && empty}
+		{#if editable && empty}
 			<button class="row" aria-haspopup="dialog" onclick={() => (choosingCurrency = true)}>
 				{@render money()}
 				<Arrow go />
 			</button>
 		{:else}
-			<div class="row">{@render money(admin && !group.archivedAt)}</div>
+			<div class="row">{@render money(editable)}</div>
 		{/if}
 	</li>
 	{#if push.on && !group.archivedAt}
@@ -200,7 +211,7 @@
 			</label>
 		</li>
 	{/if}
-	{#if admin && !group.archivedAt}
+	{#if editable}
 		<li>
 			<button class="row" onclick={archive}>
 				<span class="tile"><Icon name="archive" /></span>

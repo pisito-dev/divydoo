@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Paid } from '#lib/balances.ts';
 	import { resolve } from '$app/paths';
+	import type { Paid } from '#lib/balances.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { deletePayments, settleDebts } from '#lib/data.ts';
 	import { today } from '#lib/dates.ts';
@@ -28,6 +28,7 @@
 	}
 	let { group, people, balances, debts, me, expenses, payments, fullNameOf }: Props = $props();
 
+	const newPayment = $derived(resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' }));
 	const started = $derived(expenses.length + payments.length > 0);
 
 	const byId = $derived(new Map(people.map((p) => [p.id, p])));
@@ -50,12 +51,12 @@
 	let saving = $state(false);
 
 	/** Un toque y queda pagado. Si ha sido sin querer, se deshace desde el aviso. */
-	async function settle(debt: Paid) {
+	async function settle(paid: Paid[], done: string) {
 		if (saving) return; // un doble toque no apunta dos pagos
 		saving = true;
 		await tryTo(async () => {
-			const ids = await settleDebts(group, [debt], today());
-			toast.show(m.payment_added(), () => deletePayments(ids));
+			const ids = await settleDebts(group, paid, today());
+			toast.show(done, () => deletePayments(ids));
 		});
 		saving = false;
 	}
@@ -70,13 +71,7 @@
 			action: m.balances_settle(),
 			danger: false
 		});
-		if (!yes || saving) return;
-		saving = true;
-		await tryTo(async () => {
-			const ids = await settleDebts(group, shown, today());
-			toast.show(m.payments_added({ count: ids.length }), () => deletePayments(ids));
-		});
-		saving = false;
+		if (yes) await settle(shown, m.payments_added({ count: shown.length }));
 	}
 </script>
 
@@ -100,7 +95,7 @@
 				{#if !group.archivedAt}
 					<button
 						aria-label={m.balances_mark({ from: nameOf(debt.from), to: nameOf(debt.to), amount: money(debt.amount) })}
-						onclick={() => settle(debt)}>{m.balances_paid()}</button
+						onclick={() => settle([debt], m.payment_added())}>{m.balances_paid()}</button
 					>
 				{/if}
 			</li>
@@ -109,7 +104,7 @@
 	{#if !group.archivedAt}
 		<div class="more">
 			{#if debts.length > 1}<button onclick={settleAll}>{m.balances_settle()}</button>{/if}
-			<a class="button" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>{m.balances_other_payment()}</a>
+			<a class="button" href={newPayment}>{m.balances_other_payment()}</a>
 		</div>
 	{/if}
 
@@ -140,7 +135,7 @@
 			{started ? m.balances_even_text() : group.archivedAt ? m.balances_empty_archived() : m.balances_empty_text()}
 		</p>
 		{#if started && !group.archivedAt}
-			<a class="button other" href={resolve('/groups/[id]/payments/[paymentId]', { id: group.id, paymentId: 'new' })}>{m.balances_add_payment()}</a>
+			<a class="button other" href={newPayment}>{m.balances_add_payment()}</a>
 		{/if}
 	</div>
 	{#if started}{@render share()}{/if}
