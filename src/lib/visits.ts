@@ -1,7 +1,7 @@
 import { send } from './umami';
 
-/** «/groups/[id]/expenses/[expenseId]» pasa a «/groups/id/expenses/expenseId», y las partes opcionales no cuentan. */
-export const screenOf = (routeId: string) => routeId.replace(/\/\[\[.*?\]\]/g, '').replace(/[[\]]/g, '') || '/';
+/** «/groups/[id]/expenses/[expenseId]» pasa a «/groups/:id/expenses/:expenseId», y las partes opcionales no cuentan. */
+export const screenOf = (routeId: string) => routeId.replace(/\/\[\[.*?\]\]/g, '').replace(/\[(.*?)\]/g, ':$1') || '/';
 
 /** De qué web viene, sin la página. */
 export function siteOf(referrer: string, own: string) {

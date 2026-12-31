@@ -3,8 +3,8 @@ import { screenOf, siteOf } from './visits';
 
 it('cuenta el tipo de pantalla, no la dirección', () => {
 	expect(screenOf('/')).toBe('/');
-	expect(screenOf('/groups/[id]/[[tab=tab]]')).toBe('/groups/id');
-	expect(screenOf('/groups/[id]/expenses/[expenseId]')).toBe('/groups/id/expenses/expenseId');
+	expect(screenOf('/groups/[id]/[[tab=tab]]')).toBe('/groups/:id');
+	expect(screenOf('/groups/[id]/expenses/[expenseId]')).toBe('/groups/:id/expenses/:expenseId');
 	expect(screenOf('/join')).toBe('/join');
 });
 
