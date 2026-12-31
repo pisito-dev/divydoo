@@ -372,7 +372,7 @@
 	"search_short": "Buscar",
 	"search_title": "Buscar en {group}",
 	"search_payer": "Quién ha pagado",
-	"search_all": "Todos",
+	"search_all": "Pagado por cualquiera",
 	"search_none": "No hay ningún gasto así",
 	"search_none_text": "Prueba con otra palabra.",
 	"search_none_filter": "Prueba con otra palabra o quita el filtro.",

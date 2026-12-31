@@ -16,6 +16,7 @@
 	import type { Catalog } from '#lib/category.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { track } from '#lib/events.ts';
+	import { locale } from '#lib/locale.svelte.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { matches, wordsOf } from '#lib/search.ts';
@@ -23,6 +24,7 @@
 	import BackLink from './BackLink.svelte';
 	import Icon from './Icon.svelte';
 	import Movements from './Movements.svelte';
+	import PayerFilter from './PayerFilter.svelte';
 	import SearchBox from './SearchBox.svelte';
 	import StickyBar from './StickyBar.svelte';
 
@@ -42,14 +44,15 @@
 	let input = $state<SearchBox>();
 	export const focus = () => input?.focus();
 
-	/** Solo quienes han pagado algo; tú, primero. */
+	/** Solo quienes han pagado algo; tú, primero, y los demás por orden alfabético. */
 	const payers = $derived(
 		people
 			.filter((p) => expenses.some((e) => e.paidBy === p.id))
-			.sort((a, b) => Number(b.id === me?.id) - Number(a.id === me?.id))
+			.sort((a, b) => Number(b.id === me?.id) - Number(a.id === me?.id) || a.name.localeCompare(b.name, locale()))
 	);
 	/** Si ya no hay nada suyo, su botón no sale: no puede seguir filtrando. */
 	const payer = $derived(payers.some((p) => p.id === last.payer) ? last.payer : '');
+	const textOf = (person: Person) => (person.id === me?.id ? m.paid_by_you() : m.paid_by({ name: person.name }));
 	const words = $derived(wordsOf(last.query));
 	$effect(() => {
 		if (!words.length || counted) return;
@@ -63,12 +66,12 @@
 				matches(words, [e.title || m.expense_untitled(), e.note, catalog.of(e).name, nameOf(e.paidBy)])
 		)
 	);
+	/** Lo que se busca, para la barra fija: «Luz» · Pagó Eva. */
+	const sought = $derived(
+		[last.query.trim() && `«${last.query.trim()}»`, ...payers.filter((p) => p.id === payer).map(textOf)].filter(Boolean).join(' · ')
+	);
 	const total = $derived(spentIn(found));
 </script>
-
-{#snippet chip(id: string, label: string)}
-	<button type="button" class="chip" aria-pressed={payer === id} onclick={() => (last.payer = id)}>{label}</button>
-{/snippet}
 
 <BackLink href={back} {group} />
 <h1 class="hidden">{m.search_title({ group: group.name })}</h1>
@@ -82,19 +85,14 @@
 >
 	<SearchBox bind:this={input} bind:value={last.query} label={m.search_open()} />
 </form>
-<StickyBar title={last.query.trim() ? `«${last.query.trim()}»` : m.search_open()} look={groupLook(group)} href={back} place={group.name}>
+<StickyBar title={sought || m.search_open()} look={groupLook(group)} href={back} place={group.name}>
 	{#snippet action()}
 		<button class="link" aria-label={m.search_open()} onclick={focus}><Icon name="search" /></button>
 	{/snippet}
 </StickyBar>
 
 {#if payers.length > 1}
-	<div class="chips" role="group" aria-label={m.search_payer()}>
-		{@render chip('', m.search_all())}
-		{#each payers as person (person.id)}
-			{@render chip(person.id, person.id === me?.id ? m.paid_by_you() : m.paid_by({ name: person.name }))}
-		{/each}
-	</div>
+	<PayerFilter {payers} {textOf} bind:value={() => payer, (id) => (last.payer = id)} />
 {/if}
 
 <p class="sum" role="status">
@@ -113,28 +111,6 @@
 	form {
 		display: block;
 		margin: 0.5rem 0 0;
-	}
-	/* De lado a lado de la pantalla, para que se vea que hay más. */
-	.chips {
-		display: flex;
-		gap: 0.4rem;
-		margin: 0.5rem -1rem 0;
-		padding: 0.25rem 1rem;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.chip {
-		flex: none;
-		min-height: 2.75rem;
-		padding: 0.3rem 0.95rem;
-		border-color: transparent;
-		border-radius: 99px;
-		background: var(--tint);
-		font-size: 0.95rem;
-	}
-	.chip[aria-pressed='true'] {
-		background: var(--brand);
-		color: var(--on-brand);
 	}
 	.sum {
 		display: flex;
