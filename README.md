@@ -87,7 +87,7 @@ Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualiz
 - `npm run check`: tipos.
 - `npm run repeat`: apunta en la base de datos de `.env` los gastos que se repiten y ya tocan, como la tarea de cada hora. Con una fecha (`npm run repeat 2027-02-01`) hace como si fuera ese día.
 - `npm run rates`: guarda en la base de datos de `.env` los cambios de moneda, como la tarea de cada hora. `npm run dev` ya lo hace al arrancar. Gasta de las mismas consultas que la app publicada, así que tiene un tope de 100 al mes, y nunca más de una por hora.
-- `npm run backup`: copia la base de datos publicada en `backups/` y se queda con las últimas 8. Con `-- --install`, el Mac lo hace solo cada semana, y con `-- --uninstall` deja de hacerlo. Para recuperar una, `npx dexie-cloud import copia.zip` escribe en la base de datos de `dexie-cloud.json`: pruébalo antes en la de pruebas.
+- `npm run backup`: copia la base de datos publicada en `backups/` y se queda con las últimas 8. Con `-- --install`, el Mac lo hace solo cada semana, y con `-- --uninstall` deja de hacerlo. Para recuperar una, `npx dexie-cloud import copia.zip` escribe en la base de datos de `dexie-cloud.json`: vuelve lo borrado y se deshace lo cambiado, sin tocar lo que sea más nuevo que la copia. Antes, desactiva el Web Hook en el panel de Dexie Cloud, o a la gente le llegará un aviso por cada gasto.
 
 ## Decisiones
 
