@@ -45,7 +45,7 @@ const isAutomatic = (row) => Boolean(row.series) && row.id === repeatId(row.seri
 const totalOf = (row) => Object.values(row.splits ?? {}).reduce((sum, part) => sum + (Number(part) || 0), 0);
 
 /** Lo que le toca saber a esa persona, o nada. @param {string} table @param {Row} row @param {string} person @param {string} userId @returns {News | undefined} */
-export function newsFor(table, row, person, userId) {
+function newsFor(table, row, person, userId) {
 	if (row.owner === userId && !isAutomatic(row)) return; // lo ha apuntado ella misma
 	if (table === 'payments') return row.from === person || row.to === person ? { kind: 'payments', row } : undefined;
 	const share = Number(row.splits?.[person]) || 0;
@@ -56,7 +56,7 @@ export function newsFor(table, row, person, userId) {
  * @param {News[]} news @param {Row} group @param {string} person @param {Row} device
  * @param {(id: string) => string} nameOf @param {(userId: string) => string} authorOf @returns {Notice[]}
  */
-export function noticesOf(news, group, person, device, nameOf, authorOf) {
+function noticesOf(news, group, person, device, nameOf, authorOf) {
 	const t = textsIn(device.language);
 	const name = cut(group.name, 40);
 	const title = name ? t.group(name) : 'Divydoo';
@@ -84,11 +84,8 @@ export function noticesOf(news, group, person, device, nameOf, authorOf) {
 	});
 }
 
-/**
- * @param {ReturnType<typeof database>} db @param {Row[]} changes
- * @param {(device: Row, notice: Notice) => Promise<'sent' | 'gone' | 'failed'>} send
- */
-export async function notify(db, changes, send) {
+/** Lo nuevo de cada grupo compartido. @param {Row[]} changes */
+function newEntries(changes) {
 	/** @type {Map<string, { table: string, row: Row }[]>} */
 	const byGroup = new Map();
 	for (const { type, table, value } of changes) {
@@ -99,41 +96,68 @@ export async function notify(db, changes, send) {
 		const others = (byGroup.get(value.groupId) ?? []).filter(({ row }) => row.id !== value.id);
 		byGroup.set(value.groupId, [...others, { table, row: value }]);
 	}
+	return byGroup;
+}
+
+/** El grupo y quién es quién en él. Nada si ya no está o está archivado. @param {ReturnType<typeof database>} db @param {string} groupId */
+async function readGroup(db, groupId) {
+	const realmId = realmOf(groupId);
+	const [group, members, everyone] = await Promise.all([db.get('groups', groupId), db.list('members', realmId), db.list('people', realmId)]);
+	if (!group || group.realmId !== realmId || group.archivedAt) return;
+	const people = everyone.filter((p) => p.groupId === groupId);
+	/** @param {Row} member */
+	const personOf = (member) => people.find((p) => !p.leftAt && normalize(p.email) && normalize(p.email) === normalize(member.email ?? member.userId));
+	/** Por usuario: a quien se ha invitado dos veces le quedan dos filas. @type {Map<string, Row>} */
+	const users = new Map();
+	for (const member of members) {
+		const person = personOf(member);
+		if (member.userId && person) users.set(member.userId, person);
+	}
+	return {
+		group,
+		users,
+		/** @param {string} id */
+		nameOf: (id) => cut(people.find((p) => p.id === id)?.name, 30) || '?',
+		/** @param {string} userId */
+		authorOf: (userId) => cut(users.get(userId)?.name || members.find((member) => member.userId === userId)?.name, 30) || '?'
+	};
+}
+
+/** Los dispositivos de alguien a los que se avisa de ese grupo. @param {ReturnType<typeof database>} db @param {string} userId @param {string} groupId */
+async function devicesOf(db, userId, groupId) {
+	// Cada persona guarda los suyos en su espacio privado.
+	const saved = await db.list('devices', userId);
+	// Silenciar un grupo en un dispositivo vale para todos.
+	if (saved.some((d) => d.muted?.includes?.(groupId))) return [];
+	// El mismo dispositivo puede estar guardado dos veces: un solo aviso.
+	const byEndpoint = new Map(saved.filter((d) => SERVERS.test(d.endpoint)).map((d) => [d.endpoint, d]));
+	return [...byEndpoint.values()].slice(0, MAX_DEVICES);
+}
+
+/**
+ * Devuelve cuántos avisos han salido.
+ * @param {ReturnType<typeof database>} db @param {Row[]} changes
+ * @param {(device: Row, notice: Notice) => Promise<'sent' | 'gone' | 'failed'>} send
+ */
+export async function notify(db, changes, send) {
 	let sent = 0;
-	for (const [groupId, rows] of byGroup) {
-		const realmId = realmOf(groupId);
-		const [group, members, everyone] = await Promise.all([db.get('groups', groupId), db.list('members', realmId), db.list('people', realmId)]);
-		if (!group || group.realmId !== realmId || group.archivedAt) continue;
-		const people = everyone.filter((p) => p.groupId === groupId);
-		const nameOf = (/** @type {string} */ id) => cut(people.find((p) => p.id === id)?.name, 30) || '?';
-		/** @param {Row} member */
-		const personOf = (member) => people.find((p) => !p.leftAt && normalize(p.email) && normalize(p.email) === normalize(member.email ?? member.userId));
-		const authorOf = (/** @type {string} */ userId) => {
-			const author = members.find((member) => member.userId === userId);
-			return cut((author && personOf(author)?.name) || author?.name, 30) || '?';
-		};
-		// A quien se ha invitado dos veces le quedan dos filas: un solo aviso.
-		const byUser = new Map(members.filter((member) => member.userId && personOf(member)).map((member) => [member.userId, member]));
-		for (const member of byUser.values()) {
-			const person = personOf(member);
-			if (!person) continue;
-			const news = rows.map(({ table, row }) => newsFor(table, row, person.id, member.userId)).filter((item) => item !== undefined);
+	/** @param {Row} device @param {Notice} notice */
+	async function deliver(device, notice) {
+		const result = await send(device, notice);
+		if (result === 'sent') sent++;
+		// Ha quitado la app o el permiso: ese ya no vuelve.
+		if (result === 'gone') await db.remove('devices', device.id).catch(() => {});
+	}
+	for (const [groupId, rows] of newEntries(changes)) {
+		const found = await readGroup(db, groupId);
+		if (!found) continue;
+		const { group, users, nameOf, authorOf } = found;
+		for (const [userId, person] of users) {
+			const news = rows.map(({ table, row }) => newsFor(table, row, person.id, userId)).filter((item) => item !== undefined);
 			if (!news.length) continue;
-			// Cada persona guarda los suyos en su espacio privado.
-			const saved = await db.list('devices', member.userId);
-			// Silenciar un grupo en un dispositivo vale para todos.
-			if (saved.some((d) => d.muted?.includes?.(groupId))) continue;
-			// El mismo dispositivo puede estar guardado dos veces: un solo aviso.
-			const devices = [...new Map(saved.filter((d) => SERVERS.test(d.endpoint)).map((d) => [d.endpoint, d])).values()].slice(0, MAX_DEVICES);
+			const devices = await devicesOf(db, userId, groupId);
 			await Promise.all(
-				devices.flatMap((device) =>
-					noticesOf(news, group, person.id, device, nameOf, authorOf).map(async (notice) => {
-						const result = await send(device, notice);
-						if (result === 'sent') sent++;
-						// Ha quitado la app o el permiso: ese ya no vuelve.
-						if (result === 'gone') await db.remove('devices', device.id).catch(() => {});
-					})
-				)
+				devices.flatMap((device) => noticesOf(news, group, person.id, device, nameOf, authorOf).map((notice) => deliver(device, notice)))
 			);
 		}
 	}
