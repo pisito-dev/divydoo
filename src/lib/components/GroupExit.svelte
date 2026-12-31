@@ -1,4 +1,4 @@
-<!-- Ajustes: quien creó el grupo lo puede eliminar; los demás, salir de él. -->
+<!-- Settings: whoever created the group can delete it; everyone else can leave it. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -11,12 +11,12 @@
 
 	interface Props {
 		group: Group;
-		/** Quien creó el grupo. */
+		/** Whoever created the group. */
 		owner: boolean;
 		me?: Person;
-		/** Tu saldo en el grupo. */
+		/** Your balance in the group. */
 		balance: number;
-		/** Si al eliminarlo pierde algo alguien más: entonces se hace en su propia pantalla. */
+		/** Whether someone else loses something when it's deleted: then it's done on its own screen. */
 		shared: boolean;
 	}
 	let { group, owner, me, balance, shared }: Props = $props();
@@ -37,7 +37,7 @@
 	async function leave() {
 		failure = '';
 		const amount = formatMoney(Math.abs(balance), group.currency);
-		// Archivado no se puede saldar nada: se avisa, pero no se deja a nadie atrapado.
+		// Nothing can be settled in an archived group: it warns, but doesn't leave anyone trapped.
 		if (balance && !group.archivedAt) {
 			failure = (balance > 0 ? m.group_leave_first_owed : m.group_leave_first_owes)({ amount });
 			return;

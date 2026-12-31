@@ -1,4 +1,4 @@
-<!-- Ajustes: cambiar el icono y el color del grupo. -->
+<!-- Settings: changing the group's icon and color. -->
 <script lang="ts">
 	import { setGroupLook } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';

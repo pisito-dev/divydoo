@@ -5,7 +5,7 @@
 	const all: Record<string, string> = { ...icons, ...uiIcons };
 </script>
 
-<!-- Si otro móvil tiene una versión más nueva, puede usar un icono que aquí aún no existe. -->
+<!-- Another phone with a newer version may use an icon that doesn't exist here yet. -->
 <svg viewBox="0 0 24 24" aria-hidden="true">{@html all[name] ?? icons.other}</svg>
 
 <style>

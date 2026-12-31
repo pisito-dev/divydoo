@@ -1,4 +1,4 @@
-<!-- Fila para instalar la app. Donde el navegador no sabe hacerlo solo, despliega cómo se hace. -->
+<!-- Row to install the app. Where the browser can't do it by itself, it unfolds how to. -->
 <script lang="ts">
 	import { install, isIos } from '#lib/install.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';

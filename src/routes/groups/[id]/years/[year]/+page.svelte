@@ -1,4 +1,4 @@
-<!-- Un año anterior del grupo: lo que se gastó y sus meses. -->
+<!-- One of the group's past years: what was spent and its months. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -41,7 +41,7 @@
 	{:else}
 		<ScreenTitle title={year} href={resolve('/groups/[id]/[[tab=tab]]', { id })} {group} action={inside.length >= ENOUGH ? searchButton : undefined} />
 		{#if group && movements.length}
-			<!-- Sin el saldo: las deudas no van por años. -->
+			<!-- Without the balance: debts don't go by years. -->
 			{#if spent}
 				<GroupHero
 					summaryUrl="{resolve('/groups/[id]/summary', { id })}?year={year}"

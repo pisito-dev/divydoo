@@ -1,10 +1,10 @@
-<!-- Ocupa la pantalla del grupo, o la de uno de sus años, mientras se busca. -->
+<!-- Takes over the group's screen, or the one of its past years, while searching. -->
 <script lang="ts" module>
-	/** Con menos gastos se ven todos de un vistazo: no hace falta la lupa. */
+	/** With fewer expenses they can all be seen at a glance: no need for the magnifier. */
 	export const ENOUGH = 10;
-	/** El id del campo, para poner en él el cursor al abrir. */
+	/** The field's id, to put the cursor in it on opening. */
 	export const SEARCH_FIELD = 'search';
-	/** Lo escrito se conserva al abrir un gasto y volver. Al abrir el buscador, se vacía. */
+	/** What's typed is kept when opening an expense and coming back. Opening the search clears it. */
 	const last = $state({ group: '', query: '', payer: '' });
 	let counted = false;
 	export function clearSearch(group = '') {
@@ -41,7 +41,7 @@
 		catalog: Catalog;
 		nameOf: (id: string) => string;
 		gone: Set<string>;
-		/** Solo los de ese año. */
+		/** Only that year's. */
 		year?: string;
 	}
 	let { group, expenses, people, me, catalog, nameOf, gone, year }: Props = $props();
@@ -54,14 +54,14 @@
 	let input = $state<SearchBox>();
 	export const focus = () => input?.focus();
 
-	/** Solo quienes han pagado algo; tú, primero, y los demás por orden alfabético. */
+	/** Only those who have paid something; you first, and the rest alphabetically. */
 	const payers = $derived(
 		people
 			.filter((p) => expenses.some((e) => inYear(e) && e.paidBy === p.id))
 			.sort((a, b) => Number(b.id === me?.id) - Number(a.id === me?.id) || a.name.localeCompare(b.name, locale()))
 	);
 	const filterable = $derived(payers.length > 1);
-	/** Si ya no hay nada suyo, su botón no sale: no puede seguir filtrando. */
+	/** If nothing of theirs is left, their option isn't there: it can't go on filtering. */
 	const payer = $derived(payers.some((p) => p.id === last.payer) ? last.payer : '');
 	const textOf = (person: Person) => (person.id === me?.id ? m.paid_by_you() : m.paid_by({ name: person.name }));
 	const words = $derived(wordsOf(last.query));
@@ -78,9 +78,9 @@
 		)
 	);
 	const found = $derived(anywhere.filter(inYear));
-	/** Los que hay en otros años, si se está buscando algo en concreto. */
+	/** How many there are in other years, if something in particular is being searched for. */
 	const outside = $derived(words.length || payer ? anywhere.length - found.length : 0);
-	/** Lo que se busca, para la barra fija: «Luz» · Pagó Eva. */
+	/** What's being searched for, for the sticky bar: "Rent" · Eva paid. */
 	const sought = $derived(
 		[last.query.trim() && `«${last.query.trim()}»`, ...payers.filter((p) => p.id === payer).map(textOf)].filter(Boolean).join(' · ')
 	);
@@ -97,7 +97,7 @@
 <form
 	role="search"
 	onsubmit={(event) => {
-		// Ya se ha buscado al escribir: solo esconde el teclado.
+		// The search already happened while typing: this only hides the keyboard.
 		event.preventDefault();
 		input?.blur();
 	}}
@@ -147,7 +147,7 @@
 		display: block;
 		margin: 0.5rem 0 0;
 	}
-	/* Debajo del año, que se ve. El título del grupo no. */
+	/* Below the year, which is visible. The group's title isn't. */
 	h1:not(.hidden) + form {
 		margin-top: 0.9rem;
 	}

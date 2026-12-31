@@ -1,4 +1,4 @@
-<!-- La moneda elegida; al tocarla, se cambia. -->
+<!-- The chosen currency; tapping it changes it. -->
 <script lang="ts">
 	import { currencyOf } from '#lib/currencies.ts';
 	import { m } from '#lib/paraglide/messages.js';

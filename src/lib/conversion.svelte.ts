@@ -5,27 +5,27 @@ import { parseMoney } from './money';
 import { convert, rateBetween, rateOf, type DayRates, type Original } from './rates';
 
 interface Now {
-	/** Lo escrito, en `currency`. */
+	/** What's typed, in `currency`. */
 	amount: number | null;
 	currency: string;
-	/** La fecha del gasto. */
+	/** The expense's date. */
 	date: string;
-	/** Los cambios de ese día. */
+	/** That day's rates. */
 	day?: DayRates;
 }
 
-/** Cuánto es un gasto en la moneda del grupo (`home`), si se escribe en otra. */
+/** How much an expense is in the group's currency (`home`), if it's written in another one. */
 export class Conversion {
-	/** El total en la moneda del grupo, si se ha escrito a mano. */
+	/** The total in the group's currency, if typed by hand. */
 	#text = $state<string>();
-	/** Se ha preferido el cambio del día al que se puso a mano. */
+	/** The day's rate was preferred over the one set by hand. */
 	#forgotten = $state(false);
 	readonly #home: string;
 	readonly #saved?: Original;
 	readonly #savedDate?: string;
 	readonly #now: () => Now;
 
-	/** `now` se vuelve a mirar cada vez que cambia algo de lo que devuelve. */
+	/** `now` is looked at again whenever something it returns changes. */
 	constructor(home: string, now: () => Now, saved?: Original, savedDate?: string) {
 		this.#home = home;
 		this.#now = now;
@@ -34,7 +34,7 @@ export class Conversion {
 	}
 
 	readonly foreign = $derived.by(() => this.#now().currency !== this.#home);
-	/** El cambio con el que se guardó, mientras siga siendo ese. */
+	/** The rate it was saved with, as long as it's still that one. */
 	readonly #kept = $derived.by(() => {
 		const { currency, date } = this.#now();
 		const saved = this.#saved;
@@ -45,7 +45,7 @@ export class Conversion {
 		const { day, currency } = this.#now();
 		return rateBetween(day, this.#home, currency);
 	});
-	/** Sin él no hay más remedio que escribir el total. */
+	/** Without it there's no choice but to type the total. */
 	readonly known = $derived.by(() => Boolean(this.#kept?.rate ?? this.#dayRate));
 
 	#at(kept?: Original) {
@@ -55,34 +55,34 @@ export class Conversion {
 		const rate = kept?.rate ?? this.#dayRate;
 		return rate ? convert(amount, currency, this.#home, rate) : null;
 	}
-	/** Si hace falta el campo: se está corrigiendo, o no hay cambio. */
+	/** Whether the field is needed: it's being corrected, or there's no rate. */
 	readonly typing = $derived.by(() => this.#text !== undefined || !this.known);
-	/** Lo escrito. En blanco no cuenta, si hay un cambio que seguir. */
+	/** What's typed. Blank doesn't count, if there's a rate to follow. */
 	readonly #typed = $derived.by(() => (this.#text?.trim() || !this.known ? (this.#text ?? '') : undefined));
-	/** El total en la moneda del grupo. Null: falta o no se entiende. */
+	/** The total in the group's currency. Null: missing or not understood. */
 	readonly total = $derived.by(() => {
 		const { amount } = this.#now();
 		if (!this.foreign || !amount) return amount;
 		if (this.#typed !== undefined) return parseMoney(this.#typed, this.#home);
 		return this.#at(this.#kept);
 	});
-	/** Lo que saldría sin escribirlo a mano. */
+	/** What it would be without typing it by hand. */
 	readonly automatic = $derived.by(() => (this.foreign && this.#at(this.#kept?.manual ? undefined : this.#kept)) || 0);
-	/** Si no es lo que sale del cambio. Escribir lo mismo que ya ponía no cuenta. */
+	/** Whether it differs from what the rate gives. Typing the same thing it already said doesn't count. */
 	readonly manual = $derived.by(() =>
 		this.#typed === undefined ? Boolean(this.#kept?.manual) : this.total !== this.automatic
 	);
-	/** El cambio que ha salido, para compararlo con el que esperabas. */
+	/** The resulting rate, to compare it with the expected one. */
 	readonly rate = $derived.by(() => {
 		const { amount, currency } = this.#now();
 		if (this.#typed === undefined || !this.manual) return this.#kept?.rate ?? this.#dayRate;
 		return amount && this.total ? rateOf(amount, currency, this.total, this.#home) : undefined;
 	});
-	/** "del 26 dic", si el cambio no es de hoy. */
+	/** "from 26 Dec", if the rate isn't today's. */
 	readonly rateDay = $derived.by(() => {
 		const { day } = this.#now();
 		if (this.manual || this.#kept || !day) return '';
-		// Pasada la medianoche, el último aún puede llevar la fecha de ayer.
+		// After midnight, the latest one may still have yesterday's date.
 		if (day.id === today() || Date.now() - day.at < 3 * 3_600_000) return '';
 		const label = dayLabel(day.id);
 		return isNamedDay(day.id) ? m.rate_of_day({ day: label.toLowerCase() }) : m.rate_of_date({ date: label });
@@ -92,14 +92,14 @@ export class Conversion {
 		return this.#text;
 	}
 	write = (text: string) => (this.#text = text);
-	/** Vuelve a seguir al cambio, aunque sea uno que se guardó puesto a mano. */
+	/** Follows the rate again, even if it was saved with one set by hand. */
 	clear = () => (this.#text = undefined);
 	useAutomatic = () => {
 		this.#forgotten = Boolean(this.#kept?.manual);
 		this.clear();
 	};
 
-	/** Lo que se guarda con el gasto. `splits`: lo escrito para cada persona, si se reparte así. */
+	/** What's saved with the expense. `splits`: what was typed for each person, if it's split that way. */
 	original(splits?: Splits): Original | undefined {
 		const { amount, currency } = this.#now();
 		if (!this.foreign || !amount || !this.total) return undefined;

@@ -3,12 +3,12 @@ import { stored } from './stored';
 
 const KEY = 'last-group';
 
-/** El último en el que se ha apuntado un gasto desde este móvil. Entrar a mirar no cuenta. */
+/** The last one an expense was added to from this phone. Going in to look doesn't count. */
 export function rememberGroup(id: string) {
 	stored.set(KEY, id);
 }
 
-/** El que sale puesto al añadir un gasto desde la portada. Sin ninguno recordado, el que más se mueve. */
+/** The one preselected when adding an expense from the home screen. With none remembered, the most active. */
 export function suggestedGroup<T extends { group: Group; expenses: Expense[] }>(open: T[]): T | undefined {
 	const remembered = stored.get(KEY);
 	const latest = ({ expenses }: T) => Math.max(0, ...expenses.map((e) => e.createdAt));

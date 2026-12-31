@@ -1,4 +1,4 @@
-/** Los avisos en este dispositivo. Los manda api/notify.js y los enseña el service worker. */
+/** Notifications on this device. api/notify.js sends them and the service worker shows them. */
 import { Refusal } from './errors';
 import { addDevice, findDevice, hasDevices, mutedGroups, muteGroup, removeDevice, syncEnabled, updateDevice } from './data';
 import type { Device } from './db';
@@ -7,11 +7,11 @@ import { m } from './paraglide/messages.js';
 import { getLocale } from './paraglide/runtime.js';
 import { stored } from './stored';
 
-/** Pública: identifica a Divydoo ante los servidores de avisos. Sin ella no se ofrecen. */
+/** Public: it identifies Divydoo to the push servers. Without it they aren't offered. */
 const publicKey: string | undefined = import.meta.env.VITE_VAPID_PUBLIC_KEY || undefined;
 const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
-/** En el iPhone solo funcionan con la app en la pantalla de inicio. */
+/** On iPhone they only work with the app on the home screen. */
 export const needsInstall = isIos && !installed;
 export const pushOffered = syncEnabled && Boolean(publicKey) && (supported || needsInstall);
 
@@ -19,9 +19,9 @@ let device = $state.raw<Device>();
 let muted = $state.raw<string[]>([]);
 let busy = $state(false);
 
-/** El id de este dispositivo mientras los avisos están activados, para volver a activarlos si el móvil los pierde solo, como a veces el iPhone. */
+/** This device's id while notifications are on, to turn them back on if the phone loses them by itself, as the iPhone sometimes does. */
 const DEVICE = 'push-device';
-/** Copia de los grupos silenciados: sin ningún dispositivo activado no hay de dónde leerlos. */
+/** Copy of the muted groups: with no device turned on there's nowhere to read them from. */
 const MUTED = 'muted-groups';
 
 function setDevice(found?: Device) {
@@ -35,7 +35,7 @@ function setMuted(ids: string[]) {
 
 const subscription = async () => (supported ? ((await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()) ?? undefined) : undefined);
 
-/** Pide al navegador una dirección y la guarda. `id`: el dispositivo que tenía otra, si sigue ahí. */
+/** Asks the browser for an address and stores it. `id`: the device that had another one, if it's still there. */
 async function subscribe(id = '') {
 	const worker = await navigator.serviceWorker.ready;
 	const made = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
@@ -58,12 +58,12 @@ async function look() {
 		setMuted(await mutedGroups());
 		if (found.language !== getLocale()) await updateDevice(found.id, { language: getLocale() });
 	} else if (allowed && lost && navigator.onLine) {
-		// Si el servidor ha quitado el dispositivo es que esa dirección ya no servía.
+		// If the server removed the device, that address no longer worked.
 		await current?.unsubscribe();
 		await subscribe(lost);
 	}
 }
-/** Las miradas van en fila: dos a la vez apuntarían dos veces el mismo dispositivo. */
+/** Checks go in a queue: two at once would add the same device twice. */
 let looking = Promise.resolve();
 
 export const push = {
@@ -79,14 +79,14 @@ export const push = {
 		setMuted(await mutedGroups());
 	},
 
-	/** Cómo está ahora. De paso, deja el idioma al día: es el de los avisos. */
+	/** How it is now. It also brings the language up to date: it's the notifications' one. */
 	refresh() {
 		const mine = looking.then(look);
 		looking = mine.catch(() => {});
 		return mine;
 	},
 
-	/** Tiene que salir de un toque: el navegador no deja preguntar si no. */
+	/** It has to come from a tap: otherwise the browser won't let it ask. */
 	async turnOn() {
 		busy = true;
 		try {
@@ -111,8 +111,8 @@ export const push = {
 	},
 
 	/**
-	 * Después de cerrar sesión. La fila no se borra aquí, que sería un cambio sin enviar: el servidor la quita
-	 * cuando el dispositivo ya no contesta.
+	 * After signing out. The row isn't deleted here, since that would be an unsent change: the server removes it
+	 * when the device no longer answers.
 	 */
 	async forget() {
 		setDevice();

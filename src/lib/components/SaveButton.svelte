@@ -1,4 +1,4 @@
-<!-- El botón que guarda un formulario entero y, encima, por qué no se ha podido. -->
+<!-- The button that saves a whole form and, above it, why it couldn't. -->
 <script lang="ts">
 	let { label, failure, disabled }: { label: string; failure: string; disabled: boolean } = $props();
 </script>

@@ -1,6 +1,6 @@
 <!--
-	Cuánto es el gasto en la moneda del grupo. Se calcula solo y va como texto: el campo sale si se
-	quiere corregir, por ejemplo con lo que cobró el banco, o si no hay cambio para esa moneda.
+	How much the expense is in the group's currency. It's worked out on its own and shown as text: the field appears
+	when it needs correcting, for instance with what the bank charged, or when there's no rate for that currency.
 -->
 <script lang="ts">
 	import type { Conversion } from '#lib/conversion.svelte.ts';
@@ -12,9 +12,9 @@
 
 	interface Props {
 		conversion: Conversion;
-		/** La del gasto. */
+		/** The expense's. */
 		currency: string;
-		/** La del grupo. */
+		/** The group's. */
 		home: string;
 		error: string;
 	}
@@ -76,7 +76,7 @@
 		justify-content: space-between;
 		gap: 0.6rem;
 	}
-	/* Sin pegarse al borde del importe cuando tiene el cursor. */
+	/* Keeps clear of the amount's outline when it has the cursor. */
 	.result {
 		margin-top: 0.25rem;
 	}

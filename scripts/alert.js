@@ -1,4 +1,4 @@
-/** Manda un correo de prueba con lo que hay en .env, para saber si los avisos de fallos van a llegar. */
+/** Sends a test email with what's in .env, to know whether failure alerts will get through. */
 import { sendMail } from '../api/_alert.js';
 
 const sent = await sendMail({ subject: 'Divydoo: prueba', text: 'Si te llega esto, los avisos de fallos funcionan.' }, process.env);

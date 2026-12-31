@@ -1,6 +1,6 @@
 import { stored } from './stored';
 
-/** El nombre con el que sueles apuntarte, para no escribirlo en cada grupo. Se guarda en el móvil. */
+/** The name you usually go by, so as not to type it in every group. Stored on the phone. */
 const KEY = 'my-name';
 
 export const getMyName = () => stored.get(KEY);

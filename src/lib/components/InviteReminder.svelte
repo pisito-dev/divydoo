@@ -1,4 +1,4 @@
-<!-- Recuerda al admin que aún hay gente sin invitar. Grande si el grupo no tiene gastos. -->
+<!-- Reminds the admin that there are still people to invite. Big if the group has no expenses. -->
 <script lang="ts">
 	import type { Group, Person } from '#lib/db.ts';
 	import { makeRoom } from '#lib/motion.ts';
@@ -9,7 +9,7 @@
 	interface Props {
 		group: Group;
 		people: Person[];
-		/** Quienes faltan por invitar. */
+		/** Those still to be invited. */
 		missing: Person[];
 		href: string;
 		compact: boolean;

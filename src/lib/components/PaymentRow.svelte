@@ -1,4 +1,4 @@
-<!-- Un pago en la lista del grupo. -->
+<!-- A payment in the group's list. -->
 <script lang="ts">
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Movement } from '#lib/movements.ts';
@@ -8,7 +8,7 @@
 	interface Props {
 		entry: Movement;
 		currency: string;
-		/** Sin él, solo se mira. */
+		/** Without it, it can only be looked at. */
 		href?: string;
 	}
 	let { entry, currency, href }: Props = $props();

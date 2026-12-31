@@ -1,4 +1,4 @@
-<!-- Un enlace mal copiado, o de algo que ya no está. -->
+<!-- A badly copied link, or one to something that's gone. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';

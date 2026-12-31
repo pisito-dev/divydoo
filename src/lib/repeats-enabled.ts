@@ -1,7 +1,7 @@
 import { syncEnabled } from './data';
 
-/** Lo pone vite.config.ts: true si está todo lo que necesita api/repeat.js. */
+/** Set by vite.config.ts: true if everything api/repeat.js needs is there. */
 declare const __REPEATS__: boolean;
 
-/** Sin la tarea del servidor nadie apuntaría los siguientes: mejor no ofrecerlo. */
+/** Without the server job nobody would add the following ones: better not to offer it. */
 export const repeatsEnabled = syncEnabled && __REPEATS__;

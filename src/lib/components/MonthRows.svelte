@@ -1,4 +1,4 @@
-<!-- Los gastos y pagos de un mes, dentro de una lista. -->
+<!-- A month's expenses and payments, inside a list. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { askDeleteExpense, askDeletePayment } from '#lib/ask-delete.ts';
@@ -12,17 +12,17 @@
 
 	interface Props {
 		group: Group;
-		/** Los del mes. */
+		/** The month's. */
 		entries: Movement[];
-		/** Todos los del grupo: eliminar uno que se repite depende de los demás. */
+		/** All of the group's: deleting a repeating one depends on the others. */
 		expenses: Expense[];
-		/** Si se está buscando, y las palabras que se señalan. */
+		/** Whether a search is on, and the words that get highlighted. */
 		searching?: boolean;
 		words?: string[];
 	}
 	let { group, entries, expenses, searching = false, words = [] }: Props = $props();
 
-	/** Pregunta lo mismo que el botón de borrar de cada pantalla. */
+	/** Asks the same as each screen's delete button. */
 	async function remove({ kind, id }: Movement) {
 		if (kind === 'payments') return tryTo(() => askDeletePayment(id));
 		const expense = expenses.find((e) => e.id === id);

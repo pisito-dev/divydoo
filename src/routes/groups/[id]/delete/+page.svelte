@@ -1,4 +1,4 @@
-<!-- Eliminar un grupo con más gente: qué pierden todos y, para no hacerlo sin querer, escribir antes su nombre. -->
+<!-- Deleting a group with more people in it: what everyone loses and, so that it isn't done by accident, typing its name first. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';

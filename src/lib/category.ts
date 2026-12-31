@@ -9,7 +9,7 @@ export interface Category {
 	color: ColorName;
 }
 
-/** Las que vienen de serie. Su id coincide con el de su icono. */
+/** The built-in ones. Their id matches their icon's. */
 const builtIn = {
 	food: m.category_food,
 	drinks: m.category_drinks,
@@ -31,8 +31,8 @@ const builtIn = {
 type BuiltIn = keyof typeof builtIn;
 
 /**
- * Hay más categorías que colores: se repiten en las que no suelen salir juntas. En una escapada,
- * el transporte y el hotel van con colores distintos; en un piso, la casa y las facturas.
+ * There are more categories than colors: they repeat among the ones that don't usually appear together. On a
+ * getaway, transport and hotel get different colors; in a flat, so do rent and bills.
  */
 const builtInColors: Record<BuiltIn, ColorName> = {
 	food: 'orange',
@@ -53,7 +53,7 @@ const builtInColors: Record<BuiltIn, ColorName> = {
 	other: 'gray'
 };
 
-/** En los tres idiomas a la vez: en un grupo, cada persona apunta en el suyo. Sin acentos. */
+/** In all three languages at once: in a group, everyone writes in their own. Without accents. */
 const words: [BuiltIn, string][] = [
 	['food', 'cena cenita comida almuerzo desayuno merienda brunch restaurante pizza sushi tapa menu hamburguesa burger kebab bocadillo helado paella calcotada barbacoa sopar dinar esmorzar glovo aperitivo postre tarta bocata menjar apat berenar entrepa gelat postres pastis food meal dinner lunch breakfast supper snack restaurant takeaway sandwich cake dessert'],
 	['drinks', 'cerveza birra copa vino bar vermut cafe coctel cocktail chupito ronda bebida cervesa cava discoteca refresco zumo beguda vi suc refresc drink beer wine coffee tea pub juice club'],
@@ -71,7 +71,7 @@ const words: [BuiltIn, string][] = [
 	['health', 'farmacia medico dentista pastilla optica fisio medicina metge optic medicament pharmacy doctor dentist medicine physio'],
 	['pets', 'perro gato veterinario pienso mascota gos gat veterinari pinso dog cat vet pet']
 ];
-/** Dicen poco por sí solas: «Alquiler del coche» es transporte, y «Compra de ropa», tiendas. */
+/** They say little on their own: «Alquiler del coche» is transport, and «Compra de ropa», shopping. */
 const vague = new Set('alquiler lloguer rent compra shopping seguro asseguranca insurance factura bill recibo rebut multa ticket'.split(' '));
 const lookup = new Map(words.flatMap(([category, list]) => list.split(' ').map((w) => [w, category])));
 
@@ -92,22 +92,22 @@ const singulars = (word: string) => [
 	word.replace(/ies$/, 'y')
 ];
 
-/** Para saber si dos se llaman igual, sin contar mayúsculas ni acentos. Si solo hay emojis, tal cual. */
+/** To tell whether two have the same name, ignoring case and accents. If there are only emojis, as is. */
 export const nameKey = (name: string) => normalize(name).join(' ') || name.trim().toLowerCase();
 
 interface Categorized {
 	title: string;
-	/** Id de la elegida a mano. Vacío, se deduce del concepto. */
+	/** Id of the one picked by hand. Empty, it's worked out from the title. */
 	category?: string;
 	createdAt: number;
 }
 
-/** Las creadas antes de que hubiera colores no tienen. */
+/** The ones created before there were colors don't have any. */
 type CustomInput = Omit<Category, 'color'> & { color?: ColorName };
 
 /**
- * Categorías de un grupo: las de serie más las suyas. También aprende de lo elegido a mano:
- * si alguien puso «Can Paixano» en Bebidas, los demás gastos con ese nombre también lo son.
+ * A group's categories: the built-in ones plus its own. It also learns from what's picked by hand: if someone put
+ * «Can Paixano» under Drinks, the other expenses with that name go there too.
  */
 export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[] = []) {
 	const other: Category = { id: 'other', name: builtIn.other(), icon: 'other', color: builtInColors.other };
@@ -127,7 +127,7 @@ export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[
 		if (key && chosen) learned.set(key, chosen);
 	}
 
-	/** La mejor suposición: lo aprendido, el nombre de una categoría del grupo y las palabras. */
+	/** The best guess: what's been learned, the name of one of the group's categories, and the words. */
 	function guess(title: string): Category {
 		const tokens = normalize(title);
 		const known = learned.get(tokens.join(' '));
@@ -146,16 +146,16 @@ export function createCatalog(custom: CustomInput[] = [], expenses: Categorized[
 
 	return {
 		all,
-		/** Las de serie, que son las mismas en todos los grupos. */
+		/** The built-in ones, the same in every group. */
 		common: all.filter(({ id }) => id in builtIn),
-		/** Las creadas por el grupo. */
+		/** The ones created by the group. */
 		custom: all.filter(({ id }) => !(id in builtIn)),
 		guess,
 		get: (id: string) => byId.get(id),
-		/** La elegida a mano manda. Si era una que se ha borrado, se vuelve a deducir. */
+		/** The one picked by hand wins. If it was one that has been deleted, it's worked out again. */
 		of: (expense: Pick<Categorized, 'title' | 'category'>) =>
 			byId.get(expense.category ?? '') ?? guess(expense.title),
-		/** Para no repetir nombres. */
+		/** So as not to repeat names. */
 		named: (name: string) => all.find((category) => nameKey(category.name) === nameKey(name))
 	};
 }

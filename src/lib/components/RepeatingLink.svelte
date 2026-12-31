@@ -1,4 +1,4 @@
-<!-- En uno de antes de una serie: cada cuánto se repite, y cómo ir al último, que es donde se cambia. -->
+<!-- On an earlier one in a series: how often it repeats, and how to get to the last one, which is where it's changed. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { theOneOf } from '#lib/dates.ts';

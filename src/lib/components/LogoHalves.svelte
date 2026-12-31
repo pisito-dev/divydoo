@@ -1,4 +1,4 @@
-<!-- Las dos mitades del logo, con su mismo giro, asomando por la esquina de una tarjeta de color. -->
+<!-- The logo's two halves, with their same tilt, peeking out of a colored card's corner. -->
 <script lang="ts">
 	let { top, right }: { top: string; right: string } = $props();
 </script>

@@ -1,4 +1,4 @@
-<!-- Fila con su icono que, al tocarla, despliega algo debajo. -->
+<!-- Row with its icon that, when tapped, unfolds something below. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { AnyIcon } from '#lib/icons.ts';
@@ -8,7 +8,7 @@
 	interface Props {
 		icon: AnyIcon;
 		label: string;
-		/** Una segunda línea, más pequeña. */
+		/** A second, smaller line. */
 		note?: string;
 		open?: boolean;
 		children: Snippet;

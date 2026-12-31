@@ -1,7 +1,7 @@
-<!-- Un número pequeño que se sube y se baja con dos botones. -->
+<!-- A small number that goes up and down with two buttons. -->
 <script lang="ts">
 	interface Props {
-		/** Del botón de sumar, para poder ir a él. */
+		/** The plus button's, to be able to go to it. */
 		id: string;
 		value: number;
 		label: string;

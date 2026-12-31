@@ -1,4 +1,4 @@
-/* Incluida en la app para que funcione sin conexión. Licencia en lib/fonts/OFL.txt */
+/* Bundled with the app so that it works offline. License in lib/fonts/OFL.txt */
 @font-face {
 	font-family: 'Bricolage Grotesque';
 	src: url('./lib/fonts/bricolage-grotesque.woff2') format('woff2');
@@ -19,16 +19,16 @@
 	--plus: light-dark(#08734f, #5fd9a9);
 	--minus: light-dark(#b92546, #ff8fa5);
 	--tint: light-dark(#e8e1fb, #30276a);
-	--edge: light-dark(transparent, #54489a); /* en oscuro, el borde de lo que flota: su sombra no se ve */
-	--mint: #7ce8bd; /* solo decoración y logo, nunca importes */
+	--edge: light-dark(transparent, #54489a); /* in dark mode, the border of whatever floats: its shadow can't be seen */
+	--mint: #7ce8bd; /* only for decoration and the logo, never for amounts */
 	--notice: #ffcf33;
 	--radius: 14px;
 	font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-	font-optical-sizing: auto; /* la forma de las letras se adapta al tamaño */
-	font-size: 106.25%; /* 17px, o más si la persona ha elegido una letra mayor en su navegador */
+	font-optical-sizing: auto; /* the letter shapes adapt to the size */
+	font-size: 106.25%; /* 17px, or more if the person has picked larger text in their browser */
 	line-height: 1.4;
 }
-/* El tema elegido a mano; en automático manda el del sistema. */
+/* The theme picked by hand; on automatic, the system's applies. */
 :root[data-theme='light'] {
 	color-scheme: light;
 }
@@ -38,11 +38,11 @@
 * {
 	box-sizing: border-box;
 }
-/* El hueco de la barra de desplazamiento, siempre: si no, todo se mueve entre pantallas largas y cortas. */
+/* The scrollbar gutter, always: otherwise everything moves between long and short screens. */
 html {
 	scrollbar-gutter: stable;
-	overflow-x: clip; /* las pantallas entran desde fuera */
-	-webkit-tap-highlight-color: transparent; /* el gris del iPhone al tocar: aquí ya responde cada botón */
+	overflow-x: clip; /* screens come in from outside */
+	-webkit-tap-highlight-color: transparent; /* the iPhone's grey on tap: here every button already responds */
 }
 body {
 	margin: 0;
@@ -58,7 +58,7 @@ a:not(.row, .button, .card) {
 	margin-block: auto;
 	padding: 1rem;
 }
-/* Sin nada que enseñar, el mensaje va en el centro de lo que queda de pantalla. */
+/* With nothing to show, the message goes in the middle of what's left of the screen. */
 body:has(:is(main, .appear) > .empty),
 main:has(> .empty, > .appear > .empty),
 .appear:has(> .empty) {
@@ -91,7 +91,7 @@ h2 {
 	font-size: 1.05rem;
 	margin: 2rem 0 0.6rem;
 }
-/* El título de una pantalla, debajo del enlace de volver. */
+/* A screen's title, below the back link. */
 main > a + h1 {
 	margin-top: 0.3rem;
 }
@@ -121,15 +121,15 @@ a {
 .minus {
 	color: var(--minus);
 }
-/* Un importe a lo grande, arriba de una pantalla. */
+/* A big amount, at the top of a screen. */
 .total {
-	/* Uno muy largo, como los de rupias, se encoge para caber: `--length` es cuántas letras tiene. */
+	/* A very long one, like those in rupiahs, shrinks to fit: `--length` is how many characters it has. */
 	font-size: min(2.6rem, 158vw / var(--length, 1));
 	line-height: 1.1;
 	font-weight: 800;
 	letter-spacing: -0.02em;
 }
-/* Solo para quien usa un lector de pantalla. */
+/* Only for screen reader users. */
 .hidden {
 	position: absolute;
 	width: 1px;
@@ -168,17 +168,17 @@ button.row {
 	font-weight: inherit;
 	text-align: left;
 }
-/* Lo que se nota al tocar una fila, que no se encoge como los botones. */
+/* What shows when tapping a row, which doesn't shrink like buttons do. */
 :is(a, button).row:active {
 	background: var(--tint);
 }
 .list .row:focus-visible {
-	outline-offset: -3px; /* la lista recorta lo que sobresale */
+	outline-offset: -3px; /* the list clips whatever sticks out */
 }
 .list .panel {
 	padding: 1rem 0.82rem;
 }
-/* Cuadro con icono al principio de una fila, del tamaño de los de categoría. */
+/* Tile with an icon at the start of a row, the size of the category ones. */
 .tile {
 	flex: none;
 	display: grid;
@@ -204,7 +204,7 @@ button.row {
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
-/* Segunda línea de una fila: siempre una, y si no cabe se corta. */
+/* A row's second line: always just one, cut short if it doesn't fit. */
 .sub {
 	display: block;
 	overflow: hidden;
@@ -253,7 +253,7 @@ button:disabled {
 .link.error {
 	color: var(--minus);
 }
-/* Dentro de una línea de texto: se toca con holgura sin agrandarla, y nada salta al quitarse. */
+/* Inside a line of text: comfortable to tap without making the line taller, and nothing jumps when it goes away. */
 .link.tight {
 	min-height: 0;
 	margin-block: -0.7rem;
@@ -274,7 +274,7 @@ legend,
 	font-weight: 650;
 }
 legend {
-	padding: 0; /* el navegador lo separa 2 px del resto */
+	padding: 0; /* the browser sets it 2px apart from the rest */
 }
 fieldset {
 	border: 0;
@@ -292,7 +292,7 @@ form {
 	grid-template-columns: minmax(0, 1fr);
 	gap: 0.35rem;
 }
-/* Un campo con su botón al lado. Los botones, igual de anchos: así los campos acaban a la vez. */
+/* A field with its button beside it. The buttons are equally wide, so the fields end at the same point. */
 .inline {
 	display: flex;
 	gap: 0.6rem;
@@ -305,13 +305,13 @@ form {
 	flex: none;
 	min-width: 6.6rem;
 }
-/* Lo que va debajo de un campo, a la altura de lo escrito en él: su borde y su relleno. */
+/* What goes below a field, level with the text typed in it: its border and its padding. */
 .under {
 	padding-inline: calc(0.9rem + 1px);
 }
 ::placeholder {
 	color: light-dark(#6b6b6b, #978dc0);
-	opacity: 1; /* Firefox lo aclara */
+	opacity: 1; /* Firefox makes it lighter */
 }
 input:not([type='checkbox'], [type='radio']),
 select,
@@ -325,7 +325,7 @@ textarea {
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 }
-/* La flecha de cada navegador va pegada al borde: esta es la de las demás filas. Su color vale en claro y en oscuro. */
+/* Each browser's arrow sits against the edge: this is the one used in the other rows. Its color works in light and dark. */
 select {
 	appearance: none;
 	padding-right: 2.6rem;
@@ -334,7 +334,7 @@ select {
 	background-position: right 0.8rem center;
 	background-size: 1.35rem;
 }
-/* En iPhone, Safari suma el relleno al ancho de las fechas (se salen de la pantalla) y las centra. */
+/* On iPhone, Safari adds the padding to the width of dates (they run off the screen) and centers them. */
 input[type='date'] {
 	appearance: none;
 	min-width: 0;
@@ -355,7 +355,7 @@ input.amount {
 	font-size: 1.8rem;
 	font-weight: 700;
 }
-/* Tres opciones en una fila, con la elegida en blanco. Son enlaces, o etiquetas con su radio encima. */
+/* Three options in a row, with the chosen one in white. They're links, or labels with their radio on top. */
 .segmented {
 	position: relative;
 	display: grid;
@@ -391,7 +391,7 @@ input.amount {
 .segmented > :is([aria-current], :has(:checked)) {
 	color: light-dark(#5b36d6, #ffffff);
 }
-/* El fondo de la elegida es uno solo, que se mueve de una a otra. */
+/* The chosen one's background is a single one that moves between them. */
 .segmented::before {
 	content: '';
 	position: absolute;
@@ -415,7 +415,7 @@ input.amount {
 	flex-wrap: wrap;
 	gap: 0.6rem;
 }
-/* Una casilla con role="switch". Apagada va en gris, no en lila, para distinguirla de un vistazo. */
+/* A checkbox with role="switch". Off is grey, not lilac, to tell it apart at a glance. */
 input.switch {
 	appearance: none;
 	flex: none;
@@ -423,28 +423,28 @@ input.switch {
 	height: 1.75rem;
 	margin: 0;
 	border-radius: 999px;
-	/* La bolita es el propio fondo: así no hace falta otro elemento. */
+	/* The knob is the background itself: no other element needed. */
 	background: radial-gradient(circle closest-side, #fff 80%, transparent 85%) left / 1.75rem 100% no-repeat light-dark(#85859a, #6f6f86);
 	cursor: pointer;
 	transition: background-position 0.2s;
 }
 input.switch:checked {
 	background-position: right;
-	background-color: light-dark(#5b36d6, #8a6bf5); /* en oscuro, var(--brand) es tan claro que la bolita no se ve */
+	background-color: light-dark(#5b36d6, #8a6bf5); /* in dark mode, var(--brand) is so light that the knob can't be seen */
 }
 @media (prefers-reduced-motion: reduce) {
 	input.switch {
 		transition: none;
 	}
 }
-/* En formularios: borrar a la izquierda; cancelar y la acción principal, a la derecha. */
+/* In forms: delete on the left; cancel and the main action on the right. */
 .actions.end {
 	align-items: center;
 	justify-content: flex-end;
 }
 .actions.end .link.error {
 	margin-right: auto;
-	padding-left: 0.9rem; /* a la altura del texto escrito en los campos */
+	padding-left: 0.9rem; /* level with the text typed in the fields */
 }
 .dock {
 	position: fixed;
@@ -464,7 +464,7 @@ summary {
 	align-items: center;
 	color: var(--muted);
 }
-/* Las opciones de una fila desplegada. En su propio recuadro, para que se vea que son de esa fila y no de la lista. */
+/* The options of an unfolded row. In their own box, so it's clear they belong to that row and not to the list. */
 .options {
 	margin: 0 0.82rem 0.82rem;
 	padding: 0;
@@ -482,9 +482,9 @@ summary {
 	padding: 0.55rem 0.8rem;
 }
 .options .row:focus-visible {
-	outline-offset: -3px; /* el recuadro recorta lo que sobresale */
+	outline-offset: -3px; /* the box clips whatever sticks out */
 }
-/* Una fila que se despliega. */
+/* A row that unfolds. */
 details.list > summary {
 	color: var(--ink);
 	list-style: none;
@@ -500,7 +500,7 @@ details.list > ul {
 details.list > ul > li {
 	border-top: 1px solid var(--line);
 }
-/* Apunta hacia abajo cuando hay algo que abrir y hacia arriba cuando ya lo está. */
+/* Points down when there's something to open and up when it's already open. */
 .arrow {
 	transform: rotate(90deg);
 }
@@ -508,7 +508,7 @@ details.list > ul > li {
 .arrow.open {
 	transform: rotate(-90deg);
 }
-/* Las ventanas. Las de escribir o elegir cambian el ancho y el relleno. */
+/* Dialogs. The ones for typing or choosing change the width and the padding. */
 dialog {
 	width: min(24rem, calc(100vw - 2rem));
 	padding: 1.4rem 1.3rem 1.3rem;
@@ -523,7 +523,7 @@ dialog::backdrop,
 	-webkit-backdrop-filter: blur(6px);
 	backdrop-filter: blur(6px);
 }
-/* La copia que se apaga al cerrar una ventana: donde estaba la de verdad. */
+/* The copy that fades out when a dialog closes: right where the real one was. */
 .leaving-veil {
 	position: fixed;
 	inset: 0;
@@ -547,7 +547,7 @@ dialog > .actions button {
 	flex: 1 1 auto;
 }
 
-/* Movimiento: corto, arrancando rápido, y nada si el móvil pide reducirlo. */
+/* Motion: short, quick off the mark, and none if the phone asks for less. */
 @keyframes fade {
 	from {
 		opacity: 0.3;
@@ -580,7 +580,7 @@ dialog > .actions button {
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	/* De una pantalla a otra. Al entrar, la nueva llega por encima; al volver, se aparta la de antes. */
+	/* From one screen to another. Going in, the new one arrives on top; going back, the previous one moves away. */
 	::view-transition {
 		pointer-events: none;
 	}
@@ -590,7 +590,7 @@ dialog > .actions button {
 		mix-blend-mode: normal;
 	}
 	::view-transition-new(root) {
-		/* El fundido va a ritmo constante: con la curva de lo demás se acabaría antes de verlo. */
+		/* The fade runs at a steady pace: with everything else's curve it would be over before it was seen. */
 		animation:
 			fade-in 0.18s linear both,
 			slide-in 0.25s var(--snap) both;
@@ -610,7 +610,7 @@ dialog > .actions button {
 	dialog::backdrop {
 		animation: fade 0.15s var(--snap);
 	}
-	/* Los botones ceden un poco bajo el dedo. Las filas no: van de lado a lado y se vería el hueco. */
+	/* Buttons give a little under the finger. Rows don't: they run from side to side and the gap would show. */
 	:is(button, .button, .card):not(.row) {
 		transition: scale 0.12s var(--snap);
 	}
@@ -628,8 +628,8 @@ dialog > .actions button {
 	}
 }
 
-/* Al dejar el dedo puesto, nada de seleccionar letras, arrastrar el enlace ni abrir el menú de Safari: en una app no pasa.
-   Los párrafos, los campos y las direcciones de correo sí se pueden copiar. */
+/* Holding a finger down doesn't select letters, drag the link or open Safari's menu: that doesn't happen in an
+   app. Paragraphs, fields and email addresses can still be copied. */
 @media (pointer: coarse) {
 	:is(a, button, summary, label, .row, h1, h2):not([href^='mailto:']) {
 		-webkit-touch-callout: none;
@@ -639,8 +639,8 @@ dialog > .actions button {
 	}
 }
 
-/* Con la letra o el zoom muy grandes casi no cabe nada a lo ancho: lo que iba en una línea pasa a varias.
-   Los componentes con lo suyo usan la misma medida. */
+/* With very large text or zoom, almost nothing fits across: what was on one line goes on several. Components with
+   their own rules use the same measure. */
 @media (max-width: 19.5em) {
 	main {
 		padding-inline: 0.6rem;
@@ -651,7 +651,7 @@ dialog > .actions button {
 	.row {
 		flex-wrap: wrap;
 	}
-	/* El sitio es para el texto. */
+	/* The room is for the text. */
 	.row > :is(.tile, span[aria-hidden='true']) {
 		display: none;
 	}

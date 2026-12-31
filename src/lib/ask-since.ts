@@ -4,9 +4,9 @@ import { keepIncluded } from './include';
 import { sameMoney, type Money, type Repeat } from './repeat.js';
 
 /**
- * Sube el alquiler, o este mes es distinto: sin preguntar, se cambiaría también lo ya cerrado.
- * Si no ha cambiado el dinero, no pregunta nada.
- * Devuelve cómo queda este gasto, en qué cambian los siguientes y, si cambian, cómo serán (`now`). Undefined si se cancela.
+ * The rent goes up, or this month is different: without asking, what's already settled would change too. If the
+ * money hasn't changed, it asks nothing. Returns how this expense ends up, how the following ones differ and, if
+ * they change, what they'll be like (`now`). Undefined if cancelled.
  */
 export async function askSince(money: Money, saved: Money, repeat: Repeat, payerLeft: boolean) {
 	if (sameMoney(money, saved)) return { money: saved, then: repeat.then, now: undefined };
@@ -24,9 +24,9 @@ export async function askSince(money: Money, saved: Money, repeat: Repeat, payer
 		action: m.action_save(),
 		danger: false
 	});
-	// Si quien paga ya no está, lo elegido para los siguientes se conserva.
+	// If whoever pays is gone, what was chosen for the following ones is kept.
 	const payer = payerLeft && repeat.then?.paidBy ? { paidBy: repeat.then.paidBy } : undefined;
-	// A quien se metió solo en los siguientes no se le saca por cambiar el importe.
+	// Someone included only in the following ones isn't left out because the amount changes.
 	const included = keepIncluded(money, saved, repeat.then);
 	const now = { ...money, ...included, ...payer };
 	if (since === 'next') return { money: saved, then: now, now };

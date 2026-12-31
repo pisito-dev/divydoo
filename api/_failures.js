@@ -1,12 +1,10 @@
-/**
- * Los fallos del servidor, al mismo Umami que los de la app (src/lib/failures.ts). Sin configurar, solo a los registros.
- */
+/** Server failures, sent to the same Umami as the app's (src/lib/failures.ts). Unconfigured, only to the logs. */
 import { alert } from './_alert.js';
 
-/** Solo se mandan los mensajes nuestros: la ruta y el código de estado. Los demás pueden llevar datos. */
+/** Only our own messages are sent: the path and the status code. Others may carry data. */
 const OURS = /^(Dexie Cloud|Open Exchange Rates|Push)\b[\w /:]*$/;
 const FRAME = /\/(api|src)\/[\w./-]+\.js:\d+:\d+\)?$/;
-/** Umami descarta lo que no parece un navegador. */
+/** Umami drops whatever doesn't look like a browser. */
 const AGENT = 'Mozilla/5.0 (X11; Linux x86_64) Divydoo';
 
 /** @param {unknown} cause */
@@ -20,8 +18,8 @@ export function describe(cause) {
 }
 
 /**
- * A Umami y, el primero del día de cada función, también por correo. Hay que esperarla: Vercel para la función en
- * cuanto contesta. Nunca falla.
+ * To Umami and, for the first one of the day in each function, by email too. It has to be awaited: Vercel stops
+ * the function as soon as it answers. Never fails.
  * @param {string} name @param {unknown} cause @param {Record<string, string | undefined>} env
  */
 export async function report(name, cause, env) {
@@ -35,7 +33,7 @@ export async function report(name, cause, env) {
 	]);
 }
 
-/** Tarda dos segundos como mucho. @param {string} name @param {unknown} cause @param {Record<string, string | undefined>} env */
+/** Takes two seconds at most. @param {string} name @param {unknown} cause @param {Record<string, string | undefined>} env */
 async function count(name, cause, env) {
 	const { VITE_UMAMI_URL: url, VITE_UMAMI_WEBSITE_ID: website } = env;
 	if (!url || !website) return;

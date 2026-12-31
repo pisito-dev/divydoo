@@ -1,6 +1,6 @@
 /**
- * Iconos de Lucide (https://lucide.dev), licencia ISC en icons-license.txt.
- * Solo están copiados los que se usan. Para añadir uno, pega el interior de su SVG.
+ * Lucide icons (https://lucide.dev), ISC license in icons-license.txt. Only the ones in use are copied. To add
+ * one, paste the inside of its SVG.
  */
 export const icons = {
 	// utensils
@@ -34,7 +34,7 @@ export const icons = {
 	// handshake
 	payment: '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
 
-	// Para las categorías personalizadas: llevan su nombre de Lucide.
+	// For custom categories: they keep their Lucide name.
 	'pizza': '<path d="m12 14-1 1"/><path d="m13.75 18.25-1.25 1.42"/><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12"/><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7"/><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z"/>',
 	'wine': '<path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5"/>',
 	'coffee': '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
@@ -73,13 +73,13 @@ export const icons = {
 };
 
 export type IconName = keyof typeof icons;
-/** También los de los botones, que no se pueden elegir para una categoría. */
+/** Also the buttons' ones, which can't be picked for a category. */
 export type AnyIcon = IconName | keyof typeof uiIcons;
 
-/** Los que se pueden elegir para una categoría. */
+/** The ones that can be picked for a category. */
 export const pickableIcons = (Object.keys(icons) as IconName[]).filter((name) => name !== 'payment');
 
-/** Los de los botones. Aparte, para que no se puedan guardar como icono de una categoría. */
+/** The buttons' ones. Apart, so that they can't be saved as a category's icon. */
 export const uiIcons = {
 	// link
 	link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',

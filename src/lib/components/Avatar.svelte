@@ -2,7 +2,7 @@
 	import type { Person } from '#lib/db.ts';
 	import Photo from './Photo.svelte';
 
-	/** El color depende del puesto en el grupo: así no se repite hasta la novena persona. */
+	/** The color depends on the position in the group: that way it doesn't repeat until the ninth person. */
 	let { person, people, small = false }: { person: Person; people: Person[]; small?: boolean } = $props();
 
 	const colors = ['#ffcf33', '#8fd0ff', '#ff9f85', '#a6e08c', '#d5b0ff', '#ff9ecb', '#74dfcd', '#d3d8ee'];

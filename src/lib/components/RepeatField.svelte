@@ -1,4 +1,4 @@
-<!-- Cada cuánto se repite el gasto. Apagado, es solo una fila con un interruptor. -->
+<!-- How often the expense repeats. Off, it's just a row with a switch. -->
 <script lang="ts">
 	import { today } from '#lib/dates.ts';
 	import { defaultDay, type Repeat, type Unit } from '#lib/repeat.js';
@@ -13,30 +13,30 @@
 
 	interface Props {
 		draft: RepeatDraft;
-		/** La fecha del gasto. */
+		/** The expense's date. */
 		date: string;
-		/** Lo que se guardaría. Vacío si falta algo. */
+		/** What would be saved. Empty if something is missing. */
 		repeat?: Repeat;
 		error: string;
-		/** Cuántos habrían salido ya desde la fecha del gasto. */
+		/** How many would already have come out since the expense's date. */
 		missing: number;
-		/** Quien pagó este, si ya no está: hay que elegir quién paga los siguientes. */
+		/** Whoever paid this one, if they're gone: someone has to be picked to pay the following ones. */
 		gone?: Person;
 		people: Person[];
-		/** En qué serán distintos los siguientes. */
+		/** How the following ones will differ. */
 		change: string;
-		/** Los demás del reparto se han ido. */
+		/** Everyone else in the split has left. */
 		alone: boolean;
 	}
 	let { draft = $bindable(), date, repeat, error, missing, gone, people, change, alone }: Props = $props();
 
 	const day = $derived(draft.day ?? defaultDay(date || today(), draft.unit));
 	const setDay = (value: number) => (draft.day = value);
-	/** Vacío si aún no se ha elegido, o si esa persona también se ha ido. */
+	/** Empty if it hasn't been picked yet, or if that person has left too. */
 	const payer = $derived(present(people).find((p) => p.id === draft.then?.paidBy)?.id ?? '');
 	const many = $derived(draft.every.trim() !== '1');
 
-	/** El 15 del mes no dice nada de una semana: al cambiar, vuelve a seguir a la fecha. */
+	/** The 15th of the month says nothing about a week: when it changes, it follows the date again. */
 	function setUnit(unit: Unit) {
 		draft.unit = unit;
 		draft.day = undefined;

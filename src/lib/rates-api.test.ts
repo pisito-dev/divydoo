@@ -6,7 +6,7 @@ const all = { ...Object.fromEntries(Array.from({ length: 150 }, (_, i) => [`A${S
 let rows: Map<string, Record<string, unknown>>;
 let asked: number;
 let answer: () => Response;
-/** Cuántas veces falta por decir que no conoce la tabla. */
+/** How many more times it'll say it doesn't know the table. */
 let unknown: number;
 let declared: unknown[];
 const at = (text: string) => new Date(text);

@@ -1,18 +1,18 @@
-/** Lo que se escribe en «Se repite», y cómo pasa a ser lo que se guarda. */
+/** What's typed under "Repeat", and how it becomes what's saved. */
 import type { Expense } from './db';
 import { today } from './dates';
 import { defaultDay, firstDate, isRule, moneyOf, nextOf, sameMoney, type ForNext, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
 
-/** `every` es texto porque se escribe a mano. */
+/** `every` is text because it's typed by hand. */
 export interface RepeatDraft {
 	on: boolean;
 	every: string;
 	unit: Unit;
-	/** Vacío hasta que se elige: mientras tanto, sigue a la fecha del gasto. */
+	/** Empty until chosen: meanwhile, it follows the expense's date. */
 	day?: number;
-	/** Apuntar también los que habrían salido desde la fecha del gasto hasta hoy. */
+	/** Also add the ones that would have come out between the expense's date and today. */
 	fill?: boolean;
-	/** Lo que cambia solo en los siguientes. */
+	/** What changes only in the following ones. */
 	then?: Partial<Money>;
 }
 export const draftOf = (repeat?: Repeat | null): RepeatDraft =>
@@ -20,7 +20,7 @@ export const draftOf = (repeat?: Repeat | null): RepeatDraft =>
 		? { on: true, every: String(repeat.every), unit: repeat.unit, day: repeat.day, then: repeat.then }
 		: { on: false, every: '1', unit: 'month' };
 
-/** Undefined si lo escrito no vale. */
+/** Undefined if what's typed isn't valid. */
 export function ruleOf({ every, unit, day }: RepeatDraft, fallback: number): Rule | undefined {
 	const rule = { every: /^\d+$/.test(every.trim()) ? Number(every) : 0, unit, day: day ?? fallback };
 	return isRule(rule) ? rule : undefined;
@@ -28,23 +28,23 @@ export function ruleOf({ every, unit, day }: RepeatDraft, fallback: number): Rul
 const sameRule = (a?: Rule | null, b?: Rule | null) =>
 	a?.every === b?.every && a?.unit === b?.unit && a?.day === b?.day;
 
-/** La repetición de un gasto de esa fecha. Undefined si está apagada o lo escrito no vale. */
+/** The repetition of an expense with that date. Undefined if it's off or what's typed isn't valid. */
 export function repeatOf(draft: RepeatDraft, date: string, saved?: Repeat | null): Repeat | undefined {
 	const rule = draft.on ? ruleOf(draft, defaultDay(date, draft.unit)) : undefined;
 	if (!rule) return undefined;
 	const kept = saved && sameRule(rule, saved) ? saved : undefined;
-	// El día empieza cuando empieza para quien lo pone, esté donde esté.
+	// The day starts when it starts for whoever sets it, wherever they are.
 	const zone = kept ? kept.zone : Intl.DateTimeFormat().resolvedOptions().timeZone;
 	return {
 		...rule,
 		...(zone ? { zone } : {}),
 		...(draft.then ? { then: draft.then } : {}),
-		// Si se retrasa la fecha más allá del siguiente, ese ya no toca.
+		// If the date is moved past the next one, that one is no longer due.
 		next: kept && kept.next > date ? kept.next : firstDate(rule, date, today())
 	};
 }
 
-/** Lo que hay que guardar. Solo si ha cambiado: mientras se edita, el servidor puede haber apuntado ya el siguiente. */
+/** What has to be saved. Only if it has changed: while editing, the server may have already added the next one. */
 export function repeatChange(
 	repeat?: Repeat,
 	saved?: Repeat | null,
@@ -57,10 +57,10 @@ export function repeatChange(
 	return { repeat: then ? { ...rest, then } : rest, series: (saved && series) || crypto.randomUUID() };
 }
 
-/** Los cambios seguidos que se recuerdan. Con uno apuntado se empieza de nuevo. */
+/** How many changes in a row are remembered. Once one is added, it starts over. */
 const REMEMBERED = 5;
 
-/** Lo que hay que guardar para los siguientes de un gasto que se repetía. `now` es cómo serán; sin él, no han cambiado. */
+/** What has to be saved for the following ones of a repeating expense. `now` is what they'll be like; without it, they haven't changed. */
 export function forNextOf(expense: Expense, repeats: boolean, now?: Money): { forNext?: ForNext | null } {
 	const { repeat, forNext } = expense;
 	if (!repeat) return forNext ? { forNext: null } : {};

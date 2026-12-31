@@ -18,6 +18,6 @@ it('algo de un año anterior se ve en la pantalla de ese año', () => {
 	const others = ['2026-12-01', '2026-11-20', '2025-05-02'];
 	expect(yearApart('2025-08-10', others)).toBe('2025');
 	expect(yearApart('2026-03-10', others)).toBe('');
-	// Es de lo más reciente que hay: sale en el grupo.
+	// It's among the most recent: it shows in the group.
 	expect(yearApart('2025-08-10', ['2026-12-01'])).toBe('');
 });

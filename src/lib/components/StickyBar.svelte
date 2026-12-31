@@ -1,4 +1,4 @@
-<!-- Va justo debajo del título. Al bajar y dejar de verse, una barra fina arriba lo recuerda, con la flecha de volver. -->
+<!-- Goes right below the title. Once that scrolls out of sight, a thin bar at the top stands in for it, with the back arrow. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
@@ -11,16 +11,16 @@
 
 	interface Props {
 		title: string;
-		/** Dentro de un grupo, su nombre: solo con el icono no se sabe cuál es. */
+		/** Inside a group, its name: the icon alone doesn't say which one it is. */
 		groupName?: string;
-		/** El icono y el color del grupo. */
+		/** The group's icon and color. */
 		look?: Look;
-		/** A dónde vuelve la flecha, y cómo se llama. Sin él no hay flecha. */
+		/** Where the arrow leads back to, and what that's called. Without it there's no arrow. */
 		href?: string;
 		place?: string;
-		/** El logo donde no hay flecha ni grupo. */
+		/** The logo, where there's neither an arrow nor a group. */
 		mark?: Snippet;
-		/** El botón del final. */
+		/** The button at the end. */
 		action?: Snippet;
 	}
 	let { title, groupName, look, href, place, mark, action }: Props = $props();
@@ -71,7 +71,7 @@
 		flex: none;
 		min-width: 2.75rem;
 		min-height: 2.75rem;
-		margin-left: -0.85rem; /* la flecha queda a la altura de la de la pantalla */
+		margin-left: -0.85rem; /* the arrow lines up with the screen's own */
 		margin-right: -0.5rem;
 	}
 	.inside > :global(.tile) {
@@ -104,7 +104,7 @@
 		min-height: 2.75rem;
 		margin-right: -0.4rem;
 	}
-	/* Al pasar de un botón a otro con el teclado, que no se quede ninguno debajo. */
+	/* When moving between buttons with the keyboard, none of them should end up underneath. */
 	:global(html:has(.sticky-bar)) {
 		scroll-padding-top: 4rem;
 	}

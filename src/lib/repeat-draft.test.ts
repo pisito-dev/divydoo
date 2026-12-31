@@ -34,9 +34,9 @@ it('lo cambiado para los siguientes se guarda con cómo eran antes', () => {
 	expect(forNextOf(expense, true, money(400))).toEqual({});
 	const first = forNextOf(expense, true, money(425));
 	expect(first).toEqual({ forNext: { was: [money(400)], now: money(425) } });
-	// Otro cambio antes de que se apunte ninguno: el siguiente puede ser de cualquiera de los dos.
+	// Another change before any was added: the next one may match either of the two.
 	expect(forNextOf({ ...expense, ...money(425), ...first }, true, money(450)).forNext).toEqual({ was: [money(400), money(425)], now: money(450) });
-	// Los siguientes ya iban a ser distintos de este.
+	// The following ones were already going to differ from this one.
 	expect(forNextOf({ ...expense, repeat: { ...saved, then: money(500) } }, true, money(450)).forNext).toEqual({ was: [money(500)], now: money(450) });
 	expect(forNextOf(expense, false)).toEqual({ forNext: { stop: true } });
 	expect(forNextOf({ ...expense, repeat: null, forNext: { stop: true } }, true)).toEqual({ forNext: null });

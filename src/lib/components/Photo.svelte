@@ -1,11 +1,11 @@
-<!-- La foto de Gravatar, si la hay, encima de las iniciales. Quien la use tiene que ser relative. -->
+<!-- The Gravatar photo, if there is one, on top of the initials. Whatever uses it has to be relative. -->
 <script lang="ts">
 	import { gravatarUrl, withoutPhoto } from '#lib/gravatar.ts';
 	import { emailKey } from '#lib/people.ts';
 
 	let { email = '' }: { email?: string } = $props();
 
-	// Aparte, para no volver a pedirla cuando cambia otra cosa de la persona.
+	// Apart, so as not to request it again when something else about the person changes.
 	const key = $derived(emailKey(email));
 	let url = $state('');
 	$effect(() => {
@@ -18,7 +18,7 @@
 		return () => (current = false);
 	});
 	function failed() {
-		// Sin conexión no se sabe si tiene foto: se probará en la siguiente pantalla.
+		// Offline there's no knowing whether they have a photo: it's tried again on the next screen.
 		if (navigator.onLine) withoutPhoto.add(url);
 		url = '';
 	}
@@ -33,7 +33,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		/* Mientras carga se ven las iniciales, no el icono de imagen rota. */
+		/* While it loads the initials show, not the broken image icon. */
 		color: transparent;
 	}
 </style>

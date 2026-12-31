@@ -1,9 +1,9 @@
-<!-- Un importe de la lista que, si cambia, sube o baja hasta el nuevo. -->
+<!-- An amount in the list that, when it changes, rises or falls to the new one. -->
 <script lang="ts">
 	import { countTo } from '#lib/count.svelte.ts';
 	import { formatMoney } from '#lib/money.ts';
 
-	/** `id`: de qué importe se trata, para saber cuánto ponía antes. */
+	/** `id`: which amount it is, to know what it said before. */
 	let { id, value, currency }: { id: string; value: number; currency: string } = $props();
 	// svelte-ignore state_referenced_locally
 	const count = countTo(id, () => value);

@@ -18,10 +18,10 @@
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	/** Desde la pantalla de un año se abre con ese año, y se vuelve a ella. */
+	/** From a year's screen it opens with that year, and goes back to it. */
 	const year = $derived(page.url.searchParams.get('year') ?? '');
 	const back = $derived(year ? resolve('/groups/[id]/years/[year]', { id, year }) : resolve('/groups/[id]/[[tab=tab]]', { id }));
-	/** «2025», «2025-12» o, si es todo, nada. */
+	/** "2025", "2025-12" or, if it's everything, nothing. */
 	let period = $derived(year);
 
 	const people = $derived($data?.people ?? []);
@@ -127,7 +127,7 @@
 		border-radius: 99px;
 		background: var(--cat-bar);
 	}
-	/* Con un importe largo, pasa debajo del nombre. */
+	/* With a long amount, it goes below the name. */
 	.who {
 		flex-wrap: wrap;
 	}
@@ -142,7 +142,7 @@
 		gap: 0 0.6rem;
 		text-align: right;
 	}
-	/* Con la letra o el zoom muy grandes (app.css). */
+	/* With very large text or zoom (app.css). */
 	@media (max-width: 19.5em) {
 		.line {
 			display: flex;

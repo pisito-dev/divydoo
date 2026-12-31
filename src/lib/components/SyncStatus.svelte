@@ -6,7 +6,7 @@
 	const pending = watchPending();
 	const sync = db.cloud.syncState;
 	let online = $state(navigator.onLine);
-	// Con conexión se envía en un momento: solo avisa si tarda, para no parpadear en cada gasto.
+	// Online it's sent in a moment: it only shows if it takes long, so as not to flicker with every expense.
 	let slow = $state(false);
 	const waiting = $derived(($pending ?? 0) > 0);
 	$effect(() => {
@@ -18,7 +18,7 @@
 		};
 	});
 
-	/** Qué pasa y, debajo, qué va a pasar o qué se puede hacer. */
+	/** What's going on and, below, what will happen or what can be done. */
 	const lines = $derived.by(() => {
 		if (!syncEnabled) return [m.sync_local(), m.sync_local_text()];
 		if ($sync.license && $sync.license !== 'ok')

@@ -1,6 +1,6 @@
 /**
- * Único punto de acceso a los datos. Las pantallas no tocan Dexie directamente, así que cambiar
- * de proveedor de sincronización solo afecta a db.ts y a la carpeta data/.
+ * The single point of access to the data. Screens don't touch Dexie directly, so switching sync providers only
+ * affects db.ts and the data/ folder.
  */
 export { db, syncEnabled } from './data/base';
 export { guestPermissions, isAdmin, isNamedAdmin, isOwner } from './data/access';

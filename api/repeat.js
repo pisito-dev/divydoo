@@ -1,10 +1,10 @@
 /**
- * Apunta los gastos que se repiten. Vercel la llama cada hora (vercel.json), así que salen
- * aunque nadie abra la app. En local: `npm run repeat`.
+ * Adds the repeating expenses. Vercel calls it every hour (vercel.json), so they show up even if nobody opens the
+ * app. Locally: `npm run repeat`.
  *
- * Quien se repite es siempre el último de la serie. Al apuntar el siguiente, que es una copia,
- * le pasa la repetición. Vercel puede saltarse una vez o llamar dos: por eso se apunta
- * todo lo que falte, y el id sale de la serie y la fecha, para no apuntarlo dos veces.
+ * The one repeating is always the last in the series. When the next one is added, which is a copy, it hands the
+ * repetition over. Vercel may skip a run or call twice: that's why everything missing gets added, and the id comes
+ * from the series and the date, so as not to add it twice.
  */
 import { firstDate, isForNext, isRepeat, moneyOf, nextDate, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
 import { same } from '../src/lib/same.js';
@@ -15,12 +15,12 @@ import { scheduled } from './_http.js';
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
-/** Por gasto y vez. Si faltan más, siguen en la siguiente. */
+/** Per expense and run. If more are missing, they continue in the next one. */
 const MAX = 60;
 
 const SPAIN = 'Europe/Madrid';
 
-/** Qué día es en esa zona horaria. Si no existe, el de España. @param {unknown} [zone] @returns {string} */
+/** Which day it is in that time zone. If it doesn't exist, Spain's. @param {unknown} [zone] @returns {string} */
 export function todayIn(zone = SPAIN) {
 	try {
 		return new Intl.DateTimeFormat('en-CA', { timeZone: String(zone) }).format(new Date());
@@ -30,8 +30,8 @@ export function todayIn(zone = SPAIN) {
 }
 
 /**
- * Lo que hay que guardar por cada gasto: `rows`, con lo nuevo primero por si se corta a medias, y
- * `before`, cómo estaban los que se cambian, para comprobar justo antes de guardar que nadie los ha tocado.
+ * What has to be saved for each expense: `rows`, with the new ones first in case it's cut short, and `before`, how
+ * the changed ones were, to check right before saving that nobody has touched them.
  * @param {{ groups: Row[], people: Row[], members: Row[], expenses: Row[] }} data
  * @param {(zone?: string) => string} todayIn
  * @param {(cause: unknown) => void} [onBad] por cada gasto que no se entiende
@@ -42,10 +42,10 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	const known = new Set(expenses.map((e) => e.id));
 	/** @type {{ before: Row[], rows: Row[], added: number }[]} */
 	const changes = [];
-	/** Las series a las que se les acaba de pasar un cambio: lo demás, a la siguiente. */
+	/** The series that have just been given a change: everything else waits for the next run. */
 	const busy = new Set();
 
-	/** Lo mismo que `hasLeft` en src/lib/people.ts. @param {string} id @param {Row} group */
+	/** Same as `hasLeft` in src/lib/people.ts. @param {string} id @param {Row} group */
 	const isIn = (id, group) => {
 		const person = people.find((p) => p.id === id && p.groupId === group.id);
 		if (!person || person.leftAt) return false;
@@ -55,7 +55,8 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	};
 
 	/**
-	 * Lo de los siguientes se ha cambiado sin conexión en uno que ya no lleva la repetición: el cambio pasa a quien la lleva.
+	 * The following ones were changed offline on an expense that no longer carries the repetition: the change goes
+	 * to the one that does.
 	 * @param {Row} expense @param {Row} stopped el mismo, ya sin repetición
 	 */
 	function handOver(expense, stopped) {
@@ -65,8 +66,8 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	}
 
 	/**
-	 * Lo cambiado para los siguientes ha llegado cuando ya se había apuntado alguno: se le pasa a los que nadie
-	 * ha tocado y a quien lleva la repetición. Los apuntados no se borran.
+	 * What was changed for the following ones arrived after some had already been added: it's passed on to the
+	 * ones nobody has touched and to the one carrying the repetition. The ones already added are not deleted.
 	 * @param {Row} expense
 	 */
 	function catchUp(expense) {
@@ -77,7 +78,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		const later = expenses
 			.filter((e) => e.series === series && e.groupId === expense.groupId && e.date > expense.date)
 			.sort((a, b) => a.date.localeCompare(b.date));
-		// Si no hay ninguno, el siguiente saldrá ya bien.
+		// If there are none, the next one will already come out right.
 		if (!later.length || (isRepeat(expense.repeat) && !later.some((e) => e.repeat))) return;
 		busy.add(series);
 
@@ -105,20 +106,20 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	}
 
 	/**
-	 * La repetición de quien la lleva, `row`, que ha quedado como `changed`.
+	 * The repetition of `row`, the one carrying it, which has ended up as `changed`.
 	 * @param {Row} expense @param {Row} row @param {any} changed @param {(row: any) => boolean} untouched @param {any} money
 	 */
 	function repeatAfter({ repeat }, row, changed, untouched, money) {
 		const next = moneyOf(nextOf(/** @type {any} */ (row)));
 		const following = untouched(next) ? money : next;
 		const { then: _, ...rule } = row.repeat;
-		// También se ha cambiado cada cuánto.
+		// How often has changed too.
 		const moved = isRepeat(repeat) && ['every', 'unit', 'day'].some((key) => /** @type {any} */ (repeat)[key] !== rule[key]);
 		const kept = moved ? passOn(repeat, firstDate(repeat, row.date, todayIn(repeat.zone))) : rule;
 		return sameMoney(following, changed) ? kept : { ...kept, then: following };
 	}
 
-	/** Ya no lleva la repetición. @param {Row} expense @returns {Row} */
+	/** No longer carries the repetition. @param {Row} expense @returns {Row} */
 	function settled({ forNext: _, ...expense }) {
 		return /** @type {Row} */ ({ ...expense, repeat: null });
 	}
@@ -126,24 +127,24 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	/** @param {Row} expense */
 	function advance(expense) {
 		const { repeat, series } = expense;
-		// Lo escribe la app de cualquiera del grupo: aquí no se da nada por bueno.
+		// Written by the app of anyone in the group: nothing is taken for granted here.
 		if (!isRepeat(repeat) || !series || busy.has(series)) return;
 		const today = todayIn(repeat.zone);
 		if (repeat.next > today) return;
 		const group = groupOf.get(expense.groupId);
 		if (!group || group.realmId !== expense.realmId) return;
 
-		// Sin quien lo pagaba no se sabe quién paga: espera, y al elegir a otra persona se apuntan
-		// los que falten.
+		// Without whoever paid it, there's no telling who pays: it waits, and once someone else is picked,
+		// the missing ones get added.
 		const stopped = stoppedBy(/** @type {any} */ (expense), (id) => isIn(id, group));
 		if (stopped === 'payer' && !group.archivedAt) return;
 		if (stopped || group.archivedAt) {
-			// Se salta: si vuelve la gente o se recupera el grupo, no se apuntan de golpe los de en medio.
+			// Skipped: if people come back or the group is restored, the ones in between aren't added all at once.
 			const next = firstDate(repeat, repeat.next, today);
 			changes.push({ before: [expense], rows: [{ ...expense, repeat: { ...repeat, next } }], added: 0 });
 			return;
 		}
-		// A quien ya no está no se le sigue cobrando: lo pagan entre los que quedan.
+		// Whoever is gone isn't charged any more: those who stay pay for it.
 		/** @type {Row} */
 		let last = nextOf(/** @type {any} */ (expense));
 		const left = Object.keys(last.splits).some((id) => last.splits[id] && !isIn(id, group));
@@ -154,13 +155,13 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		for (let date = repeat.next; date <= today && chain.length <= MAX; date = nextDate(repeat, date)) {
 			const id = repeatId(series, date);
 			if (id === expense.id) {
-				// Es él mismo: se le ha cambiado la repetición donde aún era el día de antes.
+				// It's the expense itself: its repetition was changed somewhere still on the previous day.
 				chain[0] = { ...expense, repeat: { ...repeat, next: nextDate(repeat, date) } };
 				continue;
 			}
 			chain[0] = settled(chain[0]);
 			if (known.has(id)) {
-				// Ya se apuntó, y la repetición la lleva ese u otro posterior.
+				// Already added, and that one or a later one carries the repetition.
 				if (chain.length === 1 && repeat.then) return handOver(expense, chain[0]);
 				break;
 			}
@@ -183,7 +184,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 			try {
 				step(expense);
 			} catch (cause) {
-				// Una fila mal hecha no deja a los demás grupos sin los suyos.
+				// One malformed row doesn't leave the other groups without theirs.
 				console.error('repeat: gasto con datos que no se entienden');
 				onBad(cause);
 			}
@@ -193,7 +194,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 }
 
 /**
- * Devuelve cuántos ha apuntado. Con `date`, como si fuera ese día en todas partes.
+ * Returns how many it added. With `date`, as if it were that day everywhere.
  * @param {Config} config @param {string} [date] @param {(cause: unknown) => void} [onBad]
  */
 export async function run(config, date, onBad) {
@@ -204,8 +205,8 @@ export async function run(config, date, onBad) {
 	const known = new Set(expenses.map((e) => e.id));
 	let added = 0;
 	for (const change of plan({ groups, people, members, expenses }, date ? () => date : todayIn, onBad)) {
-		// Guardar reemplaza la fila entera: si alguien la ha cambiado o borrado mientras tanto, se
-		// perdería. Se deja para la próxima vez.
+		// Saving replaces the whole row: if someone changed or deleted it in the meantime, that would
+		// be lost. It's left for the next run.
 		const now = await Promise.all(change.before.map(({ id }) => db.get('expenses', id)));
 		if (!same(now, change.before)) continue;
 		await db.put('expenses', ...change.rows.map((row) => (known.has(row.id) ? { ...row, resaved: true } : row)));
@@ -222,7 +223,7 @@ export const respond = (request, env) =>
 			/** @type {unknown[]} */
 			const bad = [];
 			const added = await run(config, undefined, (cause) => bad.push(cause));
-			// Con uno basta para enterarse.
+			// One is enough to find out.
 			if (bad.length) await report('repeat', bad[0], env);
 			return { added };
 		},

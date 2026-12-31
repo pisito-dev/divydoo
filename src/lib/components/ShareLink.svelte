@@ -1,4 +1,4 @@
-<!-- Botón que comparte el enlace de invitación. Lo que se ve lo pone quien lo usa. -->
+<!-- Button that shares the invitation link. Whoever uses it decides what it looks like. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Group } from '#lib/db.ts';

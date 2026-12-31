@@ -58,7 +58,7 @@ it('una tarea avisa de que la otra se ha parado, y no antes', async () => {
 		if (hour === 12) expect(sent).toHaveLength(0);
 	}
 	expect(sent.map((m) => m.subject)).toEqual(Array(2).fill('Divydoo: se ha parado el cambio de moneda'));
-	expect(writes).toBeLessThan(15); // no a cada hora: esa fila llega a todos los móviles
+	expect(writes).toBeLessThan(15); // not every hour: that row reaches every phone
 });
 
 it('con las dos en marcha no dice nada', async () => {
@@ -84,7 +84,7 @@ it('avisa una vez si salen demasiadas invitaciones, y quién manda la última', 
 	for (let i = 0; i < 5; i++) await watchInvites([invitation(`n${i}`)], config, env, now);
 	expect(sent).toHaveLength(1);
 	expect(sent[0].text).toContain('pesado@x.com');
-	expect(JSON.stringify(health)).not.toContain('@'); // esa fila les llega a todos los móviles
+	expect(JSON.stringify(health)).not.toContain('@'); // that row reaches every phone
 	await watchInvites([invitation('otro')], config, env, at('2027-01-01T10:00:00Z'));
 	expect(health?.invites.sent).toHaveLength(1);
 });

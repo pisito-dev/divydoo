@@ -13,12 +13,12 @@
 	interface Props {
 		group: Group;
 		catalog: Catalog;
-		/** Sin ella, crea una nueva. */
+		/** Without it, creates a new one. */
 		category?: CustomCategory;
-		/** Con el id si se ha guardado. */
+		/** With the id if it was saved. */
 		ondone: (id?: string) => void;
 		ondelete?: () => void;
-		/** Se cierra desde la fila que lo abrió: sobra «Cancelar». */
+		/** It's closed from the row that opened it: no need for "Cancel". */
 		collapsible?: boolean;
 	}
 	let { group, catalog, category, ondone, ondelete, collapsible = false }: Props = $props();
@@ -47,7 +47,7 @@
 		if (nameError) return focusField(`${uid}-name`);
 		if (saving) return;
 		saving = true;
-		tried = false; // al guardarse, su propio nombre ya existe
+		tried = false; // once saved, its own name already exists
 		try {
 			if (category) {
 				await updateCategory(category.id, { name: trimmed, icon, color });
@@ -60,7 +60,7 @@
 	}
 </script>
 
-<!-- No es un <form>: también se usa dentro del de los gastos. -->
+<!-- Not a <form>: it's also used inside the expense one. -->
 <div class="editor" role="group" aria-label={category ? m.category_edit({ name: category.name }) : m.category_new()}>
 	<div class="field">
 		<label for="{uid}-name">{m.field_name()}</label>

@@ -18,7 +18,7 @@ const person = (g: string, name: string, more: Row = {}) => ({
 	id: `${g}:${name}`, groupId: g, realmId: `rlm~${g}`, name, email: `${name}@x.com`, owner: 'ana@x.com', ...more
 });
 
-/** Dexie Cloud de mentira: las rutas que usa la función y poco más. */
+/** A fake Dexie Cloud: the routes the function uses and little else. */
 beforeEach(() => {
 	removedUsers = [];
 	writes = 0;
@@ -94,9 +94,9 @@ it('cuenta qué pasará con cada grupo sin tocar nada', async () => {
 	const { status, body } = await call({});
 	expect(status).toBe(200);
 	expect(body.groups).toEqual([
-		{ id: 'piso', name: 'piso', fate: 'give', to: 'carla' }, // la admin, aunque llegó después
-		{ id: 'cenas', name: 'cenas', fate: 'give', to: 'bea' }, // sin admins, quien lleva más tiempo
-		{ id: 'solo', name: 'solo', fate: 'delete' }, // la otra persona no ha llegado a entrar
+		{ id: 'piso', name: 'piso', fate: 'give', to: 'carla' }, // the admin, even though she arrived later
+		{ id: 'cenas', name: 'cenas', fate: 'give', to: 'bea' }, // with no admins, whoever has been in it the longest
+		{ id: 'solo', name: 'solo', fate: 'delete' }, // the other person never got to join
 		{ id: 'ajeno', name: 'ajeno', fate: 'leave' },
 		{ id: 'privado', name: 'privado', fate: 'delete' }
 	]);
@@ -121,7 +121,7 @@ it('deja los grupos a otra persona, borra los que son solo suyos y no deja su em
 	expect(find('people', 'piso:ana')).toMatchObject({ name: 'ana', email: '', leftAt: expect.any(Number) });
 	expect(find('expenses', 'e1')).toMatchObject({ title: 'Luz', paidBy: 'piso:ana', owner: 'carla@x.com', resaved: true });
 
-	expect(find('people', 'invitada:ana')).toEqual({ ...person('invitada', 'ana', { owner: 'bea@x.com' }), email: '' }); // no llegó a entrar
+	expect(find('people', 'invitada:ana')).toEqual({ ...person('invitada', 'ana', { owner: 'bea@x.com' }), email: '' }); // never got to join
 
 	for (const id of ['solo', 'privado']) expect(find('groups', id)).toBeUndefined();
 	expect(find('expenses', 'e2')).toBeUndefined();

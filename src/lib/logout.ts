@@ -4,14 +4,14 @@ import { push } from './push.svelte';
 import { stored } from './stored';
 
 /**
- * Cierra la sesión y deja de recibir los avisos de esa cuenta. Devuelve false si, al ver que hay cambios
- * sin enviar, se arrepiente: todo sigue como estaba.
+ * Signs out and stops getting that account's notifications. Returns false if, on seeing there are unsent changes,
+ * the person backs out: everything stays as it was.
  */
 export async function logout(): Promise<boolean> {
 	try {
 		await db.cloud.logout();
 	} catch (cause) {
-		// Dexie lo cuenta como un fallo.
+		// Dexie counts it as a failure.
 		if (!/cancel/i.test(String(cause))) throw cause;
 	}
 	if (db.cloud.currentUser.value.isLoggedIn) return false;
@@ -20,7 +20,7 @@ export async function logout(): Promise<boolean> {
 	return true;
 }
 
-/** Cierra la sesión sin preguntar y sin dejar nada tuyo en este móvil: la cuenta ya no existe. */
+/** Signs out without asking and without leaving anything of yours on this phone: the account no longer exists. */
 export async function wipe() {
 	stored.clear();
 	await push.forget();

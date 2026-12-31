@@ -130,7 +130,7 @@
 	.note {
 		display: block;
 	}
-	/* Dentro de una fila, solo lo elegido y su flecha. */
+	/* Inside a row, only what's chosen and its arrow. */
 	.row select {
 		width: auto;
 		margin-right: -0.4rem;

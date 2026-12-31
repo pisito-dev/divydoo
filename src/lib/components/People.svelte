@@ -19,9 +19,9 @@
 		group: Group;
 		people: Person[];
 		admin: boolean;
-		/** Si creaste tú el grupo: solo así se nombran admins. */
+		/** Whether you created the group: only then can admins be named. */
 		owner: boolean;
-		/** Quienes faltan por invitar. */
+		/** Those still to be invited. */
 		missing: Person[];
 		balances: Map<string, number>;
 		expenses: Expense[];
@@ -34,20 +34,20 @@
 	const members = $derived(watchMembers(group.id));
 	const gone = $derived(people.filter((p) => p.leftAt));
 
-	/** El id de la persona desplegada, de una en una. */
+	/** The id of the unfolded person, one at a time. */
 	let open = $state('');
 	const toggle = (id: string) => (open = open === id ? '' : id);
 
 	function status(person: Person) {
 		if (!person.email) return m.person_not_invited();
 		const { entered, rejected, admin, creator } = roleOf(person, $members);
-		// Sin compartir aún no hay miembros, pero sí quien lo ha creado.
+		// Before sharing there are no members yet, but there is someone who created it.
 		const manages = admin || creator || emailKey(group.owner) === emailKey(person.email);
 		if (entered) return manages ? m.person_admin({ email: person.email }) : person.email;
 		return rejected ? m.person_rejected() : m.person_invited();
 	}
 
-	/** Quien acaba de volver, mientras se pregunta si va en los gastos que se repiten. */
+	/** Whoever has just come back, while asking whether they go in the repeating expenses. */
 	let joining = $state<Pick<Person, 'id' | 'name'>>();
 	async function restore({ id, name }: Person) {
 		if ((await tryTo(() => restorePerson(id))) && repeatsWithout(id, expenses).length) joining = { id, name };

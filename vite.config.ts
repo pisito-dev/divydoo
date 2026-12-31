@@ -6,17 +6,17 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { loadEnv, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-// Sin la URL se publicaría en modo local, y cada cual apuntaría gastos que nadie más ve.
+// Without the URL it would be published in local mode, and everyone would add expenses nobody else sees.
 if (process.env.VERCEL && !process.env.VITE_DEXIE_CLOUD_URL) {
 	throw new Error('Falta VITE_DEXIE_CLOUD_URL en las variables de entorno de Vercel');
 }
 
-/** En Vercel, api/ corre aparte. Esto hace lo mismo con `npm run dev`. */
+/** On Vercel, api/ runs apart. This does the same with `npm run dev`. */
 const localApi = (env: Record<string, string>): Plugin => ({
 	name: 'local-api',
 	configureServer(server) {
-		// Aquí no hay tarea de cada hora: los cambios de moneda se piden al arrancar.
-		// Los tests también pasan por aquí, y no deben gastar consultas.
+		// There's no hourly job here: exchange rates are requested on start.
+		// The tests come through here too, and they mustn't use up requests.
 		if (!process.env.VITEST) void server.ssrLoadModule('/scripts/rates.js').then(({ refresh }) => refresh(env)).then(console.log, (cause) => console.warn(`Cambios de moneda: ${cause.message}`));
 		for (const name of ['invite', 'account', 'notify'])
 			server.middlewares.use(`/api/${name}`, async (req, res) => {
@@ -32,15 +32,15 @@ const localApi = (env: Record<string, string>): Plugin => ({
 	}
 });
 
-/** Las huellas de los scripts escritos en app.html: SvelteKit solo pone las de los suyos. */
+/** The hashes of the scripts written in app.html: SvelteKit only adds its own. */
 const inlineScripts = () =>
 	[...readFileSync('src/app.html', 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
 		([, code]) => `sha256-${createHash('sha256').update(code).digest('base64')}` as const
 	);
 
 /**
- * De dónde puede cargar cosas la app y con quién puede hablar: con Dexie Cloud, Gravatar y
- * nuestro contador de visitas, y nadie más. Va dentro de index.html; lo que solo vale como cabecera está en vercel.json.
+ * Where the app can load things from and who it can talk to: Dexie Cloud, Gravatar and our own visit counter, and
+ * nobody else. It goes inside index.html; what only works as a header is in vercel.json.
  */
 const contentPolicy = (databaseUrl?: string, visitsUrl?: string) => {
 	const database = databaseUrl ? [new URL(databaseUrl).origin, new URL(databaseUrl).origin.replace('https:', 'wss:')] : [];
@@ -50,7 +50,7 @@ const contentPolicy = (databaseUrl?: string, visitsUrl?: string) => {
 		directives: {
 			'default-src': ['self' as const],
 			'script-src': ['self' as const, ...inlineScripts()],
-			'style-src': ['self' as const, 'unsafe-inline' as const], // los style="" de los colores
+			'style-src': ['self' as const, 'unsafe-inline' as const], // the style="" of the colors
 			'img-src': ['self' as const, 'data:' as const, 'https://gravatar.com' as const, 'https://*.gravatar.com' as const],
 			'connect-src': ['self' as const, ...([...database, ...visits] as `https://${string}.${string}`[])],
 			'object-src': ['none' as const],
@@ -91,7 +91,7 @@ export default defineConfig(({ mode }) => {
 		test: {
 			include: ['src/**/*.test.ts'],
 			setupFiles: ['src/test-setup.ts'],
-			// Los tests van sin servidor, aunque haya una URL en .env
+			// The tests run without a server, even if there's a URL in .env
 			env: { VITE_DEXIE_CLOUD_URL: '' }
 		}
 	};

@@ -1,24 +1,24 @@
-<!-- Para lo que no tiene vuelta atrás: el botón no se enciende hasta escribir lo que se pide. -->
+<!-- For things that can't be undone: the button stays off until the right thing is typed. -->
 <script lang="ts">
 	import { reasonOf } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 
 	interface Props {
-		/** Lo que hay que escribir. Dan igual las mayúsculas y los espacios de los lados. */
+		/** What has to be typed. Case and surrounding spaces don't matter. */
 		expected: string;
 		type?: 'text' | 'email';
 		label: string;
-		/** Si escribe otra cosa. */
+		/** If something else is typed. */
 		mismatch: string;
-		/** Lo que dice el botón. */
+		/** What the button says. */
 		action: string;
 		task: () => Promise<unknown>;
 	}
 	let { expected, type = 'text', label, mismatch, action, task }: Props = $props();
 
 	let typed = $state('');
-	/** Ha salido del campo: hasta entonces no se le dice que no coincide. */
+	/** They've left the field: until then they aren't told it doesn't match. */
 	let left = $state(false);
 	let running = $state(false);
 	let failure = $state('');

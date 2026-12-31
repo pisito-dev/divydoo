@@ -1,6 +1,6 @@
-<!-- Un texto traducido con partes en **negrita**. Los saltos de línea se respetan. -->
+<!-- A translated text with parts in **bold**. Line breaks are kept. -->
 <script lang="ts" module>
-	/** Lo que ha escrito alguien, para meterlo en un texto sin que se tome por negrita. */
+	/** Something a person wrote, to put it in a text without it being taken for bold. */
 	export const plain = (text: string) => text.replaceAll('**', '');
 </script>
 

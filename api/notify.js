@@ -1,11 +1,11 @@
 /**
- * Los avisos en el móvil y el escritorio. La llama Dexie Cloud (Web Hooks) cada vez que cambia algo,
- * venga de la app o del servidor. Solo avisa de lo nuevo: de lo editado, Dexie no dice quién ha sido.
+ * Notifications on phones and desktops. Dexie Cloud (Web Hooks) calls it whenever something changes, from the app
+ * or from the server. It only announces what's new: for edits, Dexie doesn't say who made them.
  *
- * Si no contestamos bien, Dexie lo repite. Cada aviso lleva una etiqueta que sale del gasto, y el
- * dispositivo cambia uno por otro en vez de enseñar dos.
+ * If we don't answer properly, Dexie retries. Each notification has a tag made from the expense, and the device
+ * swaps one for the other instead of showing two.
  *
- * Para Dexie, reemplazar una fila es como crearla. Lo que vuelve a guardar el servidor lleva `resaved`.
+ * For Dexie, replacing a row is like creating it. What the server saves again carries `resaved`.
  */
 import { sendNotification } from 'web-push';
 import { decimalsOf } from '../src/lib/decimals.js';
@@ -20,11 +20,11 @@ import { textsIn } from './_push-texts.js';
 /** @typedef {{ kind: 'expenses' | 'payments', row: Row, share?: number }} News */
 /** @typedef {{ title: string, body: string, tag: string, url: string }} Notice */
 
-/** A partir de aquí, uno solo que los resume: quien vuelve a tener conexión sube varios de golpe. */
+/** From here on, a single one summing them up: whoever gets back online uploads several at once. */
 const MANY = 3;
-/** Por persona. Nadie tiene más, y así no se puede usar para mandar sin fin. */
+/** Per person. Nobody has more, and this way it can't be used to send endlessly. */
 const MAX_DEVICES = 10;
-/** Los servidores de avisos que hay. La dirección la escribe la app: a otra no se llama. */
+/** The push services that exist. The app writes the address: no other one gets called. */
 const SERVERS = /^https:\/\/(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com|([\w-]+\.)*notify\.windows\.com)\//;
 
 /** @param {string} text */
@@ -39,15 +39,15 @@ function money(amount, currency, locale) {
 	return new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount / 10 ** digits);
 }
 
-/** Lo ha apuntado api/repeat.js, y no la persona que sale como autora. @param {Row} row */
+/** Added by api/repeat.js, and not by the person shown as its author. @param {Row} row */
 const isAutomatic = (row) => Boolean(row.series) && row.id === repeatId(row.series, row.date);
 
 /** @param {Row} row @returns {number} */
 const totalOf = (row) => Object.values(row.splits ?? {}).reduce((sum, part) => sum + (Number(part) || 0), 0);
 
-/** Lo que le toca saber a esa persona, o nada. @param {string} table @param {Row} row @param {string} person @param {string} userId @returns {News | undefined} */
+/** What that person should know about, or nothing. @param {string} table @param {Row} row @param {string} person @param {string} userId @returns {News | undefined} */
 function newsFor(table, row, person, userId) {
-	if (row.owner === userId && !isAutomatic(row)) return; // lo ha apuntado ella misma
+	if (row.owner === userId && !isAutomatic(row)) return; // they added it themselves
 	if (table === 'payments') return row.from === person || row.to === person ? { kind: 'payments', row } : undefined;
 	const share = Number(row.splits?.[person]) || 0;
 	return share || row.paidBy === person ? { kind: 'expenses', row, share } : undefined;
@@ -80,27 +80,27 @@ function noticesOf(news, group, person, device, nameOf, authorOf) {
 		const total = priced(totalOf(row));
 		if (row.paidBy === person && !automatic) return { title, tag, url, body: t.youPaid(authorOf(row.owner), what, total) };
 		const yours = share ? priced(share) : '';
-		// Quién ha pagado y no quién lo ha apuntado: es lo que cuenta para los saldos.
+		// Who paid and not who added it: it's what counts for the balances.
 		return { title, tag, url, body: [automatic ? t.repeated(what, total) : t.paid(nameOf(row.paidBy), what, total), yours && t.share(yours)].filter(Boolean).join('\n') };
 	});
 }
 
-/** Lo nuevo de cada grupo compartido. @param {Row[]} changes */
+/** What's new in each shared group. @param {Row[]} changes */
 function newEntries(changes) {
 	/** @type {Map<string, { table: string, row: Row }[]>} */
 	const byGroup = new Map();
 	for (const { type, table, value } of changes) {
 		if (type !== 'upsert' || (table !== 'expenses' && table !== 'payments') || value?.resaved) continue;
-		// Lo que no se ha compartido es solo de quien lo apunta.
+		// What hasn't been shared belongs only to whoever adds it.
 		if (typeof value?.groupId !== 'string' || groupIdOf(value.realmId) !== value.groupId) continue;
-		// Si el mismo llega dos veces en la llamada, cuenta el último.
+		// If the same one comes twice in the call, the last one counts.
 		const others = (byGroup.get(value.groupId) ?? []).filter(({ row }) => row.id !== value.id);
 		byGroup.set(value.groupId, [...others, { table, row: value }]);
 	}
 	return byGroup;
 }
 
-/** El grupo y quién es quién en él. Nada si ya no está o está archivado. @param {ReturnType<typeof database>} db @param {string} groupId */
+/** The group and who is who in it. Nothing if it's gone or archived. @param {ReturnType<typeof database>} db @param {string} groupId */
 async function readGroup(db, groupId) {
 	const realmId = realmOf(groupId);
 	const [group, members, everyone] = await Promise.all([db.get('groups', groupId), db.list('members', realmId), db.list('people', realmId)]);
@@ -108,7 +108,7 @@ async function readGroup(db, groupId) {
 	const people = everyone.filter((p) => p.groupId === groupId);
 	/** @param {Row} member */
 	const personOf = (member) => people.find((p) => !p.leftAt && normalize(p.email) && normalize(p.email) === normalize(member.email ?? member.userId));
-	/** Por usuario: a quien se ha invitado dos veces le quedan dos filas. @type {Map<string, Row>} */
+	/** By user: someone invited twice has two rows. @type {Map<string, Row>} */
 	const users = new Map();
 	for (const member of members) {
 		const person = personOf(member);
@@ -124,19 +124,19 @@ async function readGroup(db, groupId) {
 	};
 }
 
-/** Los dispositivos de alguien a los que se avisa de ese grupo. @param {ReturnType<typeof database>} db @param {string} userId @param {string} groupId */
+/** Someone's devices that get notified about that group. @param {ReturnType<typeof database>} db @param {string} userId @param {string} groupId */
 async function devicesOf(db, userId, groupId) {
-	// Cada persona guarda los suyos en su espacio privado.
+	// Each person keeps theirs in their private realm.
 	const saved = await db.list('devices', userId);
-	// Silenciar un grupo en un dispositivo vale para todos.
+	// Muting a group on one device applies to all of them.
 	if (saved.some((d) => d.muted?.includes?.(groupId))) return [];
-	// El mismo dispositivo puede estar guardado dos veces: un solo aviso.
+	// The same device may be stored twice: a single notification.
 	const byEndpoint = new Map(saved.filter((d) => SERVERS.test(d.endpoint)).map((d) => [d.endpoint, d]));
 	return [...byEndpoint.values()].slice(0, MAX_DEVICES);
 }
 
 /**
- * Devuelve cuántos avisos han salido.
+ * Returns how many notifications went out.
  * @param {ReturnType<typeof database>} db @param {Row[]} changes
  * @param {(device: Row, notice: Notice) => Promise<'sent' | 'gone' | 'failed'>} send
  */
@@ -146,7 +146,7 @@ export async function notify(db, changes, send) {
 	async function deliver(device, notice) {
 		const result = await send(device, notice);
 		if (result === 'sent') sent++;
-		// Ha quitado la app o el permiso: ese ya no vuelve.
+		// They removed the app or the permission: that one won't come back.
 		if (result === 'gone') await db.remove('devices', device.id).catch(() => {});
 	}
 	for (const [groupId, rows] of newEntries(changes)) {
@@ -167,12 +167,12 @@ export async function notify(db, changes, send) {
 
 /** @param {Record<string, string | undefined>} env */
 const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ notice) => {
-	// Para seguir un aviso en los registros sin que salga de quién es ni qué dice.
+	// To follow a notification in the logs without showing whose it is or what it says.
 	const trace = `aviso ${mark(notice.tag)}, dispositivo ${mark(device.endpoint)} (${new URL(device.endpoint).hostname})`;
 	try {
 		await sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(notice), {
 			vapidDetails: { subject: 'https://divydoo.com', publicKey: env.VITE_VAPID_PUBLIC_KEY ?? '', privateKey: env.VAPID_PRIVATE_KEY ?? '' },
-			TTL: 3 * 24 * 3600, // tres días con el móvil apagado
+			TTL: 3 * 24 * 3600, // three days with the phone off
 			topic: digest(notice.tag).toString('base64url').slice(0, 32),
 			timeout: 5000
 		});

@@ -1,4 +1,4 @@
-<!-- Meses plegados, cada uno con lo que se gastó. Al tocarlos se ve lo que hay dentro. -->
+<!-- Folded months, each with what was spent. Tapping them shows what's inside. -->
 <script lang="ts">
 	import type { Expense, Group } from '#lib/db.ts';
 	import { isOpen, toggle } from '#lib/folded-months.svelte.ts';
@@ -9,9 +9,9 @@
 
 	interface Props {
 		group: Group;
-		/** «2026-12» y lo de ese mes. */
+		/** "2026-12" and what belongs to that month. */
 		months: [string, Movement[]][];
-		/** Todos los del grupo. */
+		/** All of the group's. */
 		expenses: Expense[];
 		nameOf: (month: string) => string;
 	}

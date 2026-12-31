@@ -1,4 +1,4 @@
-<!-- Entrar en la app: la portada y los pasos que va pidiendo Dexie Cloud. -->
+<!-- Getting into the app: the welcome screen and the steps Dexie Cloud asks for. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { db } from '#lib/data.ts';
@@ -8,27 +8,27 @@
 	import LoginDialog, { type Interaction } from './LoginDialog.svelte';
 	import Welcome from './Welcome.svelte';
 
-	/** No hay sesión: aunque Dexie no esté preguntando nada, se enseña la portada. */
+	/** There's no session: even if Dexie isn't asking for anything, the welcome screen shows. */
 	let { stranded = false }: { stranded?: boolean } = $props();
 	const interaction = db.cloud.userInteraction;
 	/**
-	 * Entre un paso y el siguiente Dexie no pide nada mientras habla con el servidor. Se deja a
-	 * la vista lo que había, para que no se quede la pantalla en blanco.
+	 * Between one step and the next, Dexie asks for nothing while it talks to the server. What was there stays in
+	 * sight, so that the screen doesn't go blank.
 	 */
 	let held = $state.raw<Interaction>();
-	/** El email al que hay que mandar otro código, en cuanto Dexie vuelva a preguntar por él. */
+	/** The email that needs another code, as soon as Dexie asks for it again. */
 	let resending = $state('');
 	const busy = $derived((!$interaction || Boolean(resending)) && Boolean(held));
-	/** Para que la espera de un intento cancelado no suelte lo que sujeta el siguiente. */
+	/** So that the wait of a cancelled attempt doesn't let go of what the next one holds. */
 	let attempt = 0;
-	/** La portada sin ventana, mientras Dexie vuelve a preguntar por el email. */
+	/** The welcome screen without a dialog, while Dexie asks for the email again. */
 	const home = { type: 'email', title: '', alerts: [], fields: {} } as unknown as Interaction;
-	// Mientras tanto se sigue viendo el paso del código, y no el del email.
+	// Meanwhile the code step stays in sight, and not the email one.
 	const current = $derived((resending ? held : $interaction) ?? held ?? (stranded ? home : undefined));
 	let values = $state<Record<string, string>>({});
-	/** Si se ha pulsado el botón de la portada. Los pasos siguientes abren la ventana solos. */
+	/** Whether the welcome screen's button was pressed. The following steps open the dialog by themselves. */
 	let started = $state(false);
-	/** Quien llega con una invitación ve antes de qué es. */
+	/** Whoever arrives with an invitation first sees what it's about. */
 	const waiting = $derived(joining.active && !joining.name && !started && (current?.type ?? 'email') === 'email');
 
 	function close() {
@@ -36,7 +36,7 @@
 		joining.name = '';
 	}
 
-	/** Dexie solo pide el email al abrir la base: para que lo pida otra vez, se cierra y se abre. */
+	/** Dexie only asks for the email when the database opens: to make it ask again, it's closed and reopened. */
 	async function reopen() {
 		db.close({ disableAutoOpen: false });
 		await db.open();
@@ -56,13 +56,13 @@
 		close();
 		held = home;
 		asking.onCancel();
-		// Cancelar deja la base sin abrir: se abre otra vez para volver a pedir el email.
+		// Cancelling leaves the database closed: it's opened again so that it asks for the email.
 		await db.open().catch(() => {});
 		await reopen().catch(() => {});
 		held = undefined;
 	}
 
-	/** Dexie no sabe mandar otro: se cancela y se empieza de nuevo con el mismo email. */
+	/** Dexie can't send another one: it's cancelled and started over with the same email. */
 	async function again() {
 		const asking = $interaction;
 		const email = asking?.type === 'otp' && asking.alerts.map((alert) => alert.messageParams.email).find(Boolean);
@@ -98,7 +98,7 @@
 	function answer(asking: Interaction, params: Record<string, string>) {
 		if (asking.type === 'email' || asking.type === 'otp') {
 			held = asking;
-			// Con el último paso, hasta que la base abre no hay app que enseñar.
+			// After the last step, there's no app to show until the database opens.
 			const mine = ++attempt;
 			void db.open().catch(() => {}).then(() => {
 				if (mine === attempt) held = undefined;
@@ -108,7 +108,7 @@
 		(asking.onSubmit as (params: Record<string, string>) => void)(params);
 	}
 
-	// La invitación del correo ya sabe el email: se manda el código sin volver a preguntarlo.
+	// The emailed invitation already knows the address: the code is sent without asking for it again.
 	$effect(() => {
 		if (joining.email === undefined) return;
 		const asking = $interaction;
@@ -120,7 +120,7 @@
 			if (asking.type !== 'email' || !email) return;
 			joining.sending = true;
 			answer(asking, { email });
-			values = { email }; // para corregirlo si no vale
+			values = { email }; // to correct it if it isn't valid
 		});
 	});
 	$effect(() => {
@@ -134,7 +134,7 @@
 		<Welcome onstart={start} />
 	{/if}
 
-	<!-- Mientras se envía, la espera se enseña en el botón de la invitación. -->
+	<!-- While sending, the wait shows on the invitation's button. -->
 	{#if current !== home && !joining.sending && (started || joining.name || type !== 'email')}
 		<LoginDialog step={current} {busy} bind:values onsubmit={submit} onclose={close} oncancel={cancel} onagain={again} />
 	{/if}

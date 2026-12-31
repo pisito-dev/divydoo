@@ -8,7 +8,7 @@ const code = 'c'.repeat(22);
 let tables: Record<string, Row[]>;
 let writes: string[];
 
-/** Dexie Cloud de mentira: las rutas que usa la función y poco más. */
+/** A fake Dexie Cloud: the routes the function uses and little else. */
 beforeEach(() => {
 	const realmId = 'rlm~g1';
 	const person = (id: string, more: Row = {}) => ({ id, name: id, groupId: 'g1', realmId, createdAt: 1, email: '', ...more });
@@ -21,7 +21,7 @@ beforeEach(() => {
 			person('Carla', { email: 'carla@x.com' }),
 			person('Dora', { email: 'dora@x.com' }),
 			person('Eva', { leftAt: 5 }),
-			person('Fran', { email: 'fran@x.com' }) // salió por su cuenta: ya no es miembro
+			person('Fran', { email: 'fran@x.com' }) // left on their own: no longer a member
 		],
 		members: [
 			{ id: 'mmb1', realmId, userId: 'ana@x.com', email: 'ana@x.com' },
@@ -83,7 +83,7 @@ it('con el email de alguien invitado enseña lo mismo, pero no deja entrar', asy
 	const { status, body } = await call({ groupId: 'g1', email: ' Dora@x.com' });
 	expect(status).toBe(200);
 	expect(body).toEqual((await call(link)).body);
-	tables.groups[0].inviteCode = ''; // no depende del enlace
+	tables.groups[0].inviteCode = ''; // doesn't depend on the link
 	expect((await call({ groupId: 'g1', email: 'dora@x.com' })).status).toBe(200);
 	expect((await call({ groupId: 'g1', email: 'zoe@x.com' })).status).toBe(404);
 	expect((await call({ groupId: 'g1', email: 'dora@x.com', personId: 'Dora' }, 'dora@x.com')).status).toBe(404);
@@ -123,7 +123,7 @@ it('da acceso con los permisos de invitado y liga su email', async () => {
 	expect(tables.members.at(-1)).toMatchObject({ realmId: 'rlm~g1', owner: 'ana@x.com', userId: 'zoe@x.com', invite: false, permissions });
 	expect(tables.people.find((p) => p.id === 'Bea')).toMatchObject({ email: 'zoe@x.com', name: 'Bea', groupId: 'g1' });
 	expect(permissions).toEqual(guestPermissions);
-	// Otra vez no duplica nada.
+	// Doing it again duplicates nothing.
 	const before = tables.members.length;
 	expect((await call({ ...link, personId: 'Dora' }, 'zoe@x.com')).body).toEqual({ joined: 'Bea' });
 	expect(tables.members).toHaveLength(before);

@@ -18,12 +18,12 @@
 	}
 	let { group, catalog, categories, expenses }: Props = $props();
 
-	/** Id de la que se edita, o «new». */
+	/** Id of the one being edited, or "new". */
 	let editing = $state('');
 	const done = () => (editing = '');
 
 	async function remove(category: CustomCategory) {
-		// También los que están en ella sin que nadie la eligiera, por su concepto.
+		// Also the ones that are in it without anyone picking it, because of their title.
 		const using = () => expenses.filter((expense) => catalog.of(expense).id === category.id).map(({ id }) => id);
 		const count = using().length;
 		const to = await confirmChoice({

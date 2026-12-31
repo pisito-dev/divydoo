@@ -23,20 +23,20 @@
 
 	let name = $state('');
 	let currency = $state('EUR');
-	/** Solo lo elegido a mano: el resto va cambiando con el nombre. */
+	/** Only what's picked by hand: the rest keeps changing with the name. */
 	let picked = $state<Partial<Look>>({});
 	const look = $derived(groupLook({ name, ...picked }));
 	let myName = $state(getMyName());
 	let names = $state('');
 	let chosen = $state<string[]>([]);
-	/** Por email: el nombre de quien se llama igual que otra persona del grupo. */
+	/** By email: the name of anyone called the same as someone else in the group. */
 	let aliases = $state<Record<string, string>>({});
 	let tried = $state(false);
 	let failure = $state('');
 	let saving = $state(false);
 
 	const picks = $derived(contacts.filter((c) => chosen.includes(c.email)));
-	/** Emails de quienes necesitan otro nombre: se llaman como tú o como alguien de más arriba. */
+	/** Emails of those who need another name: they're called the same as you or as someone further up. */
 	const clashes = $derived(
 		picks
 			.filter((c, i) => sameName(c.name, myName) || picks.slice(0, i).some((other) => sameName(other.name, c.name)))
@@ -64,13 +64,13 @@
 	const namesError = $derived.by(() => {
 		if (!tried) return '';
 		if (!others.length && !invited.length) return m.group_others_missing();
-		// Un campo con varios nombres no se puede limitar mientras se escribe.
+		// A field with several names can't be limited while typing.
 		return others.some((n) => n.length > MAX_PERSON_NAME) ? m.group_others_long({ max: MAX_PERSON_NAME }) : '';
 	});
 
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
-		if (saving) return; // un doble toque no crea dos grupos
+		if (saving) return; // a double tap doesn't create two groups
 		failure = '';
 		tried = true;
 		if (nameError) return focusField('name');
@@ -82,7 +82,7 @@
 		saving = true;
 		try {
 			const id = await createGroup(name.trim(), currency, me, others, invited, { ...picked });
-			// El primero que escribes queda por defecto; el de un grupo concreto no lo cambia.
+			// The first one you type becomes the default; a particular group's doesn't change it.
 			if (!getMyName()) setMyName(me);
 			await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
 		} catch (cause) {

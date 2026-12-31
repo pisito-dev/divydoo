@@ -2,7 +2,7 @@ import { locale, perLanguage } from './locale.svelte';
 import { m } from './paraglide/messages.js';
 import { partsOf } from './search';
 
-/** Las monedas de curso legal y los países donde lo son, según CLDR 49. */
+/** Legal tender currencies and the countries where they are, according to CLDR 49. */
 const regions: Record<string, string> = {
 	AED: 'AE',
 	AFN: 'AF',
@@ -159,7 +159,7 @@ const regions: Record<string, string> = {
 	ZWG: 'ZW'
 };
 
-/** Cómo las busca la gente y no salen en el nombre oficial. */
+/** What people search them by that isn't in the official name. */
 const aliases: Record<string, () => string> = {
 	EUR: m.currency_alias_eur,
 	GBP: m.currency_alias_gbp,
@@ -173,7 +173,7 @@ export interface Currency {
 	code: string;
 	/** "Libra egipcia" */
 	name: string;
-	/** "€", o el código si no tiene uno corto. */
+	/** "€", or the code if it has no short one. */
 	symbol: string;
 	countries: string[];
 }
@@ -197,10 +197,10 @@ export function currencyOf(code: string): Currency {
 export const commonCurrencies = ['EUR', 'USD', 'GBP'];
 const common = new Set(commonCurrencies);
 
-/** Por orden alfabético. Se prepara la primera vez que hace falta. */
+/** Alphabetically. Prepared the first time it's needed. */
 export const allCurrencies = perLanguage(() => Object.keys(regions).map(currencyOf).sort((a, b) => a.name.localeCompare(b.name, locale())));
 
-/** Por nombre, código o país. Si coincide el país, dice cuál. */
+/** By name, code or country. If the country matches, it says which. */
 export function findCurrencies(query: string): { currency: Currency; country?: string }[] {
 	const typed = partsOf(query);
 	const starts = (text: string) => partsOf(text).join(' ').startsWith(typed.join(' '));
@@ -216,7 +216,7 @@ export function findCurrencies(query: string): { currency: Currency; country?: s
 				if (!own && !country && !has(aliases[currency.code]?.() ?? '')) return [];
 				return [{ currency, country, first: [currency.name, currency.code, country ?? ''].some(starts), common: common.has(currency.code) }];
 			})
-			// Con «india», la India va antes que el océano Índico; con «dólar», primero el de EE. UU.
+			// With "india", India goes before the Indian Ocean; with "dollar", the US one first.
 			.sort((a, b) => Number(b.first) - Number(a.first) || Number(b.common) - Number(a.common))
 			.map(({ currency, country }) => ({ currency, country }))
 	);

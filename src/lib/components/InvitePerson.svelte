@@ -1,4 +1,4 @@
-<!-- Dar acceso por email a alguien que ya está en la lista. -->
+<!-- Giving access by email to someone already in the list. -->
 <script lang="ts">
 	import { invite } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';

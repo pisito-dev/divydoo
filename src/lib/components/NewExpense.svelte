@@ -1,4 +1,4 @@
-<!-- El formulario de un gasto nuevo en un grupo, y lo que pasa al guardarlo. -->
+<!-- The form for a new expense in a group, and what happens when it's saved. -->
 <script lang="ts" module>
 	import type { ExpenseDraft } from './ExpenseForm.svelte';
 	export type { ExpenseDraft };
@@ -20,7 +20,7 @@
 	import ArchivedNotice from './ArchivedNotice.svelte';
 	import ExpenseForm from './ExpenseForm.svelte';
 
-	/** `from`: lo escrito antes de cambiar de grupo. */
+	/** `from`: what was typed before switching groups. */
 	let { groupId, from }: { groupId: string; from?: ExpenseDraft } = $props();
 
 	const data = $derived(watchGroup(groupId));
@@ -48,7 +48,7 @@
 		{lastShares}
 		{catalog}
 		onsave={async (input, fill) => {
-			// Antes de guardarlo: al apuntarlo, la app aprende de él.
+			// Before saving: once it's added, the app learns from it.
 			const result = categoryResult(catalog, input.title, input.category ?? '');
 			await addExpense(group, expenseId, input);
 			track('expense-added', { from: currentScreen() === '/expenses/new' ? 'home' : 'group' });

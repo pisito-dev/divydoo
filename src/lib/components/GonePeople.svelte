@@ -1,4 +1,4 @@
-<!-- Quienes ya no están en el grupo pero salen en sus gastos o pagos: sin ellos no cuadrarían las cuentas. -->
+<!-- Those who are no longer in the group but appear in its expenses or payments: without them the accounts wouldn't add up. -->
 <script lang="ts">
 	import type { Expense, Person } from '#lib/db.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -9,10 +9,10 @@
 
 	interface Props {
 		gone: Person[];
-		/** Todas las del grupo, para los colores. */
+		/** Everyone in the group, for the colors. */
 		people: Person[];
 		expenses: Expense[];
-		/** Sin él, solo se miran. */
+		/** Without it, they can only be looked at. */
 		onrestore?: (person: Person) => void;
 	}
 	let { gone, people, expenses, onrestore }: Props = $props();

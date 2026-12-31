@@ -11,13 +11,13 @@ interface Context {
 	me?: Person;
 	catalog: Catalog;
 	nameOf: (id: string) => string;
-	/** Quienes ya no están en el grupo. */
+	/** Those no longer in the group. */
 	gone: Set<string>;
-	/** Lo que se busca. */
+	/** What's being searched for. */
 	words: string[];
 }
 
-/** Lo que enseña la fila de un gasto. */
+/** What an expense's row shows. */
 const expenseRow = (e: Expense, { me, catalog, nameOf, gone, words }: Context) => ({
 	kind: 'expenses' as const,
 	id: e.id,
@@ -25,7 +25,7 @@ const expenseRow = (e: Expense, { me, catalog, nameOf, gone, words }: Context) =
 	createdAt: e.createdAt,
 	category: catalog.of(e),
 	title: e.title || m.expense_untitled(),
-	// Se lee dentro del gasto. Aquí, solo si explica por qué ha salido al buscar.
+	// It's read inside the expense. Here, only if it explains why it came up in the search.
 	note: e.note && highlight(e.note, words).some((part) => part.hit) ? e.note : '',
 	repeats: Boolean(e.repeat),
 	stopped: e.repeat ? stoppedBy(e, (id) => !gone.has(id)) : undefined,
@@ -41,7 +41,7 @@ function paymentTitle({ from, to }: Payment, { me, nameOf }: Context) {
 	return m.payment_paid({ from: nameOf(from), to: nameOf(to) });
 }
 
-/** Lo que enseña la fila de un pago. */
+/** What a payment's row shows. */
 const paymentRow = (p: Payment, context: Context) => ({
 	kind: 'payments' as const,
 	id: p.id,
@@ -54,15 +54,15 @@ const paymentRow = (p: Payment, context: Context) => ({
 
 export type Movement = ReturnType<typeof expenseRow> | ReturnType<typeof paymentRow>;
 
-/** Gastos y pagos juntos, de lo más nuevo a lo más viejo. */
+/** Expenses and payments together, newest first. */
 export const movementsOf = (expenses: Expense[], payments: Payment[], context: Context): Movement[] =>
 	[...expenses.map((e) => expenseRow(e, context)), ...payments.map((p) => paymentRow(p, context))].sort(
 		(a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt
 	);
 
-/** Por mes («2026-12»), en el orden en que vienen. */
+/** By month ("2026-12"), in the order they come. */
 export const byMonth = (movements: Movement[]) => groupBy(movements, ({ date }) => date.slice(0, 7));
 
-/** Lo gastado. Los pagos no son gastos. */
+/** What's been spent. Payments aren't expenses. */
 export const spentIn = (movements: Movement[]) =>
 	movements.reduce((sum, movement) => sum + (movement.kind === 'expenses' ? movement.amount : 0), 0);

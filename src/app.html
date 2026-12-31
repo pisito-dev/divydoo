@@ -5,7 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#f6f4fd" />
 		<script>
-			// Antes de pintar: tema elegido en este dispositivo o, si no, el del sistema.
+			// Before drawing: the theme chosen on this device or, failing that, the system's.
 			(() => {
 				const system = matchMedia('(prefers-color-scheme: dark)');
 				let chosen = 'auto';
@@ -15,8 +15,8 @@
 				window.applyTheme = (theme) => {
 					chosen = theme;
 					const dark = theme === 'dark' || (theme !== 'light' && system.matches);
-					// Con un atributo y no con style: al compilar, light-dark() solo se entera del tema
-					// elegido si color-scheme cambia desde una regla de app.css.
+					// With an attribute and not with style: once compiled, light-dark() only notices the chosen
+					// theme if color-scheme changes from a rule in app.css.
 					document.documentElement.dataset.theme = theme;
 					document.querySelector('meta[name="theme-color"]').content = dark ? '#140e2b' : '#f6f4fd';
 				};
@@ -27,12 +27,12 @@
 				} catch {}
 				system.addEventListener('change', () => window.applyTheme(chosen));
 			})();
-			// El aviso de instalación puede llegar antes de que cargue la app.
+			// The install prompt may arrive before the app loads.
 			addEventListener('beforeinstallprompt', (event) => {
 				event.preventDefault();
 				window.installPrompt = event;
 			});
-			// Si la app no llega a arrancar, porque se corta la conexión o tarda demasiado, el logo no se queda ahí para siempre.
+			// If the app never starts, because the connection drops or takes too long, the logo doesn't stay there forever.
 			(() => {
 				const texts = {
 					es: ['No se ha podido abrir. Comprueba tu conexión.', 'Reintentar'],
@@ -50,7 +50,7 @@
 					stuck.hidden = false;
 					stuck.firstElementChild.textContent = text;
 					stuck.lastElementChild.textContent = action;
-					// Aquí y no con `onclick`, que la política de seguridad (vite.config.ts) no deja.
+					// Here and not with `onclick`, which the security policy (vite.config.ts) doesn't allow.
 					stuck.lastElementChild.addEventListener('click', () => location.reload());
 					addEventListener('online', () => document.getElementById('starting').hidden || location.reload());
 				};
@@ -59,10 +59,10 @@
 			})();
 		</script>
 		<style>
-			/* Mientras arranca: el fondo del tema, para que no salga en blanco, y el logo si tarda. */
+			/* While it starts: the theme's background, so that it isn't blank, and the logo if it takes long. */
 			html {
 				background: #f6f4fd;
-				scrollbar-gutter: stable; /* como en app.css: si no, el logo se movería al cargarlo */
+				scrollbar-gutter: stable; /* as in app.css: otherwise the logo would move when it loads */
 			}
 			html[data-theme='dark'] {
 				background: #140e2b;
@@ -84,14 +84,14 @@
 				border: 0;
 				padding: 0;
 				z-index: 1;
-				background: inherit; /* tapa la app hasta que se funde con ella */
+				background: inherit; /* covers the app until it fades into it */
 				pointer-events: none;
 			}
 			#starting[hidden] {
 				display: none;
 			}
 			#starting svg {
-				/* En px: app.css cambia lo que mide un rem. */
+				/* In px: app.css changes what a rem measures. */
 				width: 84px;
 				height: 84px;
 				animation: starting 0.3s 0.1s both;
@@ -126,7 +126,7 @@
 				background: #5b36d6;
 				color: #ffffff;
 			}
-			/* Al recargar, el logo ya estaba a la vista (`reload` en src/lib/screens.ts). */
+			/* On a reload, the logo was already in sight (`reload` in src/lib/screens.ts). */
 			html[data-reloading] #starting svg {
 				animation: none;
 			}
@@ -137,7 +137,7 @@
 			}
 		</style>
 		<meta name="description" content="Split expenses with friends, flatmates or your partner. Write down who pays what and Divydoo works out who owes whom. Free, and it works offline." />
-		<!-- La tarjeta que sale al pegar el enlace en un chat. La de las invitaciones la pone scripts/previews.js. -->
+		<!-- The card shown when the link is pasted in a chat. The invitations' one is set by scripts/previews.js. -->
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Divydoo" />
 		<meta property="og:title" content="Divydoo · Split the costs, stay friends" />
@@ -153,7 +153,7 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<!-- El logo va dentro y no como imagen: así sale con la primera pintada. -->
+		<!-- The logo is inlined and not an image: that way it shows with the first paint. -->
 		<div id="starting" aria-hidden="true">
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 6 184 188">
 				<g transform="rotate(12 100 100)">

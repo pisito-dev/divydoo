@@ -20,11 +20,11 @@
 	interface Props {
 		group: Group;
 		admin: boolean;
-		/** Quien creó el grupo. */
+		/** Whoever created the group. */
 		owner: boolean;
 		me?: Person;
 		people: Person[];
-		/** Tu saldo en el grupo. */
+		/** Your balance in the group. */
 		balance: number;
 		expenses: Expense[];
 		payments: Payment[];
@@ -38,7 +38,7 @@
 	let choosingCurrency = $state(false);
 	const currency = $derived(currencyOf(group.currency));
 	const empty = $derived(!expenses.length && !payments.length);
-	/** Si al eliminarlo pierde algo alguien más. */
+	/** Whether someone else loses something when it's deleted. */
 	const shared = $derived(!empty && (present(people).length > 1 || debts.length > 0));
 	const editable = $derived(admin && !group.archivedAt);
 

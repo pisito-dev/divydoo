@@ -3,27 +3,27 @@ const plain = (char: string) =>
 		.normalize('NFD')
 		.replace(/[\u0300-\u036f]/g, '')
 		.toLowerCase();
-/** Letra a letra, para que lo encontrado se pueda señalar en el texto original. */
+/** Letter by letter, so that what's found can be highlighted in the original text. */
 const lettersOf = (text: string) => [...text.normalize('NFC')];
 const fold = (text: string) => lettersOf(text).map(plain).join('');
 
-/** Lo escrito, en palabras, sin contar mayúsculas ni tildes. */
+/** What's typed, as words, ignoring case and accents. */
 export const wordsOf = (query: string) => fold(query).split(/\s+/).filter(Boolean);
 
-/** Las palabras de un texto, sin signos: «EE. UU.» son «ee» y «uu». */
+/** A text's words, without punctuation: "U.S." is "u" and "s". */
 export const partsOf = (text: string) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
-/** Si cada palabra sale en alguno de los textos: «merca mati» es lo de Mercadona que pagó Mati. */
+/** Whether each word is in any of the texts: "grocer mati" finds the groceries Mati paid for. */
 export function matches(words: string[], texts: (string | undefined)[]) {
 	const folded = texts.map((text) => fold(text ?? ''));
 	return words.every((word) => folded.some((text) => text.includes(word)));
 }
 
-/** El texto en trozos: los que coinciden con alguna palabra y los que no. */
+/** The text in pieces: the ones matching a word and the ones that don't. */
 export function highlight(text: string, words: string[]) {
 	const letters = lettersOf(text);
 	const folded = letters.map(plain);
-	// A qué letra pertenece cada carácter de `joined`: al quitar tildes, alguna cambia de tamaño.
+	// Which letter each character in `joined` belongs to: removing accents changes the size of some.
 	const owner = folded.flatMap((chars, i) => Array.from({ length: chars.length }, () => i));
 	const joined = folded.join('');
 	const hit = letters.map(() => false);

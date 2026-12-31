@@ -2,7 +2,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 
-	/** `tried`: si ya se ha intentado guardar, y toca señalar lo que falta. */
+	/** `tried`: whether saving has already been attempted, and it's time to point out what's missing. */
 	let { value = $bindable(), tried }: { value: string; tried: boolean } = $props();
 </script>
 

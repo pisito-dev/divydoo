@@ -1,13 +1,13 @@
 /**
- * Que lo que se despliega dentro de una fila se abra poco a poco. Vale para todas a la vez: las
- * de <details> y las de un botón con aria-expanded. Lo que crece es el elemento que las contiene.
+ * Makes whatever unfolds inside a row open gradually. It works for all of them at once: the ones in <details> and
+ * the ones of a button with aria-expanded. What grows is the element holding them.
  */
 export function animateUnfold(event: MouseEvent) {
 	const trigger = (event.target as Element).closest<HTMLElement>('summary, button[aria-expanded]');
 	const box = trigger?.parentElement;
 	if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	const before = box.offsetHeight;
-	// Aquí ya se ha abierto o cerrado, pero aún no se ha pintado.
+	// By now it has opened or closed, but it hasn't been drawn yet.
 	requestAnimationFrame(() => {
 		const after = box.offsetHeight;
 		if (after === before) return;

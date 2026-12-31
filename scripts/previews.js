@@ -1,7 +1,7 @@
 /**
- * La tarjeta que sale en un chat al pegar un enlace de invitación, en el idioma de quien invita. Los chats no
- * ejecutan la app: solo leen el HTML. Es el mismo index.html con otros textos, y vercel.json dice cuál toca.
- * No puede decir de qué grupo es: el código va detrás de la almohadilla, y eso no llega a ningún servidor.
+ * The card a chat shows when an invitation link is pasted, in the language of whoever invites. Chats don't run the
+ * app: they only read the HTML. It's the same index.html with other texts, and vercel.json says which one applies.
+ * It can't say which group it is: the code goes after the hash, and that never reaches a server.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -16,7 +16,7 @@ for (const [language, [title, text]] of Object.entries(texts)) {
 	const changes = [
 		[/(<meta property="og:title" content=")[^"]*/, `$1${title}`],
 		[/(<meta (?:property="og:description"|name="description") content=")[^"]*/g, `$1${text}`],
-		// Se comparte por chat: que no salga en los buscadores.
+		// Shared by chat: keep it out of search engines.
 		[/(?=<meta name="description")/, '<meta name="robots" content="noindex" />']
 	];
 	writeFileSync(

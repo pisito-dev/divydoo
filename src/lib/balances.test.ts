@@ -111,7 +111,7 @@ describe('importes', () => {
 		expect(parseMoney('1.234,500', 'KWD')).toBe(1234500);
 		for (const n of [1, 999, 1250, 1234567]) expect(parseMoney(toInput(n, 'KWD'), 'KWD')).toBe(n);
 		expect(toInput(0, 'JPY')).toBe('0');
-		// En otro navegador sería sin decimales.
+		// In another browser it would have no decimals.
 		expect(formatMoney(123450, 'PKR')).toMatch(/^1234,50/);
 		expect(formatMoney(1234, 'HUF')).toMatch(/^1234\s/);
 	});

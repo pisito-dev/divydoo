@@ -1,8 +1,8 @@
 import { stored } from './stored';
 
 /**
- * Recordatorios de invitar que has cerrado, por grupo. Se guarda a quién faltaba por invitar:
- * si añades a alguien más, vuelve a salir. Es de este dispositivo.
+ * Invite reminders you've closed, by group. It stores who was still to be invited: if you add someone else, it
+ * shows again. It belongs to this device.
  */
 const key = (groupId: string) => `invite-closed-${groupId}`;
 

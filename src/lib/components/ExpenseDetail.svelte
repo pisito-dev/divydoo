@@ -1,4 +1,4 @@
-<!-- Un gasto que solo se puede mirar: el de un grupo archivado. -->
+<!-- An expense that can only be looked at: one in an archived group. -->
 <script lang="ts">
 	import { totalOf } from '#lib/balances.ts';
 	import type { Category } from '#lib/category.ts';

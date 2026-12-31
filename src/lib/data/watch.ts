@@ -1,4 +1,4 @@
-/** Lecturas en vivo: se repiten solas cuando cambia algo. */
+/** Live queries: they run again on their own when something changes. */
 import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
@@ -12,7 +12,7 @@ import { type Member, membersOf, withLeavers, leftGroups, setLeftGroups, leaving
 
 const byArrival = (a: Person, b: Person) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1);
 
-/** Todos los grupos con lo necesario para enseñar el saldo de cada uno en la portada. */
+/** Every group with what's needed to show each one's balance on the home screen. */
 export const watchGroups = () =>
 	liveQuery(async () => {
 		const [groups, everyone, allExpenses, allPayments] = await Promise.all([
@@ -58,12 +58,12 @@ export const watchGroup = (groupId: string) =>
 		const members = group ? await membersOf(group) : [];
 		if (group && leaving(group, members)) return { people: [], expenses: [], payments: [], categories: [] };
 		people.sort(byArrival);
-		// A quien se quitó sin nada apuntado no hace falta enseñarlo.
+		// Someone removed with nothing recorded needn't be shown.
 		const seen = people.filter((p) => !p.leftAt || hasHistory(p.id, history.expenses, history.payments));
 		return { group: group && withCurrency(group, history), people: withLeavers(seen, members), ...history, categories, members };
 	});
 
-/** Los cambios de ese día. Si no hay, los del más cercano de antes; si tampoco, el primero que haya. */
+/** That day's rates. If there are none, those of the closest earlier one; failing that, the first there is. */
 export const watchRates = (date: string) =>
 	liveQuery(
 		async () =>
@@ -71,7 +71,7 @@ export const watchRates = (date: string) =>
 			(await db.rates.where('id').between(date, '3').first())
 	);
 
-/** Cambios guardados en este móvil que el servidor todavía no ha confirmado. */
+/** Changes saved on this phone that the server hasn't confirmed yet. */
 export const watchPending = () =>
 	liveQuery(async () => {
 		const queues = db.tables.filter((table) => table.name.endsWith('_mutations'));
@@ -79,7 +79,7 @@ export const watchPending = () =>
 		return counts.reduce((sum, n) => sum + n, 0);
 	});
 
-/** Las de tus demás grupos, las haya creado quien sea. De las que se llaman igual, la más nueva. */
+/** The ones from your other groups, whoever created them. Among those with the same name, the newest. */
 export const watchOtherCategories = (groupId: string) =>
 	liveQuery(async () => {
 		const others = await db.categories.where('groupId').notEqual(groupId).sortBy('createdAt');
@@ -91,5 +91,5 @@ export const watchOtherCategories = (groupId: string) =>
 export const watchMembers = (groupId: string) =>
 	liveQuery(() => db.members.where({ realmId: getTiedRealmId(groupId) }).toArray());
 
-/** Si no hay ningún grupo aquí. Al eliminar una cuenta, a sus otros dispositivos se les van todos. */
+/** Whether there are no groups here. When an account is deleted, its other devices lose them all. */
 export const watchEmpty = () => liveQuery(async () => !(await db.groups.count()));

@@ -1,6 +1,6 @@
 /**
- * Despedida de una ventana. La de verdad se quita al momento, para que lo de debajo se pueda tocar
- * ya; lo que se va apagando es una copia que ni se toca ni la leen los lectores de pantalla.
+ * A dialog's farewell. The real one goes away at once, so that what's below can be tapped right then; what fades
+ * out is a copy that can't be tapped and that screen readers skip.
  */
 export function fadeOut(dialog: HTMLDialogElement, scrolled: Map<Element, number>) {
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -18,7 +18,7 @@ export function fadeOut(dialog: HTMLDialogElement, scrolled: Map<Element, number
 	copies.forEach((element, i) => {
 		element.removeAttribute('id');
 		element.removeAttribute('autofocus');
-		// Lo escrito y lo elegido no se copian solos.
+		// What's typed and what's chosen don't get copied on their own.
 		const original = originals[i];
 		if (original instanceof HTMLInputElement || original instanceof HTMLSelectElement)
 			(element as HTMLInputElement).value = original.value;

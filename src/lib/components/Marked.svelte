@@ -1,4 +1,4 @@
-<!-- Un texto con las palabras buscadas señaladas. -->
+<!-- A text with the searched words highlighted. -->
 <script lang="ts">
 	import { highlight } from '#lib/search.ts';
 

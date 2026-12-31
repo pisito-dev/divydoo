@@ -1,6 +1,6 @@
 /**
- * Los textos de los avisos. Aquí y no en messages/ porque los escribe el servidor, en el idioma de cada
- * dispositivo. El concepto llega vacío si el gasto no lo tiene.
+ * The texts of the notifications. Here and not in messages/ because the server writes them, in each device's
+ * language. The title comes empty if the expense has none.
  */
 
 /**
@@ -17,9 +17,9 @@
  * }} Texts
  */
 
-/** «30 € de Cena» o «un gasto de 30 €». @param {string} title @param {string} total */
+/** "30 € de Cena" or "un gasto de 30 €". @param {string} title @param {string} total */
 const spent = (title, total) => (title ? `${total} de ${title}` : `un gasto de ${total}`);
-/** Con «per» no hay que apostrofar. @param {string} title @param {string} total */
+/** "per" needs no apostrophe. @param {string} title @param {string} total */
 const gastat = (title, total) => (title ? `${total} per ${title}` : `una despesa de ${total}`);
 
 /** @type {Record<string, Texts>} */
@@ -59,5 +59,5 @@ const texts = {
 	}
 };
 
-/** Sin saber el idioma, inglés. @param {unknown} language */
+/** English when the language is unknown. @param {unknown} language */
 export const textsIn = (language) => (typeof language === 'string' && Object.hasOwn(texts, language) ? texts[language] : texts.en);

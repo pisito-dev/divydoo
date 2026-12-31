@@ -1,12 +1,12 @@
-<!-- El título de una ventana y, si se puede cerrar sin más, su aspa. -->
+<!-- A dialog's title and, if it can simply be closed, its cross. -->
 <script lang="ts">
 	import { m } from '#lib/paraglide/messages.js';
 
 	interface Props {
-		/** El de `aria-labelledby` de la ventana. */
+		/** The one in the dialog's `aria-labelledby`. */
 		id: string;
 		text: string;
-		/** Título más grande y con el foco: si va al buscador, el teclado taparía la lista. */
+		/** A larger title that takes the focus: if it went to the search field, the keyboard would cover the list. */
 		list?: boolean;
 		onclose?: () => void;
 	}

@@ -1,6 +1,6 @@
 /**
- * Lo que se recuerda en este dispositivo. El navegador puede no dejar guardar nada, por ejemplo en privado: como
- * solo son comodidades, sin ellas la app sigue igual.
+ * What's remembered on this device. The browser may not let anything be stored, for instance in private mode:
+ * since they're just conveniences, the app works the same without them.
  */
 export const stored = {
 	get(key: string): string {
@@ -10,13 +10,13 @@ export const stored = {
 			return '';
 		}
 	},
-	/** Vacío, lo olvida. */
+	/** Empty, it forgets it. */
 	set(key: string, value: string) {
 		try {
 			if (value) localStorage.setItem(key, value);
 			else localStorage.removeItem(key);
 		} catch {
-			// Dura hasta cerrar la app.
+			// Lasts until the app closes.
 		}
 	},
 	list(key: string): string[] {
@@ -31,7 +31,7 @@ export const stored = {
 		try {
 			localStorage.clear();
 		} catch {
-			// Si no deja guardar, tampoco hay nada guardado.
+			// If it doesn't allow storing, there's nothing stored either.
 		}
 	}
 };

@@ -1,4 +1,4 @@
-/** Junta los que tienen la misma clave, en el orden en que vienen. Sin Map.groupBy: en iPhones algo antiguos no existe. */
+/** Puts together the ones with the same key, in the order they come. No Map.groupBy: somewhat old iPhones don't have it. */
 export function groupBy<T>(items: T[], keyOf: (item: T) => string) {
 	const groups = new Map<string, T[]>();
 	for (const item of items) {

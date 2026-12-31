@@ -7,7 +7,7 @@ import { m } from "./paraglide/messages.js";
 import { toast } from "./toast.svelte";
 import { tryTo } from "./try-to";
 
-/** Archiva el grupo. Si quedan deudas, pregunta antes. Devuelve si se ha archivado. */
+/** Archives the group. If there are debts left, it asks first. Returns whether it was archived. */
 export async function askArchive(
   { id, currency }: Group,
   debts: Paid[],

@@ -43,7 +43,7 @@
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(syncEnabled && admin && !group?.archivedAt ? notInvited(people) : []);
 	const missingIds = $derived(missing.map((p) => p.id));
-	/** Cambia al cerrarlo, para volver a mirar lo guardado. */
+	/** Changes on closing, to look again at what's saved. */
 	let closed = $state(0);
 	const remind = $derived(missing.length > 0 && closed >= 0 && !isReminderClosed(id, missingIds));
 	const me = $derived(people.find((p) => isMe(p, $user.email)));
@@ -64,7 +64,7 @@
 </script>
 
 {#snippet searchButton()}
-	<!-- Con pocos se ven todos de un vistazo. -->
+	<!-- With just a few they can all be seen at a glance. -->
 	{#if !tab && expenses.length >= ENOUGH}
 		<SearchButton groupId={id} href={groupUrl} />
 	{/if}
@@ -96,7 +96,7 @@
 			{/each}
 		</nav>
 
-		<!-- Al cambiar de pestaña se crea de nuevo: lo anima `changeScreen`. -->
+		<!-- Switching tabs creates it again: `changeScreen` animates it. -->
 		{#key tab}
 			<div class="appear">
 				{#if !tab}
@@ -162,7 +162,7 @@
 		flex: none;
 		min-width: 2.75rem;
 		min-height: 2.75rem;
-		margin: 0.525rem -0.4rem -0.075rem 0; /* a la altura del nombre, sin agrandar la fila */
+		margin: 0.525rem -0.4rem -0.075rem 0; /* level with the name, without making the row taller */
 	}
 	.title {
 		display: flex;

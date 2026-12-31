@@ -9,12 +9,12 @@ export interface Paid {
 	amount: number;
 }
 
-/** El total de un gasto es siempre la suma de sus partes: así nunca puede descuadrar. */
+/** An expense's total is always the sum of its parts: that way it can never be off. */
 export function totalOf(splits: Splits): number {
 	return Object.values(splits).reduce((sum, part) => sum + part, 0);
 }
 
-/** Lo gastado entre todos. */
+/** What everyone has spent together. */
 export const spentIn = (expenses: Pick<Spent, 'splits'>[]) => expenses.reduce((sum, { splits }) => sum + totalOf(splits), 0);
 
 function startAt(seed: string, length: number): number {
@@ -24,9 +24,9 @@ function startAt(seed: string, length: number): number {
 }
 
 /**
- * Divide a partes iguales sin perder céntimos. Los que sobran se asignan de uno en uno,
- * empezando por una persona que depende de `seed` (el id del gasto), para que no le toque
- * siempre a la misma y el resultado sea idéntico en todos los móviles.
+ * Splits evenly without losing cents. The leftover ones are handed out one by one, starting with a person that
+ * depends on `seed` (the expense's id), so that it isn't always the same one and the result is identical on every
+ * phone.
  */
 export function splitEvenly(total: number, personIds: string[], seed = ''): Splits {
 	const ids = [...new Set(personIds)].sort();
@@ -40,8 +40,8 @@ export function splitEvenly(total: number, personIds: string[], seed = ''): Spli
 }
 
 /**
- * Reparte según cuántas partes cuenta cada persona (una pareja, 2). Los céntimos que sobran
- * van a quien más cerca se ha quedado del siguiente; si empatan, decide `seed`.
+ * Splits by how many shares each person counts as (a couple, 2). Leftover cents go to whoever came closest to the
+ * next one; on a tie, `seed` decides.
  */
 export function splitByShares(total: number, shares: Splits, seed = ''): Splits {
 	const ids = Object.keys(shares).filter((id) => shares[id] > 0).sort();
@@ -61,7 +61,7 @@ export function splitByShares(total: number, shares: Splits, seed = ''): Splits 
 	return Object.fromEntries(rows.map(({ id, part }) => [id, part + (lucky.has(id) ? 1 : 0)]));
 }
 
-/** Positivo: le deben dinero. Negativo: debe dinero. La suma siempre es cero. */
+/** Positive: they're owed money. Negative: they owe it. They always add up to zero. */
 export function computeBalances(
 	personIds: string[],
 	expenses: Spent[],
@@ -81,7 +81,7 @@ export function computeBalances(
 	return balances;
 }
 
-/** Quien más debe paga a quien más se le debe, y se repite. Como mucho n-1 pagos. */
+/** Whoever owes the most pays whoever is owed the most, and again. At most n-1 payments. */
 export function simplifyDebts(balances: Map<string, number>): Paid[] {
 	const open = new Map([...balances].filter(([, amount]) => amount !== 0));
 	const result: Paid[] = [];

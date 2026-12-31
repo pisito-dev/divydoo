@@ -14,15 +14,15 @@ interface Accounts {
 	payments: Payment[];
 	debts: Paid[];
 	nameOf: (id: string) => string;
-	/** Con la lista de gastos y pagos. */
+	/** With the list of expenses and payments. */
 	detailed: boolean;
 }
 
-/** Las cuentas del grupo en texto, para mandarlas por un chat. Lo primero, quién paga a quién. */
+/** The group's accounts as text, to send them over a chat. First of all, who pays whom. */
 export function groupSummary({ group, expenses, payments, debts, nameOf, detailed }: Accounts): string {
 	const money = (amount: number) => formatMoney(amount, group.currency);
 	const spent = spentIn(expenses);
-	// Del más nuevo al más antiguo, como en la app.
+	// Newest first, as in the app.
 	const movements = [
 		...expenses.map((e) => ({
 			...e,
@@ -32,7 +32,7 @@ export function groupSummary({ group, expenses, payments, debts, nameOf, detaile
 	].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
 	return [
 		group.name,
-		// En un chat se lee más tarde: así se sabe de cuándo son las cuentas.
+		// A chat gets read later: this way it's clear when the accounts are from.
 		m.shared_date({ date: fullDate(today()) }),
 		'',
 		...(debts.length

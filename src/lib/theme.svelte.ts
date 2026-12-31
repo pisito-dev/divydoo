@@ -17,7 +17,7 @@ function read(): Theme {
 
 let current = $state<Theme>(read());
 
-/** Se guarda en cada dispositivo. app.html lo aplica antes de pintar, para que no parpadee. */
+/** Stored on each device. app.html applies it before drawing, so that it doesn't flicker. */
 export const theme = {
 	get current() {
 		return current;

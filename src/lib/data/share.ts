@@ -1,11 +1,11 @@
-/** El realm de un grupo, que es lo que lo hace compartido, y su enlace de invitación. */
+/** A group's realm, which is what makes it shared, and its invitation link. */
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group } from '../db';
 import { getLocale } from '../paraglide/runtime.js';
 import { isOwner } from './access';
 import { db, sharedTables, childTables } from './base';
 
-/** Mueve el grupo de tu espacio privado a un realm compartido, si no lo está ya. */
+/** Moves the group from your private space to a shared realm, if it isn't there already. */
 export async function share(group: Group) {
 	const groupId = group.id;
 	const realmId = getTiedRealmId(groupId);
@@ -25,14 +25,14 @@ export async function share(group: Group) {
 }
 
 /**
- * Deja en el realm el idioma de quien invita, que es el del correo. Son dos marcas y no un texto
- * porque las plantillas de Dexie solo saben mirar si algo está o no. Sin ninguna, inglés.
+ * Leaves in the realm the language of whoever invites, which is the email's. They're two marks and not a text
+ * because Dexie's templates can only check whether something is there or not. With neither, English.
  */
 export async function shareLanguage(group: Group) {
 	const realmId = getTiedRealmId(group.id);
 	const { userId } = db.cloud.currentUser.value;
 	const mine = await db.members.where({ realmId }).filter((member) => member.userId === userId).first();
-	// Sin permiso, el servidor rechazaría la invitación entera: mejor en otro idioma que perdida.
+	// Without permission, the server would reject the whole invitation: better in another language than lost.
 	const update = mine?.permissions?.update;
 	const allowed = typeof update === 'object' ? update.realms : undefined;
 	if (!isOwner(group, userId) && !(Array.isArray(allowed) && allowed.includes('spanish'))) return;
@@ -40,7 +40,7 @@ export async function shareLanguage(group: Group) {
 	await db.realms.update(realmId, marks as object);
 }
 
-/** El código del enlace de invitación. Se crea la primera vez que se comparte. */
+/** The invitation link's code. Created the first time it's shared. */
 export const createInviteCode = (group: Group) =>
 	db.transaction('rw', sharedTables(), async () => {
 		await share(group);
@@ -52,5 +52,5 @@ export const createInviteCode = (group: Group) =>
 		return code;
 	});
 
-/** Quien ya ha entrado se queda. */
+/** Whoever has already joined stays. */
 export const cancelInviteCode = (groupId: string) => db.groups.update(groupId, { inviteCode: '' });

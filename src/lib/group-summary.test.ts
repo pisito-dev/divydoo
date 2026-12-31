@@ -29,6 +29,6 @@ it('pone primero las deudas, y gastos y pagos del más nuevo al más antiguo', (
 		'28/11/2026 · Taxi, 10,00 € (pagó Alba)'
 	]);
 	expect(groupSummary({ ...all, debts: [] })).toContain('Estáis en paz');
-	// Sin detalle, acaba en el total.
+	// Without details, it ends at the total.
 	expect(groupSummary({ ...all, detailed: false }).split('\n').at(-1)).toMatch(/^Gastado: 20,00/);
 });

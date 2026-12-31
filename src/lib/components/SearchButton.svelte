@@ -1,4 +1,4 @@
-<!-- La lupa que abre el buscador de un grupo, o el de uno de sus años. -->
+<!-- The magnifier that opens the search of a group, or of one of its past years. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { focusField, openKeyboard } from '#lib/focus.ts';
@@ -6,14 +6,14 @@
 	import Icon from './Icon.svelte';
 	import { clearSearch, SEARCH_FIELD } from './Search.svelte';
 
-	/** `href`: la pantalla en la que se busca. */
+	/** `href`: the screen being searched. */
 	let { groupId, href }: { groupId: string; href: string } = $props();
 
 	async function open(event: MouseEvent) {
 		clearSearch(groupId);
 		openKeyboard(event, 'search', m.search_short());
 		await goto(`${href}?search`, { reset: false });
-		scrollTo(0, 0); // desde la barra fija se llega a media lista
+		scrollTo(0, 0); // coming from the sticky bar, the list is halfway down
 		await focusField(SEARCH_FIELD);
 	}
 </script>

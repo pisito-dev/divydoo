@@ -18,12 +18,12 @@
 		payments: Payment[];
 		me?: Person;
 		catalog: Catalog;
-		/** Encima ya sale la tarjeta de invitar: aquí basta con el texto. */
+		/** The invite card already shows above: the text is enough here. */
 		waiting?: boolean;
 		nameOf: (id: string) => string;
-		/** Quienes ya no están en el grupo. */
+		/** Those no longer in the group. */
 		gone?: Set<string>;
-		/** Al buscar, los gastos que se enseñan y las palabras que se señalan. `expenses` sigue llevando todos. */
+		/** When searching, the expenses to show and the words to highlight. `expenses` still has all of them. */
 		found?: Expense[];
 		words?: string[];
 		monthName?: (month: string) => string;
@@ -31,7 +31,7 @@
 	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set(), found, words = [], monthName = (month) => monthLabel(month) }: Props = $props();
 
 	const months = $derived(byMonth(movementsOf(found ?? expenses, payments, { me, catalog, nameOf, gone, words })));
-	/** Al buscar se ve todo lo encontrado. */
+	/** When searching, everything found is shown. */
 	const folds = $derived(found ? { shown: [...months.keys()], recent: [], older: [] } : foldMonths([...months.keys()]));
 	const entriesOf = (month: string) => months.get(month) ?? [];
 </script>

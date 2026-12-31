@@ -1,4 +1,4 @@
-<!-- Ajustes: cambiar el nombre del grupo. -->
+<!-- Settings: changing the group's name. -->
 <script lang="ts">
 	import { renameGroup } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';

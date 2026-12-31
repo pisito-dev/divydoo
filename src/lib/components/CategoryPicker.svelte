@@ -11,7 +11,7 @@
 		group: Group;
 		catalog: Catalog;
 		title: string;
-		/** Id elegido a mano, o vacío si es automática. Puede ser de otro grupo: al guardar, se copia a este. */
+		/** Id picked by hand, or empty if automatic. It may belong to another group: it's copied to this one on saving. */
 		value: string;
 	}
 	let { group, catalog, title, value = $bindable() }: Props = $props();
@@ -64,7 +64,7 @@
 				<div class="grid">
 					{#each catalog.common as category (category.id)}{@render option(category)}{/each}
 				</div>
-				<!-- Para elegir da igual si ya es del grupo o de otro de los tuyos. -->
+				<!-- When choosing it doesn't matter whether it's already the group's or from another of yours. -->
 				<p class="custom">{m.category_custom()}</p>
 				<div class="grid">
 					{#each [...catalog.custom, ...others] as category (category.id)}{@render option(category)}{/each}

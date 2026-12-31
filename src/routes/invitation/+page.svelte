@@ -1,7 +1,7 @@
 <!--
-	Donde lleva el botón del email de invitación: /invitation#realm del grupo/email de quien la recibe.
-	La invitación es para ese email: con otro no se entra. Haber pulsado «Unirme» ya es aceptarla, así
-	que aquí no se pregunta otra vez.
+	Where the invitation email's button leads: /invitation#the group's realm/email of whoever gets it. The
+	invitation is for that email: another one won't get in. Having pressed "Join" is already accepting it, so it
+	isn't asked again here.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
@@ -28,18 +28,18 @@
 	const invites = db.cloud.invites;
 	const found = watchGroup(groupId);
 
-	/** Lo que se espera a que la invitación o el grupo lleguen del servidor. */
+	/** How long to wait for the invitation or the group to arrive from the server. */
 	const PATIENCE = 12_000;
-	/** Lo que cuenta el servidor antes de entrar. Si no contesta, se sigue sin ello. */
+	/** What the server tells before joining. If it doesn't answer, it goes on without it. */
 	let preview = $state.raw<Invitation>();
 	let gone = $state(false);
-	/** Se le espera un poco, para no enseñar «un grupo» y cambiarlo enseguida por su nombre. */
+	/** It waits a little, so as not to show "a group" and swap it for its name right away. */
 	let opening = $state(Boolean(email));
 	let failure = $state('');
 	let late = $state(false);
-	/** La que se ha aceptado aquí: quien ya estaba dentro va directo al grupo. */
+	/** The one accepted here: whoever was already in goes straight to the group. */
 	let accepted = $state('');
-	/** Hasta que Dexie no pide el email no se sabe si hay sesión. */
+	/** Until Dexie asks for the email there's no knowing whether there's a session. */
 	let signedOut = $state(false);
 
 	const openGroup = () => goto(resolve('/groups/[id]/[[tab=tab]]', { id: groupId }), { replace: true });

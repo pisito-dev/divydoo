@@ -2,15 +2,15 @@ import type { Catalog } from './category';
 import { send } from './umami';
 import { currentScreen } from './visits';
 
-/** Todo lo que se cuenta, con sus opciones. Nunca un nombre, un importe ni lo que alguien ha escrito. */
+/** Everything that gets counted, with its options. Never a name, an amount or anything someone has written. */
 interface Events {
-	/** Si la categoría que propone la app vale. `none`: no ha sabido cuál. */
+	/** Whether the category the app suggests is right. `none`: it couldn't tell which. */
 	category: { result: 'guessed' | 'changed' | 'none' };
 	'expense-added': { from: 'home' | 'group' };
 	'invite-shared': { by: 'link' | 'qr' | 'email' };
-	/** Solo lo dicen Chrome y derivados. */
+	/** Only Chrome and its relatives say so. */
 	'app-installed': undefined;
-	/** Cada vez que se abre desde su icono, y no en una pestaña. */
+	/** Every time it's opened from its icon, and not in a tab. */
 	'app-opened': undefined;
 	'search-used': undefined;
 }
@@ -19,7 +19,7 @@ export function track<Name extends keyof Events>(name: Name, ...[data]: Events[N
 	send('event', { url: currentScreen(), title: '', name, ...(data ? { data } : {}) });
 }
 
-/** `chosen`: la elegida a mano, o vacío si se ha dejado la que salía. */
+/** `chosen`: the one picked by hand, or empty if the suggested one was left. */
 export function categoryResult(catalog: Pick<Catalog, 'guess'>, title: string, chosen: string): Events['category']['result'] {
 	const { id } = catalog.guess(title);
 	if (chosen && chosen !== id) return 'changed';

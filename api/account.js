@@ -1,10 +1,10 @@
 /**
- * Eliminar una cuenta. Corre en el servidor porque dejar un grupo en manos de otra persona pide más
- * permisos de los que tiene la app. Siempre es la cuenta de quien tiene la sesión: no se elige cuál.
+ * Deleting an account. Runs on the server because leaving a group in someone else's hands takes more permissions
+ * than the app has. It's always the account of whoever has the session: there's no choosing which.
  *
- *   {}                 -> qué pasará con cada grupo, sin tocar nada
- *   { check: true }    -> si la cuenta sigue existiendo. La sesión de otro dispositivo vale un rato más.
- *   { confirm: true }  -> lo hace. Si se corta a medias, se puede repetir.
+ *   {}                 -> what will happen to each group, without touching anything
+ *   { check: true }    -> whether the account still exists. Another device's session stays valid for a while longer.
+ *   { confirm: true }  -> does it. If it's cut short, it can be repeated.
  */
 
 import { database, groupIdOf, isInside, normalize } from './_dexie.js';
@@ -16,12 +16,12 @@ import { answer, whoIs } from './_http.js';
 
 const CHILDREN = ['people', 'expenses', 'payments', 'categories'];
 
-/** Las fechas llegan como texto o como { $t: 'Date', v }. @param {any} date */
+/** Dates come as text or as { $t: 'Date', v }. @param {any} date */
 const timeOf = (date) => Date.parse(date?.v ?? date ?? '') || 0;
 /** @param {Row} member */
 const isNamedAdmin = ({ permissions }) => Array.isArray(permissions?.manage) && permissions.manage.includes('members');
 
-/** Quien se queda un grupo: antes un admin y, si no, quien lleve más tiempo dentro. @param {Row[]} others */
+/** Who gets a group: first an admin and, failing that, whoever has been in it the longest. @param {Row[]} others */
 const heirOf = (others) =>
 	others
 		.filter((m) => m.userId)
@@ -45,7 +45,7 @@ async function planOf(db, user) {
 			return /** @type {Plan} */ ({ group, members, mine, fate, heir: fate === 'give' ? heir : undefined });
 		})
 	);
-	// Los que no se han compartido se van con la cuenta.
+	// The ones never shared go away with the account.
 	const alone = (await db.list('groups', user.userId)).map((group) => /** @type {Plan} */ ({ group, members: [], mine: [], fate: 'delete' }));
 	return [...shared.filter((plan) => plan !== undefined), ...alone];
 }
@@ -60,7 +60,7 @@ async function erase(db, { group, members }) {
 	await db.remove('realms', realmId);
 }
 
-/** Pone a otra persona al mando. Primero los permisos: si se corta a medias, el grupo sigue teniendo quien lo lleve. @param {ReturnType<typeof database>} db @param {Row} group @param {Row} heir */
+/** Puts someone else in charge. Permissions first: if it's cut short, the group still has someone running it. @param {ReturnType<typeof database>} db @param {Row} group @param {Row} heir */
 async function handOver(db, group, heir) {
 	const realm = await db.get('realms', group.realmId);
 	await db.put('members', { ...heir, permissions: { manage: '*' } });
@@ -69,8 +69,8 @@ async function handOver(db, group, heir) {
 }
 
 /**
- * Sale de un grupo sin dejar su email: ni en la lista de personas, ni como autor de lo que apuntó, ni como
- * quien invitó a los demás.
+ * Leaves a group without leaving their email behind: not in the list of people, nor as the author of what they
+ * added, nor as the one who invited the others.
  * @param {ReturnType<typeof database>} db @param {{ userId: string, email: string }} user @param {Plan} plan
  */
 async function depart(db, user, { group, members, mine, heir }) {
@@ -106,7 +106,7 @@ async function depart(db, user, { group, members, mine, heir }) {
 			permissions: member.id === heir?.id ? { manage: '*' } : member.permissions
 		});
 	}
-	// Lo último: mientras quede, se puede repetir.
+	// Last of all: as long as it's there, it can be repeated.
 	for (const member of mine) await db.remove('members', member.id);
 }
 
@@ -119,7 +119,7 @@ async function handle(config, request) {
 	const plans = await planOf(db, user);
 	if (confirm !== true) {
 		return {
-			// A las invitaciones sin aceptar no hace falta mencionarlas.
+			// Pending invitations don't need mentioning.
 			groups: await Promise.all(
 				plans
 					.filter(({ fate, mine }) => fate !== 'leave' || mine.some(isInside))

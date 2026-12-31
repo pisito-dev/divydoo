@@ -1,9 +1,9 @@
 import { send } from './umami';
 
-/** «/groups/[id]/expenses/[expenseId]» pasa a «/groups/:id/expenses/:expenseId», y las partes opcionales no cuentan. */
+/** "/groups/[id]/expenses/[expenseId]" becomes "/groups/:id/expenses/:expenseId", and the optional parts don't count. */
 export const screenOf = (routeId: string) => routeId.replace(/\/\[\[.*?\]\]/g, '').replace(/\[(.*?)\]/g, ':$1') || '/';
 
-/** De qué web viene, sin la página. */
+/** Which site it comes from, without the page. */
 export function siteOf(referrer: string, own: string) {
 	const { origin } = URL.canParse(referrer) ? new URL(referrer) : { origin: '' };
 	return origin.startsWith('http') && origin !== own ? origin : '';
@@ -13,8 +13,8 @@ let last = '';
 export const currentScreen = () => last || '/';
 
 /**
- * Se manda el tipo de pantalla y nunca la dirección: ahí van el grupo, el email de quien está invitado y el
- * código que deja entrar.
+ * The kind of screen is sent and never the address: that has the group, the email of whoever is invited and the
+ * code that lets people in.
  */
 export function countVisit(routeId: string | null | undefined) {
 	if (!routeId) return;

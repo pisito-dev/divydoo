@@ -9,7 +9,7 @@
 	import LogoHalves from './LogoHalves.svelte';
 
 	interface Props {
-		/** Para que los importes suban o bajen cuando cambian. El de ejemplo no lo lleva. */
+		/** So that the amounts rise or fall when they change. The sample one doesn't have it. */
 		groupId?: string;
 		summaryUrl: string;
 		color: ColorName;
@@ -26,7 +26,7 @@
 	const heading = $derived.by(() => {
 		if (!me) return m.hero_spent();
 		if (!balance) return m.home_settled();
-		// Con una sola persona, su nombre va en el título y el importe no se repite.
+		// With a single person, their name goes in the title and the amount isn't repeated.
 		if (mine.length === 1) return balance > 0 ? m.hero_owes_you({ name: nameOf(mine[0].from) }) : m.hero_you_owe({ name: nameOf(mine[0].to) });
 		return balance > 0 ? m.hero_owed() : m.hero_owe();
 	});
@@ -40,7 +40,7 @@
 
 <section aria-label={m.hero_label()} style={colorStyle(color)}>
 	<div class="main">
-		<!-- La mitad verde queda fuera del alcance del importe, para que siempre se lea. -->
+		<!-- The green half stays out of the amount's reach, so that it can always be read. -->
 		<LogoHalves top="-5rem" right="-4rem" />
 		<p class={['heading', { alone: !amount }]}>{heading}</p>
 		{#if amount}<p class="amount num" style:--length={formatMoney(amount, currency).length}>{formatMoney(Math.abs(balanceNow.current), currency)}</p>{/if}
@@ -123,7 +123,7 @@
 		outline-offset: -5px;
 		border-radius: 0 0 22px 22px;
 	}
-	/* Con la letra o el zoom muy grandes (app.css). */
+	/* With very large text or zoom (app.css). */
 	@media (max-width: 19.5em) {
 		.heading {
 			max-width: none;

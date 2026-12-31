@@ -1,4 +1,4 @@
-<!-- Un campo de texto con su etiqueta y su error, enlazados para el lector de pantalla. Lo demás que reciba va al <input>. -->
+<!-- A text field with its label and its error, linked for screen readers. Anything else it gets goes to the <input>. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
@@ -9,9 +9,9 @@
 		label: string;
 		value: string;
 		error?: string;
-		/** El botón que va a su lado. */
+		/** The button beside it. */
 		action?: Snippet;
-		/** Lo que va debajo. */
+		/** What goes below. */
 		children?: Snippet;
 	}
 	let { id, label, value = $bindable(), error = '', action, children, ...rest }: Props = $props();

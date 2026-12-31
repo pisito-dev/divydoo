@@ -1,4 +1,4 @@
-<!-- Campo con lupa y, al escribir, una cruz para borrarlo. Al final, dentro de la misma caja, puede ir un filtro. -->
+<!-- A field with a magnifier and, while typing, a cross to clear it. A filter can go at the end, inside the same box. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -8,7 +8,7 @@
 		id?: string;
 		value: string;
 		label: string;
-		/** Si `label` no cabe. */
+		/** If `label` doesn't fit. */
 		placeholder?: string;
 		filter?: Snippet;
 	}
@@ -63,17 +63,17 @@
 		color: var(--muted);
 		pointer-events: none;
 	}
-	/* Con la clase delante: los estilos de los campos (app.css) valen lo mismo que `input` solo, y ganaría el último en cargar. */
+	/* With the class in front: the general field styles (app.css) weigh the same as a bare `input`, and the last one to load would win. */
 	.text input {
 		appearance: none;
 		display: block;
 		min-height: calc(2.9rem - 2px);
 		padding-inline: 2.7rem;
 		border: 0;
-		outline: none; /* lo lleva la caja */
+		outline: none; /* the box has it */
 		background: none;
 	}
-	/* Chrome pone su propia cruz. */
+	/* Chrome adds its own cross. */
 	input::-webkit-search-cancel-button {
 		display: none;
 	}

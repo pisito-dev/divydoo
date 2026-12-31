@@ -22,9 +22,9 @@
 	const expenseId = $derived(page.params.expenseId ?? '');
 	const data = $derived(watchGroup(id));
 	const expense = $derived($data?.expenses.find((e) => e.id === expenseId));
-	/** Si ya salió el siguiente, la repetición la lleva ese. */
+	/** If the next one already came out, that one carries the repetition. */
 	const repeating = $derived($data?.expenses.filter(isRepeating).find((e) => e.series === expense?.series && e.id !== expenseId));
-	/** A donde se ve en la lista. Si se abrió desde el buscador, a lo encontrado. */
+	/** To where it shows in the list. If it was opened from the search, to the results. */
 	function listOf(date = '') {
 		const year = page.url.searchParams.get('search');
 		if (year === null) return listUrl(id, date, $data);
@@ -39,7 +39,7 @@
 		href={listOf(expense?.date)}
 		group={$data?.group}
 	/>
-	<!-- Los dos gastos son casi iguales: sin esto no se nota que se ha cambiado de uno a otro. -->
+	<!-- Both expenses are almost the same: without this it isn't noticeable that one was swapped for the other. -->
 	{#if expense?.repeat && page.url.searchParams.has('last')}
 		<div class="jumped" role="status">
 			<Icon name="repeat" />
@@ -50,7 +50,7 @@
 		<ExpenseDetail {expense} people={$data.people} category={createCatalog($data.categories, $data.expenses).of(expense)} />
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && expense}
-		<!-- Desde uno de la serie se salta al último: es otro formulario. -->
+		<!-- From one in the series you jump to the last: it's another form. -->
 		{#key expenseId}
 			<ExpenseForm
 				group={$data.group}
@@ -75,7 +75,7 @@
 		<button
 			class="link error wide"
 			onclick={async () => {
-				const { date } = expense; // después ya no existe
+				const { date } = expense; // afterwards it no longer exists
 				if (await askDeleteExpense(expense, $data.expenses)) await leave(date);
 			}}>{m.delete_expense()}</button
 		>

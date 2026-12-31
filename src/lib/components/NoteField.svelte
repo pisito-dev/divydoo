@@ -1,4 +1,4 @@
-<!-- La nota de un gasto. Casi nunca hace falta: sin ella, solo se ve cómo añadirla. -->
+<!-- An expense's note. Hardly ever needed: without one, only the way to add it shows. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { focusField } from '#lib/focus.ts';

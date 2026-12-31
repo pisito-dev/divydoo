@@ -1,4 +1,4 @@
-<!-- Qué se guarda y quién lo ve. Se lee también sin sesión. Si cambia algo de esto en el código, hay que cambiarlo aquí. -->
+<!-- What's stored and who sees it. It can be read without a session too. If any of this changes in the code, it has to be changed here. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Rich from '#lib/components/Rich.svelte';

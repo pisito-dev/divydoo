@@ -1,18 +1,18 @@
-<!-- Al deslizar la fila a la izquierda con el dedo asoma el botón de eliminar, como en las apps. -->
+<!-- Swiping the row left reveals the delete button, like in native apps. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
-	/** Sin `ondelete`, la fila no se mueve. */
+	/** Without `ondelete`, the row doesn't move. */
 	let { ondelete, children }: { ondelete?: () => unknown; children: Snippet } = $props();
 
-	/** El ancho del botón que queda a la vista. */
+	/** The width of the button that shows. */
 	const WIDTH = 104;
 
 	let start: { x: number; y: number; from: number; open: boolean } | undefined;
 	let offset = $state(0);
 	let dragging = $state(false);
-	/** Ni un arrastre ni el toque que cierra la fila deben abrirla. */
+	/** Neither a drag nor the tap that closes the row should open it. */
 	let swiped = false;
 
 	const close = () => (offset = 0);
@@ -55,14 +55,14 @@
 		void ondelete?.();
 	}
 
-	/** Al tocar en otro sitio, la fila se cierra: solo hay una abierta a la vez. */
+	/** Tapping elsewhere closes the row: only one is open at a time. */
 	function outside(event: PointerEvent) {
 		if (offset && !row?.contains(event.target as Node)) close();
 	}
 	let row = $state<HTMLElement>();
 </script>
 
-<!-- El gesto es un atajo: con teclado o lector de pantalla se borra abriendo la fila. -->
+<!-- The gesture is a shortcut: with a keyboard or a screen reader, it's deleted by opening the row. -->
 <svelte:window onpointerdown={outside} />
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
@@ -86,7 +86,7 @@
 		overflow: hidden;
 	}
 	.active {
-		touch-action: pan-y; /* el desplazamiento vertical sigue siendo del navegador */
+		touch-action: pan-y; /* vertical scrolling still belongs to the browser */
 	}
 	.delete {
 		position: absolute;

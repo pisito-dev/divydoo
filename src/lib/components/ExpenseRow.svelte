@@ -1,4 +1,4 @@
-<!-- Un gasto en la lista del grupo. -->
+<!-- An expense in the group's list. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -16,15 +16,15 @@
 		entry: Extract<Movement, { kind: 'expenses' }>;
 		groupId: string;
 		currency: string;
-		/** Las que se señalan. */
+		/** The ones that get highlighted. */
 		words: string[];
 	}
 	let { entry, groupId, currency, words }: Props = $props();
 
-	/** Al volver, se vuelve al buscador: el del grupo o el del año. */
+	/** Going back returns to the search: the group's or the year's. */
 	const back = $derived(!page.url.searchParams.has('search') ? '' : page.params.year ? `?search=${page.params.year}` : '?search');
 
-	/** Dónde empieza la última palabra: la marca de que se repite va pegada a ella, para que no caiga sola a otra línea. */
+	/** Where the last word starts: the repeat mark sticks to it, so that it doesn't end up alone on another line. */
 	const cut = $derived(entry.title.lastIndexOf(' ') + 1);
 </script>
 

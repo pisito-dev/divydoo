@@ -1,4 +1,4 @@
-<!-- Fila que manda las cuentas del grupo por un chat. Antes pregunta si con los gastos o sin ellos. -->
+<!-- Row that sends the group's accounts over a chat. It asks first whether to include the expenses. -->
 <script lang="ts">
 	import type { Paid } from '#lib/balances.ts';
 	import type { Expense, Group, Payment } from '#lib/db.ts';

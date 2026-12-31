@@ -5,60 +5,60 @@ import type { Category } from './category';
 import type { DayRates, Original } from './rates';
 import type { ForNext, Repeat } from './repeat.js';
 
-/** `realmId` y `owner` los rellena Dexie Cloud: el realm es lo que se comparte. */
+/** `realmId` and `owner` are filled in by Dexie Cloud: the realm is what gets shared. */
 interface Synced {
 	id: string;
 	realmId?: string;
 	owner?: string;
 }
-/** Un gasto o un pago. */
+/** An expense or a payment. */
 interface Entry extends Synced {
-	/** La ha vuelto a guardar el servidor: para Dexie es como si fuera nueva, y api/notify.js no tiene que avisar. */
+	/** The server has saved it again: for Dexie it's as if it were new, and api/notify.js mustn't announce it. */
 	resaved?: boolean;
 }
 export interface Group extends Synced {
 	name: string;
 	currency: string;
-	/** Solo si se eligen a mano. Vacíos, la app los deduce del nombre. */
+	/** Only if picked by hand. Empty, the app works them out from the name. */
 	icon?: Category['icon'];
 	color?: Category['color'];
 	createdAt: number;
-	/** Código del enlace para entrar. Vacío: no hay enlace o se ha anulado. */
+	/** Code of the link to join. Empty: there's no link or it has been cancelled. */
 	inviteCode?: string;
-	archivedAt?: number; // 0 o vacío: activo
+	archivedAt?: number; // 0 or empty: active
 }
 export interface Person extends Synced {
 	groupId: string;
 	name: string;
-	/** Email con el que entra en la app. Vacío si solo es un nombre en la lista. */
+	/** Email they sign in to the app with. Empty if it's just a name in the list. */
 	email?: string;
 	createdAt: number;
-	/** Eliminada del grupo, pero con gastos o pagos que hay que conservar. 0 o vacío: sigue. */
+	/** Removed from the group, but with expenses or payments to be kept. 0 or empty: still in it. */
 	leftAt?: number;
 }
 export interface Expense extends Entry {
 	groupId: string;
 	title: string;
 	note?: string;
-	/** Solo si se elige a mano. Vacía, la app la deduce del concepto. */
+	/** Only if picked by hand. Empty, the app works it out from the title. */
 	category?: string;
-	/** La del grupo. */
+	/** The group's. */
 	currency: string;
-	/** Si se pagó en otra moneda. */
+	/** If it was paid in another currency. */
 	original?: Original | null;
 	paidBy: string;
-	/** Cuánto le toca a cada persona. El total es la suma. */
+	/** Each person's part. The total is the sum. */
 	splits: Splits;
 	splitMode: 'equal' | 'shares' | 'exact';
-	/** Solo con `shares`: cuántas partes cuenta cada persona, para poder volver a editarlo. */
+	/** Only with `shares`: how many shares each person counts as, to be able to edit it again. */
 	shares?: Record<string, number>;
 	date: string; // AAAA-MM-DD
 	createdAt: number;
-	/** Lo que tienen en común un gasto que se repite y los que han salido de él. */
+	/** What a repeating expense and the ones that came out of it have in common. */
 	series?: string;
-	/** Solo en el último de la serie: los siguientes los apunta api/repeat.js. null: ya no se repite. */
+	/** Only on the last one in the series: api/repeat.js adds the following ones. null: it no longer repeats. */
 	repeat?: Repeat | null;
-	/** Lo último que se ha cambiado para los siguientes, hasta que se apunte uno. */
+	/** The latest change made for the following ones, until one is added. */
 	forNext?: ForNext | null;
 }
 export interface Payment extends Entry {
@@ -71,16 +71,16 @@ export interface Payment extends Entry {
 	createdAt: number;
 }
 
-/** Categoría creada por el grupo. */
+/** Category created by the group. */
 export interface CustomCategory extends Synced, Omit<Category, 'color'> {
 	color?: Category['color'];
 	groupId: string;
 	createdAt: number;
 }
 
-/** Un dispositivo con los avisos activados. Lo lee api/notify.js. */
+/** A device with notifications turned on. Read by api/notify.js. */
 export interface Device extends Synced {
-	/** La dirección que le da su navegador, y las claves para que solo él pueda leer el aviso. */
+	/** The address its browser gives it, and the keys so that only it can read the notification. */
 	endpoint: string;
 	keys: { p256dh: string; auth: string };
 	language: string;
@@ -95,13 +95,13 @@ export class DivydooDB extends Dexie {
 	expenses!: EntityTable<Expense, 'id'>;
 	payments!: EntityTable<Payment, 'id'>;
 	categories!: EntityTable<CustomCategory, 'id'>;
-	/** Solo lectura: los pone el servidor y los ven todos. Además de una fila por día, hay una con la cuenta de consultas. */
+	/** Read-only: the server sets them and everyone sees them. Besides a row per day, there's one with the request count. */
 	rates!: EntityTable<DayRates, 'id'>;
 	devices!: EntityTable<Device, 'id'>;
 
 	constructor(databaseUrl?: string) {
 		super('divydoo', { addons: [dexieCloud] });
-		// Los ids son UUID generados en el móvil: se puede crear todo sin conexión.
+		// Ids are UUIDs generated on the phone: everything can be created offline.
 		this.version(1).stores({
 			groups: 'id',
 			people: 'id, groupId',

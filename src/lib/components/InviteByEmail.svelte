@@ -1,4 +1,4 @@
-<!-- Dar acceso por email, de una vez, a quienes ya están en la lista. -->
+<!-- Giving access by email, all at once, to people already in the list. -->
 <script lang="ts">
 	import { inviteAll } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
@@ -13,14 +13,14 @@
 	interface Props {
 		group: Group;
 		people: Person[];
-		/** Quienes faltan por invitar. */
+		/** Those still to be invited. */
 		missing: Person[];
-		/** Con cuántas se han enviado. */
+		/** How many were sent. */
 		ondone: (count: number) => Promise<unknown>;
 	}
 	let { group, people, missing, ondone }: Props = $props();
 
-	/** Por id de persona. */
+	/** By person id. */
 	let emails = $state<Record<string, string>>({});
 	let tried = $state(false);
 	let sending = $state(false);
@@ -45,7 +45,7 @@
 		const rest = missing.filter((p) => !filled.includes(p)).map((p) => p.id);
 		try {
 			await inviteAll(group, filled.map((person) => ({ person, email: emails[person.id] })));
-			// A quien se ha dejado vacío no hay que recordarlo.
+			// Anyone left blank needs no reminder.
 			closeReminder(group.id, rest);
 			await ondone(count);
 		} catch (cause) {

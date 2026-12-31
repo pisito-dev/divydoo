@@ -3,7 +3,7 @@ import { decimalMark, locale } from './locale.svelte';
 import { decimalsOf } from './decimals.js';
 import { MAX_DIGITS } from './limits';
 
-/** Todo el dinero se guarda en enteros, en la unidad mínima de la moneda (céntimos en EUR). */
+/** All money is stored as integers, in the currency's smallest unit (cents in EUR). */
 
 export { decimalsOf };
 
@@ -17,24 +17,24 @@ export function formatMoney(minor: number, currency: string): string {
 	}).format(minor / 10 ** d);
 }
 
-/** Para rellenar un campo de texto: 1250 -> "12,50" o "12.50", según el idioma */
+/** To fill in a text field: 1250 -> "12,50" or "12.50", depending on the language */
 export function toInput(minor: number, currency: string): string {
 	const d = decimalsOf(currency);
 	return (minor / 10 ** d).toFixed(d).replace('.', decimalMark());
 }
 
-/** Acepta "12", "12,5", "12.50" y "1.234,50". Devuelve null si no es un importe válido. */
+/** Accepts "12", "12,5", "12.50" and "1.234,50". Returns null if it isn't a valid amount. */
 export function parseMoney(text: string, currency: string): number | null {
 	const d = decimalsOf(currency);
-	// "12," y ",50": se entienden igual.
+	// "12," and ",50": understood just the same.
 	const clean = text.replace(/\s/g, '').replace(/^(\d+)[.,]$/, '$1').replace(/^(?=[.,]\d+$)/, '0');
 	let whole: string;
 	let fraction = '';
 
-	// Con tres decimales, en "1,250" son decimales y no miles.
+	// With three decimals, those in "1,250" are decimals and not thousands.
 	const fractional = d === 3 && /^\d+[.,]\d{3}$/.test(clean);
 	if (!fractional && (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(clean) || /^[1-9]\d{0,2}(?:,\d{3})+$/.test(clean))) {
-		whole = clean.replace(/[.,]/g, ''); // solo separadores de miles
+		whole = clean.replace(/[.,]/g, ''); // only thousands separators
 	} else {
 		const match = /^(\d+|[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d{0,2}(?:,\d{3})+)(?:([.,])(\d+))?$/.exec(clean);
 		if (!match) return null;
@@ -48,6 +48,6 @@ export function parseMoney(text: string, currency: string): number | null {
 	return Number.isSafeInteger(value) ? value : null;
 }
 
-/** Qué decir de un importe que no vale. `hint` es lo que se pide si no es por grande. */
+/** What to say about an invalid amount. `hint` is what's asked for when it isn't for being too big. */
 export const amountProblem = (text: string, hint = m.amount_hint({ example: toInput(1250, 'EUR') })) =>
 	text.replace(/^0+|[.,]\d{0,2}$|\D/g, '').length > MAX_DIGITS ? m.amount_too_big({ digits: MAX_DIGITS }) : hint;

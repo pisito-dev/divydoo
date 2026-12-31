@@ -1,19 +1,19 @@
 interface Question {
 	title: string;
 	text: string;
-	/** Detalle en líneas, si hace falta ver a qué afecta. */
+	/** Details line by line, when it helps to see what's affected. */
 	lines?: string[];
-	/** Lo que dice el botón que lo hace: «Borrar gasto», no «Aceptar». */
+	/** What the button that does it says: "Delete expense", not "OK". */
 	action: string;
-	/** Por defecto el botón va en rojo. Con false, no borra nada y va en el color normal. */
+	/** The button is red by default. With false, nothing gets deleted and it has the normal color. */
 	danger?: boolean;
-	/** Algo que decidir antes de seguir. Sale elegida la primera opción. */
+	/** Something to decide before going on. The first option starts selected. */
 	choice?: { label: string; options: { value: string; label: string }[] };
 }
 
 let current = $state.raw<Question & { answer: (value?: string) => void }>();
 
-/** Como confirmAction, pero devuelve la opción elegida, o undefined si se cancela. */
+/** Like confirmAction, but returns the chosen option, or undefined if cancelled. */
 export function confirmChoice(question: Question): Promise<string | undefined> {
 	current?.answer();
 	return new Promise((resolve) => {
@@ -27,7 +27,7 @@ export function confirmChoice(question: Question): Promise<string | undefined> {
 	});
 }
 
-/** Pregunta antes de algo delicado o que no se puede deshacer. Devuelve true si se confirma. */
+/** Asks before something delicate or irreversible. Returns true if confirmed. */
 export const confirmAction = async (question: Question) => (await confirmChoice(question)) !== undefined;
 
 export const confirmation = {

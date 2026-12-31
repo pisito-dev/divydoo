@@ -1,25 +1,25 @@
 /**
- * Cada cuánto se repite un gasto. Lo usan la app y api/repeat.js, que corre en el servidor:
- * por eso es JavaScript y no importa nada.
+ * How often an expense repeats. Used by the app and by api/repeat.js, which runs on the server: that's why it's
+ * JavaScript and imports nothing.
  */
 
 /** @typedef {'day' | 'week' | 'month' | 'year'} Unit */
 /**
- * `day` es el día del mes (1-31), o de la semana (1 lunes, 7 domingo) si va por semanas.
+ * `day` is the day of the month (1-31), or of the week (1 Monday, 7 Sunday) if it goes by weeks.
  * @typedef {{ every: number, unit: Unit, day: number }} Rule
  */
-/** Lo que se puede cambiar solo para los siguientes, sin tocar el que ya está apuntado. */
+/** What can be changed only for the following ones, without touching the one already added. */
 /** @typedef {{ paidBy: string, splitMode: 'equal' | 'shares' | 'exact', splits: Record<string, number>, shares?: Record<string, number> }} Money */
 /**
- * `next` es la fecha del siguiente, AAAA-MM-DD. `then`, lo que cambia a partir de ese: sirve
- * cuando sube el alquiler o cuando deja el grupo quien pagaba. `zone`, la zona horaria de quien lo
- * puso, que decide cuándo empieza ese día; sin ella, la de España.
+ * `next` is the next one's date, YYYY-MM-DD. `then`, what changes from that one on: useful when the rent goes up
+ * or when whoever was paying leaves the group. `zone`, the time zone of whoever set it, which decides when that
+ * day starts; without it, Spain's.
  * @typedef {Rule & { next: string, then?: Partial<Money>, zone?: string }} Repeat
  */
 /**
- * Lo que se ha cambiado para los siguientes. Sin conexión puede llegar cuando ya se ha apuntado alguno,
- * y entonces api/repeat.js se lo pasa. `was` es cómo eran: a uno que alguien ha tocado no se le cambia.
- * `stop`, que ya no se repite.
+ * What has been changed for the following ones. Offline it may arrive once some have already been added, and then
+ * api/repeat.js passes it on to them. `was` is what they were like: one that somebody has touched isn't changed.
+ * `stop`, it no longer repeats.
  * @typedef {{ was: Money[], now: Money } | { stop: true }} ForNext
  */
 
@@ -34,12 +34,12 @@ const format = (date) => date.toISOString().slice(0, 10);
 /** 1 lunes, 7 domingo. @param {string} date */
 export const weekday = (date) => parse(date).getUTCDay() || 7;
 
-/** El que sale puesto: el mismo día que el gasto. @param {string} date @param {Unit} unit */
+/** The preselected one: the same day as the expense. @param {string} date @param {Unit} unit */
 export const defaultDay = (date, unit) => (unit === 'week' ? weekday(date) : Number(date.slice(8)));
 
 /**
- * El siguiente a partir de una fecha: uno por periodo, aunque ese día quede cerca. Si el mes
- * es más corto, el último día. No se arrastra: del 31 pasa al 28 de febrero y al 31 de marzo.
+ * The next one after a date: one per period, even if that day is close. If the month is shorter, its last day. It
+ * doesn't drag on: from the 31st it goes to 28 February and to 31 March.
  * @param {Rule} rule @param {string} date @returns {string}
  */
 export function nextDate({ every, unit, day }, date) {
@@ -52,9 +52,9 @@ export function nextDate({ every, unit, day }, date) {
 	return format(last);
 }
 
-/** El primero que cae después de `after`. @param {Rule} rule @param {string} date @param {string} after */
+/** The first one falling after `after`. @param {Rule} rule @param {string} date @param {string} after */
 export function firstDate(rule, date, after) {
-	// Con un año a medio escribir (0002) habría que dar cientos de miles de pasos: se salta.
+	// With a half-typed year (0002) it would take hundreds of thousands of steps: it's skipped.
 	const days = rule.unit === 'day' ? rule.every : rule.unit === 'week' ? rule.every * 7 : 0;
 	const skip = days ? Math.floor((parse(after).getTime() - parse(date).getTime()) / DAY / days) - 1 : 0;
 	let next = nextDate(rule, skip > 0 ? format(new Date(parse(date).getTime() + skip * days * DAY)) : date);
@@ -62,7 +62,7 @@ export function firstDate(rule, date, after) {
 	return next;
 }
 
-/** Los que habrían salido desde `date` hasta `until`. Si son más de un año de días, ninguno. @param {Rule} rule @param {string} date @param {string} until */
+/** The ones that would have come out from `date` to `until`. If there are more than a year's worth of days, none. @param {Rule} rule @param {string} date @param {string} until */
 export function missingDates(rule, date, until) {
 	const dates = [];
 	for (let next = nextDate(rule, date); next <= until; next = nextDate(rule, next)) {
@@ -72,11 +72,11 @@ export function missingDates(rule, date, until) {
 	return dates;
 }
 
-/** El id sale de la serie y la fecha: así no se apunta dos veces. @param {string} series @param {string} date */
+/** The id comes from the series and the date: that way it isn't added twice. @param {string} series @param {string} date */
 export const repeatId = (series, date) => `${series}-${date}`;
 
 /**
- * El reparto del siguiente. El céntimo que sobra no le toca siempre a la misma persona.
+ * The next one's split. The leftover cent doesn't always go to the same person.
  * @param {{ splitMode?: string, splits: Record<string, number> }} expense @returns {Record<string, number>}
  */
 export function splitsOfNext({ splitMode, splits }) {
@@ -87,8 +87,8 @@ export function splitsOfNext({ splitMode, splits }) {
 
 /** @typedef {{ splitMode?: string, splits: Record<string, number>, shares?: Record<string, number> }} Split */
 /**
- * El mismo total, repartido entre quienes siguen: a partes iguales, según sus partes o, si el
- * reparto era exacto, en la misma proporción que tenían. Sin nadie que siga, null.
+ * The same total, split among those who stay: evenly, by their shares or, if the split was exact, in the same
+ * proportion they had. With nobody staying, null.
  * @param {Split} expense @param {(id: string) => boolean} stays
  * @returns {Pick<Split, 'splits' | 'shares'> | null}
  */
@@ -100,7 +100,7 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 	const whole = total(splits);
 	const all = ids.reduce((sum, id) => sum + weight(id), 0);
 	const parts = ids.map((id) => Math.floor((whole * weight(id)) / all));
-	// Los céntimos que sobran, de uno en uno, a quien más cerca se ha quedado del siguiente.
+	// The leftover cents, one by one, to whoever came closest to the next one.
 	const extra = whole - parts.reduce((sum, part) => sum + part, 0);
 	ids
 		.map((id, i) => ({ i, rest: (whole * weight(id)) % all }))
@@ -114,8 +114,8 @@ export function splitAmong({ splitMode, splits, shares }, stays) {
 }
 
 /**
- * Cómo será el siguiente. De `then` solo se coge lo que toca: lo escribe la app de cualquiera.
- * `resaved` y `forNext` son del que se copia, no del nuevo.
+ * What the next one will be like. Only what's due is taken from `then`: anyone's app writes it. `resaved` and
+ * `forNext` belong to the one being copied, not to the new one.
  * @template {Money & { repeat?: { then?: Partial<Money> } | null, resaved?: boolean, forNext?: ForNext | null }} T @param {T} expense @returns {T}
  */
 export function nextOf({ resaved: _, forNext: __, ...rest }) {
@@ -124,7 +124,7 @@ export function nextOf({ resaved: _, forNext: __, ...rest }) {
 	return { ...expense, paidBy, splitMode, splits, ...(shares ? { shares } : {}) };
 }
 
-/** La repetición que hereda el siguiente: lo de `then` ya se ha aplicado. @param {Repeat} repeat @param {string} next @returns {Repeat} */
+/** The repetition the next one inherits: what was in `then` has already been applied. @param {Repeat} repeat @param {string} next @returns {Repeat} */
 export const passOn = ({ every, unit, day, zone }, next) => ({ every, unit, day, ...(zone ? { zone } : {}), next });
 
 /** @param {Record<string, number>} splits */
@@ -132,7 +132,7 @@ const people = (splits) => Object.keys(splits).filter((id) => splits[id]).sort()
 /** @param {Record<string, number>} splits */
 const total = (splits) => Object.values(splits).reduce((sum, part) => sum + part, 0);
 
-/** Solo lo que dice quién paga y cómo se reparte. @param {Money} money @returns {Money} */
+/** Only what says who pays and how it's split. @param {Money} money @returns {Money} */
 export const moneyOf = ({ paidBy, splitMode, splits, shares }) => ({
 	paidBy,
 	splitMode,
@@ -140,11 +140,11 @@ export const moneyOf = ({ paidBy, splitMode, splits, shares }) => ({
 	...(splitMode === 'shares' ? { shares: { ...shares } } : {})
 });
 
-/** Si se paga y se reparte igual. @param {Money} a @param {Money} b */
+/** Whether it's paid and split the same way. @param {Money} a @param {Money} b */
 export const sameMoney = (a, b) => a.paidBy === b.paidBy && sameSplit(a, b);
 
 /**
- * Si se reparte igual. A quién le toca el céntimo que sobra no cuenta.
+ * Whether it's split the same way. Who gets the leftover cent doesn't count.
  * @param {Omit<Money, 'paidBy'>} a @param {Omit<Money, 'paidBy'>} b
  */
 export function sameSplit(a, b) {
@@ -156,8 +156,8 @@ export function sameSplit(a, b) {
 }
 
 /**
- * Por qué no se pueden apuntar más, si se ha ido gente: `payer`, no está quien paga; `alone`, no
- * queda nadie con quien compartirlo. La app lo enseña en la lista: nada se para sin que se vea.
+ * Why no more can be added, if people have left: `payer`, whoever pays is gone; `alone`, there's nobody left to
+ * share it with. The app shows it in the list: nothing stops without it being seen.
  * @param {Money & { repeat?: { then?: Partial<Money> } | null }} expense
  * @param {(id: string) => boolean} isIn @returns {'payer' | 'alone' | undefined}
  */

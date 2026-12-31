@@ -1,6 +1,6 @@
 /**
- * Un correo a quien mantiene la app cuando falla algo del servidor, o cuando una de las tareas de cada hora deja de
- * ejecutarse. Sin configurar (SMTP_USER, SMTP_PASSWORD y ALERT_EMAIL), nada.
+ * An email to whoever maintains the app when something fails on the server, or when one of the hourly jobs stops
+ * running. Does nothing unless SMTP_USER, SMTP_PASSWORD and ALERT_EMAIL are set.
  */
 import { createTransport } from 'nodemailer';
 import { configOf, database } from './_dexie.js';
@@ -11,7 +11,7 @@ import { configOf, database } from './_dexie.js';
 
 const HOST = 'smtp.fastmail.com';
 const HOUR = 3_600_000;
-/** La hora de cada tarea se apunta solo de vez en cuando: esa fila les llega a todos los móviles. */
+/** Each job's time is only noted every so often: that row reaches every phone. */
 const MARK_EVERY = 5 * HOUR;
 const STOPPED_AFTER = 12 * HOUR;
 /** @type {Record<string, string>} */
@@ -19,7 +19,7 @@ const OTHER = { repeat: 'rates', rates: 'repeat' };
 /** @type {Record<string, string>} */
 const JOBS = { repeat: 'los gastos que se repiten', rates: 'el cambio de moneda' };
 
-/** Lo que hay que recordar de una vez a otra. Va con los cambios de moneda, que es donde solo escribe el servidor. @param {Config} config */
+/** What has to be remembered between runs. It lives with the exchange rates, which only the server writes to. @param {Config} config */
 export function memory(config) {
 	const db = database(config);
 	return {
@@ -32,7 +32,7 @@ export function memory(config) {
 /** @param {Env} env */
 export const ready = ({ SMTP_USER, SMTP_PASSWORD, ALERT_EMAIL }) => Boolean(SMTP_USER && SMTP_PASSWORD && ALERT_EMAIL);
 
-/** Devuelve si está configurado. @param {{ subject: string, text: string }} mail @param {Env} env */
+/** Returns whether it's configured. @param {{ subject: string, text: string }} mail @param {Env} env */
 export async function sendMail({ subject, text }, env) {
 	if (!ready(env)) return false;
 	const user = env.SMTP_USER ?? '';
@@ -50,7 +50,7 @@ export async function sendMail({ subject, text }, env) {
 }
 
 /**
- * Como mucho, un correo al día por cada cosa. Nunca falla.
+ * At most one email a day per issue. Never fails.
  * @param {string} kind @param {{ subject: string, text: string }} mail @param {Env} env @param {Date} [now]
  */
 export async function alert(kind, mail, env, now = new Date()) {
@@ -60,10 +60,10 @@ export async function alert(kind, mail, env, now = new Date()) {
 	try {
 		const health = config && (await memory(config).read());
 		if (health?.alerted?.[kind] === day) return;
-		// Se apunta antes: mejor quedarse sin un correo que recibir uno cada hora.
+		// Noted first: better to miss an email than to get one every hour.
 		if (config) await memory(config).write({ ...health, alerted: { ...health?.alerted, [kind]: day } });
 	} catch {
-		// Sin base de datos no se sabe si ya se ha mandado: solo a una hora.
+		// Without the database there's no telling whether it was already sent: only at one hour of the day.
 		if (now.getUTCHours() !== 8) return;
 	}
 	try {
@@ -74,7 +74,7 @@ export async function alert(kind, mail, env, now = new Date()) {
 }
 
 /**
- * Cada tarea apunta que ha acabado bien y mira si la otra ha dejado de hacerlo. Nunca falla.
+ * Each job notes that it finished well, and checks whether the other one has stopped doing so. Never fails.
  * @param {string} name @param {Config} config @param {Env} env @param {Date} [now]
  */
 export async function watchJobs(name, config, env, now = new Date()) {

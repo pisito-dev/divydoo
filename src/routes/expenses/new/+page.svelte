@@ -1,4 +1,4 @@
-<!-- Añadir un gasto desde la portada: como el de cada grupo, pero eligiendo en cuál. -->
+<!-- Adding an expense from the home screen: like each group's, but choosing which one. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import GroupPicker from '#lib/components/GroupPicker.svelte';
@@ -10,7 +10,7 @@
 
 	const groups = watchGroups();
 	const open = $derived(($groups ?? []).filter(({ group }) => !group.archivedAt));
-	/** El que se propuso al llegar: que no cambie solo si entra algo de otro grupo mientras se escribe. */
+	/** The one suggested on arrival: it shouldn't change on its own if something from another group arrives while typing. */
 	let first = $state('');
 	$effect(() => {
 		if (!first) first = suggestedGroup(open)?.group.id ?? '';
@@ -32,7 +32,7 @@
 		{#if open.length > 1}
 			<GroupPicker groups={open.map(({ group }) => group)} value={id} onchoose={choose} />
 		{/if}
-		<!-- La gente es otra: se empieza otro formulario, con lo que se pueda aprovechar del anterior. -->
+		<!-- The people are different: another form starts, with whatever can be used from the previous one. -->
 		{#key id}
 			<NewExpense bind:this={form} groupId={id} from={draft} />
 		{/key}

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { plan as changes, respond, run, todayIn } from '../../api/repeat.js';
 import { firstDate, missingDates, nextDate, sameMoney, splitAmong, stoppedBy, type Rule } from './repeat.js';
 
-/** Todo lo que se guardaría, junto. */
+/** Everything that would be saved, together. */
 function plan(data: Parameters<typeof changes>[0], today: string | ((zone?: string) => string)) {
 	const all = changes(data, typeof today === 'string' ? () => today : today);
 	return { rows: all.flatMap((c) => c.rows), added: all.reduce((sum, c) => sum + c.added, 0) };
@@ -67,7 +67,7 @@ const world = (expenses: object[], extra: object = {}) => ({
 	expenses,
 	...extra
 });
-/** Lo que queda en la base de datos después de una noche. */
+/** What's left in the database after a night. */
 function night(data: ReturnType<typeof world>, today: string) {
 	const { rows, added } = plan(data, today);
 	const byId = new Map(data.expenses.map((e: any) => [e.id, e]));
@@ -89,7 +89,7 @@ it('apunta el siguiente y le pasa la repetición', () => {
 		groupId: 'g',
 		realmId: 'rlm~g',
 		series: 's',
-		// El céntimo que sobra pasa a la otra persona, y el total no cambia.
+		// The leftover cent goes to the other person, and the total doesn't change.
 		splits: { a: 500, b: 501 },
 		repeat: { every: 1, unit: 'month', day: 1, next: '2027-02-01' }
 	});
@@ -131,7 +131,7 @@ it.each([
 	const next = all.filter((e) => e.id !== 'n').map((e) => e.splits);
 	expect(next.map((splits) => Object.keys(splits).sort())).toEqual([['a', 'c'], ['a', 'c']]);
 	expect(next.every((splits) => splits.a + splits.c === 1501)).toBe(true);
-	// El que ya estaba apuntado no se toca.
+	// The one already added isn't touched.
 	expect(all.find((e) => e.id === 'n').splits).toEqual({ a: 501, b: 500, c: 500 });
 });
 
@@ -150,7 +150,7 @@ it('si se va quien pagaba, espera a que se elija a otra persona', () => {
 	expect(plan(gone, '2027-02-01')).toEqual({ rows: [], added: 0 });
 	const fixed = night({ ...gone, expenses: [trio({ paidBy: 'b', repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', then: { paidBy: 'c' } } })] }, '2027-02-01');
 	expect(fixed.added).toBe(2);
-	// Quién pagó el de antes no cambia: descuadraría los saldos.
+	// Who paid the earlier one doesn't change: it would throw off the balances.
 	expect(fixed.all.sort((x, y) => x.date.localeCompare(y.date)).map((e) => e.paidBy)).toEqual(['b', 'c', 'c']);
 	expect(fixed.all.at(-1).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
@@ -159,11 +159,11 @@ it('si solo queda quien paga, espera sin acumular, y sigue si vuelven', () => {
 	const people = (leftAt: number) => ({ people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt }] });
 	for (const splits of [{ a: 501, b: 500 }, { b: 700 }]) {
 		const { all, added, data } = night(world([netflix({ splits })], people(5)), '2027-03-10');
-		// No se borra la repetición: la app lo enseña en la lista.
+		// The repetition isn't deleted: the app shows it in the list.
 		expect([added, all[0].repeat.next, stoppedBy(all[0], (id) => id !== 'b')]).toEqual([0, '2027-04-01', 'alone']);
 		expect(night({ ...data, ...people(0) } as typeof data, '2027-04-01').added).toBe(1);
 	}
-	// Uno que ya era solo suyo sigue igual.
+	// One that was already theirs alone stays the same.
 	expect(night(world([netflix({ splits: { a: 700 } })]), '2027-01-01').added).toBe(1);
 });
 
@@ -180,7 +180,7 @@ it('los cambios de los siguientes no tocan el que ya está, y se aplican una vez
 	expect(all.find((e) => e.id === 'n')).toMatchObject({ splits: { a: 501, b: 500 }, paidBy: 'a', splitMode: 'equal' });
 	const next = all.filter((e) => e.id !== 'n');
 	expect(next).toHaveLength(2);
-	// De lo demás no se fía: con el id o el grupo de otro se podría escribir donde no toca.
+	// It doesn't trust the rest: with someone else's id or group it could write where it shouldn't.
 	for (const e of next) expect(e).toMatchObject({ splits: { a: 400, b: 601 }, paidBy: 'b', splitMode: 'exact', groupId: 'g', realmId: 'rlm~g', title: 'Netflix' });
 	expect(next.find((e) => e.repeat).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
@@ -237,7 +237,7 @@ describe('un cambio para los siguientes que llega cuando ya se han apuntado', ()
 	const money = (part: number, extra: object = {}) => ({ paidBy: 'a', splitMode: 'equal' as const, splits: { a: part, b: part }, ...extra });
 	const first = netflix(money(400));
 	const change = { was: [money(400)], now: money(425) };
-	/** Se han apuntado enero y febrero antes de que llegue. */
+	/** January and February were added before it arrives. */
 	const after = night(world([first]), '2027-02-01').data;
 	const late = (extra: object, others: (e: any) => object = () => ({})) =>
 		night({ ...after, expenses: after.expenses.map((e: any) => ({ ...e, ...(e.id === 'n' ? extra : others(e)) })) }, '2027-02-01');
@@ -291,7 +291,7 @@ it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
 			return Response.json({});
 		}
 		if (!id) return Response.json(tables[table]);
-		// Justo después de leerlo todo: a uno le cambian el importe y a otro lo borran.
+		// Right after reading everything: one has its amount changed and another is deleted.
 		if (!read) tables.expenses = tables.expenses.filter((e) => e.id !== 'z').map((e) => (e.id === 'm' ? { ...e, splits: { a: 1, b: 1 } } : e));
 		read = true;
 		const row = tables[table].find((r) => r.id === id);
@@ -299,10 +299,10 @@ it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
 	});
 	expect(await run(config, '2027-01-01')).toBe(1);
 	expect(tables.expenses.map((e) => e.id).sort()).toEqual(['m', 'n', 's-2027-01-01']);
-	// La siguiente vez, el que cambió sale ya con lo nuevo.
+	// Next time, the one that changed comes out with the new values.
 	expect(await run(config, '2027-01-01')).toBe(1);
 	expect(tables.expenses.find((e) => e.id === 'm-2027-01-01').splits).toEqual({ a: 1, b: 1 });
-	// Solo se avisa del nuevo, también cuando le toca a él dar paso al siguiente.
+	// Only the new one is announced, also when it's its turn to give way to the next.
 	const marks = () => Object.fromEntries(tables.expenses.filter((e) => e.id === 'n' || e.series === 's').map((e) => [e.id, Boolean(e.resaved)]));
 	expect(marks()).toEqual({ n: true, 's-2027-01-01': false });
 	await run(config, '2027-02-01');

@@ -77,7 +77,7 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	await invite(group, (await db.people.get(carlaId))!, 'carla@example.com');
 	expect(await db.members.where({ realmId: group.realmId! }).count()).toBe(3);
 	expect(await db.realms.count()).toBe(1);
-	// Quien entra invitado no puede meter gente en la lista.
+	// Someone who joins as a guest can't add people to the list.
 	const guest = (await db.members.toArray()).find((m) => m.email === 'carla@example.com')!;
 	expect(guest.permissions).toEqual({ manage: ['expenses', 'payments', 'categories'] });
 	await revoke(group, (await db.people.get(carlaId))!);
@@ -110,7 +110,7 @@ it('invitar otra vez no repite a nadie', async () => {
 	expect(second.id).not.toBe(first.id); // pendiente: sale otro correo
 	await db.members.update(second.id!, { accepted: new Date() });
 	await again();
-	expect((await rows()).map((m) => m.id)).toEqual([second.id]); // dentro: se queda como está
+	expect((await rows()).map((m) => m.id)).toEqual([second.id]); // joined: stays as is
 });
 
 it('eliminar un grupo borra todo lo suyo y nada de los demás', async () => {
@@ -144,7 +144,7 @@ it('los contactos se añaden ya invitados, sin duplicar nombres', async () => {
 	const invited = await db.members.where({ realmId: group.realmId! }).filter((m) => Boolean(m.invite)).toArray();
 	expect(invited.map((m) => m.email).sort()).toEqual(['bea@example.com', 'carla@example.com', 'dora@example.com']);
 	await expect(addContact(group, bea)).rejects.toThrow('Bea');
-	// Otra persona con el mismo nombre no se cuela.
+	// Someone else with the same name doesn't slip in.
 	await expect(addContact(group, { name: 'dora', email: 'otra@example.com' })).rejects.toThrow('ya hay alguien');
 	expect(await db.people.where({ groupId: id }).count()).toBe(4);
 });
@@ -159,7 +159,7 @@ it('un pago parcial deja el resto de la deuda, y se puede corregir', async () =>
 	const input = { from: bea.id, to: ana.id, amount: 500, date: '2027-01-01' };
 	const paymentId = await addPayment(group, input);
 	expect(await debts()).toEqual([{ from: bea.id, to: ana.id, amount: 612 }]);
-	// Si paga de más, la deuda se da la vuelta.
+	// Paying too much turns the debt around.
 	await updatePayment(paymentId, { ...input, amount: 2000 }, (await db.payments.get(paymentId))!);
 	expect(await debts()).toEqual([{ from: ana.id, to: bea.id, amount: 888 }]);
 });
@@ -190,10 +190,10 @@ it('si dos personas marcan la misma deuda como pagada, es un solo pago', async (
 	const [first] = await settleDebts(group, [debt], '2027-01-01');
 	const row = await db.payments.get(first);
 	await db.payments.delete(first);
-	// Lo que haría el otro móvil, que aún no lo sabe.
+	// What the other phone would do, since it doesn't know yet.
 	expect(await settleDebts(group, [debt], '2027-01-01')).toEqual([first]);
 	expect(await db.payments.get(first)).toMatchObject({ ...debt, groupId: row!.groupId });
-	// La misma deuda otra vez, más adelante, es otro pago.
+	// The same debt again, later on, is another payment.
 	expect(await settleDebts(group, [debt], '2027-02-01')).not.toEqual([first]);
 	await db.payments.delete(first);
 	await settleDebts(group, [debt], '2027-03-01');
@@ -239,7 +239,7 @@ it('cambia el nombre del grupo, compartido o no', async () => {
 	expect((await db.groups.get(id))!.name).toBe('Durante');
 	const bea = (await db.people.where({ groupId: id }).toArray()).find((p) => p.name === 'Bea')!;
 	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
-	expect(await db.realms.get(`rlm~${id}`)).toMatchObject({ spanish: true, catalan: false }); // el idioma del correo
+	expect(await db.realms.get(`rlm~${id}`)).toMatchObject({ spanish: true, catalan: false }); // the email's language
 	await renameGroup((await db.groups.get(id))!, 'Después');
 	expect((await db.groups.get(id))!.name).toBe('Después');
 	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');
@@ -257,7 +257,7 @@ it('una categoría de otro grupo se copia, y cada copia va por su cuenta', async
 	const copy = await adoptCategory(home, diving);
 	expect(copy).not.toBe(diving);
 	expect(await db.categories.get(copy)).toMatchObject({ groupId: home.id, name: 'Buceo', icon: 'ticket', color: 'blue' });
-	expect(await adoptCategory(home, diving)).toBe(copy); // otra vez no la repite
+	expect(await adoptCategory(home, diving)).toBe(copy); // another time it isn't repeated
 	expect(await adoptCategory(home, copy)).toBe(copy);
 	expect(await adoptCategory(home, 'food')).toBe('food');
 	expect(await adoptCategory(home, '')).toBe('');
@@ -331,7 +331,7 @@ it('eliminar a alguien no descuadra las cuentas', async () => {
 	expect(await db.members.where({ realmId: group.realmId! }).filter((m) => m.email === 'bea@example.com').count()).toBe(0);
 	expect((await db.expenses.get('b1'))!.splits[bea.id]).toBe(500);
 
-	// En un grupo compartido, alguien puede estar apuntándole algo sin conexión.
+	// In a shared group, someone may be adding something for them offline.
 	const seen = async () => (await first(watchGroup(id))).people.map((p) => p.name);
 	await removePerson(group, dora);
 	expect(await seen()).toEqual(['Ana', 'Bea', 'Carla']);
@@ -374,7 +374,7 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	await leaveGroup(group, me);
 	expect(await seen()).toBe(false);
 	expect((await first(watchGroup(id))).group).toBeUndefined();
-	// Cuando el servidor lo quita de este dispositivo, se olvida.
+	// Once the server removes it from this device, it's forgotten.
 	const saved = (await db.groups.get(id))!;
 	expect(store.get('left-groups')).toContain(id);
 	await db.groups.delete(id);
@@ -387,15 +387,15 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	expect(await seen()).toBe(true);
 	expect(await shown()).toMatchObject({ email: '', leftAt: 1 });
 	expect((await first(watchGroup(id))).people.find((p) => p.name === 'Ana')!.leftAt).toBeFalsy();
-	// Se le puede recuperar e invitar otra vez con el mismo email, y vuelve a verlo.
+	// They can be brought back and invited again with the same email, and they see it again.
 	await restorePerson(bea.id);
 	expect((await shown()).leftAt).toBe(0);
-	forgetInvites(); // otro día
+	forgetInvites(); // another day
 	await invite(group, await shown(), 'bea@example.com');
 	enter('bea@example.com');
 	expect(await seen()).toBe(true);
 
-	// Archivado no se puede saldar nada: deja salir aunque haya deudas.
+	// Nothing can be settled in an archived group: leaving is allowed even with debts.
 	await addExpense(group, 's2', { title: '', splitMode: 'equal', date: '2027-01-03', paidBy: ana.id, splits: { [bea.id]: 300 } });
 	const again = (await db.people.get(bea.id))!;
 	await expect(leaveGroup(group, again)).rejects.toThrow('pendientes');
@@ -495,7 +495,7 @@ it('al rellenar no cobra a quien se ha ido, y el siguiente nunca es uno ya apunt
 	const [ana, bea, caro] = await db.people.where({ groupId: id }).sortBy('createdAt');
 	const day = (n: number) => new Date(Date.parse(`${today()}T12:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 	const input = { title: 'Pan', splits: { [ana.id]: 100, [bea.id]: 100, [caro.id]: 100 }, splitMode: 'equal' as const, date: day(-2) };
-	// La tarea de esta noche aún no ha pasado: el siguiente es el de hoy.
+	// Tonight's job hasn't run yet: the next one is today's.
 	const repeat = { every: 1, unit: 'day' as const, day: 1, next: day(0) };
 	await db.people.update(bea.id, { leftAt: 5 });
 	await addExpense(group, 'k', { ...input, paidBy: ana.id, series: 'k', repeat });
@@ -503,7 +503,7 @@ it('al rellenar no cobra a quien se ha ido, y el siguiente nunca es uno ya apunt
 	const added = (await db.expenses.where({ groupId: id }).toArray()).filter((e) => e.id !== 'k');
 	expect(added.map((e) => e.splits)).toEqual([{ [ana.id]: 150, [caro.id]: 150 }, { [ana.id]: 150, [caro.id]: 150 }]);
 	expect(added.find((e) => e.repeat)!.repeat!.next).toBe(day(1));
-	// Pagaba quien se ha ido, y no se ha elegido a nadie.
+	// Whoever paid has left, and nobody has been picked.
 	await addExpense(group, 'j', { ...input, paidBy: bea.id, series: 'j', repeat });
 	expect((await fillSeries('j')).count).toBe(0);
 });

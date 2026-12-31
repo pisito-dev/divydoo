@@ -1,7 +1,7 @@
 /**
- * Lo mismo que la tarea de cada hora de Vercel, con la base de datos de .env: al arrancar
- * `npm run dev` y a mano con `npm run rates`. Gasta de las mismas 1000 consultas al mes que la
- * app publicada, que usa 744: de aquí salen 100 como mucho, y nunca más de una por hora.
+ * Same as Vercel's hourly job, with the database in .env: when `npm run dev` starts, and by hand with `npm run
+ * rates`. It spends the same 1000 requests a month as the published app, which uses 744: at most 100 come from
+ * here, and never more than one an hour.
  */
 import { fileURLToPath } from 'node:url';
 import { configOf } from '../api/_dexie.js';

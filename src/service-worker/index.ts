@@ -7,26 +7,26 @@ const CACHE = `divydoo:${version}`;
 const SHELL = resolve('/');
 const FILES = [
 	...immutable.map((f) => resolve(f.path)),
-	// Estos son para los chats y los buscadores: la app no los usa.
+	// These are for chats and search engines: the app doesn't use them.
 	...assets.filter((f) => !/preview\.png|robots\.txt/.test(f.path)).map((f) => resolve(asset(f.path)))
 ];
 
 /**
- * Las pantallas que se abren sin conexión, con la app guardada. Las demás son enlaces que llegan de
- * fuera y necesitan internet. Se piden al servidor porque pueden ser más nuevas que lo guardado.
+ * The screens that open offline, with the saved app. The others are links coming from outside and need internet.
+ * They're requested from the server because they may be newer than what's saved.
  */
 const OFFLINE = ['/', '/groups', '/expenses', '/account', '/privacy'].map((path) => resolve(path as '/'));
 const isKnown = (path: string) => OFFLINE.some((known) => path === known || (known !== SHELL && path.startsWith(`${known}/`)));
 
 self.addEventListener('install', (event) => {
-	if (dev) return void self.skipWaiting(); // en desarrollo no se cachea nada
-	// `reload` se salta la caché del navegador: con una portada vieja, la versión nueva buscaría
-	// archivos que ya no existen.
+	if (dev) return void self.skipWaiting(); // nothing is cached in development
+	// `reload` skips the browser's cache: with an old index page, the new version would look for
+	// files that no longer exist.
 	const files = [SHELL, ...FILES].map((url) => new Request(url, { cache: 'reload' }));
 	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files)));
 });
 
-// La app lo pide al pulsar «Actualizar» (src/lib/update.svelte.ts).
+// The app asks for it when "Update" is pressed (src/lib/update.svelte.ts).
 self.addEventListener('message', (event) => {
 	if (event.data === 'actualizar') void self.skipWaiting();
 });
@@ -42,7 +42,7 @@ self.addEventListener('activate', (event) => {
 	);
 });
 
-// Los avisos los manda api/notify.js. Siempre hay que enseñar algo: si no, Safari quita el permiso.
+// Notifications are sent by api/notify.js. Something always has to be shown: otherwise Safari takes the permission away.
 self.addEventListener('push', (event) => {
 	const { title = 'Divydoo', body, tag, url = SHELL } = event.data?.json() ?? {};
 	event.waitUntil(self.registration.showNotification(title, { body, tag, icon: resolve('/icon-192.png' as '/'), badge: resolve('/badge.png' as '/'), data: { url } }));
@@ -56,12 +56,12 @@ self.addEventListener('notificationclick', (event) => {
 			const [open] = await self.clients.matchAll({ type: 'window' });
 			if (!open) return void (await self.clients.openWindow(url.href));
 			open.postMessage({ open: url.pathname });
-			await open.focus().catch(() => {}); // si el navegador no deja, al menos queda en su sitio
+			await open.focus().catch(() => {}); // if the browser doesn't allow it, at least it stays in place
 		})()
 	);
 });
 
-// Solo se cachea la app. Los datos viven en IndexedDB y los sincroniza Dexie Cloud.
+// Only the app is cached. The data lives in IndexedDB and Dexie Cloud syncs it.
 self.addEventListener('fetch', (event) => {
 	if (dev) return;
 	const { request } = event;

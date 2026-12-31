@@ -6,7 +6,7 @@ interface Toast {
 let current = $state.raw<Toast>();
 let timer: ReturnType<typeof setTimeout>;
 
-/** Aviso breve, con opción de deshacer si hace falta. Solo hay uno a la vez. */
+/** Short message, with the option to undo if needed. Only one at a time. */
 export const toast = {
 	get current() {
 		return current;

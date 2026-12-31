@@ -1,4 +1,4 @@
-<!-- Donde lleva el enlace de invitación: /join#grupo.código -->
+<!-- Where the invitation link leads: /join#group.code -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -23,7 +23,7 @@
 	let failure = $state('');
 	let chosen = $state<Invitation['people'][number]>();
 	let entering = $state(false);
-	/** Ya está dentro, pero en el navegador del móvil: se le cuenta cómo tener la app. */
+	/** Already in, but in the phone's browser: they're told how to get the app. */
 	let joined = $state(false);
 	const openGroup = () => goto(group, { replace: true });
 
@@ -45,7 +45,7 @@
 		};
 	});
 
-	// Quien ya está dentro va directo al grupo.
+	// Whoever is already in goes straight to the group.
 	$effect(() => {
 		if (!$user.isLoggedIn || entering) return;
 		void db.groups.get(groupId).then((found) => found && openGroup());
@@ -55,10 +55,10 @@
 		failure = '';
 		chosen = person;
 		if ($user.isLoggedIn) void enter();
-		else joining.name = person.name; // abre la ventana del email
+		else joining.name = person.name; // opens the email dialog
 	}
 
-	// Al terminar de entrar con el código, sigue solo.
+	// After signing in with the code, it carries on by itself.
 	$effect(() => {
 		if ($user.isLoggedIn && joining.name && chosen) void enter();
 	});
@@ -72,7 +72,7 @@
 			if (suggestInstall()) joined = true;
 			else await openGroup();
 		} catch (cause) {
-			await load(); // por si alguien ha ocupado ese nombre mientras
+			await load(); // in case someone has taken that name in the meantime
 			failure = reasonOf(cause);
 			chosen = undefined;
 			entering = false;

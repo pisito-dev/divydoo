@@ -1,4 +1,4 @@
-/** Eliminar tu cuenta: qué pasará con cada grupo, y hacerlo. */
+/** Deleting your account: what will happen to each group, and doing it. */
 import { Refusal } from './errors';
 import { m } from './paraglide/messages.js';
 import { computeBalances } from './balances';
@@ -13,7 +13,7 @@ interface Fate {
 	id: string;
 	name: string;
 	fate: 'delete' | 'leave' | 'give';
-	/** Quién se queda el grupo. */
+	/** Who gets the group. */
 	to?: string;
 }
 
@@ -34,7 +34,7 @@ async function ask<T>(body: object): Promise<T> {
 	return response.json();
 }
 
-/** Lo que te deben o debes en ese grupo, si no estás en paz. */
+/** What you're owed or owe in that group, if you aren't settled. */
 async function pendingIn(groupId: string) {
 	const group = await db.groups.get(groupId);
 	const me = await db.people.where({ groupId }).filter((p) => isMe(p, db.cloud.currentUser.value.email)).first();
@@ -52,7 +52,7 @@ function what({ fate, to }: Fate) {
 	return to ? m.account_fate_give({ name: to }) : m.account_fate_give_someone();
 }
 
-/** Grupo a grupo. Antes se envía lo que falte, para que el servidor lo sepa todo. */
+/** Group by group. Anything unsent goes first, so that the server knows everything. */
 export async function whatWillHappen(): Promise<{ look: Look; name: string; text: string }[]> {
 	if (!navigator.onLine) throw new Refusal(m.account_offline());
 	await db.cloud.sync({ purpose: 'push', wait: true });
@@ -68,15 +68,15 @@ export async function whatWillHappen(): Promise<{ look: Look; name: string; text
 	);
 }
 
-/** Sin vuelta atrás. */
+/** No way back. */
 export async function deleteAccount() {
 	await ask({ confirm: true });
 	await wipe();
 }
 
 /**
- * Si la cuenta se ha eliminado desde otro dispositivo, sale también en este. Si no, seguiría dentro un rato
- * y lo que apuntara se guardaría a nombre de nadie. Devuelve si ha salido.
+ * If the account was deleted from another device, this one signs out too. Otherwise it would stay in for a while
+ * and whatever it added would be saved under nobody's name. Returns whether it signed out.
  */
 export async function leaveIfDeleted(): Promise<boolean> {
 	const { exists } = await ask<{ exists?: boolean }>({ check: true });

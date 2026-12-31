@@ -1,10 +1,10 @@
 import { report } from './failures';
 import { m } from './paraglide/messages.js';
 
-/** Un «no» con su explicación, como un nombre repetido. No es un fallo de la app, así que no se avisa. */
+/** A "no" with its explanation, like a repeated name. It isn't an app failure, so it isn't reported. */
 export class Refusal extends Error {}
 
-/** El motivo de un fallo, para enseñarlo detrás de «No se ha guardado: …». De paso, avisa de él (failures.ts). */
+/** A failure's reason, to show it after "Couldn't save it: …". It also reports it (failures.ts). */
 export function reasonOf(cause: unknown) {
 	if (!(cause instanceof Refusal)) report(cause, true);
 	return cause instanceof Error ? cause.message : String(cause);

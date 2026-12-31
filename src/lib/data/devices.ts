@@ -1,4 +1,4 @@
-/** Los dispositivos en los que has activado los avisos. Van en tu espacio privado: solo los lees tú y el servidor. */
+/** The devices where you've turned notifications on. They're in your private space: only you and the server read them. */
 import type { Device } from '../db';
 import { db, newRow } from './base';
 
@@ -14,7 +14,7 @@ export async function addDevice(device: Omit<Device, 'id' | 'createdAt' | 'realm
 
 export const updateDevice = (id: string, changes: Partial<Pick<Device, 'language' | 'endpoint' | 'keys'>>) => db.devices.update(id, changes);
 
-/** Los grupos silenciados. Vale para todos tus dispositivos, aunque se guarde en cada uno. */
+/** Muted groups. It holds for all your devices, although it's stored on each one. */
 export const mutedGroups = async () => [...new Set((await db.devices.toArray()).flatMap((device) => device.muted ?? []))];
 export const muteGroup = (groupId: string, mute: boolean) =>
 	db.devices.toCollection().modify((device) => {

@@ -1,10 +1,10 @@
 /**
- * Guarda el cambio de todas las monedas. Vercel la llama cada hora (vercel.json), que es cada
- * cuánto lo actualiza Open Exchange Rates en su plan gratis. En local: `npm run rates`.
+ * Stores the rates of every currency. Vercel calls it every hour (vercel.json), which is how often Open Exchange
+ * Rates updates them on its free plan. Locally: `npm run rates`.
  *
- * Los móviles nunca le preguntan al servicio: leen lo guardado aquí, que Dexie Cloud les lleva
- * solo y sirve sin conexión. Así da igual cuánta gente use la app: el plan gratis tiene 1000
- * consultas al mes y, a una por hora como mucho, no pueden salir más de 744.
+ * Phones never ask the service: they read what's stored here, which Dexie Cloud brings to them and works offline.
+ * So it doesn't matter how many people use the app: the free plan has 1000 requests a month and, at one an hour at
+ * most, there can't be more than 744.
  */
 import { database } from './_dexie.js';
 import { reply, scheduled } from './_http.js';
@@ -12,14 +12,14 @@ import { reply, scheduled } from './_http.js';
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
-/** El realm que todos los usuarios leen y en el que solo escribe el servidor. */
+/** The realm every user reads and only the server writes to. */
 const PUBLIC = 'rlm-public';
-/** Una fila por día. Los gastos guardan su propio cambio, así que las viejas no hacen falta. */
+/** One row per day. Expenses keep their own rate, so old ones aren't needed. */
 const KEEP_DAYS = 370;
-/** Por si acaso. Deja sitio para las de `npm run rates`, que gastan de la misma cuenta. */
+/** Just in case. Leaves room for the ones from `npm run rates`, which spend from the same account. */
 const MAX_PER_MONTH = 800;
 
-/** Las que se entienden, y ninguna si falta el dólar: van todas respecto a él. @param {unknown} body */
+/** The ones that make sense, and none if the dollar is missing: they're all relative to it. @param {unknown} body */
 function read(body) {
 	const { timestamp, rates } = /** @type {Row} */ (body ?? {});
 	const good = Object.entries(rates ?? {}).filter(([code, rate]) => /^[A-Z]{3}$/.test(code) && Number.isFinite(rate) && Number(rate) > 0);
@@ -27,7 +27,7 @@ function read(body) {
 	return { at: timestamp * 1000, rates: Object.fromEntries(good) };
 }
 
-/** La cuenta de consultas. La primera vez, la tabla no existe: se declara y se espera a que esté. @param {ReturnType<typeof database>} db */
+/** The request count. The first time, the table doesn't exist: it's declared and waited for. @param {ReturnType<typeof database>} db */
 async function countOf(db, wait = 1000) {
 	for (let tries = 0; ; tries++) {
 		try {
@@ -41,7 +41,7 @@ async function countOf(db, wait = 1000) {
 }
 
 /**
- * Devuelve qué ha hecho: 'saved', o por qué no ha preguntado.
+ * Returns what it did: 'saved', or why it didn't ask.
  * @param {Config} config @param {string} appId @param {{ now?: Date, max?: number, wait?: number }} [options]
  * @returns {Promise<'saved' | 'already' | 'limit'>}
  */
@@ -50,15 +50,15 @@ export async function run(config, appId, { now = new Date(), max = MAX_PER_MONTH
 	const hour = now.toISOString().slice(0, 13); // 2026-12-29T13
 	const month = hour.slice(0, 7);
 	const calls = await countOf(db, wait);
-	// Vercel puede llamar dos veces: en la misma hora solo se pregunta una.
+	// Vercel may call twice: only one request goes out in the same hour.
 	if (calls?.hour === hour) return 'already';
 	const count = calls?.month === month ? Number(calls?.count) || 0 : 0;
 	if (count >= max) return 'limit';
-	// Se cuenta antes de preguntar: si algo falla a medias, la consulta ya está gastada.
+	// Counted before asking: if something fails halfway, the request is already spent.
 	await db.put('rates', { id: 'calls', realmId: PUBLIC, hour, month, count: count + 1 });
 
 	const response = await fetch(`https://openexchangerates.org/api/latest.json?app_id=${encodeURIComponent(appId)}&prettyprint=false`);
-	// La dirección lleva la clave: que no salga en ningún mensaje.
+	// The address carries the key: it mustn't show up in any message.
 	if (!response.ok) throw new Error(`Open Exchange Rates: ${response.status}`);
 	const { at, rates } = read(await response.json());
 	const day = new Date(at).toISOString().slice(0, 10);

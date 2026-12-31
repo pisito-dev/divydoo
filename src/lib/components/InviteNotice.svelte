@@ -1,4 +1,4 @@
-<!-- En el inicio, una invitación a un grupo que espera respuesta. -->
+<!-- On the home screen, an invitation to a group awaiting an answer. -->
 <script lang="ts">
 	import type { Invite } from 'dexie-cloud-addon';
 	import { confirmAction } from '#lib/confirm.svelte.ts';

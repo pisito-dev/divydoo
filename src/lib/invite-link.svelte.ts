@@ -6,7 +6,7 @@ import { freshToken } from './session';
 import type { Person } from './db';
 import type { Look } from './look';
 
-/** Lo pone vite.config.ts: si el servidor tiene la clave que hace falta para usar enlaces. */
+/** Set by vite.config.ts: whether the server has the key needed to use links. */
 declare const __INVITE_LINK__: boolean;
 export const linksEnabled = syncEnabled && __INVITE_LINK__;
 
@@ -17,10 +17,9 @@ export interface Invitation {
 }
 
 /**
- * Lo que las pantallas de invitación piden a la ventana de entrar. Mientras estén abiertas
- * (`active`) no pregunta nada por su cuenta. En la del enlace espera a que se elija un nombre; en
- * la del correo, a `email`: el que hay que usar, o vacío si no se sabe.
- * `sending` dice si se está pidiendo ese código.
+ * What the invitation screens ask of the sign-in dialog. While they're open (`active`) it asks nothing by itself.
+ * On the link's one it waits for a name to be picked; on the email's one, for `email`: the one to use, or empty if
+ * unknown. `sending` says whether that code is being requested.
  */
 export const joining = $state<{ active: boolean; name: string; email?: string; sending: boolean }>({
 	active: false,
@@ -28,8 +27,8 @@ export const joining = $state<{ active: boolean; name: string; email?: string; s
 	sending: false
 });
 
-/** El código va detrás de #, que el navegador no manda a ningún servidor ni guarda en registros. */
-/** `lang` es para la tarjeta que sale en el chat (scripts/previews.js). */
+/** The code goes after #, which the browser doesn't send to any server or keep in logs. */
+/** `lang` is for the card shown in the chat (scripts/previews.js). */
 export const inviteUrl = (groupId: string, code: string) => `${location.origin}/join?lang=${getLocale()}#${groupId}.${code}`;
 
 const problems: Record<string, () => string> = {
@@ -59,18 +58,18 @@ async function ask<T>(body: object, token?: string): Promise<T> {
 
 export const openInvitation = (groupId: string, code: string) => ask<Invitation>({ groupId, code });
 
-/** Su gente, como la enseñan las listas de la app. Sin email: el servidor no los da. */
+/** Its people, the way the app's lists show them. Without emails: the server doesn't give them. */
 export const guestsOf = (invitation: Invitation | undefined, groupId: string): Person[] =>
 	(invitation?.people ?? []).map(({ id, name }) => ({ id, name, groupId, createdAt: 0 }));
 
-/** De qué grupo es la invitación que ha llegado por correo a ese email. */
+/** Which group the invitation emailed to that address is for. */
 export const openEmailed = (groupId: string, email: string) => ask<Invitation>({ groupId, email });
 
-/** El servidor dice que ya no existe, y no que haya fallado la conexión. */
+/** The server says it no longer exists, and not that the connection failed. */
 export const isGone = (failure: unknown) => failure instanceof Error && failure.cause === 'link';
 
 export async function acceptInvitation(groupId: string, code: string, personId: string) {
 	await ask({ groupId, code, personId }, await freshToken());
-	// Ya hay acceso: se trae el grupo. Si esto falla, llegará en la siguiente sincronización.
+	// There's access now: the group is fetched. If this fails, it'll arrive with the next sync.
 	await db.cloud.sync({ purpose: 'pull', wait: true }).catch(() => {});
 }

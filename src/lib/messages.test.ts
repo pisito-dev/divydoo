@@ -3,7 +3,7 @@ import ca from '../../messages/ca.json';
 import en from '../../messages/en.json';
 import es from '../../messages/es.json';
 
-/** Lo que tiene que coincidir en un texto entre idiomas: los datos y si las negritas cierran. */
+/** What has to match in a text across languages: the data and whether the bold marks close. */
 const shape = (text: unknown) => {
 	const all = JSON.stringify(text);
 	return { data: [...new Set(all.match(/\{\w+\}/g))].sort(), bold: (all.match(/\*\*/g)?.length ?? 0) % 2 };

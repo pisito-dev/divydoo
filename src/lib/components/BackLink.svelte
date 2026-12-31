@@ -1,4 +1,4 @@
-<!-- Arriba en cada pantalla: la flecha de volver, con el nombre de adonde lleva. -->
+<!-- At the top of each screen: the back arrow, with the name of where it leads. -->
 <script lang="ts">
 	import { colorStyle } from '#lib/colors.ts';
 	import type { Group } from '#lib/db.ts';
@@ -6,7 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
-	// Con `group` vuelve a ese grupo; con `label`, a donde diga. Con los dos se ve el grupo, pero vuelve a algo suyo, como un año.
+	// With `group` it goes back to that group; with `label`, wherever it says. With both it shows the group, but goes back to something of its own, like a year.
 	let { href, group, label }: { href: string; group?: Group; label?: string } = $props();
 	const look = $derived(groupLook(group ?? { name: '' }));
 </script>
@@ -35,7 +35,7 @@
 	}
 	a > :global(svg) {
 		flex: none;
-		color: var(--brand); /* la flecha es siempre igual, sea del color que sea el grupo */
+		color: var(--brand); /* the arrow is always the same, whatever the group's color */
 	}
 	.mini {
 		flex: none;

@@ -1,4 +1,4 @@
-/** Lo que comparten las funciones del servidor para contestar: quién llama, si puede, y qué se dice si algo falla. */
+/** What the server functions share to answer: who is calling, whether they may, and what to say when something fails. */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { configOf, normalize } from './_dexie.js';
 import { watchJobs } from './_alert.js';
@@ -13,7 +13,7 @@ export const reply = (status, body) =>
 		headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
 	});
 
-/** Un «no» con su motivo, para que la app sepa explicarlo. */
+/** A "no" with its reason, so the app can explain it. */
 export class Refused extends Error {
 	/** @param {number} status @param {string} reason */
 	constructor(status, reason) {
@@ -23,7 +23,7 @@ export class Refused extends Error {
 }
 
 /**
- * Quién hace la petición, según Dexie Cloud. Nunca según lo que diga el navegador.
+ * Who is making the request, according to Dexie Cloud. Never according to what the browser says.
  * @param {Config} config @param {Request} request
  */
 export async function whoIs(config, request) {
@@ -39,11 +39,11 @@ export async function whoIs(config, request) {
 
 /** @param {string} text */
 export const digest = (text) => createHash('sha256').update(text).digest();
-/** Sin dar pistas por lo que tarda. @param {string} a @param {string} b */
+/** Gives nothing away through how long it takes. @param {string} a @param {string} b */
 export const sameSecret = (a, b) => timingSafeEqual(digest(a), digest(b));
 
 /**
- * Si algo falla, no cuenta el qué.
+ * If something fails, it doesn't say what.
  * @param {string} name @param {() => Promise<unknown>} work @param {Record<string, string | undefined>} env
  */
 export async function attempt(name, work, env) {
@@ -51,7 +51,7 @@ export async function attempt(name, work, env) {
 		return reply(200, await work());
 	} catch (cause) {
 		if (cause instanceof Refused) return reply(cause.status, { error: cause.message });
-		// El mensaje solo lleva la ruta y el código de estado: ni claves ni datos.
+		// The message only has the path and the status code: no keys, no data.
 		console.error(name, cause instanceof Error ? cause.message : cause);
 		await report(name, cause, env);
 		return reply(502, { error: 'server' });
@@ -59,7 +59,7 @@ export async function attempt(name, work, env) {
 }
 
 /**
- * Lo que llama la app. Sin configurar contesta 503.
+ * What the app calls. Answers 503 when unconfigured.
  * @param {string} name
  * @param {(config: Config, request: Request) => Promise<unknown>} handle
  * @param {Request} request
@@ -72,7 +72,7 @@ export async function answer(name, handle, request, env) {
 }
 
 /**
- * Las tareas de cada hora. Vercel manda CRON_SECRET: así no las puede lanzar cualquiera.
+ * The hourly jobs. Vercel sends CRON_SECRET, so not just anyone can trigger them.
  * @param {string} name
  * @param {(config: Config) => Promise<unknown>} work
  * @param {Request} request

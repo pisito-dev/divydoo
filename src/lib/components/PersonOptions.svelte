@@ -1,4 +1,4 @@
-<!-- Lo que un admin puede hacer con alguien del grupo: sale al desplegar su fila. -->
+<!-- What an admin can do with someone in the group: shows when their row unfolds. -->
 <script lang="ts">
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { removePerson, revoke, setAdmin, syncEnabled } from '#lib/data.ts';
@@ -16,11 +16,11 @@
 	interface Props {
 		person: Person;
 		role: ReturnType<typeof roleOf>;
-		/** Tu propia fila: solo te cambias el nombre. */
+		/** Your own row: you can only change your name. */
 		isMe: boolean;
 		group: Group;
 		people: Person[];
-		/** Si creaste tú el grupo. */
+		/** Whether you created the group. */
 		owner: boolean;
 		balance: number;
 		expenses: Expense[];
@@ -31,10 +31,10 @@
 
 	let failure = $state('');
 
-	/** A quien creó el grupo no se le puede sacar, y a un admin solo le saca quien lo creó. */
+	/** Whoever created the group can't be removed, and an admin can only be removed by the creator. */
 	const removable = $derived(!isMe && !role.creator && (owner || !role.admin));
 	const invited = $derived(Boolean(syncEnabled && person.email && !role.entered));
-	/** Si no, quien sale podría volver a entrar con el enlace. */
+	/** Otherwise, whoever is removed could get back in with the link. */
 	const linkNote = $derived(group.inviteCode ? ` ${m.remove_link_note()}` : '');
 
 	async function toggleAdmin() {
@@ -48,7 +48,7 @@
 		if (yes) await tryTo(() => setAdmin(group, person, true));
 	}
 
-	/** Para corregir un email mal escrito. Quien ya ha entrado solo sale eliminándole. */
+	/** To correct a mistyped email. Someone who has already joined only gets out by being removed. */
 	async function cancelInvitation() {
 		const yes = await confirmAction({
 			title: m.cancel_invite_title({ name: person.name }),
@@ -94,7 +94,7 @@
 					<label class="row admin">
 						<Icon name="shield" />
 						<span class="grow">{m.person_is_admin()}<span class="sub">{m.person_is_admin_text()}</span></span>
-						<!-- Se marca cuando cambian los permisos, no al pulsar: antes se pregunta. -->
+						<!-- Checked when the permissions change, not on tapping: it asks first. -->
 						<input
 							class="switch"
 							type="checkbox"
@@ -129,7 +129,7 @@
 		overflow-wrap: anywhere;
 	}
 	.admin {
-		font-weight: 400; /* es una etiqueta, pero va como las demás filas */
+		font-weight: 400; /* it's a label, but it looks like the other rows */
 		cursor: pointer;
 	}
 	.admin .sub {

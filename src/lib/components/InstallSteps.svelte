@@ -1,4 +1,4 @@
-<!-- Al terminar de unirse desde el navegador: cómo tener la app a mano, y seguir. -->
+<!-- After joining from the browser: how to keep the app at hand, and carry on. -->
 <script lang="ts">
 	import { install, isIos } from '#lib/install.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,7 +16,7 @@
 		<li class="row">
 			<b>2</b><span class="grow"><Rich text={m.home_screen_add()} /><span class="sub">{m.install_ios_add_hint()}</span></span><span class="muted"><Icon name="plus" /></span>
 		</li>
-		<!-- En el iPhone, la app instalada no comparte la sesión con Safari. -->
+		<!-- On iPhone, the installed app doesn't share the session with Safari. -->
 		<li class="row">
 			<b>3</b><span class="grow">{m.home_screen_open()}{#if email}<span class="sub">{email}</span>{/if}</span>
 		</li>

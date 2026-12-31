@@ -1,4 +1,4 @@
-<!-- Añadir gente a un grupo: por su nombre, o de las personas que ya conoces de otros. -->
+<!-- Adding people to a group: by name, or from the people you already know from others. -->
 <script lang="ts">
 	import { addContact, addPerson, db, syncEnabled, watchContacts, type Contact } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
@@ -29,7 +29,7 @@
 	let failure = $state('');
 	const nameError = $derived(tried ? nameProblem(name, people) : '');
 
-	/** Quien se llama como alguien del grupo, mientras se le busca otro nombre. */
+	/** Someone with the same name as someone in the group, while another name is found for them. */
 	let clash = $state({ email: '', name: '', tried: false });
 	const clashError = $derived(clash.tried ? nameProblem(clash.name, people) : '');
 
@@ -53,7 +53,7 @@
 
 	async function addKnown(contact: Contact) {
 		failure = '';
-		// Si ese nombre está en la lista sin email, es su sitio. Si es de otra persona, hace falta otro.
+		// If that name is in the list without an email, that's their place. If it's someone else's, another one is needed.
 		if (people.some((p) => p.email && sameName(p.name, contact.name))) {
 			clash = { ...contact, tried: false };
 			return focusField('clash-name');

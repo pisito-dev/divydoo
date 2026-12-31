@@ -1,4 +1,4 @@
-<!-- A qué grupo te invitan y quién está. Con el color del grupo, como su tarjeta de dentro. -->
+<!-- Which group you're invited to and who's in it. In the group's color, like its card inside the app. -->
 <script lang="ts">
 	import { colorStyle } from '#lib/colors.ts';
 	import type { Person } from '#lib/db.ts';
@@ -13,18 +13,18 @@
 
 	interface Props {
 		group: Invitation['group'];
-		/** Vacío si aún no se puede saber. */
+		/** Empty if it can't be known yet. */
 		people?: Person[];
-		/** Lo que va encima del nombre: «Mati te invita a». */
+		/** What goes above the name: "Mati invites you to". */
 		heading: string;
-		/** Id de quien ya eres, si has entrado. */
+		/** Id of who you already are, if you've joined. */
 		me?: string;
 	}
 	let { group, people = [], heading, me }: Props = $props();
 
 	const SHOWN = 4;
 	const look = $derived(groupLook(group));
-	/** Tú, al final: «Mati, Leo y tú». */
+	/** You, at the end: "Mati, Leo and you". */
 	const everyone = $derived([...people.filter((p) => p.id !== me), ...people.filter((p) => p.id === me)]);
 	const names = $derived.by(() => {
 		const all = everyone.map((p) => (p.id === me ? m.you_in_list() : p.name));

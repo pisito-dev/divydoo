@@ -1,4 +1,4 @@
-<!-- Dentro del buscador: quedarse con los gastos que ha pagado una persona. Con color cuando está puesto. -->
+<!-- Inside the search field: keeping only the expenses one person paid. In color when it's on. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -6,23 +6,23 @@
 
 	interface Props {
 		payers: Person[];
-		/** El id, o vacío si vale cualquiera. */
+		/** The id, or empty if anyone will do. */
 		value: string;
-		/** Quién eres tú, si estás. */
+		/** Who you are, if you're in it. */
 		me?: Person;
-		/** Lo que dice cada uno en la lista: «Pagó Eva». */
+		/** What each one says in the list: "Eva paid". */
 		textOf: (payer: Person) => string;
 	}
 	let { payers, value = $bindable(), me, textOf }: Props = $props();
 
-	/** Cerrado solo cabe el nombre. */
+	/** Closed, only the name fits. */
 	const chosen = $derived(payers.find((p) => p.id === value));
 	const short = $derived(!chosen ? m.search_everyone() : chosen.id === me?.id ? m.you() : chosen.name);
 </script>
 
 <div class={{ on: value }}>
 	<span class="pill" aria-hidden="true"><span class="name">{short}</span><Arrow muted={false} /></span>
-	<!-- Invisible y encima de todo el alto de la caja, para acertar con el dedo. -->
+	<!-- Invisible and over the full height of the box, to make it easy to hit with a finger. -->
 	<select bind:value aria-label={m.search_payer()}>
 		<option value="">{m.search_all()}</option>
 		{#each payers as person (person.id)}<option value={person.id}>{textOf(person)}</option>{/each}

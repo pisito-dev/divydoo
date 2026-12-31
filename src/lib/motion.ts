@@ -2,27 +2,27 @@ import { fly, slide } from 'svelte/transition';
 import { prefersReducedMotion } from 'svelte/motion';
 import { countFromZero } from './count.svelte';
 
-/** Lo que aparece o se va entre otras cosas, como una fila o una franja: se abre hueco o lo cierra. */
+/** What appears or goes away among other things, like a row or a banner: it opens up its space or closes it. */
 export const makeRoom = (row: Element, { still = false } = {}) =>
 	slide(row, { duration: still || prefersReducedMotion.current ? 0 : 180 });
 
-/** Lo que flota por encima: sube al llegar y baja al irse. */
+/** What floats on top: rises on arrival and drops on leaving. */
 export const float = (element: Element) => fly(element, { y: 24, duration: prefersReducedMotion.current ? 0 : 180 });
 
-/** Lo recién apuntado, hasta que la lista lo enseña. */
+/** What was just added, until the list shows it. */
 let added = '';
 export function markAdded(id: string) {
 	added = id;
 	countFromZero(id, `${id}:share`);
-	// Por si no se vuelve a la lista: que no se mueva mucho después sin venir a cuento.
+	// In case the list isn't visited: it shouldn't move much later for no reason.
 	setTimeout(() => added === id && (added = ''), 3000);
 }
-/** Al volver a la lista se pinta entera de nuevo: solo se mueve la fila recién apuntada. */
+/** Going back to the list draws it all again: only the row just added moves. */
 export const arrive = (id: string) => (row: HTMLElement) => {
 	if (id !== added) return;
 	added = '';
 	if (prefersReducedMotion.current) return;
-	// Un momento después de que entre la pantalla, o no daría tiempo a verlo.
+	// A moment after the screen comes in, or there'd be no time to see it.
 	row.animate(
 		{ height: ['0px', `${row.offsetHeight}px`], opacity: [0, 1], overflow: ['hidden', 'hidden'] },
 		{ duration: 250, delay: 120, fill: 'backwards', easing: 'cubic-bezier(0.2, 0, 0, 1)' }

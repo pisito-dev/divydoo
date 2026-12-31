@@ -1,7 +1,7 @@
 import { saveError } from './errors';
 import { toast } from './toast.svelte';
 
-/** Para lo que se hace con un toque y no tiene dónde enseñar un fallo. Devuelve si ha salido bien. */
+/** For things done with one tap that have nowhere to show a failure. Returns whether it went well. */
 export async function tryTo(task: () => unknown): Promise<boolean> {
 	try {
 		await task();

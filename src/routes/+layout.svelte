@@ -13,7 +13,7 @@
 	import { db, syncEnabled, watchEmpty } from '#lib/data.ts';
 	import { track } from '#lib/events.ts';
 	import { watchFailures } from '#lib/failures.ts';
-	// Desde el principio, para oír el aviso de instalación aunque llegue antes de abrir Ajustes.
+	// From the start, to hear the install prompt even if it arrives before Settings is opened.
 	import { installed } from '#lib/install.svelte.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
 	import { forgetTyping, noticeTyping, watchTaps } from '#lib/notice-tap.ts';
@@ -30,15 +30,15 @@
 
 	let { children }: LayoutProps = $props();
 
-	// Con sincronización, la base no abre hasta saber quién eres. Antes no hay nada que enseñar,
-	// y la portada se vería un instante antes del login.
+	// With sync, the database doesn't open until it knows who you are. Before that there's nothing to show,
+	// and the home screen would be seen for an instant before signing in.
 	let ready = $state(false);
-	// Abrir también «termina» si se cancela o falla el login: para ver la app hace falta sesión.
+	// Opening also "finishes" when signing in is cancelled or fails: the app needs a session to show.
 	const user = db.cloud.currentUser;
 	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
 
 	const asking = db.cloud.userInteraction;
-	// El logo de app.html se quita cuando ya hay algo que enseñar.
+	// The logo in app.html goes away once there's something to show.
 	$effect(() => {
 		if (ready || inviting || reading || $asking) untrack(reveal);
 	});
@@ -55,17 +55,17 @@
 		if ($user.isLoggedIn && $user.email) void skipAccount($user.email).catch(() => {});
 	});
 
-	// Al entrar y al cambiar de idioma.
+	// On arrival and when the language changes.
 	$effect(() => {
 		getLocale();
 		if (pushOffered && ready && allowed) untrack(() => void push.refresh().catch(() => {}));
 	});
-	// Solo se pregunta sin grupos: es como se queda si la cuenta se ha eliminado desde otro dispositivo.
+	// It only asks with no groups: that's how it's left if the account was deleted from another device.
 	const empty = watchEmpty();
 	$effect(() => {
 		if (!linksEnabled || !ready || !$user.isLoggedIn || !$empty || page.route.id?.startsWith('/account')) return;
 		const timer = setTimeout(async () => {
-			// Sin conexión o si no contesta, ya se mirará la próxima vez.
+			// Offline or with no answer, it'll be checked next time.
 			if (!(await leaveIfDeleted().catch(() => false))) return;
 			await goto(resolve('/'), { replace: true });
 			toast.show(m.account_deleted());
@@ -75,29 +75,29 @@
 	onMount(watchTaps);
 
 	onMount(() => {
-		document.documentElement.lang = getLocale(); // para el lector de pantalla y el corrector
+		document.documentElement.lang = getLocale(); // for the screen reader and the spell checker
 		watchFailures();
 		if (installed) track('app-opened');
 		watchUpdates();
 		db.open()
 			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))
 			.finally(() => (ready = true));
-		// Pide al navegador que no borre los datos por falta de espacio. Puede denegarlo.
+		// Asks the browser not to delete the data when short of space. It may refuse.
 		void navigator.storage?.persist?.();
 	});
 </script>
 
 <svelte:window onclickcapture={animateUnfold} oninput={noticeTyping} />
-<!-- Sin nadie escuchando los toques, Safari no aplica los estilos de :active. -->
+<!-- With nobody listening to the taps, Safari doesn't apply the :active styles. -->
 <svelte:body ontouchstart={() => {}} />
 <svelte:head><title>Divydoo</title></svelte:head>
 <UpdateNotice />
 <SyncStatus />
-<!-- Las de invitación se ven sin sesión, porque cuentan de qué es antes de pedir el email. La de privacidad, también. -->
+<!-- The invitation ones show without a session, because they say what it's about before asking for the email. So does the privacy one. -->
 {#if inviting || reading || (ready && allowed)}
 	{@render children()}
 {/if}
 <Toast />
 <ConfirmDialog />
-<!-- Sin sesión y sin nada que preguntar (al cerrarla, por ejemplo), se vuelve a la portada. -->
+<!-- With no session and nothing to ask (after signing out, for instance), it goes back to the welcome screen. -->
 {#if !reading}<Login stranded={ready && !allowed && !inviting} />{/if}

@@ -77,7 +77,7 @@
 		{/if}
 	{/if}
 
-	<!-- Lo de cada día es apuntar un gasto; crear un grupo, de vez en cuando. -->
+	<!-- The everyday thing is adding an expense; creating a group, now and then. -->
 	<div class="dock">
 		{#if active.length}
 			<a class="button primary" href={resolve('/expenses/new')} onclick={openKeyboard}>{m.expense_add()}</a>
@@ -114,7 +114,7 @@
 		flex: none;
 		width: 1.9rem;
 	}
-	/* Con la letra o el zoom muy grandes (app.css). */
+	/* With very large text or zoom (app.css). */
 	@media (max-width: 19.5em) {
 		.logo {
 			display: none;

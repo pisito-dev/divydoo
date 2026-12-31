@@ -1,11 +1,11 @@
 <script lang="ts" module>
 	import type { RepeatDraft } from '#lib/repeat-draft.ts';
 
-	/** Lo que vale igual en otro grupo. Quién paga y el reparto no: la gente es otra. */
+	/** What holds just as well in another group. Who pays and the split don't: the people are different. */
 	export interface ExpenseDraft {
 		title: string;
 		amountText: string;
-		/** Solo si hay importe: que no pase de euros a libras sin que nadie lo toque. */
+		/** Only if there's an amount: it mustn't go from euros to pounds without anyone touching it. */
 		currency?: string;
 		category: string;
 		note: string;
@@ -49,45 +49,45 @@
 	interface Props {
 		group: Group;
 		people: Person[];
-		/** Id del gasto: decide a quién le toca el céntimo que sobra. */
+		/** The expense's id: decides who gets the leftover cent. */
 		id: string;
 		expense?: Expense;
-		/** Lo escrito antes de cambiar de grupo. */
+		/** What was typed before switching groups. */
 		from?: ExpenseDraft;
-		/** El que lleva la repetición de su serie, si no es este. */
+		/** The one carrying the repetition of its series, if it isn't this one. */
 		repeating?: Repeating;
-		/** Las partes del último gasto repartido así: una pareja suele contar siempre como dos. */
+		/** The shares of the last expense split this way: a couple usually always counts as two. */
 		lastShares?: Record<string, number>;
 		catalog: Catalog;
-		/** `fill`: apuntar también los que faltan hasta hoy. `before`: el gasto como estaba al abrirlo. */
+		/** `fill`: also add the ones missing up to today. `before`: the expense as it was when opened. */
 		onsave: (input: ExpenseInput, fill: boolean, before?: Expense) => Promise<unknown>;
 	}
 	let { group, people, id, expense, from, repeating, lastShares, catalog, onsave }: Props = $props();
 
-	// El formulario parte del gasto guardado y no se pisa si llega una sincronización mientras editas.
+	// The form starts from the saved expense and isn't overwritten if a sync arrives while editing.
 	const start = untrack(() => {
-		// Uno que se repite se copia tal cual, con el cambio del primero: solo va en la moneda del grupo.
+		// A repeating one is copied as is, with the first one's rate: it's only allowed in the group's currency.
 		const fixedCurrency = Boolean(repeating || expense?.repeat);
 		return {
 			fixedCurrency,
-			/** La del grupo: en ella se guardan las partes y se llevan los saldos. */
+			/** The group's: the parts are stored and the balances kept in it. */
 			home: group.currency,
 			expense,
 			original: expense && !fixedCurrency ? originalOf(expense, totalOf(expense.splits)) : undefined,
-			// Quien apunta suele ser quien paga. Si no sabemos quién es, el último que pagó.
+			// Whoever adds it is usually the one paying. If we don't know who that is, the last one who paid.
 			me: people.find((p) => isMe(p, db.cloud.currentUser.value.email))?.id,
 			lastPayer: people.find((p) => p.id === stored.get(`payer:${group.id}`))?.id,
 			lastCurrency: stored.get(`currency:${group.id}`) || undefined,
-			// Lo habitual va plegado: pagas tú y a partes iguales entre todos.
+			// The usual stays folded: you pay, split evenly among everyone.
 			unusual: Boolean(expense && (expense.splitMode !== 'equal' || Object.keys(expense.splits).length < people.length)),
-			/** Lo que vale igual en uno guardado que en uno a medias de otro grupo. */
+			/** What holds the same for a saved one as for a half-written one from another group. */
 			texts: expense ?? from,
 			from
 		};
 	});
 	const { home, original, me } = start;
 
-	/** En la que se escribe el gasto. */
+	/** The one the expense is written in. */
 	let currency = $state((start.expense ? original?.currency : (start.from?.currency ?? start.lastCurrency)) ?? home);
 	let amountText = $state(untrack(() =>
 		start.expense ? toInput(original?.amount ?? totalOf(start.expense.splits), currency) : (start.from?.amountText ?? '')
@@ -116,10 +116,10 @@
 	let repeatDraft = $state<RepeatDraft>(
 		start.from ? { ...start.from.repeat, on: start.from.repeat.on && untrack(() => !foreign) } : draftOf(saved)
 	);
-	/** Solo se puede en la moneda del grupo. */
+	/** Only possible in the group's currency. */
 	const repeat = $derived(foreign ? undefined : repeatOf($state.snapshot(repeatDraft), date || today(), saved));
 	const missing = $derived(repeat ? missingDates(repeat, date || today(), today()).length : 0);
-	/** Quien paga, si ya no está en el grupo. */
+	/** Whoever pays, if they're no longer in the group. */
 	const gone = $derived(people.find((p) => p.id === paidBy && p.leftAt));
 	const alone = $derived(
 		stoppedBy(
@@ -150,7 +150,7 @@
 		repeat: $state.snapshot(repeatDraft)
 	});
 
-	/** Para que el siguiente gasto salga ya con lo mismo. */
+	/** So that the next expense starts with the same. */
 	function remember() {
 		stored.set(`payer:${group.id}`, paidBy);
 		if (!start.expense) stored.set(`currency:${group.id}`, currency);
@@ -189,7 +189,7 @@
 					...money,
 					...(repeats ? repeatChange(repeat && { ...repeat, then }, saved, expense?.series) : {}),
 					...(repeats && expense ? forNextOf(expense, Boolean(repeat), now) : {}),
-					// Uno que nunca ha sido de otra moneda no lleva nada.
+					// One that has never been in another currency carries nothing.
 					...(original || start.expense?.original ? { original: original ?? null } : {})
 				},
 				Boolean(repeats && missing && repeatDraft.fill),

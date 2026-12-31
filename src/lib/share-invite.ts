@@ -10,9 +10,9 @@ const texts = {
 	qr: { offline: m.qr_offline, failed: m.qr_failed }
 };
 
-/** Crea el enlace de invitación y lo usa. `use` dice si ha llegado a compartirse. */
+/** Creates the invitation link and uses it. `use` says whether it was actually shared. */
 export async function shareInvite(group: Group, by: keyof typeof texts, use: (url: string) => boolean | Promise<boolean>) {
-	// Sin conexión, el enlace no funcionaría hasta que este móvil enviara el código.
+	// Offline, the link wouldn't work until this phone sent the code.
 	if (!navigator.onLine) return toast.show(texts[by].offline());
 	try {
 		if (await use(inviteUrl(group.id, await createInviteCode(group)))) track('invite-shared', { by });

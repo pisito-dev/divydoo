@@ -1,35 +1,34 @@
 import { tick } from 'svelte';
 
-/** Lleva el cursor al primer campo con error, cuando la pantalla ya lo ha pintado. */
+/** Moves the cursor to the first field with an error, once the screen has drawn it. */
 export async function focusField(id: string) {
 	await tick();
 	document.getElementById(id)?.focus();
 }
 
 /**
- * Para ir a una pantalla que empieza escribiendo. El iPhone solo saca el teclado durante
- * el toque, y el campo todavía no existe: se abre con uno de mentira, y se queda abierto cuando el
- * de verdad le quita el cursor.
+ * To go to a screen that starts with typing. The iPhone only brings up the keyboard during the tap, and the field
+ * doesn't exist yet: a fake one opens it, and it stays open when the real one takes the cursor.
  */
 export function openKeyboard(event: MouseEvent, inputMode = 'decimal', label = 'Importe') {
-	// Con esto se abre en otra pestaña.
+	// These open it in another tab.
 	if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 	const input = document.createElement('input');
 	input.inputMode = inputMode;
 	input.autocomplete = 'off';
 	input.tabIndex = -1;
 	input.setAttribute('aria-label', label);
-	// Fijo, para que no mueva la página, y con letra de 16px, para que el iPhone no haga zoom.
+	// Fixed, so that it doesn't move the page, and with 16px text, so that the iPhone doesn't zoom in.
 	input.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none';
-	// SvelteKit quita el cursor al cambiar de pantalla, y se cerraría.
+	// SvelteKit drops the cursor when changing screens, and it would close.
 	input.blur = () => {};
 	const gone = () => input.remove();
 	input.addEventListener('blur', gone, { once: true });
 	document.body.append(input);
 	input.focus({ preventScroll: true });
-	// Por si no llega ningún importe, como en un grupo archivado.
+	// In case no amount arrives, as in an archived group.
 	setTimeout(() => {
-		input.removeEventListener('blur', gone); // quitarlo ya le quita el cursor
+		input.removeEventListener('blur', gone); // removing it already drops the cursor
 		gone();
 	}, 3000);
 }

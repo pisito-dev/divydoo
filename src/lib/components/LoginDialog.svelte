@@ -1,4 +1,4 @@
-<!-- La ventana de uno de los pasos para entrar o salir. -->
+<!-- The dialog for one of the steps to sign in or out. -->
 <script module lang="ts">
 	import type { DXCUserInteraction } from 'dexie-cloud-addon';
 
@@ -16,15 +16,15 @@
 	import DialogTitle from './DialogTitle.svelte';
 
 	interface Props {
-		/** Lo que pide Dexie Cloud. */
+		/** What Dexie Cloud asks for. */
 		step: Interaction;
 		busy: boolean;
-		/** Lo escrito en cada campo. */
+		/** What's typed in each field. */
 		values: Record<string, string>;
 		onsubmit: (event: SubmitEvent) => void;
 		onclose: () => void;
 		oncancel: () => void;
-		/** Pide otro código para el mismo email. */
+		/** Asks for another code for the same email. */
 		onagain: () => void;
 	}
 	let { step, busy, values = $bindable(), onsubmit, onclose, oncancel, onagain }: Props = $props();
@@ -36,22 +36,22 @@
 		'message-alert': { title: m.login_notice_title(), label: '', submit: m.action_accept() }
 	});
 
-	/** Dexie Cloud escribe en inglés. Un mensaje que no esté aquí se enseña tal cual. Los {datos} los pone él. */
+	/** Dexie Cloud writes in English. A message that isn't here is shown as is. It fills in the {data} itself. */
 	const messages: Record<string, string> = $derived({
 		OTP_SENT: m.login_code_sent({ email: '{email}' }),
 		INVALID_EMAIL: m.login_bad_email(),
 		INVALID_OTP: m.login_bad_code(),
 		LOGOUT_CONFIRMATION: m.logout_unsent({ count: '{numUnsyncedChanges}' }),
-		// Dexie usa el mismo código para dos cosas: que el servidor no quiera o que no se llegue a él.
+		// Dexie uses the same code for two things: the server refusing, or not being reachable.
 		GENERIC_ERROR: step.title === 'Token request failed' ? m.login_unsent({ email: CONTACT }) : m.login_failed()
 	});
 	const translate = (alert: Parameters<typeof resolveText>[0]) =>
 		resolveText({ ...alert, message: messages[alert.messageCode] ?? alert.message });
 
 	const type = $derived(step.type);
-	/** Si el código ya debería haber llegado. */
+	/** Whether the code should have arrived by now. */
 	let late = $state(false);
-	/** Cuántos se han pedido de más: con cada uno se vuelve a esperar. */
+	/** How many extra ones have been requested: each one starts the wait again. */
 	let extra = $state(0);
 	$effect(() => {
 		void extra;
@@ -74,7 +74,7 @@
 	aria-labelledby="login-title"
 	{@attach modal}
 	oncancel={(event) => {
-		// Escape solo cierra el primer paso: en los demás hay que responder.
+		// Escape only closes the first step: the others need an answer.
 		event.preventDefault();
 		if (type === 'email') onclose();
 	}}
@@ -91,7 +91,7 @@
 		{#each Object.keys(step.fields) as name (name)}
 			<div class="field">
 				<label class={{ hidden: name === 'email' }} for="login-{name}">{text?.label || name}</label>
-				<!-- La ventana se abre para escribir aquí. -->
+				<!-- The dialog opens to type here. -->
 				<!-- svelte-ignore a11y_autofocus -->
 				<input
 					id="login-{name}"

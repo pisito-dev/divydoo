@@ -1,4 +1,4 @@
-<!-- Tu foto o tu inicial, del ancho de donde esté. -->
+<!-- Your photo or your initial, as wide as wherever it is. -->
 <script lang="ts">
 	import { db, syncEnabled } from '#lib/data.ts';
 	import { getMyName } from '#lib/my-name.ts';

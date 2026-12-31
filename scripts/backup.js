@@ -1,9 +1,9 @@
 /**
- * Copia la base de datos publicada, entera, en `backups/`, y se queda con las últimas.
+ * Copies the published database, all of it, into `backups/`, and keeps the latest ones.
  *
- * `npm run backup`: ahora mismo.
- * `npm run backup -- --install`: que este Mac lo haga solo cada semana.
- * `npm run backup -- --uninstall`: que deje de hacerlo.
+ * `npm run backup`: right now.
+ * `npm run backup -- --install`: have this Mac do it by itself every week.
+ * `npm run backup -- --uninstall`: stop doing it.
  */
 import { execFileSync } from 'node:child_process';
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -12,27 +12,27 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KEEP = 8;
-const WEEK = 6.5 * 24 * 60 * 60_000; // algo menos, para que no se vaya retrasando
+const WEEK = 6.5 * 24 * 60 * 60_000; // slightly less, so that it doesn't drift later and later
 const CLI = 'dexie-cloud@3.0.7';
 
 const project = join(dirname(fileURLToPath(import.meta.url)), '..');
-// Aquí y no con --env-file, para que valga también cuando lo lanza el Mac.
+// Here and not with --env-file, so that it also works when the Mac launches it.
 process.loadEnvFile(join(project, '.env'));
-/** La publicada: la de dexie-cloud.json y la de VITE_DEXIE_CLOUD_URL son las de pruebas. */
+/** The published one: those in dexie-cloud.json and VITE_DEXIE_CLOUD_URL are for testing. */
 const DATABASE = process.env.BACKUP_URL ?? '';
 const folder = join(project, 'backups');
 const key = join(project, 'dexie-cloud.key');
 const job = 'com.divydoo.backup';
 const plist = join(homedir(), 'Library/LaunchAgents', `${job}.plist`);
 
-/** De la más vieja a la más nueva: llevan la fecha en el nombre. */
+/** From oldest to newest: the date is in the name. */
 const copies = () => readdirSync(folder).filter((name) => /^divydoo-\d{4}-\d\d-\d\d\.zip$/.test(name)).sort();
 
 function backup() {
 	if (!DATABASE) throw new Error('Falta BACKUP_URL en .env');
-	// Sin la clave, la herramienta se quedaría esperando un código por email.
+	// Without the key, the tool would sit waiting for an emailed code.
 	if (!JSON.parse(readFileSync(key, 'utf8'))[DATABASE]) throw new Error(`dexie-cloud.key no tiene la clave de ${DATABASE}`);
-	// La herramienta solo mira la base de datos de dexie-cloud.json: se le da otra carpeta con el suyo.
+	// The tool only looks at the database in dexie-cloud.json: it's given another folder with its own.
 	const work = mkdtempSync(join(tmpdir(), 'divydoo-'));
 	try {
 		writeFileSync(join(work, 'dexie-cloud.json'), JSON.stringify({ dbUrl: DATABASE }));
@@ -50,7 +50,7 @@ function backup() {
 	for (const old of copies().slice(0, -KEEP)) rmSync(join(folder, old));
 }
 
-/** Mira cada día si toca: así, si el Mac estaba apagado, no hay que esperar otra semana. */
+/** Checks every day whether it's due: that way, if the Mac was off, there's no waiting another week. */
 function weekly() {
 	const last = copies().at(-1);
 	if (last && Date.now() - statSync(join(folder, last)).mtimeMs < WEEK) return;
@@ -66,7 +66,7 @@ function uninstall() {
 	try {
 		execFileSync('launchctl', ['unload', plist], { stdio: 'ignore' });
 	} catch {
-		// No estaba puesta.
+		// It wasn't set.
 	}
 	rmSync(plist, { force: true });
 }

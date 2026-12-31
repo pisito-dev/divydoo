@@ -15,7 +15,7 @@
 	import { toast } from '#lib/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
-	// En payments/new se apunta uno; con otro id, se edita ese.
+	// On payments/new one is recorded; with any other id, that one is edited.
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
@@ -26,7 +26,7 @@
 		const { people, expenses, payments } = $data;
 		return simplifyDebts(computeBalances(people.map((p) => p.id), expenses, payments));
 	});
-	/** Uno nuevo se apunta desde las cuentas. Los demás se abren desde la lista. */
+	/** A new one is recorded from the balances. The others are opened from the list. */
 	const back = (date = '') => (editing ? listUrl(id, date, $data) : resolve('/groups/[id]/[[tab=tab]]', { id, tab: 'balances' }));
 	const leave = (date: string) => goto(back(date), { replace: true });
 </script>
@@ -58,7 +58,7 @@
 			<button
 				class="link error wide"
 				onclick={async () => {
-					const { id, date } = payment; // después ya no existe
+					const { id, date } = payment; // afterwards it no longer exists
 					if (await askDeletePayment(id)) await leave(date);
 				}}>{m.delete_payment()}</button
 			>

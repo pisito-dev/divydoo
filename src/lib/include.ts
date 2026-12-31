@@ -5,11 +5,11 @@ import { nextOf, type Money, type Repeat } from './repeat.js';
 export type Repeating = Expense & { repeat: Repeat };
 export const isRepeating = (expense: Expense): expense is Repeating => Boolean(expense.repeat);
 
-/** Los que se repiten y donde esa persona no está. */
+/** The repeating ones that person isn't in. */
 export const repeatsWithout = (personId: string, expenses: Expense[]) =>
 	expenses.filter(isRepeating).filter((e) => !nextOf(e).splits[personId]);
 
-/** Cómo serían los siguientes con una persona más: el mismo total. Null si es exacto, que va a mano. */
+/** What the following ones would be like with one more person: the same total. Null if exact, which is set by hand. */
 export function withPerson(expense: Expense, personId: string): Money | null {
 	const { paidBy, splitMode, splits, shares } = nextOf(expense);
 	const total = totalOf(splits);
@@ -20,7 +20,7 @@ export function withPerson(expense: Expense, personId: string): Money | null {
 	return { paidBy, splitMode, shares: more, splits: splitByShares(total, more, expense.id) };
 }
 
-/** Un reparto nuevo, con quienes solo estaban en los siguientes (`then`). Undefined si no hay nadie así. */
+/** A new split, with those who were only in the following ones (`then`). Undefined if there's nobody like that. */
 export function keepIncluded(money: Money, before: Money, then?: Partial<Money>): Money | undefined {
 	const only = Object.keys(then?.splits ?? {}).filter((id) => then?.splits?.[id] && !before.splits[id] && !money.splits[id]);
 	let next: Money | undefined;

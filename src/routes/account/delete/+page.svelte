@@ -1,4 +1,4 @@
-<!-- Eliminar la cuenta: qué pasará con cada grupo y, para no hacerlo sin querer, escribir antes su email. -->
+<!-- Deleting the account: what will happen to each group and, so that it isn't done by accident, typing your email first. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -13,7 +13,7 @@
 
 	const user = db.cloud.currentUser;
 
-	/** Lo que contesta el servidor sobre cada grupo. */
+	/** What the server answers about each group. */
 	let asked = $state.raw(whatWillHappen());
 
 	async function remove() {
@@ -59,6 +59,6 @@
 		overflow-wrap: anywhere;
 	}
 	.sub {
-		white-space: pre-line; /* aquí hay que leerlo entero */
+		white-space: pre-line; /* here it has to be read in full */
 	}
 </style>

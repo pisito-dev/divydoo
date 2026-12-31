@@ -1,4 +1,4 @@
-<!-- Botón que enseña el enlace de invitación como QR. Lo que se ve lo pone quien lo usa. -->
+<!-- Button that shows the invitation link as a QR code. Whoever uses it decides what it looks like. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { renderSVG } from 'uqr';
@@ -9,7 +9,7 @@
 
 	let { group, class: kind, children }: { group: Group; class: string; children: Snippet } = $props();
 
-	/** El SVG, mientras la ventana está abierta. Se dibuja aquí: el código no sale del móvil. */
+	/** The SVG, while the dialog is open. Drawn here: the code never leaves the phone. */
 	let qr = $state('');
 
 	const show = () =>
@@ -39,7 +39,7 @@
 	h2 {
 		font-size: 1.3rem;
 	}
-	/* Siempre negro sobre blanco, también en oscuro: es como mejor lo leen las cámaras. */
+	/* Always black on white, in dark mode too: that's what cameras read best. */
 	.code {
 		margin: 0.8rem 0 1rem;
 		overflow: hidden;

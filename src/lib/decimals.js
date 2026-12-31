@@ -1,7 +1,7 @@
 /**
- * Van fijos: cada navegador tiene los suyos (la rupia pakistaní, 0 o 2) y el mismo importe se
- * vería 100 veces mayor en otro móvil. No se pueden cambiar en una moneda que ya se use.
- * Aparte y en JavaScript porque los usa también el servidor (api/notify.js).
+ * They're fixed: each browser has its own (the Pakistani rupee, 0 or 2) and the same amount would look 100 times
+ * bigger on another phone. They can't be changed for a currency already in use. Apart and in JavaScript because
+ * the server uses them too (api/notify.js).
  * @type {Map<string, number>}
  */
 const decimals = new Map();

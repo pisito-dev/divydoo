@@ -1,11 +1,11 @@
-/** Leer lo apuntado en un grupo, sus gastos y sus pagos. */
+/** Reading what's recorded in a group, its expenses and its payments. */
 import type { Expense, Group, Payment } from '../db';
 import { db } from './base';
 
 const isDay = (date: unknown) => typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date);
 /**
- * Cualquiera del grupo puede guardar lo que sea si no usa la app. Una fila que no se entiende no cuenta:
- * si no, a los demás no se les abriría ni la portada.
+ * Anyone in the group can save anything if they don't use the app. A row that makes no sense doesn't count:
+ * otherwise not even the home screen would open for everyone else.
  */
 const isExpense = ({ paidBy, splits, date }: Partial<Expense>) =>
 	typeof paidBy === 'string' && Boolean(splits) && typeof splits === 'object' && Object.values(splits).every(Number.isSafeInteger) && isDay(date);
@@ -16,15 +16,15 @@ interface History {
 	expenses: Expense[];
 	payments: Payment[];
 }
-/** Los que se entienden, de un grupo o de todos. */
+/** The ones that make sense, from one group or from all. */
 export const readable = ({ expenses, payments }: History): History => ({ expenses: expenses.filter(isExpense), payments: payments.filter(isPayment) });
 
 export const historyOf = async (groupId: string) =>
 	readable({ expenses: await db.expenses.where({ groupId }).toArray(), payments: await db.payments.where({ groupId }).toArray() });
 
 /**
- * La moneda en la que están apuntados. Es la del grupo, salvo que alguien la cambiara mientras otra persona
- * apuntaba algo sin conexión: manda lo apuntado, que si no 10 € pasarían a ser 10 $.
+ * The currency they're recorded in. It's the group's, unless someone changed it while another person was adding
+ * something offline: what's recorded wins, or else €10 would turn into $10.
  */
 export function withCurrency(group: Group, { expenses, payments }: History): Group {
 	const [first, ...others] = new Set([...expenses, ...payments].map((entry) => entry.currency));

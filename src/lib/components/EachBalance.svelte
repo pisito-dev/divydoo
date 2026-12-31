@@ -1,4 +1,4 @@
-<!-- El saldo de cada persona, con una barra a un lado o al otro según deba o le deban. -->
+<!-- Each person's balance, with a bar to one side or the other depending on whether they owe or are owed. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';

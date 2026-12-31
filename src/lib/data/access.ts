@@ -1,12 +1,12 @@
-/** Quién puede hacer qué en un grupo. El servidor aplica lo mismo con los permisos de cada miembro. */
+/** Who can do what in a group. The server enforces the same with each member's permissions. */
 import type { Group } from '../db';
 
-/** Quien creó el grupo. Solo esa persona lo elimina y nombra admins, y nadie puede sacarla. */
+/** Whoever created the group. Only that person deletes it and names admins, and nobody can remove them. */
 export const isOwner = (group: Group, userId?: string) => !group.owner || group.owner === userId;
 
 /**
- * Lo que puede un admin nombrado: gestionar personas, accesos y el aspecto del grupo. No
- * lleva permiso para eliminarlo, así que el servidor tampoco le deja.
+ * What a named admin can do: manage people, access and the group's looks. There's no permission to delete it, so
+ * the server doesn't allow it either.
  */
 export const adminPermissions = {
 	manage: ['expenses', 'payments', 'categories', 'people', 'members'],
@@ -15,13 +15,13 @@ export const adminPermissions = {
 
 type Access = { userId?: string; permissions?: { manage?: string | string[] } };
 
-/** Si a ese miembro se le ha nombrado admin. Quien creó el grupo tiene `*` y no cuenta aquí. */
+/** Whether that member has been named admin. Whoever created the group has `*` and doesn't count here. */
 export const isNamedAdmin = ({ permissions }: Access) =>
 	Array.isArray(permissions?.manage) && permissions.manage.includes('members');
 
-/** Quien creó el grupo, o a quien haya nombrado. Son quienes añaden personas e invitan. */
+/** Whoever created the group, or someone they named. */
 export const isAdmin = (group: Group, userId?: string, members: Access[] = []) =>
 	isOwner(group, userId) || members.some((m) => m.userId === userId && isNamedAdmin(m));
 
-/** Todo sobre gastos, pagos y categorías, aunque sean de otros. El grupo y las personas, solo el admin. */
+/** Everything about expenses, payments and categories, even other people's. The group and its people, only the admin. */
 export const guestPermissions = { manage: ['expenses', 'payments', 'categories'] };

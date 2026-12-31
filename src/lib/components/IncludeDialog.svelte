@@ -1,4 +1,4 @@
-<!-- Al entrar alguien en un grupo con gastos que se repiten: si no se pregunta, siguen sin contar con esa persona. -->
+<!-- When someone joins a group with repeating expenses: unless it asks, those go on without counting that person. -->
 <script lang="ts">
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
@@ -35,17 +35,17 @@
 				: then.splitMode === 'equal'
 					? `${money(Math.round(total / (sharing.length || 1)))} → ${money(Math.round(total / (sharing.length + 1)))}`
 					: m.include_shares({ name: person.name, amount: money(then.splits[person.id]) });
-			// Si era de todos, lo normal es que ahora también. Uno que era solo de algunos, no.
+			// If it was for everyone, it normally should be now too. One that was only for a few, no.
 			const everyone = people.every((p) => p.leftAt || p.id === person.id || now.splits[p.id]);
 			return { expense, text, possible: Boolean(then), everyone };
 		})
 	);
-	/** Solo lo que se ha cambiado a mano. */
+	/** Only what has been changed by hand. */
 	let picked = $state<Record<string, boolean>>({});
 	const chosen = $derived(items.filter((i) => i.possible && (picked[i.expense.id] ?? i.everyone)).map((i) => i.expense.id));
 
 	async function include() {
-		// Al cerrar, la ventana desaparece y ya no se le puede preguntar quién era.
+		// On closing, the dialog goes away and can no longer be asked who it was.
 		const ids = chosen;
 		const { id, name } = person;
 		onclose();

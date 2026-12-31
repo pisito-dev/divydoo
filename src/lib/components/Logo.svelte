@@ -1,4 +1,4 @@
-<!-- Una cuenta partida en dos mitades que comparten sonrisa. -->
+<!-- A coin split into two halves sharing a smile. -->
 <svg viewBox="8 6 184 188" aria-hidden="true">
 	<g transform="rotate(12 100 100)">
 		<g transform="translate(-4 -9)">

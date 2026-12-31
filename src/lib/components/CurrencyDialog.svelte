@@ -1,4 +1,4 @@
-<!-- La lista de todas las monedas, con un buscador. -->
+<!-- The list of every currency, with a search field. -->
 <script lang="ts">
 	import { allCurrencies, commonCurrencies, currencyOf, findCurrencies, type Currency } from '#lib/currencies.ts';
 	import { modal } from '#lib/modal.ts';
@@ -10,7 +10,7 @@
 
 	interface Props {
 		value: string;
-		/** Las que van arriba del todo, antes de las más usadas. */
+		/** The ones at the very top, before the most used. */
 		mine?: string[];
 		onchoose: (code: string) => void;
 		onclose: () => void;
@@ -70,7 +70,7 @@
 		flex: none;
 		color: var(--brand);
 	}
-	/* Alto fijo: si no, al buscar cambiaría de tamaño con cada letra. */
+	/* Fixed height: otherwise the size would change with every letter typed. */
 	dialog {
 		width: min(28rem, 100vw - 1.5rem);
 		height: min(44rem, 100dvh - 3rem - env(safe-area-inset-top));

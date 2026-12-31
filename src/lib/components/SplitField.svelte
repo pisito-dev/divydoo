@@ -1,4 +1,4 @@
-<!-- Quién paga y cómo se reparte. Va plegado, con un resumen: lo habitual es pagar tú y a partes iguales. -->
+<!-- Who pays and how it's split. Folded, with a summary: usually you pay and it's split evenly. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -12,12 +12,12 @@
 	interface Props {
 		split: SplitDraft;
 		people: Person[];
-		/** Tu id en el grupo. */
+		/** Your id in the group. */
 		me?: string;
 		amount: number | null;
 		currency: string;
 		error: string;
-		/** Si se enseñan ya los errores. */
+		/** Whether errors show yet. */
 		tried: boolean;
 		paidBy: string;
 		open: boolean;
@@ -77,7 +77,7 @@
 
 <style>
 	summary {
-		padding-inline: 0.9rem; /* a la altura de lo escrito en los campos */
+		padding-inline: 0.9rem; /* level with the text typed in the fields */
 		font-weight: 400;
 		line-height: 1.3;
 	}

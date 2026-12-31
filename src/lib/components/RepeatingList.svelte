@@ -1,4 +1,4 @@
-<!-- Todos los gastos que se repiten, en una fila que se despliega. Sin ninguno, no sale. -->
+<!-- Every repeating expense, in a row that unfolds. With none, it isn't shown. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { totalOf } from '#lib/balances.ts';
@@ -18,12 +18,12 @@
 		group: Group;
 		expenses: Expense[];
 		catalog: Catalog;
-		/** Quienes ya no están en el grupo. */
+		/** Those no longer in the group. */
 		gone: Set<string>;
 	}
 	let { group, expenses, catalog, gone }: Props = $props();
 
-	/** "1 ene", "hoy" o, si queda a más de un año, "1 ene 2029". */
+	/** "1 Jan", "today" or, if it's over a year away, "1 Jan 2029". */
 	function when(date: string) {
 		const near = Date.parse(date) - Date.parse(today()) < 360 * 86_400_000;
 		const label = dayLabel(date, near);
@@ -32,7 +32,7 @@
 	const nextText = (title: string, date: string) =>
 		isNamedDay(date) ? m.repeating_next_day({ title, day: when(date) }) : m.repeating_next_on({ title, date: when(date) });
 
-	/** Primero los parados, que son los que piden algo; luego, por orden de llegada. */
+	/** Stopped ones first, since they need attention; then, in order of arrival. */
 	const items = $derived(
 		expenses
 			.filter((e): e is Expense & { repeat: Repeat } => Boolean(e.repeat))

@@ -1,4 +1,4 @@
 import { overwriteGetLocale } from './lib/paraglide/runtime.js';
 
-/** Los tests comprueban textos y fechas en español. */
+/** The tests check texts and dates in Spanish. */
 overwriteGetLocale(() => 'es');

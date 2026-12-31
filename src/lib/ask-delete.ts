@@ -3,14 +3,14 @@ import { confirmAction, confirmChoice } from './confirm.svelte';
 import { deleteExpense, deleteOnlyThis, deletePayment, previousInSeries } from './data';
 import type { Expense } from './db';
 
-/** Las dos preguntan y eliminan. Devuelven false si se cancela. */
+/** Both ask and delete. They return false if cancelled. */
 export async function askDeleteExpense(expense: Expense, expenses: Expense[]): Promise<boolean> {
 	const question = {
 		title: expense.title ? m.delete_title({ title: expense.title }) : m.delete_expense_untitled(),
 		text: m.delete_expense_text(),
 		action: m.delete_expense()
 	};
-	// Sin otro en la serie no hay quien siga repitiéndose: se elimina todo.
+	// With no other in the series, nobody is left to go on repeating: everything is deleted.
 	if (expense.repeat && previousInSeries(expense, expenses)) {
 		const what = await confirmChoice({
 			...question,

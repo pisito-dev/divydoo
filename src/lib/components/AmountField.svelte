@@ -1,4 +1,4 @@
-<!-- Cuánto es el gasto y en qué moneda. Si no es la del grupo, debajo sale cuánto es en ella. -->
+<!-- How much the expense is and in which currency. If it isn't the group's, how much it is in that one shows below. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Conversion } from '#lib/conversion.svelte.ts';
@@ -12,17 +12,17 @@
 	import Icon from './Icon.svelte';
 
 	interface Props {
-		/** Lo escrito. */
+		/** What's been typed. */
 		text: string;
 		currency: string;
-		/** La del grupo. */
+		/** The group's. */
 		home: string;
-		/** Uno que se repite va siempre en la del grupo. */
+		/** A repeating one is always in the group's. */
 		fixed: boolean;
-		/** Las que salen primero al elegir. */
+		/** The ones that come first when choosing. */
 		mine: string[];
 		conversion: Conversion;
-		/** Para empezar a escribir nada más abrir. */
+		/** To start typing right after opening. */
 		focused: boolean;
 		error: string;
 		totalError: string;
@@ -108,7 +108,7 @@
 		stroke-width: 2.5;
 		rotate: 90deg;
 	}
-	/* Con la letra o el zoom muy grandes (app.css). */
+	/* With very large text or zoom (app.css). */
 	@media (max-width: 19.5em) {
 		.with .amount {
 			padding-right: 0.9rem;

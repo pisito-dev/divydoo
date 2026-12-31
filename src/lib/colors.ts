@@ -1,9 +1,9 @@
 import { m } from './paraglide/messages.js';
 
 /**
- * Colores de categorías y grupos: [claro, oscuro] para el fondo y el icono, uno vivo para las
- * barras y uno para la tarjeta del grupo, con el texto en blanco. El ámbar y el lima tendrían que ser
- * marrones para que se leyera: van vivos y con el texto oscuro (`on`).
+ * Colors for categories and groups: [light, dark] for the background and the icon, a bright one for the bars and
+ * one for the group's card, with white text. Amber and lime would have to be brown to be readable: they stay
+ * bright with dark text (`on`).
  */
 interface Color {
 	label: () => string;
@@ -32,7 +32,7 @@ export type ColorName = keyof typeof palette;
 
 export const colors = Object.entries(palette).map(([name, { label }]) => ({ name: name as ColorName, label }));
 
-/** Variables CSS para usar dentro de un elemento: --cat-bg, --cat-ink, --cat-bar, --cat-card y --cat-on, el texto sobre la tarjeta. */
+/** CSS variables to use inside an element: --cat-bg, --cat-ink, --cat-bar, --cat-card and --cat-on, the text on the card. */
 export function colorStyle(name: ColorName): string {
 	const { bg, ink, bar, card, on = '#fff' }: Color = palette[name] ?? palette.violet;
 	return `--cat-bg: light-dark(${bg}); --cat-ink: light-dark(${ink}); --cat-bar: ${bar}; --cat-card: ${card}; --cat-on: ${on}`;

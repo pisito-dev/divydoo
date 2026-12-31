@@ -1,4 +1,4 @@
-<!-- Añadir gente al grupo y, si van a usar la app, invitarles: con el enlace, el QR o por email. -->
+<!-- Adding people to the group and, if they're going to use the app, inviting them: with the link, the QR code or by email. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -26,15 +26,15 @@
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
 	const user = db.cloud.currentUser;
-	/** Se llega desde Ajustes o desde el recordatorio de los gastos, y se vuelve a donde se estaba. */
+	/** Reached from Settings or from the reminder in the expenses, and it goes back to where you were. */
 	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id, tab: page.url.searchParams.has('settings') ? 'settings' : undefined }));
 	const group = $derived($data?.group);
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(notInvited(people));
-	/** Si falta alguien por entrar. Con todos dentro, el enlace no serviría de nada. */
+	/** Whether anyone is still to join. With everyone in, the link would be useless. */
 	const waiting = $derived(present(people).some((person) => !isMe(person, $user.email) && !roleOf(person, $data?.members).entered));
 
-	/** Quien se acaba de añadir, mientras se pregunta si va en los gastos que se repiten. */
+	/** Whoever has just been added, while asking whether they go in the repeating expenses. */
 	let joining = $state<Pick<Person, 'id' | 'name'>>();
 	function added(person: Pick<Person, 'id' | 'name'>) {
 		if (repeatsWithout(person.id, $data?.expenses ?? []).length) joining = person;

@@ -6,8 +6,8 @@ import { db, sharedTables, childTables, childOf, newRow } from './base';
 import { addContact, type Contact } from './people';
 
 /**
- * Quien crea el grupo queda ligado a su nombre desde el principio. A los contactos se les
- * invita en la misma operación: o se crea todo, o nada.
+ * Whoever creates the group is linked to their name from the start. Contacts are invited in the same operation:
+ * either everything is created, or nothing.
  */
 export async function createGroup(
 	name: string,
@@ -34,7 +34,7 @@ export async function createGroup(
 	return group.id;
 }
 
-/** También el del realm, que es el que sale en los emails de invitación. */
+/** The realm's too, which is the one shown in invitation emails. */
 export const renameGroup = (group: Group, name: string) =>
 	db.transaction('rw', db.groups, db.realms, async () => {
 		await db.groups.update(group.id, { name });
@@ -43,7 +43,7 @@ export const renameGroup = (group: Group, name: string) =>
 
 export const setGroupLook = (group: Group, { icon, color }: Look) => db.groups.update(group.id, { icon, color });
 
-/** Solo en un grupo vacío: lo apuntado está en la de antes. Devuelve si se ha podido. */
+/** Only in an empty group: what's recorded is in the old one. Returns whether it could be done. */
 export const setCurrency = (groupId: string, currency: string) =>
 	db.transaction('rw', db.groups, db.expenses, db.payments, async () => {
 		if ((await db.expenses.where({ groupId }).count()) || (await db.payments.where({ groupId }).count())) return false;
@@ -55,8 +55,8 @@ export const setArchived = (groupId: string, archived: boolean) =>
 	db.groups.update(groupId, { archivedAt: archived ? Date.now() : 0 });
 
 /**
- * Borra el grupo para todos, sin vuelta atrás. Al borrar el realm, el servidor quita
- * también a sus miembros e invitaciones.
+ * Deletes the group for everyone, with no way back. When the realm is deleted, the server also removes its members
+ * and invitations.
  */
 export const deleteGroup = (groupId: string) =>
 	db.transaction('rw', sharedTables(), async () => {

@@ -1,4 +1,4 @@
-/** Las personas de un grupo y sus invitaciones. */
+/** A group's people and their invitations. */
 import { Refusal } from '../errors';
 import { track } from '../events';
 import { m } from '../paraglide/messages.js';
@@ -20,7 +20,7 @@ export interface Contact {
 	email: string;
 }
 
-/** Personas con email de cualquiera de tus grupos, una vez cada una y con su nombre más reciente. */
+/** People with an email from any of your groups, once each and with their most recent name. */
 export const watchContacts = () =>
 	liveQuery(async () => {
 		const people = await db.people.filter((p) => Boolean(p.email)).toArray();
@@ -31,11 +31,11 @@ export const watchContacts = () =>
 			.sort((a, b) => a.name.localeCompare(b.name, locale()));
 	});
 
-/** Una persona eres tú si está ligada al email con el que has entrado. */
+/** A person is you if they're linked to the email you signed in with. */
 export const isMe = (person: Person, email?: string) =>
 	Boolean(email) && emailKey(person.email) === emailKey(email);
 
-/** Si es alguien a quien se quitó sin nada apuntado, que ya no se ve, vuelve a ser esa persona. */
+/** If it's someone removed with nothing recorded, who no longer shows, they become that person again. */
 export const addPerson = (group: Group, name: string) =>
 	db.transaction('rw', db.people, async () => {
 		const gone = await db.people
@@ -49,7 +49,7 @@ export const addPerson = (group: Group, name: string) =>
 
 export const renamePerson = (personId: string, name: string) => db.people.update(personId, { name });
 
-/** Añade a alguien conocido y lo invita. Si su nombre ya estaba en la lista sin email, usa ese. Devuelve su id. */
+/** Adds someone you know and invites them. If their name was already in the list without an email, it uses that one. Returns their id. */
 export const addContact = (group: Group, contact: Contact) =>
 	db.transaction('rw', sharedTables(), async () => {
 		await saveLeavers(group.id);
@@ -62,7 +62,7 @@ export const addContact = (group: Group, contact: Contact) =>
 		return id;
 	});
 
-/** Da acceso a una persona de la lista. Cuando entre con ese email, la app ya sabrá quién es. */
+/** Gives access to someone in the list. When they join with that email, the app will already know who they are. */
 export async function invite(group: Group, person: Person, address: string) {
 	const email = emailKey(address);
 	const realmId = getTiedRealmId(group.id);
@@ -76,14 +76,14 @@ export async function invite(group: Group, person: Person, address: string) {
 			const taken = await db.people.where({ groupId }).filter((p) => emailKey(p.email) === email).first();
 			if (taken && taken.id !== person.id) throw new Refusal(m.reason_email_taken({ name: taken.name }));
 			await db.people.update(person.id, { email });
-			if (email === emailKey(me.email)) return; // eres tú: ya tienes acceso
+			if (email === emailKey(me.email)) return; // it's you: you already have access
 
 			countInvite(groupId, email, person.name);
 			await share(group);
 			await shareLanguage(group);
 			const existing = memberRows(groupId, email);
 			if ((await existing.toArray()).some(isInside)) return;
-			await existing.delete(); // una invitación nueva sustituye a la anterior, y sale otro correo
+			await existing.delete(); // a new invitation replaces the previous one, and another email goes out
 			await db.members.add({
 				realmId,
 				email,
@@ -97,19 +97,19 @@ export async function invite(group: Group, person: Person, address: string) {
 	if (sent) track('invite-shared', { by: 'email' });
 }
 
-/** Varias invitaciones a la vez: o salen todas, o ninguna. */
+/** Several invitations at once: either they all go out, or none. */
 export const inviteAll = (group: Group, invitations: { person: Person; email: string }[]) =>
 	db.transaction('rw', sharedTables(), async () => {
 		for (const { person, email } of invitations) await invite(group, person, email);
 	});
 
-/** Nombra o quita un admin, entre quienes ya tienen invitación o están dentro. */
+/** Names or removes an admin, among those who have an invitation or are already in. */
 export const setAdmin = (group: Group, person: Person, admin: boolean) =>
 	memberRows(group.id, person.email).modify({ permissions: admin ? adminPermissions : guestPermissions });
 
 /**
- * Quita el acceso, pero la persona sigue en la lista con sus gastos. Anula también el enlace
- * de invitación: si no, podría volver a entrar con él.
+ * Takes away the access, but the person stays in the list with their expenses. It also cancels the invitation
+ * link: otherwise they could get back in with it.
  */
 export const revoke = (group: Group, person: Person) =>
 	db.transaction('rw', db.groups, db.people, db.members, async () => {
@@ -119,9 +119,9 @@ export const revoke = (group: Group, person: Person) =>
 	});
 
 /**
- * Saca a alguien del grupo. Si tiene gastos o pagos, se conserva su nombre para que las
- * cuentas cuadren, y se le puede recuperar. En un grupo compartido se conserva siempre, aunque no se
- * vea: alguien sin conexión puede haberle apuntado algo que aún no ha llegado.
+ * Takes someone out of the group. If they have expenses or payments, their name is kept so that the accounts add
+ * up, and they can be brought back. In a shared group it's always kept, even if it doesn't show: someone offline
+ * may have recorded something for them that hasn't arrived yet.
  */
 export const removePerson = (group: Group, person: Person) =>
 	db.transaction('rw', sharedTables(), async () => {
@@ -141,9 +141,9 @@ export const restorePerson = (personId: string) =>
 	});
 
 /**
- * Salir por tu cuenta: borras tu acceso y el servidor quita el grupo de tus dispositivos.
- * Quien creó el grupo no puede, porque nadie podría eliminarlo ni nombrar admins. Con cuentas
- * pendientes solo se puede si está archivado, porque ahí ya no hay forma de saldarlas.
+ * Leaving on your own: you delete your access and the server removes the group from your devices. Whoever created
+ * the group can't, because nobody could delete it or name admins. With debts pending it's only possible if it's
+ * archived, because there's no way to settle them there.
  */
 export const leaveGroup = (group: Group, me?: Person) =>
 	db.transaction('rw', sharedTables(), async () => {

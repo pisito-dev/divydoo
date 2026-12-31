@@ -1,4 +1,4 @@
-<!-- Lo que ve quien aún no ha entrado: el nombre y un grupo de ejemplo. -->
+<!-- What people see before signing in: the name and a sample group. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
@@ -15,7 +15,7 @@
 
 	let { onstart }: { onstart: () => void } = $props();
 
-	// Se pinta con los mismos componentes que uno de verdad: así se parece a la app aunque cambie.
+	// Drawn with the same components as a real one: that way it looks like the app even as that changes.
 	const group: Group = { id: 'demo', name: m.welcome_demo_group(), currency: 'EUR', icon: 'travel', color: 'teal', createdAt: 0 };
 	const [me, other]: Person[] = [
 		{ id: '1', name: m.welcome_demo_me(), groupId: group.id, createdAt: 0 },
@@ -36,7 +36,7 @@
 	const balances = computeBalances([me.id, other.id], expenses, []);
 	const nameOf = (id: string) => (id === me.id ? me.name : other.name);
 
-	// Lo que Marcos debe sube hasta su valor cuando aparece la tarjeta, después de los gastos.
+	// What Marcos owes counts up to its value when the card appears, after the expenses.
 	const owed = balances.get(me.id) ?? 0;
 	const count = new Tween(owed, { duration: 900 });
 	const countUp = () =>
@@ -57,7 +57,7 @@
 			<p class="claim"><Rich text={m.welcome_claim()} /></p>
 		</header>
 
-		<!-- Solo para mirar: ni se toca ni lo leen los lectores de pantalla. -->
+		<!-- Only to look at: it can't be tapped and screen readers skip it. -->
 		<div class="screen" inert aria-hidden="true" {@attach countUp}>
 			<GroupHero
 				color={groupLook(group).color}
@@ -116,7 +116,7 @@
 		line-height: 1.3;
 		color: var(--muted);
 	}
-	/* La pantalla de un grupo, desmontada en piezas sueltas. Un poco reducida para que quepa. */
+	/* A group's screen, taken apart in loose pieces. Slightly smaller so that it fits. */
 	.screen {
 		zoom: 0.94;
 	}
@@ -151,12 +151,12 @@
 		rotate: -1.4deg;
 		animation-delay: 0.6s;
 	}
-	/* Del ancho de su texto, no de la pantalla. */
+	/* As wide as its text, not as the screen. */
 	.cta {
 		align-self: center;
 		padding-inline: 2.4rem;
 	}
-	/* En móviles bajos, que quepa sin desplazar. */
+	/* On short phones, it should fit without scrolling. */
 	@media (max-height: 900px) {
 		main {
 			gap: 1.8rem;

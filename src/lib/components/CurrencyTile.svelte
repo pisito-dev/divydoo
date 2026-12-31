@@ -1,4 +1,4 @@
-<!-- El símbolo de una moneda, del tamaño de los iconos. Solo de adorno: al lado va su nombre. -->
+<!-- A currency's symbol, the size of the icons. Just for show: its name is beside it. -->
 <script lang="ts">
 	let { symbol }: { symbol: string } = $props();
 </script>

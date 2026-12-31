@@ -2,7 +2,7 @@
 // for information about these interfaces
 declare global {
 	interface Window {
-		/** Definida en app.html. */
+		/** Defined in app.html. */
 		applyTheme(theme: 'auto' | 'light' | 'dark'): void;
 	}
 	namespace App {

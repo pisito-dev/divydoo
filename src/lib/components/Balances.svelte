@@ -23,7 +23,7 @@
 		me?: Person;
 		expenses: Expense[];
 		payments: Payment[];
-		/** Su nombre de verdad, también el tuyo: es el que sale en lo que se comparte. */
+		/** Their real name, yours too: it's the one shown in what gets shared. */
 		fullNameOf: (id: string) => string;
 	}
 	let { group, people, balances, debts, me, expenses, payments, fullNameOf }: Props = $props();
@@ -49,9 +49,9 @@
 
 	let saving = $state(false);
 
-	/** Un toque y queda pagado. Si ha sido sin querer, se deshace desde el aviso. */
+	/** One tap and it's paid. If it was by accident, it can be undone from the toast. */
 	async function settle(paid: Paid[], done: string) {
-		if (saving) return; // un doble toque no apunta dos pagos
+		if (saving) return; // a double tap doesn't record two payments
 		saving = true;
 		await tryTo(async () => {
 			const ids = await settleDebts(group, paid, today());
@@ -61,7 +61,7 @@
 	}
 
 	async function settleAll() {
-		// Lo que se ve en el popup es lo que se apunta, aunque llegue un cambio mientras tanto.
+		// What the dialog shows is what gets recorded, even if a change arrives in the meantime.
 		const shown = debts;
 		const yes = await confirmAction({
 			title: m.balances_settle_title(),

@@ -4,8 +4,8 @@ import { emailKey } from './people';
 const urls = new Map<string, Promise<string>>();
 
 /**
- * Dirección de la foto de Gravatar de un email. A Gravatar solo le llega su huella (SHA-256).
- * Si no hay foto responde 404, y se quedan las iniciales.
+ * Address of an email's Gravatar photo. Gravatar only gets its fingerprint (SHA-256). With no photo it answers
+ * 404, and the initials stay.
  */
 export function gravatarUrl(email: string): Promise<string> {
 	const key = emailKey(email);
@@ -17,5 +17,5 @@ export function gravatarUrl(email: string): Promise<string> {
 	return url;
 }
 
-/** Fotos que ya han fallado: sin esto se pedirían otra vez en cada pantalla. */
+/** Photos that have already failed: without this they'd be requested again on every screen. */
 export const withoutPhoto = new Set<string>();

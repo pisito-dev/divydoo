@@ -1,13 +1,13 @@
 /**
- * Entrar en un grupo con su enlace. Corre en un servidor (Vercel) porque
- * Dexie Cloud solo deja dar acceso sin invitar por email con la clave de la base de datos.
+ * Joining a group with its link. Runs on a server (Vercel) because Dexie Cloud only allows giving access without
+ * an email invitation with the database key.
  *
- * Esa clave lo puede todo, así que aquí no se devuelve nada que no haga falta, y solo se
- * escribe después de comprobar el código del enlace y la sesión de quien entra.
+ * That key can do everything, so nothing unnecessary is returned here, and it only writes after checking the
+ * link's code and the session of whoever is joining.
  *
- *   { groupId, code }            -> nombre del grupo y de sus personas
- *   { groupId, email }           -> lo mismo, si ese email está invitado: es lo que lleva el correo
- *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
+ *   { groupId, code }            -> the name of the group and of its people
+ *   { groupId, email }           -> the same, if that email is invited: it's what the email carries
+ *   { groupId, code, personId }  -> gives access to that person. Needs the Dexie session.
  */
 
 import { database, isInside, normalize, realmOf } from './_dexie.js';
@@ -16,21 +16,21 @@ import { answer, digest, Refused, sameSecret, whoIs } from './_http.js';
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
 
-/** Lo mismo que `guestPermissions` en src/lib/data/access.ts. Hay un test que lo comprueba. */
+/** Same as `guestPermissions` in src/lib/data/access.ts. A test checks it. */
 export const permissions = { manage: ['expenses', 'payments', 'categories'] };
 
 /** @param {Config} config @param {Request} request */
 async function handle(config, request) {
 	/** @type {any} */
 	const { groupId, code, personId, email } = (await request.json().catch(() => undefined)) ?? {};
-	// Con solo el email se puede mirar, nunca entrar: para eso hacen falta el código o la sesión.
+	// The email alone allows looking, never joining: that takes the code or the session.
 	const guest = code === undefined && personId === undefined ? normalize(email) : '';
 	if (![groupId, guest ? 'x' : code, personId ?? 'x'].every((v) => typeof v === 'string' && /^[\w-]{1,64}$/.test(v)))
 		throw new Refused(404, 'link');
 
 	const db = database(config);
 	const group = await db.get('groups', groupId);
-	// La misma respuesta si no existe, si se ha anulado o si el código no es ese: no da pistas.
+	// The same answer whether it doesn't exist, has been cancelled or the code is another one: no hints.
 	const open = guest || (group?.inviteCode && sameSecret(group.inviteCode, code));
 	if (!group || !open || group.archivedAt) throw new Refused(404, 'link');
 	const realmId = realmOf(groupId);
@@ -61,13 +61,13 @@ async function handle(config, request) {
 
 	const user = await whoIs(config, request);
 	const mine = members.filter((m) => m.userId === user.userId || normalize(m.email) === user.email);
-	// Si ya estaba en la lista con ese email, es esa persona, elija lo que elija.
+	// If they were already in the list with that email, that's who they are, whatever they pick.
 	const person = people.find((p) => normalize(p.email) === user.email) ?? people.find((p) => p.id === personId);
 	if (!person) throw new Refused(404, 'person');
 	const isMine = normalize(person.email) === user.email;
 	if (!isMine && isTaken(person)) throw new Refused(409, 'taken');
 
-	// Siempre la misma fila para la misma persona: así, dos peticiones a la vez no la meten dos veces.
+	// Always the same row for the same person: that way two simultaneous requests don't add them twice.
 	const id = mine.find((m) => !m.rejected)?.id ?? `mmb${digest(`${groupId}:${user.userId}`).toString('hex').slice(0, 32)}`;
 	if (!mine.some(isInside)) {
 		await db.put('members', {
@@ -82,7 +82,7 @@ async function handle(config, request) {
 			permissions
 		});
 	}
-	// Las invitaciones por email que quedaran pendientes ya no hacen falta.
+	// Any email invitations still pending are no longer needed.
 	const replaced = [user.email, normalize(person.email)].filter(Boolean);
 	const pending = members.filter((m) => m.id !== id && !isInside(m) && replaced.includes(normalize(m.email)));
 	for (const member of pending) await db.remove('members', member.id);

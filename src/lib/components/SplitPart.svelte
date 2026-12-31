@@ -1,4 +1,4 @@
-<!-- Lo que le toca a una persona, según cómo se reparta: una casilla, unas partes o un importe. -->
+<!-- One person's part, depending on how it's split: a checkbox, some shares or an amount. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney, toInput } from '#lib/money.ts';
@@ -12,9 +12,9 @@
 		person: Person;
 		amount: number | null;
 		currency: string;
-		/** Si se enseñan ya los errores. */
+		/** Whether errors show yet. */
 		tried: boolean;
-		/** El reparto entero no cuadra. */
+		/** The whole split doesn't add up. */
 		invalid: boolean;
 	}
 	let { split, person, amount, currency, tried, invalid }: Props = $props();

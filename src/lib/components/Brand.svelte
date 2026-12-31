@@ -1,4 +1,4 @@
-<!-- El logo y el nombre, arriba de las páginas a las que se llega con una invitación. -->
+<!-- The logo and the name, at the top of the pages reached through an invitation. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Logo from './Logo.svelte';

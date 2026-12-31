@@ -3,9 +3,9 @@ import type { Catalog, Category } from './category';
 
 export interface Summary {
 	total: number;
-	/** De más a menos. */
+	/** From most to least. */
 	categories: [Category, number][];
-	/** Lo que ha adelantado cada persona y lo que le toca. No cuenta los pagos entre personas. */
+	/** What each person has put in and what their part is. Payments between people don't count. */
 	people: Map<string, { paid: number; share: number }>;
 }
 

@@ -16,10 +16,10 @@
 		group: Group;
 		people: Person[];
 		payment?: Payment;
-		/** Deudas pendientes: propone una y dice cuánto queda. */
+		/** Outstanding debts: suggests one and says how much is left. */
 		debts?: Paid[];
 		me?: Person;
-		/** `before`: el pago como estaba al abrirlo. */
+		/** `before`: the payment as it was when opened. */
 		onsave: (input: PaymentInput, before?: Payment) => Promise<unknown>;
 	}
 	let { group, people, payment, debts = [], me, onsave }: Props = $props();
@@ -48,7 +48,7 @@
 		return '';
 	});
 
-	/** Nadie se paga a sí mismo: si pasa a pagar quien recibía, se intercambian. */
+	/** Nobody pays themselves: if whoever was receiving becomes the payer, they swap. */
 	function setFrom(id: string) {
 		if (id === to) to = from;
 		from = id;
@@ -119,7 +119,7 @@
 	#hint {
 		margin: 0;
 	}
-	/* Con la letra o el zoom muy grandes (app.css). */
+	/* With very large text or zoom (app.css). */
 	@media (max-width: 19.5em) {
 		.pair {
 			grid-template-columns: 1fr;

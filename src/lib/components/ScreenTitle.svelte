@@ -1,4 +1,4 @@
-<!-- Lo de arriba de casi todas las pantallas: la flecha de volver, el título y la barra fija que los recuerda al bajar. -->
+<!-- The top of almost every screen: the back arrow, the title and the sticky bar that keeps them in sight when scrolling. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Group } from '#lib/db.ts';
@@ -6,8 +6,8 @@
 	import BackLink from './BackLink.svelte';
 	import StickyBar from './StickyBar.svelte';
 
-	// Con `group` vuelve a ese grupo; con `label`, a donde diga.
-	let { title, href, group, label, action }: { title: string; href: string; group?: Group; label?: string; /** El botón del final, también en la barra. */ action?: Snippet } = $props();
+	// With `group` it goes back to that group; with `label`, wherever it says.
+	let { title, href, group, label, action }: { title: string; href: string; group?: Group; label?: string; /** The button at the end, also in the bar. */ action?: Snippet } = $props();
 </script>
 
 <BackLink {href} {group} {label} />
@@ -25,7 +25,7 @@
 		justify-content: space-between;
 		margin-top: 0.3rem;
 	}
-	/* A la altura del título, sin agrandar la fila. */
+	/* Level with the title, without making the row taller. */
 	div > :global(button) {
 		flex: none;
 		min-width: 2.75rem;

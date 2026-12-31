@@ -1,4 +1,4 @@
-<!-- Tu círculo, arriba en la portada: lleva a tu cuenta. -->
+<!-- Your circle, at the top of the home screen: it leads to your account. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';

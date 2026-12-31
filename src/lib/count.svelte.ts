@@ -2,13 +2,13 @@ import { untrack } from 'svelte';
 import { cubicOut } from 'svelte/easing';
 import { prefersReducedMotion, Tween } from 'svelte/motion';
 
-/** Lo último que se enseñó de cada importe: al volver de apuntar un gasto, la pantalla es nueva. */
+/** The last thing shown for each amount: coming back from adding an expense, the screen is new. */
 const shown = new Map<string, number>();
 
-/** Que algo recién apuntado empiece a contar desde cero. */
+/** Makes something just added start counting from zero. */
 export const countFromZero = (...keys: string[]) => keys.forEach((key) => shown.set(key, 0));
 
-/** Un importe que, cuando cambia, sube o baja hasta el nuevo. Sin `key` sale tal cual. */
+/** An amount that, when it changes, rises or falls to the new one. Without `key` it shows as is. */
 export function countTo(key: string | undefined, value: () => number) {
 	if (!key) return {
 			get current() {
@@ -22,7 +22,7 @@ export function countTo(key: string | undefined, value: () => number) {
 		untrack(() => {
 			if (count.target === next) return;
 			if (prefersReducedMotion.current) return void count.set(next, { duration: 0 });
-			// De deber a que te deban no se pasa bajando: el título ya ha cambiado, así que empieza de cero.
+			// Going from owing to being owed isn't a countdown: the title has already changed, so it starts from zero.
 			if (count.current * next < 0) void count.set(0, { duration: 0 });
 			void count.set(next);
 		});

@@ -2,24 +2,24 @@ import { m } from './paraglide/messages.js';
 import { getLocale, isLocale, localStorageKey, overwriteGetLocale, type Locale } from './paraglide/runtime.js';
 import { stored } from './stored';
 
-/** El inglés tiene varias formas de escribir las fechas: la del dispositivo o, si está en otro idioma, la británica. */
+/** English has several ways of writing dates: the device's or, if that's in another language, the British one. */
 const english = globalThis.navigator?.languages?.find((language) => /^en-/.test(language)) ?? 'en-GB';
-/** Cómo se escriben los números y las fechas en cada idioma. */
+/** How numbers and dates are written in each language. */
 const formats: Record<Locale, string> = { en: english, es: 'es-ES', ca: 'ca-ES' };
 
-/** El elegido a mano, o el del sistema. Sin ninguno de los nuestros, inglés. */
+/** The one picked by hand, or the system's. If it's none of ours, English. */
 const detect = getLocale;
-// Es estado: al cambiar, Svelte cambia solo los textos que hay en pantalla, sin pintarla otra vez.
+// It's state: when it changes, Svelte only swaps the texts on screen, without drawing it again.
 let current = $state<Locale>(detect());
 overwriteGetLocale(() => current);
 
-/** Para dar formato a números y fechas. */
+/** To format numbers and dates. */
 export const locale = () => formats[current];
 
 /**
- * Algo que depende del idioma y se usa mucho: se calcula una vez y otra cuando cambia. Lo que lleve
- * textos fuera de un componente tiene que ir así, o se quedaría en el idioma de antes. Y dentro de los
- * que están siempre puestos (los del layout), en un $derived.
+ * Something that depends on the language and gets used a lot: it's worked out once, and again when it changes.
+ * Anything with texts outside a component has to go like this, or it would stay in the previous language. And
+ * inside the ones that are always mounted (the layout's), in a $derived.
  */
 export function perLanguage<T>(make: () => T): () => T {
 	let made: { locale: Locale; value: T } | undefined;
@@ -44,13 +44,13 @@ export function chosenLanguage(): Locale | 'auto' {
 export function chooseLanguage(chosen: Locale | 'auto') {
 	stored.set(localStorageKey, chosen === 'auto' ? '' : chosen);
 	current = chosen === 'auto' ? detect() : chosen;
-	document.documentElement.lang = current; // para el lector de pantalla y el corrector
+	document.documentElement.lang = current; // for the screen reader and the spell checker
 }
 
 export const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 /** "Ana, Leo y Mati" */
 export const listOf = (items: string[]) => new Intl.ListFormat(locale()).format(items);
-/** "," o ".", según el idioma. */
+/** "," or ".", depending on the language. */
 export const decimalMark = perLanguage(
 	() => new Intl.NumberFormat(locale()).formatToParts(1.5).find(({ type }) => type === 'decimal')?.value ?? '.'
 );

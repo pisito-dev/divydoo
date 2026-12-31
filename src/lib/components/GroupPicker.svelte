@@ -1,4 +1,4 @@
-<!-- En qué grupo va el gasto. Se despliega con los demás. -->
+<!-- Which group the expense goes to. Unfolds with the others. -->
 <script lang="ts">
 	import type { Group } from '#lib/db.ts';
 	import { groupLook } from '#lib/look.ts';

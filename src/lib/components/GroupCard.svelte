@@ -1,4 +1,4 @@
-<!-- Un grupo en el inicio: cómo vas en él y quién hay. -->
+<!-- A group on the home screen: how you're doing in it and who's there. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { computeBalances, spentIn } from '#lib/balances.ts';
@@ -18,7 +18,7 @@
 		people: Person[];
 		expenses: Expense[];
 		payments: Payment[];
-		/** El email de quien mira. */
+		/** The email of whoever is looking. */
 		email?: string;
 	}
 	let { group, people, expenses, payments, email }: Props = $props();
@@ -80,7 +80,7 @@
 		gap: 0.3rem;
 		margin-top: 0.5rem;
 	}
-	/* Con la letra o el zoom muy grandes (app.css). */
+	/* With very large text or zoom (app.css). */
 	@media (max-width: 19.5em) {
 		.faces {
 			flex-wrap: wrap;

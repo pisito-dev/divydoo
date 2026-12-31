@@ -1,4 +1,4 @@
-/** La base de datos y lo que comparten los demás archivos de esta carpeta. */
+/** The database and what the other files in this folder share. */
 import type { EntityTable } from 'dexie';
 import { DivydooDB, type Group } from '../db';
 
@@ -6,16 +6,16 @@ const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || 
 export const syncEnabled = Boolean(databaseUrl);
 export const db = new DivydooDB(databaseUrl);
 
-/** Lo que hay dentro de un grupo. */
+/** What's inside a group. */
 export const childTables = (): EntityTable<{ id: string; groupId: string; realmId?: string }, 'id'>[] => [
 	db.people,
 	db.expenses,
 	db.payments,
 	db.categories
 ];
-/** Todo lo que se toca al compartir un grupo. */
+/** Everything touched when sharing a group. */
 export const sharedTables = () => [db.groups, ...childTables(), db.realms, db.members];
 
 export const newRow = () => ({ id: crypto.randomUUID() as string, createdAt: Date.now() });
-/** Lo que lleva todo lo de un grupo. Con su mismo realm, para que lo vean todos. */
+/** What everything in a group carries. With its same realm, so that everyone sees it. */
 export const childOf = (group: Group) => ({ ...newRow(), groupId: group.id, ...(group.realmId ? { realmId: group.realmId } : {}) });
