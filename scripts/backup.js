@@ -11,13 +11,15 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** La publicada, y no la de dexie-cloud.json, que es la de pruebas. BACKUP_URL es para probar esto. */
-const DATABASE = process.env.BACKUP_URL ?? 'https://zeqphtjqo.dexie.cloud';
 const KEEP = 8;
 const WEEK = 6.5 * 24 * 60 * 60_000; // algo menos, para que no se vaya retrasando
 const CLI = 'dexie-cloud@3.0.7';
 
 const project = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Aquí y no con --env-file, para que valga también cuando lo lanza el Mac.
+process.loadEnvFile(join(project, '.env'));
+/** La publicada: la de dexie-cloud.json y la de VITE_DEXIE_CLOUD_URL son las de pruebas. */
+const DATABASE = process.env.BACKUP_URL ?? '';
 const folder = join(project, 'backups');
 const key = join(project, 'dexie-cloud.key');
 const job = 'com.divydoo.backup';
@@ -27,6 +29,7 @@ const plist = join(homedir(), 'Library/LaunchAgents', `${job}.plist`);
 const copies = () => readdirSync(folder).filter((name) => /^divydoo-\d{4}-\d\d-\d\d\.zip$/.test(name)).sort();
 
 function backup() {
+	if (!DATABASE) throw new Error('Falta BACKUP_URL en .env');
 	// Sin la clave, la herramienta se quedaría esperando un código por email.
 	if (!JSON.parse(readFileSync(key, 'utf8'))[DATABASE]) throw new Error(`dexie-cloud.key no tiene la clave de ${DATABASE}`);
 	// La herramienta solo mira la base de datos de dexie-cloud.json: se le da otra carpeta con el suyo.
