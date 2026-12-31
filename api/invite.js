@@ -10,7 +10,8 @@
  *   { groupId, code, personId }  -> da acceso a esa persona. Necesita la sesión de Dexie.
  */
 
-import { answer, database, digest, isInside, normalize, Refused, sameSecret, whoIs } from './_dexie.js';
+import { database, isInside, normalize, realmOf } from './_dexie.js';
+import { answer, digest, Refused, sameSecret, whoIs } from './_http.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
@@ -32,7 +33,7 @@ async function handle(config, request) {
 	// La misma respuesta si no existe, si se ha anulado o si el código no es ese: no da pistas.
 	const open = guest || (group?.inviteCode && sameSecret(group.inviteCode, code));
 	if (!group || !open || group.archivedAt) throw new Refused(404, 'link');
-	const realmId = `rlm~${groupId}`;
+	const realmId = realmOf(groupId);
 	if (group.realmId !== realmId) throw new Refused(404, 'link');
 
 	const [rows, members] = await Promise.all([db.list('people', realmId), db.list('members', realmId)]);

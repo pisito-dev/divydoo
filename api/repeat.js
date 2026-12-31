@@ -8,8 +8,9 @@
  */
 import { firstDate, isRepeat, nextDate, nextOf, passOn, repeatId, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
 import { same } from '../src/lib/same.js';
-import { database, normalize, scheduled } from './_dexie.js';
+import { database, normalize, realmOf } from './_dexie.js';
 import { report } from './_failures.js';
+import { scheduled } from './_http.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
@@ -47,7 +48,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		const person = people.find((p) => p.id === id && p.groupId === group.id);
 		if (!person || person.leftAt) return false;
 		const email = normalize(person.email);
-		const inside = members.filter((m) => m.realmId === `rlm~${group.id}`).map((m) => normalize(m.email));
+		const inside = members.filter((m) => m.realmId === realmOf(group.id)).map((m) => normalize(m.email));
 		return !email || !inside.length || inside.includes(email);
 	};
 

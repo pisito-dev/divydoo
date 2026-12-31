@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { attempt, Refused } from '../../api/_dexie.js';
+import { attempt, Refused } from '../../api/_http.js';
 import { describe as describeFailure } from '../../api/_failures.js';
 
 const env = { VITE_UMAMI_URL: 'https://stats.test', VITE_UMAMI_WEBSITE_ID: 'w', VERCEL_GIT_COMMIT_SHA: 'abcdef1234' };

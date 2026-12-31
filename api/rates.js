@@ -6,7 +6,8 @@
  * solo y sirve sin conexión. Así da igual cuánta gente use la app: el plan gratis tiene 1000
  * consultas al mes y, a una por hora como mucho, no pueden salir más de 744.
  */
-import { database, reply, scheduled } from './_dexie.js';
+import { database } from './_dexie.js';
+import { reply, scheduled } from './_http.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */

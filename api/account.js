@@ -7,7 +7,8 @@
  *   { confirm: true }  -> lo hace. Si se corta a medias, se puede repetir.
  */
 
-import { answer, database, isInside, normalize, whoIs } from './_dexie.js';
+import { database, groupIdOf, isInside, normalize } from './_dexie.js';
+import { answer, whoIs } from './_http.js';
 
 /** @typedef {import('./_dexie.js').Config} Config */
 /** @typedef {import('./_dexie.js').Row} Row */
@@ -33,10 +34,10 @@ async function planOf(db, user) {
 	const found = (
 		await Promise.all([db.where('members', 'userId', user.userId), db.where('members', 'email', user.email)])
 	).flat();
-	const realms = [...new Set(found.filter(isMine).map((m) => m.realmId))].filter((id) => id?.startsWith('rlm~'));
+	const realms = [...new Set(found.filter(isMine).map((m) => m.realmId))].filter(groupIdOf);
 	const shared = await Promise.all(
 		realms.map(async (realmId) => {
-			const [group, members] = await Promise.all([db.get('groups', realmId.slice(4)), db.list('members', realmId)]);
+			const [group, members] = await Promise.all([db.get('groups', groupIdOf(realmId) ?? ''), db.list('members', realmId)]);
 			if (!group || group.realmId !== realmId) return;
 			const mine = members.filter(isMine);
 			const heir = heirOf(members.filter((m) => !isMine(m) && isInside(m)));
@@ -54,7 +55,7 @@ async function erase(db, { group, members }) {
 	const { realmId } = group;
 	for (const table of CHILDREN) for (const row of await db.list(table, realmId)) if (row.groupId === group.id) await db.remove(table, row.id);
 	await db.remove('groups', group.id);
-	if (!realmId.startsWith('rlm~')) return;
+	if (!groupIdOf(realmId)) return;
 	for (const member of members) await db.remove('members', member.id);
 	await db.remove('realms', realmId);
 }

@@ -10,9 +10,10 @@
 import { sendNotification } from 'web-push';
 import { decimalsOf } from '../src/lib/decimals.js';
 import { repeatId } from '../src/lib/repeat.js';
+import { configOf, database, groupIdOf, normalize, realmOf } from './_dexie.js';
 import { report } from './_failures.js';
+import { attempt, digest, reply, sameSecret } from './_http.js';
 import { textsIn } from './_push-texts.js';
-import { attempt, configOf, database, digest, normalize, reply, sameSecret } from './_dexie.js';
 
 /** @typedef {import('./_dexie.js').Row} Row */
 /** @typedef {{ kind: 'expenses' | 'payments', row: Row, share?: number }} News */
@@ -93,14 +94,14 @@ export async function notify(db, changes, send) {
 	for (const { type, table, value } of changes) {
 		if (type !== 'upsert' || (table !== 'expenses' && table !== 'payments') || value?.resaved) continue;
 		// Lo que no se ha compartido es solo de quien lo apunta.
-		if (typeof value?.groupId !== 'string' || value.realmId !== `rlm~${value.groupId}`) continue;
+		if (typeof value?.groupId !== 'string' || groupIdOf(value.realmId) !== value.groupId) continue;
 		// Si el mismo llega dos veces en la llamada, cuenta el último.
 		const others = (byGroup.get(value.groupId) ?? []).filter(({ row }) => row.id !== value.id);
 		byGroup.set(value.groupId, [...others, { table, row: value }]);
 	}
 	let sent = 0;
 	for (const [groupId, rows] of byGroup) {
-		const realmId = `rlm~${groupId}`;
+		const realmId = realmOf(groupId);
 		const [group, members, everyone] = await Promise.all([db.get('groups', groupId), db.list('members', realmId), db.list('people', realmId)]);
 		if (!group || group.realmId !== realmId || group.archivedAt) continue;
 		const people = everyone.filter((p) => p.groupId === groupId);
