@@ -5,13 +5,14 @@
 	import Icon from './Icon.svelte';
 
 	interface Props {
+		id?: string;
 		value: string;
 		label: string;
 		/** Si `label` no cabe. */
 		placeholder?: string;
 		filter?: Snippet;
 	}
-	let { value = $bindable(), label, placeholder = label, filter }: Props = $props();
+	let { id, value = $bindable(), label, placeholder = label, filter }: Props = $props();
 	let input = $state<HTMLInputElement>();
 	export const focus = () => input?.focus();
 	export const blur = () => input?.blur();
@@ -20,7 +21,7 @@
 <div class="box">
 	<div class="text">
 		<Icon name="search" />
-		<input bind:this={input} bind:value type="search" aria-label={label} {placeholder} autocomplete="off" enterkeyhint="search" />
+		<input {id} bind:this={input} bind:value type="search" aria-label={label} {placeholder} autocomplete="off" enterkeyhint="search" />
 		{#if value}
 			<button
 				type="button"

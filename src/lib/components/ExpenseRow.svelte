@@ -1,6 +1,7 @@
 <!-- Un gasto en la lista del grupo. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { dayLabel } from '#lib/dates.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import type { Movement } from '#lib/movements.ts';
@@ -15,18 +16,19 @@
 		entry: Extract<Movement, { kind: 'expenses' }>;
 		groupId: string;
 		currency: string;
-		/** Al volver, se vuelve al buscador. */
-		searching: boolean;
 		/** Las que se señalan. */
 		words: string[];
 	}
-	let { entry, groupId, currency, searching, words }: Props = $props();
+	let { entry, groupId, currency, words }: Props = $props();
+
+	/** Al volver, se vuelve al buscador: el del grupo o el del año. */
+	const back = $derived(!page.url.searchParams.has('search') ? '' : page.params.year ? `?search=${page.params.year}` : '?search');
 
 	/** Dónde empieza la última palabra: la marca de que se repite va pegada a ella, para que no caiga sola a otra línea. */
 	const cut = $derived(entry.title.lastIndexOf(' ') + 1);
 </script>
 
-<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: groupId, expenseId: entry.id })}{searching ? '?search' : ''}">
+<a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: groupId, expenseId: entry.id })}{back}">
 	<CategoryTile category={entry.category} />
 	<span class="grow"><strong>{#if entry.repeats}<Marked text={entry.title.slice(0, cut)} {words} /><span class={{ together: entry.title.length - cut < 20 }}
 				><Marked text={entry.title.slice(cut)} {words} /><span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span></span

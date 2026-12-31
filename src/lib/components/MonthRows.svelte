@@ -34,7 +34,7 @@
 	<li transition:makeRoom={{ still: searching }} {@attach arrive(entry.id)}>
 		<SwipeRow ondelete={group.archivedAt ? undefined : () => remove(entry)}>
 			{#if entry.kind === 'expenses'}
-				<ExpenseRow {entry} groupId={group.id} currency={group.currency} {searching} {words} />
+				<ExpenseRow {entry} groupId={group.id} currency={group.currency} {words} />
 			{:else}
 				<PaymentRow
 					{entry}

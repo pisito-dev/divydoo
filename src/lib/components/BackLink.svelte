@@ -6,12 +6,12 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 
-	// Con `group` vuelve a ese grupo; con `label`, a donde diga.
+	// Con `group` vuelve a ese grupo; con `label`, a donde diga. Con los dos se ve el grupo, pero vuelve a algo suyo, como un año.
 	let { href, group, label }: { href: string; group?: Group; label?: string } = $props();
 	const look = $derived(groupLook(group ?? { name: '' }));
 </script>
 
-<a {href} style={label ? '--cat-ink: var(--brand)' : colorStyle(look.color)} aria-label={(label ?? group?.name) ? m.back_to({ place: label ?? group?.name ?? '' }) : m.back_to_group()}>
+<a {href} style={!group && label ? '--cat-ink: var(--brand)' : colorStyle(look.color)} aria-label={(label ?? group?.name) ? m.back_to({ place: label ?? group?.name ?? '' }) : m.back_to_group()}>
 	<Icon name="chevron-left" />
 	{#if group}
 		<span class="mini"><Icon name={look.icon} /></span>

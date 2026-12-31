@@ -377,6 +377,23 @@
 	"search_none": "No hi ha cap despesa així",
 	"search_none_text": "Prova amb una altra paraula.",
 	"search_none_filter": "Prova amb una altra paraula o treu el filtre.",
+	"search_everywhere": "Cerca a tots",
+	"search_outside": [
+		{
+			"declarations": [
+				"input count",
+				"input year",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 despesa fora del {year}",
+				"n=other": "{count} despeses fora del {year}"
+			}
+		}
+	],
 	"search_clear": "Esborra el text",
 	"paid_by_you": "Has pagat tu",
 	"paid_by": "Ha pagat {name}",

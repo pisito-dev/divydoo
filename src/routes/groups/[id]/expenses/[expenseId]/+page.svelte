@@ -25,8 +25,11 @@
 	/** Si ya salió el siguiente, la repetición la lleva ese. */
 	const repeating = $derived($data?.expenses.filter(isRepeating).find((e) => e.series === expense?.series && e.id !== expenseId));
 	/** A donde se ve en la lista. Si se abrió desde el buscador, a lo encontrado. */
-	const listOf = (date = '') =>
-		page.url.searchParams.has('search') ? `${resolve('/groups/[id]/[[tab=tab]]', { id })}?search` : listUrl(id, date, $data);
+	function listOf(date = '') {
+		const year = page.url.searchParams.get('search');
+		if (year === null) return listUrl(id, date, $data);
+		return `${year ? resolve('/groups/[id]/years/[year]', { id, year }) : resolve('/groups/[id]/[[tab=tab]]', { id })}?search`;
+	}
 	const leave = (date: string) => goto(listOf(date), { replace: true });
 </script>
 

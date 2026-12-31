@@ -14,10 +14,10 @@
 	import InviteReminder from '#lib/components/InviteReminder.svelte';
 	import Movements from '#lib/components/Movements.svelte';
 	import People from '#lib/components/People.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import RepeatingList from '#lib/components/RepeatingList.svelte';
 	import StickyBar from '#lib/components/StickyBar.svelte';
-	import Search, { clearSearch } from '#lib/components/Search.svelte';
+	import Search, { ENOUGH } from '#lib/components/Search.svelte';
+	import SearchButton from '#lib/components/SearchButton.svelte';
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
@@ -60,21 +60,13 @@
 	const nameOf = (personId: string) => names.get(personId) ?? m.person_unknown();
 
 	const groupUrl = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }));
-	let search = $state<Search>();
 	const searching = $derived(page.url.searchParams.has('search'));
-	async function openSearch(event: MouseEvent) {
-		clearSearch(id);
-		openKeyboard(event, 'search', m.search_short());
-		await goto(`${groupUrl}?search`, { reset: false });
-		scrollTo(0, 0); // desde la barra fija se llega a media lista
-		search?.focus();
-	}
 </script>
 
 {#snippet searchButton()}
 	<!-- Con pocos se ven todos de un vistazo. -->
-	{#if !tab && expenses.length >= 10}
-		<button class="link" aria-label={m.search_open()} onclick={openSearch}><Icon name="search" /></button>
+	{#if !tab && expenses.length >= ENOUGH}
+		<SearchButton groupId={id} href={groupUrl} />
 	{/if}
 {/snippet}
 
@@ -84,7 +76,7 @@
 		<h1>{m.group_missing()}</h1>
 		<p>{m.group_missing_text()}</p>
 	{:else if group && searching}
-		<Search bind:this={search} {group} {expenses} {people} {me} {catalog} {nameOf} {gone} />
+		<Search {group} {expenses} {people} {me} {catalog} {nameOf} {gone} />
 	{:else if group}
 		<div class="top">
 			<h1 class="title"><CategoryTile category={look} /><span>{group.name}</span></h1>
@@ -166,7 +158,7 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 	}
-	.top button {
+	.top > :global(button) {
 		flex: none;
 		min-width: 2.75rem;
 		min-height: 2.75rem;

@@ -26,8 +26,9 @@
 		/** Al buscar, los gastos que se enseñan y las palabras que se señalan. `expenses` sigue llevando todos. */
 		found?: Expense[];
 		words?: string[];
+		monthName?: (month: string) => string;
 	}
-	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set(), found, words = [] }: Props = $props();
+	let { group, expenses, payments, me, catalog, waiting = false, nameOf, gone = new Set(), found, words = [], monthName = (month) => monthLabel(month) }: Props = $props();
 
 	const months = $derived(byMonth(movementsOf(found ?? expenses, payments, { me, catalog, nameOf, gone, words })));
 	/** Al buscar se ve todo lo encontrado. */
@@ -36,7 +37,7 @@
 </script>
 
 {#each folds.shown as month (month)}
-	<h2>{monthLabel(month)}</h2>
+	<h2>{monthName(month)}</h2>
 	<ul class="list"><MonthRows {group} {expenses} entries={entriesOf(month)} searching={Boolean(found)} {words} /></ul>
 {:else}
 	<div class="empty">

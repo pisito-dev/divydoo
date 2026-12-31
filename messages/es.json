@@ -377,6 +377,23 @@
 	"search_none": "No hay ningún gasto así",
 	"search_none_text": "Prueba con otra palabra.",
 	"search_none_filter": "Prueba con otra palabra o quita el filtro.",
+	"search_everywhere": "Buscar en todos",
+	"search_outside": [
+		{
+			"declarations": [
+				"input count",
+				"input year",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 gasto fuera de {year}",
+				"n=other": "{count} gastos fuera de {year}"
+			}
+		}
+	],
 	"search_clear": "Borrar lo escrito",
 	"paid_by_you": "Pagaste tú",
 	"paid_by": "Pagó {name}",
