@@ -90,7 +90,7 @@
 >
 	<SearchBox bind:this={input} bind:value={last.query} label={m.search_open()} placeholder={filterable ? m.search_short() : undefined} filter={filterable ? payerFilter : undefined} />
 </form>
-<StickyBar title={sought || m.search_open()} look={groupLook(group)} href={back} place={group.name}>
+<StickyBar title={sought || m.search_open()} groupName={group.name} look={groupLook(group)} href={back} place={group.name}>
 	{#snippet action()}
 		<button class="link" aria-label={m.search_open()} onclick={focus}><Icon name="search" /></button>
 	{/snippet}

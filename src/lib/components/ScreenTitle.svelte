@@ -11,4 +11,4 @@
 
 <BackLink {href} {group} {label} />
 <h1>{title}</h1>
-<StickyBar {title} look={group && groupLook(group)} {href} place={label ?? group?.name} />
+<StickyBar {title} groupName={group?.name} look={group && groupLook(group)} {href} place={label ?? group?.name} />

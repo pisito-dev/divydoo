@@ -11,6 +11,8 @@
 
 	interface Props {
 		title: string;
+		/** Dentro de un grupo, su nombre: solo con el icono no se sabe cuál es. */
+		groupName?: string;
 		/** El icono y el color del grupo. */
 		look?: Look;
 		/** A dónde vuelve la flecha, y cómo se llama. Sin él no hay flecha. */
@@ -21,7 +23,7 @@
 		/** El botón del final. */
 		action?: Snippet;
 	}
-	let { title, look, href, place, mark, action }: Props = $props();
+	let { title, groupName, look, href, place, mark, action }: Props = $props();
 
 	let passed = $state(false);
 	const watch: Attachment = (mark) => {
@@ -40,7 +42,7 @@
 			{#if href}<a class="back" {href} aria-label={place ? m.back_to({ place }) : m.back_to_group()}><Icon name="chevron-left" /></a>{/if}
 			{@render mark?.()}
 			{#if look}<CategoryTile category={look} />{/if}
-			<strong>{title}</strong>
+			<span class="titles"><strong>{title}</strong>{#if groupName}<span class="small muted">{groupName}</span>{/if}</span>
 			{@render action?.()}
 		</div>
 	</div>
@@ -82,13 +84,19 @@
 		width: 1.1rem;
 		height: 1.1rem;
 	}
-	strong {
+	.titles {
 		flex: 1;
 		min-width: 0;
+		line-height: 1.2;
+	}
+	.titles > * {
+		display: block;
 		overflow: hidden;
-		font-size: 1.1rem;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	strong {
+		font-size: 1.1rem;
 	}
 	.inside > :global(button) {
 		flex: none;
