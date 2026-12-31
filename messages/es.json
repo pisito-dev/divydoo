@@ -663,7 +663,7 @@
 			}
 		}
 	],
-	"group_delete_lost": "Nadie podrá volver a verlos",
+	"group_delete_lost": "No se podrá recuperar nada",
 	"group_delete_debts": "Hay deudas sin saldar",
 	"group_delete_confirm": "Para confirmar, escribe «{name}»",
 	"group_delete_mismatch": "Ese no es el nombre del grupo.",

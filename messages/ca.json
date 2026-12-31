@@ -663,7 +663,7 @@
 			}
 		}
 	],
-	"group_delete_lost": "Ningú no els podrà tornar a veure",
+	"group_delete_lost": "No se'n podrà recuperar res",
 	"group_delete_debts": "Hi ha deutes sense saldar",
 	"group_delete_confirm": "Per confirmar, escriu «{name}»",
 	"group_delete_mismatch": "Aquest no és el nom del grup.",

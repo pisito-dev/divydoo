@@ -663,7 +663,7 @@
 			}
 		}
 	],
-	"group_delete_lost": "Nobody will be able to see them again",
+	"group_delete_lost": "Nothing can be recovered",
 	"group_delete_debts": "There are unpaid debts",
 	"group_delete_confirm": "To confirm, enter “{name}”",
 	"group_delete_mismatch": "That isn't the group's name.",
