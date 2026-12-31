@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { dayLabel } from '#lib/dates.ts';
-	import { formatMoney } from '#lib/money.ts';
 	import type { Movement } from '#lib/movements.ts';
 	import { stoppedText } from '#lib/repeat-text.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -23,18 +22,13 @@
 
 	/** Going back returns to the search: the group's or the year's. */
 	const back = $derived(!page.url.searchParams.has('search') ? '' : page.params.year ? `?search=${page.params.year}` : '?search');
-
-	/** Where the last word starts: the repeat mark sticks to it, so that it doesn't end up alone on another line. */
-	const cut = $derived(entry.title.lastIndexOf(' ') + 1);
-
-	/** Whether anything goes below the amount. Otherwise it's centered, as in payments. */
-	const below = $derived(Boolean(entry.original || entry.share));
 </script>
 
 {#snippet title()}
-	<strong>{#if entry.repeats}<Marked text={entry.title.slice(0, cut)} {words} /><span class={{ together: entry.title.length - cut < 20 }}
-				><Marked text={entry.title.slice(cut)} {words} /><span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span></span
-			>{:else}<Marked text={entry.title} {words} />{/if}</strong>
+	<span class="title">
+		<strong class={{ cut: !words.length }}><Marked text={entry.title} {words} /></strong>
+		{#if entry.repeats}<span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span>{/if}
+	</span>
 {/snippet}
 
 {#snippet amount()}
@@ -51,14 +45,11 @@
 <a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: groupId, expenseId: entry.id })}{back}">
 	<CategoryTile category={entry.category} />
 	<span class="grow">
-		{#if below}
+		{#if entry.share}
 			<span class="line">{@render title()}{@render amount()}</span>
 			<span class="line details small muted">
 				{@render payer()}
-				<span class="end num">
-					{#if entry.original}<span>{formatMoney(entry.original.amount, entry.original.currency)}</span>{/if}
-					{#if entry.share}<span>{m.expense_your_share()} <CountedMoney id="{entry.id}:share" value={entry.share} {currency} /></span>{/if}
-				</span>
+				<span class="share num">{m.expense_your_share()} <CountedMoney id="{entry.id}:share" value={entry.share} {currency} /></span>
 			</span>
 		{:else}
 			<span class="line">{@render title()}</span>
@@ -68,7 +59,7 @@
 		{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]()}</span>{/if}
 		{#if entry.note}<span class="note small muted"><Marked text={entry.note} {words} /></span>{/if}
 	</span>
-	{#if !below}{@render amount()}{/if}
+	{#if !entry.share}{@render amount()}{/if}
 </a>
 
 <style>
@@ -88,11 +79,13 @@
 	.details > .payer {
 		flex: 1 1 6.5rem;
 	}
+	.title,
 	.payer {
 		display: flex;
 		gap: 0.3em;
 	}
-	/* The name is what gets cut, never the date or the amounts. */
+	/* The title and the name are what gets cut, never the date or the amounts. When searching, the title shows whole. */
+	.cut,
 	.name {
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -113,23 +106,17 @@
 		display: block;
 		color: var(--minus);
 	}
-	.together {
-		white-space: nowrap;
-	}
 	.repeats {
-		display: inline-block;
-		margin-left: 0.35rem;
+		flex: none;
+		margin-top: 0.15rem; /* level with the first line's letters */
 		color: var(--muted);
-		vertical-align: -0.15em;
 	}
 	.repeats :global(svg) {
 		width: 1rem;
 		height: 1rem;
 		stroke-width: 2;
 	}
-	.end {
-		display: grid;
-		justify-items: end;
+	.share {
 		margin-left: auto;
 	}
 	/* With very large text or zoom (app.css). */
@@ -137,6 +124,9 @@
 		.line,
 		.payer {
 			flex-wrap: wrap;
+		}
+		.cut {
+			white-space: normal;
 		}
 	}
 </style>

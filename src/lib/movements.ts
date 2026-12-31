@@ -3,7 +3,6 @@ import { totalOf } from './balances';
 import type { Catalog } from './category';
 import type { Expense, Payment, Person } from './db';
 import { m } from './paraglide/messages.js';
-import { originalOf } from './rates';
 import { stoppedBy } from './repeat.js';
 import { highlight } from './search';
 
@@ -32,7 +31,6 @@ const expenseRow = (e: Expense, { me, catalog, nameOf, gone, words }: Context) =
 	payer: e.paidBy === me?.id ? m.you() : nameOf(e.paidBy),
 	detail: e.paidBy === me?.id ? m.paid_by_you() : m.paid_by({ name: nameOf(e.paidBy) }),
 	amount: totalOf(e.splits),
-	original: originalOf(e, totalOf(e.splits)),
 	share: me ? (e.splits[me.id] ?? 0) : undefined
 });
 
