@@ -1,3 +1,4 @@
+import { fingerprint } from './fingerprint';
 import { emailKey } from './people';
 
 const urls = new Map<string, Promise<string>>();
@@ -10,10 +11,7 @@ export function gravatarUrl(email: string): Promise<string> {
 	const key = emailKey(email);
 	let url = urls.get(key);
 	if (!url) {
-		url = crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)).then((digest) => {
-			const hash = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-			return `https://gravatar.com/avatar/${hash}?s=160&d=404`;
-		});
+		url = fingerprint(key).then((hash) => `https://gravatar.com/avatar/${hash}?s=160&d=404`);
 		urls.set(key, url);
 	}
 	return url;

@@ -24,6 +24,7 @@
 	import { toast } from '#lib/toast.svelte.ts';
 	import { animateUnfold } from '#lib/unfold.ts';
 	import { watchUpdates } from '#lib/update.svelte.ts';
+	import { skipAccount } from '#lib/umami.ts';
 	import { countVisit } from '#lib/visits.ts';
 	import type { LayoutProps } from './$types';
 
@@ -48,6 +49,10 @@
 	afterNavigate(({ to }) => {
 		forgetTyping();
 		countVisit(to?.route.id);
+	});
+
+	$effect(() => {
+		if ($user.isLoggedIn && $user.email) void skipAccount($user.email).catch(() => {});
 	});
 
 	// Al entrar y al cambiar de idioma.
