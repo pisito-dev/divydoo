@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { computeBalances, simplifyDebts, totalOf } from './balances';
 import { today } from './dates';
 import type { Expense } from './db';
+import { forgetInvites } from './invite-quota';
 import {
 	addCategory,
 	addDevice,
@@ -389,6 +390,7 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	// Se le puede recuperar e invitar otra vez con el mismo email, y vuelve a verlo.
 	await restorePerson(bea.id);
 	expect((await shown()).leftAt).toBe(0);
+	forgetInvites(); // otro día
 	await invite(group, await shown(), 'bea@example.com');
 	enter('bea@example.com');
 	expect(await seen()).toBe(true);

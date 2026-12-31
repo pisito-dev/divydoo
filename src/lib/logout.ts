@@ -1,4 +1,5 @@
 import { db } from './data';
+import { forgetInvites } from './invite-quota';
 import { push } from './push.svelte';
 import { stored } from './stored';
 
@@ -15,6 +16,7 @@ export async function logout(): Promise<boolean> {
 	}
 	if (db.cloud.currentUser.value.isLoggedIn) return false;
 	await push.forget().catch(() => {});
+	forgetInvites();
 	return true;
 }
 

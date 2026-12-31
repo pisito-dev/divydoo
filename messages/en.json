@@ -677,6 +677,8 @@
 	"invite_failed": "Couldn't invite: {reason}.",
 	"reason_same_name": "someone is already called {name}",
 	"reason_email_taken": "that email already belongs to {name}",
+	"reason_invited_today": "you've already emailed {name} today. Share the group's link instead",
+	"reason_invites_limit": "you've already sent {max} email invitations today. Share the group's link, which has no limit",
 	"reason_pending": "they still have unsettled balances",
 	"reason_your_group": "the group is yours",
 	"reason_you_pending": "you still have unsettled balances",

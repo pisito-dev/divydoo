@@ -6,6 +6,7 @@ import { locale } from '../locale.svelte';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
+import { countInvite } from '../invite-quota';
 import { computeBalances } from '../balances';
 import { emailKey, hasHistory, sameName } from '../people';
 import { db, sharedTables, childOf } from './base';
@@ -77,6 +78,7 @@ export async function invite(group: Group, person: Person, address: string) {
 			await db.people.update(person.id, { email });
 			if (email === emailKey(me.email)) return; // eres tú: ya tienes acceso
 
+			countInvite(groupId, email, person.name);
 			await share(group);
 			await shareLanguage(group);
 			const existing = memberRows(groupId, email);

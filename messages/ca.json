@@ -677,6 +677,8 @@
 	"invite_failed": "No s'ha pogut convidar: {reason}.",
 	"reason_same_name": "ja hi ha algú que es diu {name}",
 	"reason_email_taken": "aquest correu ja el té {name}",
+	"reason_invited_today": "avui ja has enviat un correu a {name}. Comparteix l'enllaç del grup",
+	"reason_invites_limit": "avui ja has enviat {max} invitacions per correu. Comparteix l'enllaç del grup, que no té límit",
 	"reason_pending": "té comptes pendents",
 	"reason_your_group": "el grup és teu",
 	"reason_you_pending": "tens comptes pendents",

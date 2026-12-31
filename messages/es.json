@@ -677,6 +677,8 @@
 	"invite_failed": "No se ha podido invitar: {reason}.",
 	"reason_same_name": "ya hay alguien que se llama {name}",
 	"reason_email_taken": "ese email ya es de {name}",
+	"reason_invited_today": "hoy ya le has mandado un email a {name}. Comparte el enlace del grupo",
+	"reason_invites_limit": "hoy ya has mandado {max} invitaciones por email. Comparte el enlace del grupo, que no tiene límite",
 	"reason_pending": "tiene cuentas pendientes",
 	"reason_your_group": "el grupo es tuyo",
 	"reason_you_pending": "tienes cuentas pendientes",
