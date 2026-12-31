@@ -16,7 +16,7 @@
 	"login_email_placeholder": "tu@email.com",
 	"login_email_submit": "Continuar",
 	"login_email_hint": "Te llegará un código.",
-	"login_email_hint_named": "Entra con tu email. Te llegará un código.",
+	"login_email_enter": "Entra con tu email.",
 	"login_hello": "Hola, {name}",
 	"login_code_title": "Escribe el código",
 	"login_code_label": "Código",

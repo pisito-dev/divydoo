@@ -125,7 +125,7 @@
 		</div>
 	{/if}
 	{#if type === 'email'}
-		<p class="small muted note">{joining.name ? m.login_email_hint_named() : m.login_email_hint()} <a href={resolve('/privacy')}>{m.privacy()}</a></p>
+		<p class="small muted note">{#if joining.name}{m.login_email_enter()}<br />{/if}{m.login_email_hint()} <a href={resolve('/privacy')}>{m.privacy()}</a></p>
 	{/if}
 </dialog>
 

@@ -16,7 +16,7 @@
 	"login_email_placeholder": "tu@correu.cat",
 	"login_email_submit": "Continua",
 	"login_email_hint": "T'arribarà un codi.",
-	"login_email_hint_named": "Entra amb el teu correu. T'arribarà un codi.",
+	"login_email_enter": "Entra amb el teu correu.",
 	"login_hello": "Hola, {name}",
 	"login_code_title": "Escriu el codi",
 	"login_code_label": "Codi",
