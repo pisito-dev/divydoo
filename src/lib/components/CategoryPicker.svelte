@@ -3,9 +3,9 @@
 	import { watchOtherCategories } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
-	import Icon from './Icon.svelte';
 
 	interface Props {
 		group: Group;
@@ -52,7 +52,7 @@
 				{current.name}<br />
 				<span class="small muted">{chosen ? m.category_manual() : m.category_auto()}</span>
 			</span>
-			<span class="arrow muted"><Icon name="chevron-right" /></span>
+			<Arrow />
 		</summary>
 		{#if creating}
 			<div class="creating">

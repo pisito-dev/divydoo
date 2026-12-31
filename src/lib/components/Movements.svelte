@@ -13,6 +13,7 @@
 	import { tryTo } from '#lib/try-to.ts';
 	import { byMonth, movementsOf, spentIn, type Movement } from '#lib/movements.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 	import CountedMoney from './CountedMoney.svelte';
 	import Icon from './Icon.svelte';
@@ -103,7 +104,7 @@
 		<button class="row" aria-expanded={open} onclick={() => toggle(group.id, period)}>
 			<span class="grow">{name}</span>
 			<span class="num muted">{money(spent(months))}</span>
-			<span class={['arrow', 'muted', { open }]}><Icon name="chevron-right" /></span>
+			<Arrow {open} />
 		</button>
 		{#if open}<ul class="inside">{@render inside(period)}</ul>{/if}
 	</li>

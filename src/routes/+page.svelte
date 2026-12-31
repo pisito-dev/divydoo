@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { computeBalances, spentIn } from '#lib/balances.ts';
+	import Arrow from '#lib/components/Arrow.svelte';
 	import AccountLink from '#lib/components/AccountLink.svelte';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
@@ -103,7 +104,7 @@
 				<summary class="row">
 					<span class="tile"><Icon name="archive" /></span>
 					<span class="grow">{m.home_archived({ count: archived.length })}</span>
-					<span class="arrow muted"><Icon name="chevron-right" /></span>
+					<Arrow />
 				</summary>
 				<ul>
 					{#each archived as { group } (group.id)}

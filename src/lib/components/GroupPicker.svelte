@@ -3,8 +3,8 @@
 	import type { Group } from '#lib/db.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CategoryTile from './CategoryTile.svelte';
-	import Icon from './Icon.svelte';
 
 	let { groups, value, onchoose }: { groups: Group[]; value: string; onchoose: (id: string) => void } = $props();
 
@@ -18,7 +18,7 @@
 		<summary class="row">
 			{#if current}<CategoryTile category={groupLook(current)} />{/if}
 			<span class="grow">{current?.name}</span>
-			<span class="arrow muted"><Icon name="chevron-right" /></span>
+			<Arrow />
 		</summary>
 		<ul>
 			{#each groups.filter((group) => group.id !== value) as group (group.id)}

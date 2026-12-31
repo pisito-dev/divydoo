@@ -10,6 +10,7 @@
 	import { nextOf, stoppedBy, type Repeat } from '#lib/repeat.js';
 	import { everyText, stoppedText } from '#lib/repeat-text.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
 
@@ -53,7 +54,7 @@
 					<span class="sub">{nextText(first.title, first.expense.repeat.next)}</span>
 				{/if}
 			</span>
-			<span class="arrow muted"><Icon name="chevron-right" /></span>
+			<Arrow />
 		</summary>
 		<ul>
 			{#each items as { expense, title, stopped, next } (expense.id)}
@@ -66,7 +67,7 @@
 							{:else}<span class="sub">{capitalize(everyText(expense.repeat))} · {next}</span>{/if}
 						</span>
 						<strong class="num">{formatMoney(totalOf(nextOf(expense).splits), group.currency)}</strong>
-						<span class="muted"><Icon name="chevron-right" /></span>
+						<Arrow go />
 					</a>
 				</li>
 			{/each}

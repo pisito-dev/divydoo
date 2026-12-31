@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { deleteAccount, whatWillHappen } from '#lib/account.ts';
 	import { logout } from '#lib/logout.ts';
+	import Arrow from '#lib/components/Arrow.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import MyFace from '#lib/components/MyFace.svelte';
@@ -119,7 +120,7 @@
 				{:else}
 					<button class="row" aria-expanded={showingInstall} onclick={() => (showingInstall = !showingInstall)}>
 						{@render installing()}
-						<span class={['arrow', 'muted', { open: showingInstall }]}><Icon name="chevron-right" /></span>
+						<Arrow open={showingInstall} />
 					</button>
 					{#if showingInstall}
 						<div class="panel small">
@@ -143,7 +144,7 @@
 			<a class="row" href={resolve('/privacy')}>
 				<span class="tile"><Icon name="shield" /></span>
 				<span class="grow">{m.privacy()}</span>
-				<span class="muted"><Icon name="chevron-right" /></span>
+				<Arrow go />
 			</a>
 		</li>
 	</ul>

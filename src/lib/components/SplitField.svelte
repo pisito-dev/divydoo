@@ -5,8 +5,8 @@
 	import { formatMoney, toInput } from '#lib/money.ts';
 	import type { SplitDraft } from '#lib/split-draft.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import FieldError from './FieldError.svelte';
-	import Icon from './Icon.svelte';
 
 	interface Props {
 		split: SplitDraft;
@@ -112,7 +112,7 @@
 	<details class="list" bind:open>
 		<summary class="row">
 			<span class="grow">{payerText}<br /><span class="small muted">{splitText}</span></span>
-			<span class="arrow muted"><Icon name="chevron-right" /></span>
+			<Arrow />
 		</summary>
 		<div class="more">
 			<div class="field">

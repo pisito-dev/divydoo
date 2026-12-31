@@ -3,9 +3,9 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import Arrow from '#lib/components/Arrow.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Brand from '#lib/components/Brand.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
 	import { db } from '#lib/data.ts';
@@ -102,7 +102,7 @@
 						<button class="row" disabled={person.taken} onclick={() => choose(person)}>
 							<Avatar person={people[i]} {people} />
 							<span class="grow">{person.name}{#if person.taken}<span class="sub">{m.join_taken()}</span>{/if}</span>
-							{#if !person.taken}<span class="muted"><Icon name="chevron-right" /></span>{/if}
+							{#if !person.taken}<Arrow go />{/if}
 						</button>
 					</li>
 				{/each}

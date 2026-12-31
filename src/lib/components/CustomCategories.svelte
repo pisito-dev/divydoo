@@ -5,6 +5,7 @@
 	import type { CustomCategory, Expense, Group } from '#lib/db.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CategoryEditor from './CategoryEditor.svelte';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';
@@ -51,7 +52,7 @@
 			<button class="row" aria-expanded={editing === category.id} onclick={() => (editing = editing === category.id ? '' : category.id)}>
 				<CategoryTile category={{ icon: category.icon, color: category.color ?? 'violet' }} />
 				<span class="grow">{category.name}</span>
-				<span class={['arrow', 'muted', { open: editing === category.id }]}><Icon name="chevron-right" /></span>
+				<Arrow open={editing === category.id} />
 			</button>
 			{#if editing === category.id}
 				<div class="panel">
@@ -64,7 +65,7 @@
 		<button class="row new" aria-expanded={editing === 'new'} onclick={() => (editing = editing === 'new' ? '' : 'new')}>
 			<span class="tile new"><Icon name="plus" /></span>
 			<span class="grow">{m.category_new()}</span>
-			<span class={['arrow', { open: editing === 'new' }]}><Icon name="chevron-right" /></span>
+			<Arrow open={editing === 'new'} muted={false} />
 		</button>
 		{#if editing === 'new'}
 			<div class="panel"><CategoryEditor collapsible {group} {catalog} ondone={done} /></div>

@@ -7,6 +7,7 @@
 	import { roleOf } from '#lib/roles.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import AddPerson from './AddPerson.svelte';
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
@@ -75,7 +76,7 @@
 			{#if admin && !person.leftAt}
 				<button class="row" aria-expanded={open === person.id} onclick={() => toggle(person.id)}>
 					{@render who(person)}
-					<span class={['arrow', 'muted', { open: open === person.id }]}><Icon name="chevron-right" /></span>
+					<Arrow open={open === person.id} />
 				</button>
 				{#if open === person.id}
 					<PersonOptions
@@ -106,7 +107,7 @@
 			<button class="row new" aria-expanded={open === NEW} onclick={() => toggle(NEW)}>
 				<span class="tile new"><Icon name="plus" /></span>
 				<span class="grow">{m.people_add()}</span>
-				<span class={['arrow', { open: open === NEW }]}><Icon name="chevron-right" /></span>
+				<Arrow open={open === NEW} muted={false} />
 			</button>
 			{#if open === NEW}
 				<div class="panel"><AddPerson {group} {people} onadd={added} /></div>

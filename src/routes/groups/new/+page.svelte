@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import Arrow from '#lib/components/Arrow.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
 	import FieldError from '#lib/components/FieldError.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -107,7 +107,7 @@
 					{m.group_look()}
 					<span class="sub">{picked.icon || picked.color ? m.group_look_manual() : m.group_look_auto()}</span>
 				</span>
-				<span class="arrow muted"><Icon name="chevron-right" /></span>
+				<Arrow />
 			</summary>
 			<div class="panel look">
 				<LookPicker

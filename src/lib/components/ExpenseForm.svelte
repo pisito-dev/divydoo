@@ -37,6 +37,7 @@
 	import { SplitDraft } from '#lib/split-draft.svelte.ts';
 	import { stored } from '#lib/stored.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
 	import ConvertedAmount from './ConvertedAmount.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
@@ -290,7 +291,7 @@
 				<span class="grow">
 					{m.expense_repeats_every({ every: everyText(repeating.repeat) })}<span class="sub go">{m.expense_go_last({ which: theOneOf(repeating.date) })}</span>
 				</span>
-				<span class="muted"><Icon name="chevron-right" /></span>
+				<Arrow go />
 			</a>
 		</div>
 	{:else if repeatsEnabled && !foreign}

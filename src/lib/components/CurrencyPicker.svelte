@@ -2,9 +2,9 @@
 <script lang="ts">
 	import { currencyOf } from '#lib/currencies.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
 	import CurrencyTile from './CurrencyTile.svelte';
-	import Icon from './Icon.svelte';
 
 	let { value = $bindable() }: { value: string } = $props();
 
@@ -23,7 +23,7 @@
 	>
 		<CurrencyTile symbol={current.symbol} />
 		<span class="grow">{current.name}<span class="sub">{current.code}</span></span>
-		<span class="muted"><Icon name="chevron-right" /></span>
+		<Arrow go />
 	</button>
 </div>
 

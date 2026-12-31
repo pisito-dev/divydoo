@@ -15,6 +15,7 @@
 	import { toast } from '#lib/toast.svelte.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';
@@ -149,7 +150,7 @@
 			<button class="row" aria-expanded={renaming} onclick={() => (renaming ? (renaming = false) : openRename())}>
 				<span class="tile"><Icon name="pencil" /></span>
 				<span class="grow">{m.settings_rename()}</span>
-				<span class={['arrow', 'muted', { open: renaming }]}><Icon name="chevron-right" /></span>
+				<Arrow open={renaming} />
 			</button>
 			{#if renaming}
 				<form class="panel" novalidate onsubmit={rename}>
@@ -168,7 +169,7 @@
 			<button class="row" aria-expanded={Boolean(look)} onclick={() => (look = look ? undefined : { ...groupLook(group) })}>
 				<span class="tile"><Icon name="palette" /></span>
 				<span class="grow">{m.settings_look()}</span>
-				<span class={['arrow', 'muted', { open: Boolean(look) }]}><Icon name="chevron-right" /></span>
+				<Arrow open={Boolean(look)} />
 			</button>
 			{#if look}
 				<form class="panel" aria-label={m.group_look()} onsubmit={saveLook}>
@@ -184,7 +185,7 @@
 		{#if admin && !group.archivedAt && empty}
 			<button class="row" aria-haspopup="dialog" onclick={() => (choosingCurrency = true)}>
 				{@render money()}
-				<span class="muted"><Icon name="chevron-right" /></span>
+				<Arrow go />
 			</button>
 		{:else}
 			<div class="row">{@render money(admin && !group.archivedAt)}</div>

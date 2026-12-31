@@ -5,6 +5,7 @@
 	import { groupSummary } from '#lib/group-summary.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Arrow from './Arrow.svelte';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -37,14 +38,14 @@
 <button class="row" aria-expanded={open} onclick={() => (open = !open)}>
 	<span class="tile"><Icon name="share" /></span>
 	<span class="grow">{m.share_accounts()}</span>
-	<span class={['arrow', 'muted', { open }]}><Icon name="chevron-right" /></span>
+	<Arrow {open} />
 </button>
 
 {#snippet option(title: string, text: string, detailed: boolean)}
 	<li>
 		<button class="row" onclick={() => share(detailed)}>
 			<span class="grow">{title}<span class="sub">{text}</span></span>
-			<span class="muted"><Icon name="chevron-right" /></span>
+			<Arrow go />
 		</button>
 	</li>
 {/snippet}
