@@ -36,7 +36,7 @@ it.each([
 	['', 'other']
 ])('%s', (title, category) => expect(createCatalog().guess(title).id).toBe(category));
 
-it('manda la elegida a mano, y se aprende para el mismo concepto', () => {
+it('the one picked by hand wins, and is learned for the same title', () => {
 	const catalog = createCatalog(
 		[],
 		[
@@ -51,7 +51,7 @@ it('manda la elegida a mano, y se aprende para el mismo concepto', () => {
 	expect(catalog.of({ title: 'Cena', category: '' }).id).toBe('food');
 });
 
-it('las del grupo se reconocen por su nombre, y si se borran se vuelve a deducir', () => {
+it("the group's own are recognized by name, and if deleted it is worked out again", () => {
 	const yoga = { id: 'uuid-1', name: 'Clases de yoga', icon: 'dumbbell' as const, color: 'pink' as const };
 	const catalog = createCatalog([yoga]);
 	expect(catalog.of({ title: 'Lo que sea', category: 'uuid-1' })).toEqual(yoga);

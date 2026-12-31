@@ -22,7 +22,7 @@ const open = async () => {
 const contact = (i: number) => ({ name: `P${i}`, email: `p${i}@x.com` });
 const pending = (email: string) => db.members.where({ email }).count();
 
-it('un email al día a la misma persona en cada grupo', async () => {
+it('one email a day to the same person in each group', async () => {
 	const [piso, viaje] = [await open(), await open()];
 	await invite(piso.group, piso.bea, 'Bea@x.com');
 	await expect(invite(piso.group, piso.bea, 'bea@x.com')).rejects.toThrow('Bea');
@@ -32,7 +32,7 @@ it('un email al día a la misma persona en cada grupo', async () => {
 	await invite(piso.group, piso.bea, 'bea@x.com');
 });
 
-it('un tope al día entre todas', async () => {
+it('a daily cap for all of them together', async () => {
 	const { group } = await open();
 	for (let i = 0; i < MAX_INVITES; i++) await addContact(group, contact(i));
 	await expect(addContact(group, contact(99))).rejects.toThrow(String(MAX_INVITES));
@@ -41,7 +41,7 @@ it('un tope al día entre todas', async () => {
 	await addContact(group, contact(99));
 });
 
-it('si no sale ninguna, no cuenta ninguna', async () => {
+it('if none goes out, none counts', async () => {
 	const { group, bea, leo } = await open();
 	const both = (email: string) => inviteAll(group, [{ person: bea, email: 'bea2@x.com' }, { person: leo, email }]);
 	await expect(both('bea2@x.com')).rejects.toThrow('Bea');

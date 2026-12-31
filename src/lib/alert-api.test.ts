@@ -31,37 +31,37 @@ beforeEach(() => {
 	});
 });
 
-it('manda un correo al día por cada cosa', async () => {
+it('sends one email a day per issue', async () => {
 	for (const time of ['2026-12-31T01:00:00Z', '2026-12-31T23:00:00Z', '2027-01-01T00:00:00Z']) await alert('repeat', mail, env, at(time));
 	await alert('rates', mail, env, at('2027-01-01T00:00:00Z'));
 	expect(sent).toHaveLength(3);
 	expect(sent[0].to).toBe('a@x.com');
 });
 
-it('sin base de datos, solo a una hora', async () => {
+it('without the database, only at one hour', async () => {
 	down = true;
 	for (let hour = 0; hour < 24; hour++) await alert('repeat', mail, env, new Date(Date.UTC(2026, 11, 31, hour)));
 	expect(sent).toHaveLength(1);
 });
 
-it('sin configurar no hace nada', async () => {
+it('does nothing when not configured', async () => {
 	await alert('repeat', mail, { ...env, ALERT_EMAIL: '' });
 	await watchJobs('repeat', config, { ...env, SMTP_PASSWORD: undefined });
 	expect(sent).toHaveLength(0);
 	expect(writes).toBe(0);
 });
 
-it('una tarea avisa de que la otra se ha parado, y no antes', async () => {
+it('one job reports that the other has stopped, and not before', async () => {
 	await watchJobs('rates', config, env, at('2026-12-30T00:05:00Z'));
 	for (let hour = 0; hour < 48; hour++) {
 		await watchJobs('repeat', config, env, new Date(Date.UTC(2026, 11, 30, hour)));
 		if (hour === 12) expect(sent).toHaveLength(0);
 	}
-	expect(sent.map((m) => m.subject)).toEqual(Array(2).fill('Divydoo: se ha parado el cambio de moneda'));
+	expect(sent.map((m) => m.subject)).toEqual(Array(2).fill('Divydoo: exchange rates have stopped'));
 	expect(writes).toBeLessThan(15); // not every hour: that row reaches every phone
 });
 
-it('con las dos en marcha no dice nada', async () => {
+it('says nothing with both running', async () => {
 	for (let hour = 0; hour < 72; hour++) {
 		await watchJobs('repeat', config, env, new Date(Date.UTC(2026, 11, 30, hour)));
 		await watchJobs('rates', config, env, new Date(Date.UTC(2026, 11, 30, hour, 5)));
@@ -69,15 +69,15 @@ it('con las dos en marcha no dice nada', async () => {
 	expect(sent).toHaveLength(0);
 });
 
-it('lo que falla llega sin datos de nadie, y la respuesta es la misma', async () => {
+it("failures arrive with nobody's data, and the answer is the same", async () => {
 	expect((await attempt('invite', () => Promise.reject(new Error('Cena con Ana')), env)).status).toBe(502);
-	expect(sent[0].subject).toBe('Divydoo: ha fallado invite');
+	expect(sent[0].subject).toBe('Divydoo: invite has failed');
 	expect(JSON.stringify(sent)).not.toContain('Ana');
 });
 
 const invitation = (id: string, more = {}) => ({ type: 'upsert', table: 'members', value: { id, invite: true, email: 'leo@x.com', owner: 'pesado@x.com', ...more } });
 
-it('avisa una vez si salen demasiadas invitaciones, y quién manda la última', async () => {
+it('warns once if too many invitations go out, and who sent the last one', async () => {
 	const now = at('2026-12-31T10:00:00Z');
 	for (let i = 0; i < MANY_INVITES; i++) await watchInvites([invitation(`m${i}`), invitation(`m${i}`)], config, env, now);
 	expect(sent).toHaveLength(0);
@@ -89,7 +89,7 @@ it('avisa una vez si salen demasiadas invitaciones, y quién manda la última', 
 	expect(health?.invites.sent).toHaveLength(1);
 });
 
-it('no cuenta lo que no es una invitación nueva', async () => {
+it("doesn't count what isn't a new invitation", async () => {
 	const now = at('2026-12-31T10:00:00Z');
 	const old = { invited: '2026-12-01T10:00:00Z' };
 	const others = [invitation('a', { accepted: '2026-12-31' }), invitation('b', old), invitation('c', { invite: false }), { type: 'delete', table: 'members' }, { ...invitation('d'), table: 'people' }];

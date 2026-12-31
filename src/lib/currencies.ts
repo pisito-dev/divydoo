@@ -171,7 +171,7 @@ const regionNames = perLanguage(() => new Intl.DisplayNames(locale(), { type: 'r
 
 export interface Currency {
 	code: string;
-	/** "Libra egipcia" */
+	/** "Egyptian pound" */
 	name: string;
 	/** "€", or the code if it has no short one. */
 	symbol: string;

@@ -7,5 +7,5 @@ it.each([
 	['Los de siempre', 'users', 'violet']
 ])('%s', (name, icon, color) => expect(groupLook({ name })).toEqual({ icon, color }));
 
-it('manda lo elegido a mano', () =>
+it('what is picked by hand wins', () =>
 	expect(groupLook({ name: 'Piso', icon: 'dog', color: 'teal' })).toEqual({ icon: 'dog', color: 'teal' }));

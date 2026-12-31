@@ -13,7 +13,7 @@ const nameOf = (id: string) => ({ a: 'Alba', b: 'Mati' })[id] ?? '¿?';
 const debts = [{ from: 'b', to: 'a', amount: 700 }];
 const all = { group, expenses, payments, debts, nameOf, detailed: true };
 
-it('pone primero las deudas, y gastos y pagos del más nuevo al más antiguo', () => {
+it('puts debts first, and expenses and payments newest first', () => {
 	const text = groupSummary(all).replace(/\u00a0/g, ' ');
 	const [name, date, ...rest] = text.split('\n');
 	expect(name).toBe('Cenas');

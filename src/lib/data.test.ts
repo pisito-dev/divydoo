@@ -45,7 +45,7 @@ import {
 	updatePayment
 } from './data';
 
-it('crea, edita y borra gastos sin servidor', async () => {
+it('creates, edits and deletes expenses without a server', async () => {
 	const id = await createGroup('Piso', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = await db.people.where({ groupId: id }).toArray();
@@ -63,7 +63,7 @@ it('crea, edita y borra gastos sin servidor', async () => {
 	expect(await db.expenses.get('e1')).toBeUndefined();
 });
 
-it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
+it('when inviting, the group and everything in it move to the same realm', async () => {
 	const id = await createGroup('Compartido', 'EUR', 'Ana', ['Bea']);
 	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
 	await invite((await db.groups.get(id))!, bea, ' Bea@Example.com ');
@@ -85,7 +85,7 @@ it('al invitar, el grupo y todo lo suyo pasan al mismo realm', async () => {
 	expect((await db.people.get(carlaId))!.name).toBe('Carla');
 });
 
-it('un grupo se silencia en todos los dispositivos', async () => {
+it('a group is muted on every device', async () => {
 	const row = { keys: { p256dh: '', auth: '' }, language: 'es' };
 	await addDevice({ ...row, endpoint: 'mac', muted: ['otro'] });
 	await addDevice({ ...row, endpoint: 'movil' });
@@ -97,7 +97,7 @@ it('un grupo se silencia en todos los dispositivos', async () => {
 	expect(await muted()).toEqual({ mac: ['otro'], movil: [] });
 });
 
-it('invitar otra vez no repite a nadie', async () => {
+it("inviting again doesn't repeat anyone", async () => {
 	const id = await createGroup('Otra vez', 'EUR', 'Ana', ['Bea']);
 	const bea = async () => (await db.people.where({ groupId: id }).filter((p) => p.name === 'Bea').first())!;
 	const again = async () => invite((await db.groups.get(id))!, await bea(), 'bea@example.com');
@@ -107,13 +107,13 @@ it('invitar otra vez no repite a nadie', async () => {
 	await again();
 	const [second, ...others] = await rows();
 	expect(others).toEqual([]);
-	expect(second.id).not.toBe(first.id); // pendiente: sale otro correo
+	expect(second.id).not.toBe(first.id); // pending: another email goes out
 	await db.members.update(second.id!, { accepted: new Date() });
 	await again();
 	expect((await rows()).map((m) => m.id)).toEqual([second.id]); // joined: stays as is
 });
 
-it('eliminar un grupo borra todo lo suyo y nada de los demás', async () => {
+it('deleting a group deletes everything in it and nothing from the others', async () => {
 	const keep = await createGroup('Otro', 'EUR', 'Ana', ['Bea']);
 	const id = await createGroup('Fuera', 'EUR', 'Ana', ['Bea']);
 	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
@@ -131,7 +131,7 @@ it('eliminar un grupo borra todo lo suyo y nada de los demás', async () => {
 	expect(await db.people.where({ groupId: keep }).count()).toBe(2);
 });
 
-it('los contactos se añaden ya invitados, sin duplicar nombres', async () => {
+it('contacts are added already invited, without repeating names', async () => {
 	const bea = { name: 'Bea', email: 'bea@example.com' };
 	const id = await createGroup('Con contactos', 'EUR', 'Ana', ['Carla'], [bea]);
 	const group = (await db.groups.get(id))!;
@@ -149,7 +149,7 @@ it('los contactos se añaden ya invitados, sin duplicar nombres', async () => {
 	expect(await db.people.where({ groupId: id }).count()).toBe(4);
 });
 
-it('un pago parcial deja el resto de la deuda, y se puede corregir', async () => {
+it('a partial payment leaves the rest of the debt, and can be corrected', async () => {
 	const id = await createGroup('Pagos', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
@@ -164,7 +164,7 @@ it('un pago parcial deja el resto de la deuda, y se puede corregir', async () =>
 	expect(await debts()).toEqual([{ from: ana.id, to: bea.id, amount: 888 }]);
 });
 
-it('si dos personas editan lo mismo a la vez, se queda lo de las dos', async () => {
+it('if two people edit the same thing at once, both changes stay', async () => {
 	const id = await createGroup('Dos', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = (await db.people.where({ groupId: id }).sortBy('createdAt')).map((p) => p.id);
@@ -182,7 +182,7 @@ it('si dos personas editan lo mismo a la vez, se queda lo de las dos', async () 
 	await deleteGroup(id);
 });
 
-it('si dos personas marcan la misma deuda como pagada, es un solo pago', async () => {
+it('if two people mark the same debt as paid, it is a single payment', async () => {
 	const id = await createGroup('Pagado', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = (await db.people.where({ groupId: id }).sortBy('createdAt')).map((p) => p.id);
@@ -201,7 +201,7 @@ it('si dos personas marcan la misma deuda como pagada, es un solo pago', async (
 	await deleteGroup(id);
 });
 
-it('saldar todas deja el grupo en paz, y se puede deshacer entero', async () => {
+it('settling them all leaves the group even, and can be undone as a whole', async () => {
 	const id = await createGroup('Todas', 'EUR', 'Ana', ['Bea', 'Carla']);
 	const group = (await db.groups.get(id))!;
 	const people = (await db.people.where({ groupId: id }).sortBy('createdAt')).map((p) => p.id);
@@ -216,7 +216,7 @@ it('saldar todas deja el grupo en paz, y se puede deshacer entero', async () => 
 	expect(await debts()).toEqual(before);
 });
 
-it('al borrar una categoría, sus gastos pasan a otra o se quedan como estaban', async () => {
+it('when a category is deleted, its expenses move to another or stay as they were', async () => {
 	const id = await createGroup('Categorías', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
@@ -233,7 +233,7 @@ it('al borrar una categoría, sus gastos pasan a otra o se quedan como estaban',
 	expect(await db.categories.where({ groupId: id }).count()).toBe(0);
 });
 
-it('cambia el nombre del grupo, compartido o no', async () => {
+it("changes the group's name, shared or not", async () => {
 	const id = await createGroup('Antes', 'EUR', 'Ana', ['Bea']);
 	await renameGroup((await db.groups.get(id))!, 'Durante');
 	expect((await db.groups.get(id))!.name).toBe('Durante');
@@ -245,7 +245,7 @@ it('cambia el nombre del grupo, compartido o no', async () => {
 	expect((await db.realms.get(`rlm~${id}`))!.name).toBe('Después');
 });
 
-it('una categoría de otro grupo se copia, y cada copia va por su cuenta', async () => {
+it('a category from another group is copied, and each copy goes its own way', async () => {
 	const [egypt, home] = await Promise.all(['Egipto', 'Piso'].map(async (name) => (await db.groups.get(await createGroup(name, 'EUR', 'Alba', ['Mati'])))!));
 	const others = () => new Promise<string[]>((done) => watchOtherCategories(home.id).subscribe((list) => done(list.map((c) => c.id))));
 	const old = await addCategory(egypt, { name: 'buceó', icon: 'heart', color: 'pink' });
@@ -267,7 +267,7 @@ it('una categoría de otro grupo se copia, y cada copia va por su cuenta', async
 	expect(await db.categories.get(copy)).toMatchObject({ name: 'Buceo' });
 });
 
-it('la moneda solo se cambia mientras no hay nada apuntado', async () => {
+it('the currency can only be changed while nothing is recorded', async () => {
 	const id = await createGroup('Moneda', 'EUR', 'Alba', ['Mati']);
 	const currency = async () => (await db.groups.get(id))!.currency;
 	const [a, b] = (await db.people.where({ groupId: id }).toArray()).map((p) => p.id);
@@ -292,7 +292,7 @@ const first = <T>(live: { subscribe(next: (value: T) => void): { unsubscribe(): 
 		});
 	});
 
-it('una fila que no se entiende no rompe el grupo', async () => {
+it("a row that makes no sense doesn't break the group", async () => {
 	const id = await createGroup('Rota', 'EUR', 'Ana', ['Bea']);
 	const common = { groupId: id, date: '2027-01-01', createdAt: 1 };
 	await db.table('expenses').bulkAdd([{ ...common, id: 'r1' }, { ...common, id: 'r2', paidBy: 'a', splits: { a: '5' } }, { ...common, id: 'r3', paidBy: 'a', splits: { a: 5 }, date: 'ayer' }, { ...common, id: 'r4', paidBy: 'a', splits: { a: 5 } }]);
@@ -302,7 +302,7 @@ it('una fila que no se entiende no rompe el grupo', async () => {
 	await deleteGroup(id);
 });
 
-it('si se cambia la moneda mientras alguien apunta algo sin conexión, manda lo apuntado', async () => {
+it('if the currency changes while someone adds something offline, what is recorded wins', async () => {
 	const id = await createGroup('Cruce', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana] = (await db.people.where({ groupId: id }).toArray()).map((p) => p.id);
@@ -313,7 +313,7 @@ it('si se cambia la moneda mientras alguien apunta algo sin conexión, manda lo 
 	await deleteGroup(id);
 });
 
-it('eliminar a alguien no descuadra las cuentas', async () => {
+it("removing someone doesn't throw off the accounts", async () => {
 	const id = await createGroup('Bajas', 'EUR', 'Ana', ['Bea', 'Carla', 'Dora']);
 	const [ana, bea, carla, dora] = await db.people.where({ groupId: id }).sortBy('createdAt');
 	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
@@ -344,7 +344,7 @@ it('eliminar a alguien no descuadra las cuentas', async () => {
 	expect((await read(bea.id)).leftAt).toBe(0);
 });
 
-it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async () => {
+it('whoever leaves stops seeing the group, and the others keep their expenses', async () => {
 	const store = new Map<string, string>();
 	vi.stubGlobal('localStorage', {
 		getItem: (key: string) => store.get(key) ?? null,
@@ -407,7 +407,7 @@ it('quien sale deja de ver el grupo, y los demás conservan sus gastos', async (
 	vi.unstubAllGlobals();
 });
 
-it('el enlace se conserva al compartirlo otra vez, y se anula al quitar el acceso a alguien', async () => {
+it('the link is kept when shared again, and cancelled when someone loses access', async () => {
 	const id = await createGroup('Enlace', 'EUR', 'Ana', ['Bea']);
 	const read = async () => (await db.groups.get(id))!;
 	const code = await createInviteCode(await read());
@@ -426,7 +426,7 @@ it('el enlace se conserva al compartirlo otra vez, y se anula al quitar el acces
 	expect((await read()).inviteCode).toBe('');
 });
 
-it('nombra y quita admins sin dar permiso para eliminar el grupo', async () => {
+it('names and removes admins without permission to delete the group', async () => {
 	const id = await createGroup('Admins', 'EUR', 'Ana', ['Bea']);
 	const [, bea] = await db.people.where({ groupId: id }).sortBy('createdAt');
 	await invite((await db.groups.get(id))!, bea, 'bea@example.com');
@@ -444,7 +444,7 @@ it('nombra y quita admins sin dar permiso para eliminar el grupo', async () => {
 	expect(await asBea()).toBe(false);
 });
 
-it('al eliminar solo uno que se repite, sigue repitiéndose el anterior', async () => {
+it('when only one repeating expense is deleted, the previous one goes on repeating', async () => {
 	const id = await createGroup('Casa', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana] = await db.people.where({ groupId: id }).toArray();
@@ -457,7 +457,7 @@ it('al eliminar solo uno que se repite, sigue repitiéndose el anterior', async 
 	expect((await db.expenses.get('r1'))!.repeat).toEqual(repeat);
 });
 
-it('apunta los que faltan hasta hoy, y se puede deshacer', async () => {
+it('adds the ones missing up to today, and can be undone', async () => {
 	const id = await createGroup('Diario', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea] = await db.people.where({ groupId: id }).toArray();
@@ -478,7 +478,7 @@ it('apunta los que faltan hasta hoy, y se puede deshacer', async () => {
 	expect((await rows()).map((e) => [e.id, e.repeat])).toEqual([['f', repeat]]);
 });
 
-it('rellena aunque el último lo apuntara el servidor y se le haya atrasado la fecha', async () => {
+it('fills in even if the server added the last one and its date was moved back', async () => {
 	const id = await createGroup('Atrasado', 'EUR', 'Ana', ['Bea']);
 	const group = (await db.groups.get(id))!;
 	const [ana] = await db.people.where({ groupId: id }).toArray();
@@ -489,7 +489,7 @@ it('rellena aunque el último lo apuntara el servidor y se le haya atrasado la f
 	expect((await db.expenses.where({ groupId: id }).toArray()).map((e) => e.date).sort()).toEqual([day(-2), day(-1), day(0)]);
 });
 
-it('al rellenar no cobra a quien se ha ido, y el siguiente nunca es uno ya apuntado', async () => {
+it("when filling in, those who left aren't charged, and the next one is never one already added", async () => {
 	const id = await createGroup('Hoy', 'EUR', 'Ana', ['Bea', 'Caro']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea, caro] = await db.people.where({ groupId: id }).sortBy('createdAt');
@@ -508,7 +508,7 @@ it('al rellenar no cobra a quien se ha ido, y el siguiente nunca es uno ya apunt
 	expect((await fillSeries('j')).count).toBe(0);
 });
 
-it('incluye a alguien nuevo en los siguientes, sin tocar lo apuntado', async () => {
+it('includes someone new in the following ones, without touching what is recorded', async () => {
 	const id = await createGroup('Nueva', 'EUR', 'Ana', ['Bea', 'Eva']);
 	const group = (await db.groups.get(id))!;
 	const [ana, bea, eva] = await db.people.where({ groupId: id }).sortBy('createdAt');

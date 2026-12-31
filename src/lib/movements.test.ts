@@ -15,7 +15,7 @@ const context = {
 	words: [] as string[]
 };
 
-it('lo más nuevo va primero, y se agrupa por mes sin contar los pagos en lo gastado', () => {
+it('newest goes first, grouped by month without counting payments as spending', () => {
 	const all = movementsOf([expense('nov', '2026-11-30'), expense('dic', '2026-12-02')], [payment('p', 'bea', 'ana')], context);
 	expect(all.map((x) => x.id)).toEqual(['p', 'dic', 'nov']);
 	const months = byMonth(all);
@@ -23,12 +23,12 @@ it('lo más nuevo va primero, y se agrupa por mes sin contar los pagos en lo gas
 	expect(spentIn(months.get('2026-12')!)).toBe(1000);
 });
 
-it('cada pago se cuenta desde tu lado', () => {
+it('each payment is told from your side', () => {
 	const titles = [payment('1', 'ana', 'bea'), payment('2', 'bea', 'ana'), payment('3', 'bea', 'leo')].map((p) => movementsOf([], [p], context)[0].title);
 	expect(titles).toEqual(['Pagaste a Bea', 'Bea te pagó', 'Bea pagó a Leo']);
 });
 
-it('la nota solo sale si es lo que se buscaba', () => {
+it('the note only shows if it is what was being searched for', () => {
 	const noted = [expense('1', '2026-12-01', { note: 'La del puerto' })];
 	const noteWith = (words: string[]) => (movementsOf(noted, [], { ...context, words })[0] as { note?: string }).note;
 	expect(noteWith([])).toBe('');

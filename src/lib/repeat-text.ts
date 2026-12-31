@@ -8,7 +8,7 @@ import { nextOf, sameMoney, weekday, type Money, type Repeat, type Rule, type Un
 const every = { day: m.every_day, week: m.every_week, month: m.every_month, year: m.every_year };
 const unit = { day: m.unit_day, week: m.unit_week, month: m.unit_month, year: m.unit_year };
 export const units = Object.keys(unit) as Unit[];
-/** "mes" o "meses" */
+/** "month" or "months" */
 export const unitName = (name: Unit, count: number) => unit[name]({ count });
 /** Monday to Sunday. 1 January 2024 was a Monday. */
 export const weekdays = perLanguage(() =>

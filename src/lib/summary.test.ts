@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createCatalog } from './category';
 import { summarize } from './summary';
 
-it('suma por tipo y por persona, y todo cuadra con el total', () => {
+it('adds up by type and by person, and everything matches the total', () => {
 	const { total, categories, people } = summarize(
 		['ana', 'bea', 'carla'],
 		[

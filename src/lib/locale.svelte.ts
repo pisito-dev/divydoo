@@ -48,7 +48,7 @@ export function chooseLanguage(chosen: Locale | 'auto') {
 }
 
 export const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
-/** "Ana, Leo y Mati" */
+/** "Ana, Leo and Mati" */
 export const listOf = (items: string[]) => new Intl.ListFormat(locale()).format(items);
 /** "," or ".", depending on the language. */
 export const decimalMark = perLanguage(

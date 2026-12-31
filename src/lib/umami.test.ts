@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { fingerprint } from './fingerprint';
 import { isRobot, isSkipped, skipAccount } from './umami';
 
-it('distingue a los robots más evidentes', () => {
+it('tells the most obvious bots apart', () => {
 	const phone = { width: 393, height: 852 };
 	expect(isRobot({}, phone)).toBe(false);
 	expect(isRobot({ webdriver: false }, phone)).toBe(false);
@@ -11,7 +11,7 @@ it('distingue a los robots más evidentes', () => {
 	expect(isRobot({}, { width: 800, height: 1280 })).toBe(false);
 });
 
-it('no cuenta las visitas de algunas cuentas, pero sí sus fallos', async () => {
+it("doesn't count visits from some accounts, but does count their failures", async () => {
 	const saved = new Map<string, string>();
 	vi.stubGlobal('localStorage', {
 		getItem: (key: string) => saved.get(key) ?? null,

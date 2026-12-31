@@ -31,7 +31,7 @@ const parse = (date) => new Date(`${date}T12:00Z`);
 /** @param {Date} date */
 const format = (date) => date.toISOString().slice(0, 10);
 
-/** 1 lunes, 7 domingo. @param {string} date */
+/** 1 Monday, 7 Sunday. @param {string} date */
 export const weekday = (date) => parse(date).getUTCDay() || 7;
 
 /** The preselected one: the same day as the expense. @param {string} date @param {Unit} unit */

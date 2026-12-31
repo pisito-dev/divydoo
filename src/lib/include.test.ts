@@ -4,7 +4,7 @@ import type { Money } from './repeat.js';
 
 const money = (splits: Record<string, number>, more: Partial<Money> = {}): Money => ({ paidBy: 'a', splitMode: 'equal', splits, ...more });
 
-it('al cambiar el importe, sigue quien se metió solo en los siguientes', () => {
+it('when the amount changes, someone included only in the following ones stays', () => {
 	const before = money({ a: 500, b: 500 });
 	const then = { splits: { a: 334, b: 333, mar: 333 } };
 	const next = keepIncluded(money({ a: 600, b: 600 }), before, then);

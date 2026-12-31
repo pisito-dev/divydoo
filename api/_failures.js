@@ -27,8 +27,8 @@ export async function report(name, cause, env) {
 	await Promise.all([
 		count(name, cause, env),
 		alert(name, {
-			subject: `Divydoo: ha fallado ${name}`,
-			text: `${[`Ha fallado /api/${name}.`, message, stack].filter(Boolean).join('\n\n')}\n\nMira en Vercel, en Logs. Hoy no llegará otro correo de esta función.`
+			subject: `Divydoo: ${name} has failed`,
+			text: `${[`/api/${name} has failed.`, message, stack].filter(Boolean).join('\n\n')}\n\nCheck Logs on Vercel. There won't be another email about this function today.`
 		}, env)
 	]);
 }

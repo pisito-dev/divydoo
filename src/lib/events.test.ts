@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createCatalog } from './category';
 import { categoryResult } from './events';
 
-it('sabe si la categoría propuesta vale', () => {
+it('knows whether the suggested category is right', () => {
 	const catalog = createCatalog();
 	const taxi = catalog.guess('taxi').id;
 	expect(taxi).not.toBe('other');

@@ -35,11 +35,11 @@ export async function watchInvites(changes, config, env, now = new Date()) {
 		sent = [...new Set([...before, ...fresh.map(({ value }) => digest(String(value.id)).toString('hex').slice(0, 8))])];
 		if (sent.length > before.length) await write({ ...health, invites: { day, sent } });
 	} catch {
-		return console.warn('invites: no se han podido contar');
+		return console.warn('invites: could not count them');
 	}
 	if (sent.length <= MANY_INVITES) return;
 	await alert('invites', {
-		subject: 'Divydoo: demasiadas invitaciones',
-		text: `Hoy han salido más de ${MANY_INVITES} invitaciones por email. La última es de ${fresh.at(-1)?.value.owner ?? 'alguien sin identificar'}.\n\nResend manda 100 correos al día como mucho, contando los códigos para entrar. Si no es normal, desactiva a esa persona en el panel de Dexie Cloud.`
+		subject: 'Divydoo: too many invitations',
+		text: `More than ${MANY_INVITES} email invitations have gone out today. The last one is from ${fresh.at(-1)?.value.owner ?? 'someone unidentified'}.\n\nResend sends 100 emails a day at most, sign-in codes included. If this isn't normal, deactivate that person in the Dexie Cloud dashboard.`
 	}, env, now);
 }

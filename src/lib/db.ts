@@ -84,7 +84,7 @@ export interface Device extends Synced {
 	endpoint: string;
 	keys: { p256dh: string; auth: string };
 	language: string;
-	/** Grupos silenciados. */
+	/** Muted groups. */
 	muted?: string[];
 	createdAt: number;
 }

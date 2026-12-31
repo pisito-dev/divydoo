@@ -7,7 +7,7 @@ const fail = (cause: Error) => () => Promise.reject(cause);
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('avisa de lo que falla, y no de un «no»', async () => {
+it('reports what fails, and not a "no"', async () => {
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 	const calls = vi.fn(async (_url: URL, _init: RequestInit) => Response.json({}));
 	vi.stubGlobal('fetch', calls);
@@ -20,14 +20,14 @@ it('avisa de lo que falla, y no de un «no»', async () => {
 	expect(JSON.parse(String(init.body))).toMatchObject({ type: 'error', payload: { website: 'w', url: '/api/invite', message: 'Dexie Cloud GET groups: 500', environment: 'server', release: 'abcdef1' } });
 });
 
-it('si Umami no contesta, la respuesta es la misma', async () => {
+it("if Umami doesn't answer, the response is the same", async () => {
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 	vi.spyOn(console, 'warn').mockImplementation(() => {});
 	vi.stubGlobal('fetch', fail(new Error('caído')));
 	expect((await attempt('rates', fail(new Error('x')), env)).status).toBe(502);
 });
 
-it('no deja salir nada de nadie', () => {
+it('lets nothing about anyone out', () => {
 	const cause = new SyntaxError('Unexpected token, "Cena con Ana" is not valid JSON');
 	cause.stack = 'SyntaxError: "Cena con Ana"\n    at run (file:///var/task/api/repeat.js:10:5)\n    at node:internal/x:1:1';
 	expect(describeFailure(cause)).toEqual({ name: 'SyntaxError', message: '', stack: '    at run (file:///var/task/api/repeat.js:10:5)' });

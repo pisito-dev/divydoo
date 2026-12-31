@@ -62,7 +62,7 @@ async function call(body: unknown, token = '') {
 const link = { groupId: 'g1', code };
 const emailOf = (id: string) => tables.people.find((p) => p.id === id)!.email;
 
-it('enseña los nombres, y nada de emails', async () => {
+it('shows the names, and no emails', async () => {
 	const { status, body } = await call(link);
 	expect(status).toBe(200);
 	expect(body).toEqual({
@@ -79,7 +79,7 @@ it('enseña los nombres, y nada de emails', async () => {
 	expect(writes).toEqual([]);
 });
 
-it('con el email de alguien invitado enseña lo mismo, pero no deja entrar', async () => {
+it("with the email of someone invited it shows the same, but doesn't let them in", async () => {
 	const { status, body } = await call({ groupId: 'g1', email: ' Dora@x.com' });
 	expect(status).toBe(200);
 	expect(body).toEqual((await call(link)).body);
@@ -91,14 +91,14 @@ it('con el email de alguien invitado enseña lo mismo, pero no deja entrar', asy
 });
 
 it.each([
-	['otro código', { ...link, code: 'd'.repeat(22) }],
-	['sin código', { groupId: 'g1' }],
-	['código vacío', { ...link, code: '' }],
-	['grupo que no existe', { ...link, groupId: 'nada' }],
+	['another code', { ...link, code: 'd'.repeat(22) }],
+	['no code', { groupId: 'g1' }],
+	['an empty code', { ...link, code: '' }],
+	['a group that does not exist', { ...link, groupId: 'nada' }],
 	['ruta rara', { ...link, groupId: '../members' }],
 	['tipos raros', { groupId: { $ne: 1 }, code: [code] }],
 	['nada', null]
-])('no abre con %s', async (_, body) => {
+])('does not open with %s', async (_, body) => {
 	expect(await call(body, 'zoe@x.com')).toEqual({ status: 404, body: { error: 'link' } });
 	expect(writes).toEqual([]);
 });
@@ -106,19 +106,19 @@ it.each([
 it.each([
 	['anulado', { inviteCode: '' }],
 	['archivado', { archivedAt: 5 }],
-	['sin compartir', { realmId: 'ana@x.com' }]
-])('no abre un grupo %s', async (_, change) => {
+	['that is not shared', { realmId: 'ana@x.com' }]
+])('does not open a group %s', async (_, change) => {
 	Object.assign(tables.groups[0], change);
 	expect((await call({ ...link, personId: 'Bea' }, 'zoe@x.com')).status).toBe(404);
 	expect(writes).toEqual([]);
 });
 
-it.each([['sin sesión', ''], ['con una sesión falsa', 'inventada']])('no da acceso %s', async (_, token) => {
+it.each([['without a session', ''], ['with a fake session', 'made-up']])('gives no access %s', async (_, token) => {
 	expect(await call({ ...link, personId: 'Bea' }, token)).toEqual({ status: 401, body: { error: 'login' } });
 	expect(writes).toEqual([]);
 });
 
-it('da acceso con los permisos de invitado y liga su email', async () => {
+it('gives access with guest permissions and links their email', async () => {
 	expect(await call({ ...link, personId: 'Bea' }, 'zoe@x.com')).toEqual({ status: 200, body: { joined: 'Bea' } });
 	expect(tables.members.at(-1)).toMatchObject({ realmId: 'rlm~g1', owner: 'ana@x.com', userId: 'zoe@x.com', invite: false, permissions });
 	expect(tables.people.find((p) => p.id === 'Bea')).toMatchObject({ email: 'zoe@x.com', name: 'Bea', groupId: 'g1' });
@@ -130,37 +130,37 @@ it('da acceso con los permisos de invitado y liga su email', async () => {
 	expect(emailOf('Dora')).toBe('dora@x.com');
 });
 
-it('dos peticiones a la vez no meten dos veces a la misma persona', async () => {
+it("two requests at once don't add the same person twice", async () => {
 	await Promise.all([1, 2].map(() => call({ ...link, personId: 'Bea' }, 'zoe@x.com')));
 	expect(tables.members.filter((m) => m.email === 'zoe@x.com')).toHaveLength(1);
 	await Promise.all([1, 2].map(() => call({ ...link, personId: 'Dora' }, 'dora@x.com')));
 	expect(tables.members.filter((m) => m.email === 'dora@x.com')).toMatchObject([{ userId: 'dora@x.com', invite: false }]);
 });
 
-it.each(['Ana', 'Carla'])('no deja ocupar el sitio de %s', async (personId) => {
+it.each(['Ana', 'Carla'])("doesn't let anyone take %s's place", async (personId) => {
 	expect((await call({ ...link, personId }, 'zoe@x.com')).status).toBe(409);
 	expect(writes).toEqual([]);
 });
 
-it.each(['Eva', 'Fran', 'nadie'])('no deja entrar como %s', async (personId) => {
+it.each(['Eva', 'Fran', 'nadie'])("doesn't let anyone in as %s", async (personId) => {
 	expect((await call({ ...link, personId }, 'zoe@x.com')).status).toBe(404);
 	expect(writes).toEqual([]);
 });
 
-it('quien tenía una invitación por email puede entrar con otro', async () => {
+it('whoever had an email invitation can join with another address', async () => {
 	await call({ ...link, personId: 'Dora' }, 'otra@x.com');
 	expect(emailOf('Dora')).toBe('otra@x.com');
 	expect(tables.members.map((m) => m.email)).toEqual(['ana@x.com', 'carla@x.com', 'otra@x.com']);
 });
 
-it('si algo quedó a medias, al repetir se arregla', async () => {
+it('if something was left half done, repeating it fixes it', async () => {
 	tables.members.push({ id: 'mmb4', realmId: 'rlm~g1', userId: 'zoe@x.com', email: 'zoe@x.com', accepted: 'x' });
 	await call({ ...link, personId: 'Bea' }, 'zoe@x.com');
 	expect(emailOf('Bea')).toBe('zoe@x.com');
 	expect(tables.members.filter((m) => m.email === 'zoe@x.com')).toHaveLength(1);
 });
 
-it('sin la clave no hace nada, y si Dexie falla no cuenta por qué', async () => {
+it("without the key it does nothing, and if Dexie fails it doesn't say why", async () => {
 	expect((await respond(new Request('https://d', { method: 'POST' }), {})).status).toBe(503);
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 	vi.stubGlobal('fetch', async () => new Response('secreto', { status: 500 }));

@@ -23,7 +23,7 @@ const MAX_PER_MONTH = 800;
 function read(body) {
 	const { timestamp, rates } = /** @type {Row} */ (body ?? {});
 	const good = Object.entries(rates ?? {}).filter(([code, rate]) => /^[A-Z]{3}$/.test(code) && Number.isFinite(rate) && Number(rate) > 0);
-	if (!Number.isInteger(timestamp) || good.length < 100 || rates.USD !== 1) throw new Error('Open Exchange Rates: respuesta rara');
+	if (!Number.isInteger(timestamp) || good.length < 100 || rates.USD !== 1) throw new Error('Open Exchange Rates: odd response');
 	return { at: timestamp * 1000, rates: Object.fromEntries(good) };
 }
 

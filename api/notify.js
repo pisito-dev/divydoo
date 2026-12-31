@@ -176,13 +176,13 @@ const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ 
 			topic: digest(notice.tag).toString('base64url').slice(0, 32),
 			timeout: 5000
 		});
-		console.log(`notify: enviado, ${trace}`);
+		console.log(`notify: sent, ${trace}`);
 		return /** @type {const} */ ('sent');
 	} catch (cause) {
 		const status = /** @type {any} */ (cause)?.statusCode;
 		if (status === 404 || status === 410) return /** @type {const} */ ('gone');
-		console.error(`notify: ${status ?? 'sin respuesta'}, ${trace}`);
-		await report('notify', new Error(`Push ${status ?? 'sin respuesta'}`), env);
+		console.error(`notify: ${status ?? 'no response'}, ${trace}`);
+		await report('notify', new Error(`Push ${status ?? 'no response'}`), env);
 		return /** @type {const} */ ('failed');
 	}
 };

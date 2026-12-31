@@ -22,7 +22,7 @@ for (const [language, [title, text]] of Object.entries(texts)) {
 	writeFileSync(
 		`build/join.${language}.html`,
 		changes.reduce((html, [from, to]) => {
-			if (html.search(from) < 0) throw new Error(`previews: falta ${from} en index.html`);
+			if (html.search(from) < 0) throw new Error(`previews: ${from} missing in index.html`);
 			return html.replace(from, String(to));
 		}, page)
 	);

@@ -34,7 +34,7 @@ export function todayIn(zone = SPAIN) {
  * the changed ones were, to check right before saving that nobody has touched them.
  * @param {{ groups: Row[], people: Row[], members: Row[], expenses: Row[] }} data
  * @param {(zone?: string) => string} todayIn
- * @param {(cause: unknown) => void} [onBad] por cada gasto que no se entiende
+ * @param {(cause: unknown) => void} [onBad] for each expense that makes no sense
  * @returns {{ before: Row[], rows: Row[], added: number }[]}
  */
 export function plan({ groups, people, members, expenses }, todayIn, onBad = () => {}) {
@@ -57,7 +57,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	/**
 	 * The following ones were changed offline on an expense that no longer carries the repetition: the change goes
 	 * to the one that does.
-	 * @param {Row} expense @param {Row} stopped el mismo, ya sin repetición
+	 * @param {Row} expense @param {Row} stopped the same one, no longer repeating
 	 */
 	function handOver(expense, stopped) {
 		const heir = expenses.find((e) => e.repeat && e.series === expense.series && e.groupId === expense.groupId && e.id !== expense.id);
@@ -185,7 +185,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 				step(expense);
 			} catch (cause) {
 				// One malformed row doesn't leave the other groups without theirs.
-				console.error('repeat: gasto con datos que no se entienden');
+				console.error('repeat: expense with data that makes no sense');
 				onBad(cause);
 			}
 		}

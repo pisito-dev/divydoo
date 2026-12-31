@@ -28,9 +28,9 @@ dexie-cloud.json
 dexie-cloud.key
 /backups
 
-# Temporales de vim: el de dexie-cloud.key o .env llevaría la clave
+# Vim's temporary files: the one for dexie-cloud.key or .env would have the key
 *.sw?
 
-# Los textos ya compilados: salen de messages/
+# The compiled texts: they come from messages/
 /src/lib/paraglide
 /project.inlang/cache

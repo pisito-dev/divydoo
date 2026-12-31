@@ -3,15 +3,15 @@ import { computeBalances, simplifyDebts, splitByShares, splitEvenly, totalOf } f
 import { amountProblem, formatMoney, parseMoney, toInput } from './money';
 
 describe('splitEvenly', () => {
-	it('reparte 10 € entre 3 sin perder el céntimo', () => {
+	it('splits €10 among 3 without losing the cent', () => {
 		const splits = splitEvenly(1000, ['a', 'b', 'c']);
 		expect(totalOf(splits)).toBe(1000);
 		expect(Object.values(splits).sort()).toEqual([333, 333, 334]);
 	});
-	it('no depende del orden de las personas', () => {
+	it("doesn't depend on the order of the people", () => {
 		expect(splitEvenly(1000, ['a', 'b', 'c'], 'x')).toEqual(splitEvenly(1000, ['c', 'a', 'b'], 'x'));
 	});
-	it('no le da siempre el céntimo a la misma persona', () => {
+	it("doesn't always give the cent to the same person", () => {
 		const lucky = new Set(
 			Array.from({ length: 50 }, (_, i) => {
 				const splits = splitEvenly(1000, ['a', 'b', 'c'], `gasto-${i}`);
@@ -20,7 +20,7 @@ describe('splitEvenly', () => {
 		);
 		expect(lucky.size).toBe(3);
 	});
-	it('siempre suma el total', () => {
+	it('always adds up to the total', () => {
 		for (let total = 1; total < 300; total++) {
 			for (let n = 1; n < 9; n++) {
 				const ids = Array.from({ length: n }, (_, i) => `p${i}`);
@@ -31,14 +31,14 @@ describe('splitEvenly', () => {
 });
 
 describe('splitByShares', () => {
-	it('una pareja cuenta como dos', () => {
+	it('a couple counts as two', () => {
 		expect(splitByShares(10000, { ana: 1, bea: 1, carla: 2 })).toEqual({ ana: 2500, bea: 2500, carla: 5000 });
 	});
-	it('quien cuenta cero no paga', () => {
+	it("whoever counts as zero doesn't pay", () => {
 		expect(splitByShares(900, { ana: 1, bea: 0, carla: 2 })).toEqual({ ana: 300, carla: 600 });
 		expect(splitByShares(900, { ana: 0 })).toEqual({});
 	});
-	it('siempre suma el total y nadie se desvía un céntimo entero', () => {
+	it('always adds up to the total and nobody is off by a whole cent', () => {
 		for (let total = 1; total < 200; total++) {
 			const shares = { a: 1 + (total % 3), b: 2, c: 5, d: total % 4 };
 			const sum = Object.values(shares).reduce((x, y) => x + y, 0);
@@ -51,9 +51,9 @@ describe('splitByShares', () => {
 	});
 });
 
-describe('saldos', () => {
+describe('balances', () => {
 	const people = ['ana', 'bea', 'carla'];
-	it('quien paga queda a favor', () => {
+	it('whoever pays is owed money', () => {
 		const balances = computeBalances(
 			people,
 			[{ paidBy: 'ana', splits: { ana: 1000, bea: 1000, carla: 1000 } }],
@@ -61,7 +61,7 @@ describe('saldos', () => {
 		);
 		expect(Object.fromEntries(balances)).toEqual({ ana: 2000, bea: -1000, carla: -1000 });
 	});
-	it('un pago salda la deuda', () => {
+	it('a payment settles the debt', () => {
 		const balances = computeBalances(
 			people,
 			[{ paidBy: 'ana', splits: { ana: 500, bea: 500 } }],
@@ -70,7 +70,7 @@ describe('saldos', () => {
 		expect([...balances.values()]).toEqual([0, 0, 0]);
 		expect(simplifyDebts(balances)).toEqual([]);
 	});
-	it('los pagos propuestos dejan a todos a cero, con n-1 como máximo', () => {
+	it('the suggested payments leave everyone at zero, with n-1 at most', () => {
 		for (let round = 0; round < 200; round++) {
 			const ids = Array.from({ length: 2 + (round % 7) }, (_, i) => `p${i}`);
 			const expenses = ids.map((paidBy, i) => ({
@@ -87,7 +87,7 @@ describe('saldos', () => {
 	});
 });
 
-describe('importes', () => {
+describe('amounts', () => {
 	it.each([
 		['12', 1200],
 		['12,5', 1250],
@@ -102,7 +102,7 @@ describe('importes', () => {
 		['', null],
 		['abc', null]
 	])('%s', (text, expected) => expect(parseMoney(text, 'EUR')).toBe(expected));
-	it('respeta monedas sin decimales', () => {
+	it('respects currencies without decimals', () => {
 		expect(parseMoney('1500', 'JPY')).toBe(1500);
 		expect(['12,', '12.', ',5', '.50', ','].map((text) => parseMoney(text, 'EUR'))).toEqual([1200, 1200, 50, 50, null]);
 		expect(parseMoney('15,5', 'JPY')).toBeNull();
@@ -115,19 +115,19 @@ describe('importes', () => {
 		expect(formatMoney(123450, 'PKR')).toMatch(/^1234,50/);
 		expect(formatMoney(1234, 'HUF')).toMatch(/^1234\s/);
 	});
-	it('ida y vuelta', () => {
+	it('there and back', () => {
 		for (const n of [1, 99, 100, 1999, 123456]) expect(parseMoney(toInput(n, 'EUR'), 'EUR')).toBe(n);
 	});
 });
 
-describe('tope de los importes', () => {
-	it('acepta 9 cifras y ninguna más, sin contar decimales ni puntos', () => {
+describe('limit on amounts', () => {
+	it('takes 9 digits and no more, not counting decimals or dots', () => {
 		expect(parseMoney('999.999.999,99', 'EUR')).toBe(99_999_999_999);
 		expect(parseMoney('0999999999', 'EUR')).toBe(99_999_999_900);
 		expect(parseMoney('1000000000', 'EUR')).toBeNull();
 		expect(parseMoney('1.000.000.000', 'JPY')).toBeNull();
 	});
-	it('dice si es por grande o porque no se entiende', () => {
+	it('says whether it is too big or not understood', () => {
 		expect(amountProblem('1.000.000.000,50')).toContain('demasiado grande');
 		expect(amountProblem('999.999.999,99')).not.toContain('demasiado grande');
 		for (const text of ['', '0', 'x', '12,5,']) expect(amountProblem(text)).toContain('Escribe un importe');

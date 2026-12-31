@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { configOf } from '../api/_dexie.js';
 import { run } from '../api/rates.js';
 
-const text = { saved: 'guardados', already: 'ya se han pedido en esta hora', limit: 'se han gastado las 100 consultas de este mes' };
+const text = { saved: 'saved', already: 'already requested this hour', limit: "this month's 100 requests are used up" };
 
 /** @param {Record<string, string | undefined>} env */
 export async function refresh(env) {
 	const config = configOf(env);
 	const appId = env.OPENEXCHANGERATES_APP_ID;
-	if (!config || !appId) return 'Cambios de moneda: faltan OPENEXCHANGERATES_APP_ID o las variables de Dexie Cloud en .env';
-	return `Cambios de moneda: ${text[await run(config, appId, { max: 100 })]}`;
+	if (!config || !appId) return 'Exchange rates: OPENEXCHANGERATES_APP_ID or the Dexie Cloud variables are missing in .env';
+	return `Exchange rates: ${text[await run(config, appId, { max: 100 })]}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(await refresh(process.env));

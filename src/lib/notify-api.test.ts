@@ -41,35 +41,35 @@ beforeEach(() => {
 	});
 });
 
-it('avisa a quien tiene parte, menos a quien lo ha apuntado', async () => {
+it('notifies those with a part in it, except whoever added it', async () => {
 	expect((await call([upsert(expense())])).status).toBe(200);
 	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: 'Ana ha pagado 30,00 € de Cena\nTu parte es de 15,00 €', url: '/groups/piso/expenses/e1' }]);
 });
 
-it('no avisa de lo que el servidor ha vuelto a guardar', async () => {
+it("doesn't announce what the server has saved again", async () => {
 	await call([upsert(expense({ resaved: true })), upsert({ ...expense(), id: 'p1', from: 'ana', to: 'bea', amount: 100, resaved: true }, 'payments')]);
 	expect(sent).toEqual([]);
 });
 
-it('cada dispositivo, en su idioma', async () => {
+it('each device, in its own language', async () => {
 	tables.devices = [device('bea', { language: 'en' }), device('bea', { id: 'otro', endpoint: 'https://fcm.googleapis.com/otro', language: 'ca' })];
 	await call([upsert(expense())]);
 	expect(sent.map((s) => s.body)).toEqual(['Ana paid €30.00 for Cena\nYour share is €15.00', 'Ana ha pagat 30,00 € per Cena\nLa teva part és de 15,00 €']);
 });
 
-it('silenciar un grupo en un dispositivo vale para todos los de esa persona, y para nadie más', async () => {
+it("muting a group on one device holds for all of that person's, and for nobody else", async () => {
 	tables.devices.push(device('bea', { id: 'mac', endpoint: 'https://fcm.googleapis.com/mac', muted: ['piso'] }));
 	await call([upsert(expense({ splits: { bea: 1500, leo: 1500 } }))]);
 	expect(sent.map((s) => s.to)).toEqual(['d-leo']);
 });
 
-it('un dispositivo guardado dos veces recibe un solo aviso', async () => {
+it('a device stored twice gets a single notification', async () => {
 	tables.devices.push(device('bea', { id: 'repetido' }));
 	await call([upsert(expense())]);
 	expect(sent).toHaveLength(1);
 });
 
-it('ni quien está dos veces en el grupo ni un gasto que llega dos veces dan avisos de más', async () => {
+it('neither someone twice in the group nor an expense arriving twice cause extra notifications', async () => {
 	tables.members.push({ ...tables.members[1], id: 'bea-2' });
 	await call([upsert(expense())]);
 	expect(sent).toHaveLength(1);
@@ -77,13 +77,13 @@ it('ni quien está dos veces en el grupo ni un gasto que llega dos veces dan avi
 	expect(sent.slice(1).map((s) => s.body)).toEqual(['Ana ha pagado 30,00 € de Cena buena\nTu parte es de 15,00 €']);
 });
 
-it('no repite «grupo» si ya está en el nombre', async () => {
+it(`doesn't repeat "group" if it is already in the name`, async () => {
 	tables.groups[0].name = 'Grupo de cenas';
 	await call([upsert(expense())]);
 	expect(sent[0].title).toBe('Grupo de cenas');
 });
 
-it('no avisa de lo editado, de lo no compartido, de un grupo archivado ni de uno silenciado', async () => {
+it("doesn't announce edits, anything not shared, or an archived or muted group", async () => {
 	await call([{ type: 'update', table: 'expenses', realmId, key: 'e1', updates: { title: 'x' } }, upsert(expense({ realmId: 'ana@x.com' }))]);
 	tables.devices[1].muted = ['piso'];
 	await call([upsert(expense())]);
@@ -93,29 +93,29 @@ it('no avisa de lo editado, de lo no compartido, de un grupo archivado ni de uno
 	expect(sent).toEqual([]);
 });
 
-it('de un gasto que se repite se entera también quien lo creó', async () => {
+it('whoever created a repeating expense is told about it too', async () => {
 	await call([upsert(expense({ series: 's', id: repeatId('s', '2026-12-30'), title: 'Luz' }))]);
 	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Se ha apuntado Luz de 30,00 €\nTu parte es de 15,00 €'], ['d-bea', 'Se ha apuntado Luz de 30,00 €\nTu parte es de 15,00 €']]);
 });
 
-it('de un pago, solo la otra persona', async () => {
+it('for a payment, only the other person', async () => {
 	const payment = { id: 'p', groupId: 'piso', realmId, from: 'ana', to: 'bea', amount: 500, owner: 'ana@x.com' };
 	await call([upsert(payment, 'payments')]);
 	await call([upsert({ ...payment, owner: 'bea@x.com' }, 'payments')]);
 	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-bea', 'Ana te ha pagado 5,00 €'], ['d-ana', 'Bea ha apuntado tu pago de 5,00 €']]);
 });
 
-it('dice quién ha pagado, aunque lo haya apuntado otra persona', async () => {
+it('says who paid, even if someone else added it', async () => {
 	await call([upsert(expense({ owner: 'leo@x.com', splits: { ana: 1500, bea: 1500 } }))]);
 	expect(sent.map((s) => [s.to, s.body])).toEqual([['d-ana', 'Leo ha apuntado que pagaste 30,00 € de Cena'], ['d-bea', 'Ana ha pagado 30,00 € de Cena\nTu parte es de 15,00 €']]);
 });
 
-it('muchos de golpe salen en uno solo', async () => {
+it('many at once go in a single one', async () => {
 	await call(['1', '2', '3', '4'].map((id) => upsert(expense({ id }))));
 	expect(sent).toEqual([{ to: 'd-bea', title: 'Grupo Piso', body: '4 gastos nuevos', url: '/groups/piso' }]);
 });
 
-it('olvida el dispositivo que ya no existe, y no llama a direcciones que no son de avisos', async () => {
+it("forgets a device that no longer exists, and doesn't call addresses that aren't for push", async () => {
 	outcome = 'gone';
 	tables.devices.push(device('bea', { id: 'raro', endpoint: 'https://fcm.googleapis.com.malo.com/x' }));
 	await call([upsert(expense())]);
@@ -123,7 +123,7 @@ it('olvida el dispositivo que ya no existe, y no llama a direcciones que no son 
 	expect(tables.devices.map((d) => d.id)).toEqual(['d-ana', 'd-leo', 'raro']);
 });
 
-it('sin la clave no hace nada', async () => {
+it('without the key it does nothing', async () => {
 	expect((await call([upsert(expense())], 'otra')).status).toBe(401);
 	expect((await call('x')).status).toBe(400);
 	expect(sent).toEqual([]);

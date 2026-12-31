@@ -17,7 +17,7 @@ const STOPPED_AFTER = 12 * HOUR;
 /** @type {Record<string, string>} */
 const OTHER = { repeat: 'rates', rates: 'repeat' };
 /** @type {Record<string, string>} */
-const JOBS = { repeat: 'los gastos que se repiten', rates: 'el cambio de moneda' };
+const JOBS = { repeat: 'repeating expenses', rates: 'exchange rates' };
 
 /** What has to be remembered between runs. It lives with the exchange rates, which only the server writes to. @param {Config} config */
 export function memory(config) {
@@ -69,7 +69,7 @@ export async function alert(kind, mail, env, now = new Date()) {
 	try {
 		await sendMail(mail, env);
 	} catch (cause) {
-		console.warn('alert: no se ha podido mandar', /** @type {{ code?: string }} */ (cause)?.code ?? '');
+		console.warn('alert: could not send it', /** @type {{ code?: string }} */ (cause)?.code ?? '');
 	}
 }
 
@@ -87,10 +87,10 @@ export async function watchJobs(name, config, env, now = new Date()) {
 		if (!(age(health, name) < MARK_EVERY)) await memory(config).write({ ...health, jobs: { ...health.jobs, [name]: now.getTime() } });
 		if (!(age(health, other) > STOPPED_AFTER)) return;
 	} catch {
-		return console.warn('alert: no se ha podido mirar la otra tarea');
+		return console.warn('alert: could not check the other job');
 	}
 	await alert(`${other}-stopped`, {
-		subject: `Divydoo: se ha parado ${JOBS[other]}`,
-		text: `Hace más de 12 horas que no se ejecuta bien /api/${other}.\n\nMira en Vercel, en Logs y en Cron Jobs.`
+		subject: `Divydoo: ${JOBS[other]} have stopped`,
+		text: `/api/${other} hasn't run properly for over 12 hours.\n\nCheck Logs and Cron Jobs on Vercel.`
 	}, env, now);
 }

@@ -83,7 +83,7 @@ const normalize = (title: string) =>
 		.split(/[^a-z0-9]+/)
 		.filter(Boolean);
 
-/** Tal cual y sus posibles singulares: cenas, flores, cerveses, groceries. */
+/** As is and its possible singulars: cenas, flores, cerveses, groceries. */
 const singulars = (word: string) => [
 	word,
 	word.replace(/s$/, ''),

@@ -3,7 +3,7 @@ import { allCurrencies, currencyOf, findCurrencies } from './currencies';
 
 const codes = (query: string) => findCurrencies(query).map((f) => f.currency.code);
 
-it('están todas las que se usan, sin repetir y con su nombre', () => {
+it('has every one in use, with no repeats and with its name', () => {
 	const all = allCurrencies();
 	expect(all.length).toBeGreaterThan(150);
 	expect(new Set(all.map((c) => c.code)).size).toBe(all.length);
@@ -15,12 +15,12 @@ it('están todas las que se usan, sin repetir y con su nombre', () => {
 	expect(currencyOf('EGP')).toMatchObject({ name: 'Libra egipcia', countries: ['Egipto'] });
 });
 
-it('siguen las que ya se podían elegir', () => {
+it('keeps the ones that could already be chosen', () => {
 	const all = allCurrencies().map((c) => c.code);
 	expect(all).toEqual(expect.arrayContaining(['EUR', 'USD', 'GBP', 'CHF', 'JPY', 'EGP', 'MAD']));
 });
 
-it('se buscan por nombre, código y país', () => {
+it('can be searched by name, code and country', () => {
 	expect(codes('tailandia')).toEqual(['THB']);
 	expect(findCurrencies('tailandia')[0].country).toBe('Tailandia');
 	expect(codes('EGP')).toEqual(['EGP']);

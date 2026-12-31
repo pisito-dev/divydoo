@@ -5,7 +5,7 @@ import { emailErrors, notInvited, namesIn } from './people';
 const person = (id: string, more: Partial<Person> = {}) => ({ id, name: id, ...more }) as Person;
 const people = [person('Ana', { email: 'ana@x.com' }), person('Bea'), person('Carla'), person('Dora', { leftAt: 1 })];
 
-it('solo se invita a quien sigue y no tiene acceso', () =>
+it('only those still in it without access get invited', () =>
 	expect(notInvited(people).map((p) => p.id)).toEqual(['Bea', 'Carla']));
 
 it.each([
@@ -15,7 +15,7 @@ it.each([
 	[{ Bea: 'b@x.com', Carla: 'B@x.com' }, { Carla: 'Ese email ya es de Bea.' }]
 ])('emails %o', (emails, errors) => expect(emailErrors(emails, people)).toEqual(errors));
 
-it('una lista de nombres escrita a mano no repite a nadie', () => {
+it('a list of names typed by hand repeats nobody', () => {
 	expect(namesIn(' Leo, leo ,, Mar\nÁngel')).toEqual(['Leo', 'Mar', 'Ángel']);
 	expect(namesIn(' , ')).toEqual([]);
 });

@@ -11,29 +11,29 @@ function plan(data: Parameters<typeof changes>[0], today: string | ((zone?: stri
 const rule = (every: number, unit: Rule['unit'], day = 1): Rule => ({ every, unit, day });
 
 it.each([
-	['cada 10 días', rule(10, 'day'), '2026-12-29', '2027-01-08'],
-	['cada mes, el 1', rule(1, 'month', 1), '2026-12-29', '2027-01-01'],
-	['uno por mes, aunque el día quede cerca', rule(1, 'month', 5), '2026-12-01', '2027-01-05'],
-	['cada 2 meses', rule(2, 'month', 15), '2026-12-15', '2027-02-15'],
-	['el 31, en un mes corto', rule(1, 'month', 31), '2027-01-31', '2027-02-28'],
-	['y luego vuelve al 31', rule(1, 'month', 31), '2027-02-28', '2027-03-31'],
-	['cada 2 semanas, el viernes', rule(2, 'week', 5), '2026-12-25', '2027-01-08'],
-	['de domingo a lunes', rule(1, 'week', 1), '2026-12-27', '2026-12-28'],
-	['cada año, desde un 29 de febrero', rule(1, 'year', 29), '2028-02-29', '2029-02-28']
+	['every 10 days', rule(10, 'day'), '2026-12-29', '2027-01-08'],
+	['every month, on the 1st', rule(1, 'month', 1), '2026-12-29', '2027-01-01'],
+	['one per month, even if the day is close', rule(1, 'month', 5), '2026-12-01', '2027-01-05'],
+	['every 2 months', rule(2, 'month', 15), '2026-12-15', '2027-02-15'],
+	['the 31st, in a short month', rule(1, 'month', 31), '2027-01-31', '2027-02-28'],
+	['and then back to the 31st', rule(1, 'month', 31), '2027-02-28', '2027-03-31'],
+	['every 2 weeks, on Friday', rule(2, 'week', 5), '2026-12-25', '2027-01-08'],
+	['from Sunday to Monday', rule(1, 'week', 1), '2026-12-27', '2026-12-28'],
+	['every year, from a 29 February', rule(1, 'year', 29), '2028-02-29', '2029-02-28']
 ])('%s', (_, r, from, to) => expect(nextDate(r, from)).toBe(to));
 
-it('si el gasto es antiguo, el siguiente es el primero después de hoy', () => {
+it('if the expense is old, the next one is the first after today', () => {
 	expect(firstDate(rule(1, 'month', 10), '2026-09-10', '2026-12-29')).toBe('2027-01-10');
 	expect(firstDate(rule(1, 'day'), '2026-12-28', '2026-12-29')).toBe('2026-12-30');
 });
 
-it('cuenta los que faltan hasta hoy, incluido el de hoy', () => {
+it("counts the ones missing up to today, today's included", () => {
 	expect(missingDates(rule(1, 'day'), '2026-12-26', '2026-12-29')).toEqual(['2026-12-27', '2026-12-28', '2026-12-29']);
 	expect(missingDates(rule(1, 'month', 1), '2026-12-01', '2026-12-29')).toEqual([]);
 	expect(missingDates(rule(1, 'day'), '2020-01-01', '2026-12-29')).toEqual([]);
 });
 
-it.each([rule(3, 'day'), rule(2, 'week', 5), rule(1, 'month', 31)])('con una fecha remota no se atasca ni pierde el ritmo: %o', (r) => {
+it.each([rule(3, 'day'), rule(2, 'week', 5), rule(1, 'month', 31)])("with a remote date it doesn't get stuck or lose its rhythm: %o", (r) => {
 	let slow = nextDate(r, '2001-03-07');
 	while (slow <= '2026-12-29') slow = nextDate(r, slow);
 	expect(firstDate(r, '2001-03-07', '2026-12-29')).toBe(slow);
@@ -75,11 +75,11 @@ function night(data: ReturnType<typeof world>, today: string) {
 	return { added, data: { ...data, expenses: [...byId.values()] }, all: [...byId.values()] as any[] };
 }
 
-it('no hace nada antes de tiempo', () => {
+it('does nothing ahead of time', () => {
 	expect(plan(world([netflix(), netflix({ id: 'x', repeat: null })]), '2026-12-31')).toEqual({ rows: [], added: 0 });
 });
 
-it('apunta el siguiente y le pasa la repetición', () => {
+it('adds the next one and hands it the repetition', () => {
 	const { all, added } = night(world([netflix()]), '2027-01-01');
 	expect(added).toBe(1);
 	expect(all.find((e) => e.id === 'n').repeat).toBeNull();
@@ -95,14 +95,14 @@ it('apunta el siguiente y le pasa la repetición', () => {
 	});
 });
 
-it('si falló varias noches, apunta lo que falta, y repetir la llamada no duplica', () => {
+it('if it failed several nights, it adds what is missing, and repeating the call duplicates nothing', () => {
 	const first = night(world([netflix()]), '2027-03-10');
 	expect(first.all.map((e) => e.date).sort()).toEqual(['2026-12-01', '2027-01-01', '2027-02-01', '2027-03-01']);
 	expect(first.all.filter((e) => e.repeat).map((e) => e.date)).toEqual(['2027-03-01']);
 	expect(night(first.data, '2027-03-10').added).toBe(0);
 });
 
-it('si se guardó el nuevo pero no el anterior, o un móvil sin conexión lo revivió, se arregla solo', () => {
+it('if the new one was saved but not the previous one, or an offline phone revived it, it fixes itself', () => {
 	const { data } = night(world([netflix()]), '2027-01-01');
 	const broken = { ...data, expenses: data.expenses.map((e: any) => (e.id === 'n' ? netflix() : e)) };
 	const fixed = night(broken, '2027-01-02');
@@ -110,7 +110,7 @@ it('si se guardó el nuevo pero no el anterior, o un móvil sin conexión lo rev
 	expect(fixed.all.filter((e) => e.repeat).map((e) => e.id)).toEqual(['s-2027-01-01']);
 });
 
-it('en un grupo archivado se salta las fechas sin apuntar nada', () => {
+it('in an archived group it skips the dates without adding anything', () => {
 	const archived = world([netflix()], { groups: [{ id: 'g', realmId: 'rlm~g', archivedAt: 5 }] });
 	const { all, added } = night(archived, '2027-03-10');
 	expect(added).toBe(0);
@@ -123,9 +123,9 @@ const threePeople = (b: object) => ({
 });
 
 it.each([
-	['a alguien le han eliminado', { leftAt: 5 }],
-	['alguien ha salido por su cuenta', { email: 'bea@x.com' }]
-])('si %s, sigue entre los que quedan', (_, b) => {
+	['someone was removed', { leftAt: 5 }],
+	['someone left on their own', { email: 'bea@x.com' }]
+])('if %s, it goes on among those who stay', (_, b) => {
 	const { all, added } = night(world([trio({})], threePeople(b)), '2027-02-01');
 	expect(added).toBe(2);
 	const next = all.filter((e) => e.id !== 'n').map((e) => e.splits);
@@ -135,7 +135,7 @@ it.each([
 	expect(all.find((e) => e.id === 'n').splits).toEqual({ a: 501, b: 500, c: 500 });
 });
 
-it('al repartir entre los que quedan se respeta cómo se repartía', () => {
+it('when splitting among those who stay, the way it was split is respected', () => {
 	const stays = (id: string) => id !== 'b';
 	expect(splitAmong({ splitMode: 'shares', splits: { a: 600, b: 300, c: 300 }, shares: { a: 2, b: 1, c: 1 } }, stays)).toEqual({
 		splits: { a: 800, c: 400 },
@@ -145,7 +145,7 @@ it('al repartir entre los que quedan se respeta cómo se repartía', () => {
 	expect(splitAmong({ splitMode: 'equal', splits: { b: 100 } }, stays)).toBeNull();
 });
 
-it('si se va quien pagaba, espera a que se elija a otra persona', () => {
+it('if whoever was paying leaves, it waits for someone else to be picked', () => {
 	const gone = world([trio({ paidBy: 'b' })], threePeople({ leftAt: 5 }));
 	expect(plan(gone, '2027-02-01')).toEqual({ rows: [], added: 0 });
 	const fixed = night({ ...gone, expenses: [trio({ paidBy: 'b', repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', then: { paidBy: 'c' } } })] }, '2027-02-01');
@@ -155,7 +155,7 @@ it('si se va quien pagaba, espera a que se elija a otra persona', () => {
 	expect(fixed.all.at(-1).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
 
-it('si solo queda quien paga, espera sin acumular, y sigue si vuelven', () => {
+it('if only the payer is left, it waits without piling up, and goes on if they come back', () => {
 	const people = (leftAt: number) => ({ people: [{ id: 'a', groupId: 'g', email: 'ana@x.com' }, { id: 'b', groupId: 'g', leftAt }] });
 	for (const splits of [{ a: 501, b: 500 }, { b: 700 }]) {
 		const { all, added, data } = night(world([netflix({ splits })], people(5)), '2027-03-10');
@@ -167,14 +167,14 @@ it('si solo queda quien paga, espera sin acumular, y sigue si vuelven', () => {
 	expect(night(world([netflix({ splits: { a: 700 } })]), '2027-01-01').added).toBe(1);
 });
 
-it('no se para si el siguiente cae en su propia fecha', () => {
+it("doesn't stop if the next one falls on its own date", () => {
 	const self = netflix({ id: 's-2027-01-01', date: '2027-01-01' });
 	const first = night(world([self]), '2027-01-01');
 	expect([first.added, first.all[0].repeat.next]).toEqual([0, '2027-02-01']);
 	expect(night(first.data, '2027-02-01').added).toBe(1);
 });
 
-it('los cambios de los siguientes no tocan el que ya está, y se aplican una vez', () => {
+it("changes for the following ones don't touch the existing one, and apply once", () => {
 	const then = { splits: { a: 400, b: 601 }, splitMode: 'exact', paidBy: 'b', id: 'x', groupId: 'otro', realmId: 'rlm~otro', title: 'otro' };
 	const { all } = night(world([netflix({ repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', then } })]), '2027-02-01');
 	expect(all.find((e) => e.id === 'n')).toMatchObject({ splits: { a: 501, b: 500 }, paidBy: 'a', splitMode: 'equal' });
@@ -185,7 +185,7 @@ it('los cambios de los siguientes no tocan el que ya está, y se aplican una vez
 	expect(next.find((e) => e.repeat).repeat).toEqual({ every: 1, unit: 'month', day: 1, next: '2027-03-01' });
 });
 
-it('sabe si se paga igual, sin contar a quién le toca el céntimo', () => {
+it('knows whether it is paid the same way, ignoring who gets the cent', () => {
 	const m = (splits: Record<string, number>, extra = {}) => ({ paidBy: 'a', splitMode: 'equal' as const, splits, ...extra });
 	expect(sameMoney(m({ a: 501, b: 500 }), m({ a: 500, b: 501 }))).toBe(true);
 	expect(sameMoney(m({ a: 501, b: 500 }), m({ a: 502, b: 500 }))).toBe(false);
@@ -195,7 +195,7 @@ it('sabe si se paga igual, sin contar a quién le toca el céntimo', () => {
 	expect(sameMoney(m({ a: 501, b: 500 }, exact), m({ a: 500, b: 501 }, exact))).toBe(false);
 });
 
-it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {
+it("a malformed row doesn't break the others or get stuck in a loop", () => {
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 	const bad = [
 		netflix({ id: '1', repeat: { every: 0, unit: 'day', day: 1, next: '2026-01-01' } }),
@@ -210,7 +210,7 @@ it('una fila mal hecha no rompe las demás ni se queda en bucle', () => {
 	log.mockRestore();
 });
 
-it('solo responde a quien trae el secreto', async () => {
+it('only answers whoever brings the secret', async () => {
 	const env = { VITE_DEXIE_CLOUD_URL: 'https://db', DEXIE_CLOUD_CLIENT_ID: 'i', DEXIE_CLOUD_CLIENT_SECRET: 's' };
 	const ask = (secret: string, e: object) => respond(new Request('https://d', { headers: { authorization: secret } }), e as typeof env);
 	const calls = vi.fn(async (url: string) => (url.endsWith('/token') ? Response.json({ accessToken: 't' }) : Response.json([])));
@@ -223,7 +223,7 @@ it('solo responde a quien trae el secreto', async () => {
 	vi.unstubAllGlobals();
 });
 
-it('lo cambiado sin conexión para los siguientes pasa a quien lleva la repetición', () => {
+it('changes made offline for the following ones go to the one carrying the repetition', () => {
 	const then = { splits: { a: 700, b: 700 } };
 	const old = netflix({ repeat: { ...netflix().repeat, then } });
 	const heir = netflix({ id: 's-2027-01-01', date: '2027-01-01', repeat: { ...netflix().repeat, next: '2027-02-01' } });
@@ -233,7 +233,7 @@ it('lo cambiado sin conexión para los siguientes pasa a quien lleva la repetici
 	expect(rows[1].repeat).toBeNull();
 });
 
-describe('un cambio para los siguientes que llega cuando ya se han apuntado', () => {
+describe('a change for the following ones that arrives once some were added', () => {
 	const money = (part: number, extra: object = {}) => ({ paidBy: 'a', splitMode: 'equal' as const, splits: { a: part, b: part }, ...extra });
 	const first = netflix(money(400));
 	const change = { was: [money(400)], now: money(425) };
@@ -243,43 +243,43 @@ describe('un cambio para los siguientes que llega cuando ya se han apuntado', ()
 		night({ ...after, expenses: after.expenses.map((e: any) => ({ ...e, ...(e.id === 'n' ? extra : others(e)) })) }, '2027-02-01');
 	const later = ({ data }: ReturnType<typeof night>) => night(data, '2027-04-01').all.map((e) => [e.date, e.splits.a + e.splits.b, Boolean(e.repeat)]).sort();
 
-	it('«este y los siguientes» cambia también los que ya estaban', () => {
+	it('"this one and the following" also changes the ones already there', () => {
 		const result = late({ ...money(425), forNext: change });
 		expect(result.added).toBe(0);
 		expect(result.all.some((e) => 'forNext' in e || e.repeat?.then)).toBe(false);
 		expect(later(result)).toEqual([['2026-12-01', 850, false], ['2027-01-01', 850, false], ['2027-02-01', 850, false], ['2027-03-01', 850, false], ['2027-04-01', 850, true]]);
 	});
-	it('«solo los siguientes» deja este como estaba', () => {
+	it('"only the following" leaves this one as it was', () => {
 		const result = late({ repeat: { ...first.repeat, then: money(425) }, forNext: change });
 		expect(later(result).map(([, total]) => total)).toEqual([800, 850, 850, 850, 850]);
 		expect(result.all.filter((e) => e.repeat)).toHaveLength(1);
 	});
-	it('si deja de repetirse, no se apuntan más y no se borra ninguno', () => {
+	it('if it stops repeating, no more are added and none is deleted', () => {
 		const result = late({ repeat: null, forNext: { stop: true } });
 		expect(later(result)).toEqual([['2026-12-01', 800, false], ['2027-01-01', 800, false], ['2027-02-01', 800, false]]);
 	});
-	it('a uno que alguien ha tocado no se le cambia, pero a los de después sí', () => {
+	it("one that somebody touched isn't changed, but the later ones are", () => {
 		const result = late({ ...money(425), forNext: change }, (e) => (e.repeat ? { ...money(300), repeat: { ...e.repeat, then: money(400) } } : {}));
 		expect(later(result).map(([, total]) => total)).toEqual([850, 850, 600, 850, 850]);
 	});
-	it('si alguien ha cambiado los siguientes en el último, se queda lo suyo', () => {
+	it('if someone changed the following ones on the last one, theirs stays', () => {
 		const result = late({ ...money(425), forNext: change }, (e) => (e.repeat ? money(300) : {}));
 		expect(later(result).map(([, total]) => total)).toEqual([850, 850, 600, 600, 600]);
 	});
-	it('con dos cambios seguidos vale el último', () => {
+	it('with two changes in a row the last one counts', () => {
 		const result = late({ ...money(450), forNext: { was: [money(400), money(425)], now: money(450) } });
 		expect(later(result).map(([, total]) => total)).toEqual([900, 900, 900, 900, 900]);
 	});
-	it('si llega a tiempo, no hace falta nada más y no se hereda', () => {
+	it("if it arrives in time, nothing else is needed and it isn't inherited", () => {
 		const { all } = night(world([{ ...first, ...money(425), forNext: change }]), '2027-01-01');
 		expect(all.map((e) => [e.splits.a, 'forNext' in e])).toEqual([[425, false], [425, false]]);
 	});
-	it('algo que no se entiende no cambia nada', () => {
+	it('something that makes no sense changes nothing', () => {
 		expect(later(late({ forNext: { was: 'x', now: { splits: { a: 'mucho' } } } })).map(([, total]) => total)).toEqual([800, 800, 800, 800, 800]);
 	});
 });
 
-it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
+it("if someone touches the expense meanwhile, it isn't overwritten", async () => {
 	const config = { url: 'https://db', id: 'i', secret: 's' };
 	const tables: Record<string, any[]> = world([netflix(), netflix({ id: 'm', series: 'm' }), netflix({ id: 'z', series: 'z' })]);
 	let read = false;
@@ -310,7 +310,7 @@ it('si alguien toca el gasto mientras tanto, no se lo pisa', async () => {
 	vi.unstubAllGlobals();
 });
 
-it('el día empieza en la zona horaria de quien lo puso', () => {
+it('the day starts in the time zone of whoever set it', () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
 	const added = (zone?: string) => plan(world([netflix({ repeat: { every: 1, unit: 'month', day: 1, next: '2027-01-01', ...(zone ? { zone } : {}) } })]), todayIn).added;
 	const at = (time: string) => {

@@ -76,7 +76,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-it('dice si la cuenta sigue existiendo, sin tocar nada', async () => {
+it('tells whether the account still exists, without touching anything', async () => {
 	expect((await call({ check: true })).body).toEqual({ exists: true });
 	expect(writes).toBe(0);
 	removedUsers.push('ana@x.com');
@@ -90,7 +90,7 @@ async function call(body: unknown, token = 'ana@x.com') {
 }
 const find = (table: string, id: string) => tables[table].find((r) => r.id === id);
 
-it('cuenta qué pasará con cada grupo sin tocar nada', async () => {
+it('says what will happen to each group without touching anything', async () => {
 	const { status, body } = await call({});
 	expect(status).toBe(200);
 	expect(body.groups).toEqual([
@@ -103,13 +103,13 @@ it('cuenta qué pasará con cada grupo sin tocar nada', async () => {
 	expect(writes).toBe(0);
 });
 
-it('no hace nada sin sesión', async () => {
+it('does nothing without a session', async () => {
 	expect(await call({ confirm: true }, '')).toEqual({ status: 401, body: { error: 'login' } });
 	expect(await call({ confirm: true }, 'falso')).toEqual({ status: 401, body: { error: 'login' } });
 	expect(writes).toBe(0);
 });
 
-it('deja los grupos a otra persona, borra los que son solo suyos y no deja su email', async () => {
+it('hands the groups to someone else, deletes the ones that are only theirs and leaves no email behind', async () => {
 	const otro = JSON.stringify([find('groups', 'otro'), find('members', 'otro-bea'), find('expenses', 'e3')]);
 	expect(await call({ confirm: true })).toEqual({ status: 200, body: { deleted: true } });
 

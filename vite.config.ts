@@ -8,7 +8,7 @@ import { defineConfig } from 'vitest/config';
 
 // Without the URL it would be published in local mode, and everyone would add expenses nobody else sees.
 if (process.env.VERCEL && !process.env.VITE_DEXIE_CLOUD_URL) {
-	throw new Error('Falta VITE_DEXIE_CLOUD_URL en las variables de entorno de Vercel');
+	throw new Error("VITE_DEXIE_CLOUD_URL is missing from Vercel's environment variables");
 }
 
 /** On Vercel, api/ runs apart. This does the same with `npm run dev`. */
@@ -62,29 +62,29 @@ const contentPolicy = (databaseUrl?: string, visitsUrl?: string) => {
 
 export default defineConfig(({ mode }) => {
 	const env = { ...loadEnv(mode, '.', ''), ...process.env } as Record<string, string>;
-	// La clave se queda en el servidor. A la app solo le llega si existe, para enseñar el enlace.
+	// The key stays on the server. The app only gets whether it exists, to show the link.
 	const inviteLink = Boolean(env.DEXIE_CLOUD_CLIENT_ID && env.DEXIE_CLOUD_CLIENT_SECRET);
 	return {
 		define: {
-			// El commit publicado, para saber de qué versión es un fallo.
+			// The published commit, to know which version a failure is from.
 			__RELEASE__: JSON.stringify(env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? ''),
 			__INVITE_LINK__: JSON.stringify(inviteLink),
-			// En local no hay tarea programada, pero se puede lanzar con `npm run repeat`.
+			// Locally there's no scheduled job, but it can be run with `npm run repeat`.
 			__REPEATS__: JSON.stringify(inviteLink && Boolean(env.CRON_SECRET || !env.VERCEL))
 		},
 		plugins: [
 			localApi(env),
-			// Los textos de messages/, como funciones. El idioma elegido se guarda en el dispositivo y, si no, el del sistema.
+			// The texts in messages/, as functions. The chosen language is stored on the device; failing that, the system's.
 			paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/paraglide', strategy: ['localStorage', 'preferredLanguage', 'baseLocale'] }),
 			sveltekit({
 				compilerOptions: {
 					runes: ({ filename }) =>
 						filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 				},
-				// SPA: todas las rutas las sirve index.html
+				// SPA: index.html serves every route
 				csp: contentPolicy(env.VITE_DEXIE_CLOUD_URL, env.VITE_UMAMI_URL),
 				adapter: adapter({ fallback: 'index.html' }),
-				// Rutas absolutas: el mismo index.html cacheado tiene que abrir en /g/... sin conexión
+				// Absolute paths: the same cached index.html has to open at /groups/... offline
 				paths: { relative: false }
 			})
 		],

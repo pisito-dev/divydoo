@@ -29,9 +29,9 @@ const plist = join(homedir(), 'Library/LaunchAgents', `${job}.plist`);
 const copies = () => readdirSync(folder).filter((name) => /^divydoo-\d{4}-\d\d-\d\d\.zip$/.test(name)).sort();
 
 function backup() {
-	if (!DATABASE) throw new Error('Falta BACKUP_URL en .env');
+	if (!DATABASE) throw new Error('BACKUP_URL missing in .env');
 	// Without the key, the tool would sit waiting for an emailed code.
-	if (!JSON.parse(readFileSync(key, 'utf8'))[DATABASE]) throw new Error(`dexie-cloud.key no tiene la clave de ${DATABASE}`);
+	if (!JSON.parse(readFileSync(key, 'utf8'))[DATABASE]) throw new Error(`dexie-cloud.key doesn't have the key for ${DATABASE}`);
 	// The tool only looks at the database in dexie-cloud.json: it's given another folder with its own.
 	const work = mkdtempSync(join(tmpdir(), 'divydoo-'));
 	try {
@@ -39,11 +39,11 @@ function backup() {
 		symlinkSync(key, join(work, 'dexie-cloud.key'));
 		execFileSync('npx', ['--yes', CLI, 'export', 'copy.zip'], { cwd: work, stdio: ['ignore', 'inherit', 'inherit'], timeout: 10 * 60_000 });
 		const copy = join(work, 'copy.zip');
-		if (statSync(copy).size < 500) throw new Error('La copia ha salido vacía');
+		if (statSync(copy).size < 500) throw new Error('The copy came out empty');
 		const name = `divydoo-${new Date().toLocaleDateString('sv')}.zip`;
 		copyFileSync(copy, join(folder, name));
 		chmodSync(join(folder, name), 0o600);
-		console.log(`Copia de ${DATABASE} en backups/${name}`);
+		console.log(`Copy of ${DATABASE} in backups/${name}`);
 	} finally {
 		rmSync(work, { recursive: true, force: true });
 	}
@@ -57,7 +57,7 @@ function weekly() {
 	try {
 		backup();
 	} catch (cause) {
-		execFileSync('osascript', ['-e', 'display notification "Mira backups/backup.log" with title "No se ha podido copiar Divydoo"']);
+		execFileSync('osascript', ['-e', 'display notification "Check backups/backup.log" with title "Could not back up Divydoo"']);
 		throw cause;
 	}
 }
@@ -93,11 +93,11 @@ function install() {
 `
 	);
 	execFileSync('launchctl', ['load', plist], { stdio: 'inherit' });
-	console.log('Listo: este Mac hará una copia cada semana.');
+	console.log('Done: this Mac will make a copy every week.');
 }
 
 mkdirSync(folder, { recursive: true });
 const actions = { '--install': () => (backup(), install()), '--uninstall': uninstall, '--weekly': weekly };
 const option = process.argv[2];
-if (option && !(option in actions)) throw new Error(`No existe ${option}`);
+if (option && !(option in actions)) throw new Error(`No such option: ${option}`);
 (option ? actions[/** @type {keyof typeof actions} */ (option)] : backup)();
