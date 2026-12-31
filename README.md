@@ -1,122 +1,123 @@
 # Divydoo
 
-Gastos compartidos entre amigos, en casa o donde sea. PWA con SvelteKit, Dexie y Dexie Cloud.
+Shared expenses among friends, at home or wherever. A PWA built with SvelteKit, Dexie and Dexie Cloud.
 
-## Arrancar
+## Getting started
 
-Necesita Node 22 o superior.
+Requires Node 22 or later.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Sin configurar nada funciona en **modo local**, sin login ni sincronización. Es solo para desarrollar y probar: los datos se quedan en ese navegador y `npm run backup` no los copia.
+With nothing configured it runs in **local mode**, without sign-in or sync. That is only for development and testing: the data stays in that browser and `npm run backup` does not copy it.
 
-## Activar la sincronización
+## Turning sync on
 
 ```sh
-npx dexie-cloud create          # o: npx dexie-cloud connect <url> si ya tienes base de datos
+npx dexie-cloud create          # or: npx dexie-cloud connect <url> if you already have a database
 npx dexie-cloud whitelist http://localhost:5173
-cp .env.example .env            # y pega la URL que hay en dexie-cloud.json
+cp .env.example .env            # and paste the URL found in dexie-cloud.json
 ```
 
-`dexie-cloud.key` es secreta y está en `.gitignore`. No la subas.
+`dexie-cloud.key` is secret and listed in `.gitignore`. Don't commit it.
 
-Se entra sin contraseña, con un código que llega por correo.
+There are no passwords: people sign in with a code sent by email.
 
-## Publicar en Vercel
+## Deploying to Vercel
 
-- El comando, la carpeta y las rutas están en `vercel.json`. Solo falta la variable `VITE_DEXIE_CLOUD_URL`: sin ella, la compilación en Vercel falla.
-- Autoriza el dominio: `npx dexie-cloud whitelist https://tu-dominio`, sin barra al final.
+- The command, the folder and the routes are in `vercel.json`. The only thing missing is the `VITE_DEXIE_CLOUD_URL` variable: without it, the build fails on Vercel.
+- Allow the domain: `npx dexie-cloud whitelist https://your-domain`, with no trailing slash.
 
-Para **invitar con un enlace** y para que cada cual pueda **eliminar su cuenta** hacen falta dos variables más, `DEXIE_CLOUD_CLIENT_ID` y `DEXIE_CLOUD_CLIENT_SECRET`, que están en `dexie-cloud.key`. Dan acceso a toda la base de datos: solo las usan las funciones de `api/`, en el servidor. Sin ellas, la app funciona igual y solo se invita por email.
+**Inviting with a link** and letting people **delete their account** take two more variables, `DEXIE_CLOUD_CLIENT_ID` and `DEXIE_CLOUD_CLIENT_SECRET`, found in `dexie-cloud.key`. They give access to the whole database, so only the functions in `api/` use them, on the server. Without them the app works just the same, and invitations go by email only.
 
-Para que los **gastos que se repiten** se apunten solos hace falta otra más, `CRON_SECRET`: un texto largo al azar (`openssl rand -hex 32`). Vercel llama con él a `api/repeat.js` cada hora, según `schedules` en `vercel.json`. Sin las tres, la opción no sale. Las variables se leen al publicar: después de añadirla, hay que volver a hacerlo.
+**Repeating expenses** need one more to be added on their own, `CRON_SECRET`: a long random string (`openssl rand -hex 32`). Vercel uses it to call `api/repeat.js` every hour, following `schedules` in `vercel.json`. Without all three, the option is not shown. Variables are read at deploy time: after adding it, deploy again.
 
-Para los **gastos en otra moneda** hace falta `OPENEXCHANGERATES_APP_ID`, el App ID de una cuenta gratuita de [openexchangerates.org](https://openexchangerates.org/signup/free), además de las tres de arriba. `api/rates.js` pide los cambios una vez por hora y los guarda donde los leen todos los móviles. Su plan gratis da 1000 consultas al mes: a una por hora no pasan de 744. Sin ella, hay que escribir a mano cuánto es en la moneda del grupo.
+**Expenses in another currency** need `OPENEXCHANGERATES_APP_ID`, the App ID of a free [openexchangerates.org](https://openexchangerates.org/signup/free) account, on top of the three above. `api/rates.js` fetches the rates once an hour and stores them where every phone reads them. The free plan allows 1000 requests a month, and one an hour never goes over 744. Without it, the amount in the group's currency has to be typed by hand.
 
-Para los **avisos** en el móvil y el escritorio:
+For **notifications** on phones and desktops:
 
-1. `npx web-push generate-vapid-keys` da dos claves: van en `VITE_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. Si se cambian, cada cual tiene que volver a activarlos.
-2. En el panel de Dexie Cloud, **Web Hooks**, uno a `https://tu-dominio/api/notify`, con las tablas `expenses`, `payments` y `members` y la operación `upsert`. Su clave va en `DEXIE_WEBHOOK_SECRET`.
+1. `npx web-push generate-vapid-keys` gives two keys: they go in `VITE_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. If they change, everyone has to turn notifications on again.
+2. In the Dexie Cloud panel, under **Web Hooks**, add one to `https://your-domain/api/notify`, with the `expenses`, `payments` and `members` tables and the `upsert` operation. Its key goes in `DEXIE_WEBHOOK_SECRET`.
 
-Sin la clave pública, la opción no sale. En el iPhone solo funcionan con la app en la pantalla de inicio.
+Without the public key, the option is not shown. On iPhone they only work with the app on the home screen.
 
-Para recibir un **correo si algo falla** en el servidor, o si una de las tareas de cada hora se para: `ALERT_EMAIL`, a quién; `SMTP_USER`, tu usuario de Fastmail, y `SMTP_PASSWORD`, una contraseña de aplicación con permiso para SMTP. También si en un día salen más de 30 invitaciones por email. Como mucho llega uno al día por cada cosa. Con las tres en `.env`, `npm run alert` manda uno de prueba.
+To get an **email when something fails** on the server, or when one of the hourly jobs stops: `ALERT_EMAIL`, who gets it; `SMTP_USER`, your Fastmail user, and `SMTP_PASSWORD`, an app password allowed to use SMTP. One is also sent if more than 30 email invitations go out in a day. You get one a day per issue at most. With all three in `.env`, `npm run alert` sends a test one.
 
-Si al entrar sale "No se ha podido conectar" y la consola del navegador habla de CORS, casi siempre es que falta autorizar esa dirección. Cada una cuenta por separado: `localhost`, el dominio de producción y cada preview.
+If signing in shows "Couldn't connect" and the browser console mentions CORS, that address almost certainly hasn't been allowed. Each one counts separately: `localhost`, the production domain and every preview.
 
-## Idiomas
+## Languages
 
-Los textos están en `messages/`, un archivo por idioma, y en el código se usan como `m.clave()` ([Paraglide](https://paraglidejs.com)). Si falta una clave en un idioma, sale en inglés. Para añadir otro: su archivo, su código en `project.inlang/settings.json` y su nombre y formato en `src/lib/locale.svelte.ts`. Al arrancar o compilar se generan solos en `src/lib/paraglide`; también con `npm run messages`.
+The texts live in `messages/`, one file per language, and the code uses them as `m.key()` ([Paraglide](https://paraglidejs.com)). A key missing in one language falls back to English. To add another: its file, its code in `project.inlang/settings.json`, and its name and format in `src/lib/locale.svelte.ts`. They are generated into `src/lib/paraglide` on start and on build, and also with `npm run messages`.
 
-El idioma es el del sistema, o el elegido en «Tu cuenta». Las partes en `**negrita**` las pinta `Rich.svelte`.
+The language is the system's, or the one picked in "Your account". The parts in `**bold**` are rendered by `Rich.svelte`.
 
 ## Emails
 
-El de invitación y el del código para entrar están en `dexie-cloud/email-templates`. Publicarlos pide un plan de pago de Dexie Cloud y un servidor SMTP propio, que se configura en su panel. Van a la base de datos de `dexie-cloud.json`, así que hay que hacerlo en cada una:
+The invitation and the sign-in code are in `dexie-cloud/email-templates`. Publishing them takes a paid Dexie Cloud plan and your own SMTP server, set up in its panel. They go to the database in `dexie-cloud.json`, so it has to be done for each one:
 
 ```bash
-npx dexie-cloud templates test-send invite --to tu@email   # o: otp
+npx dexie-cloud templates test-send invite --to you@email   # or: otp
 npx dexie-cloud templates push
 ```
 
-El botón de la invitación abre `/invitation` en la dirección escrita en `invite-body-html` y `invite-body-txt`: si cambia el dominio, hay que cambiarla ahí y volver a publicarlos.
+The button in the invitation opens `/invitation` at the address written in `invite-body-html` and `invite-body-txt`: if the domain changes, change it there and publish them again.
 
-La invitación va en el idioma de quien invita. El código, en inglés: al pedirlo aún no se sabe cuál es.
+The invitation is in the language of whoever sends it. The code is in English: when it's requested, the language isn't known yet.
 
-A propósito, no llevan el nombre del grupo ni de quien invita: los escribe cualquiera, y servirían para mandar spam.
+They leave out the group's and the sender's names on purpose: anyone can write those, and they could be used to send spam.
 
-## Instalar en el móvil
+## Installing it on a phone
 
-Desde la versión publicada:
+From the published version:
 
-- **iPhone:** en Safari, Compartir → Añadir a pantalla de inicio. Inicia sesión dentro de la app instalada: no suele compartirla con Safari.
-- **Android:** en Chrome, menú → Instalar aplicación.
+- **iPhone:** in Safari, Share → Add to Home Screen. Sign in inside the installed app: it doesn't usually share the session with Safari.
+- **Android:** in Chrome, menu → Install app.
 
-La pantalla **Tu cuenta** la instala con un toque donde el navegador lo permite, y si no, enseña los pasos.
+The **Your account** screen installs it with one tap where the browser allows it, and shows the steps where it doesn't.
 
-El modo sin conexión solo funciona con la versión compilada y con HTTPS (o en localhost).
+Offline mode only works with the built version and over HTTPS (or on localhost).
 
-Al publicar, las apps abiertas descargan la versión nueva y muestran **Actualizar**.
+After a deploy, open apps download the new version and show **Update**.
 
-## Comandos
+## Commands
 
-- `npm test`: reparto, saldos, importes y datos. Van sin servidor, aunque haya una URL en `.env`.
-- `npm run check`: tipos.
-- `npm run repeat`: apunta en la base de datos de `.env` los gastos que se repiten y ya tocan, como la tarea de cada hora. Con una fecha (`npm run repeat 2027-02-01`) hace como si fuera ese día.
-- `npm run rates`: guarda en la base de datos de `.env` los cambios de moneda, como la tarea de cada hora. `npm run dev` ya lo hace al arrancar. Gasta de las mismas consultas que la app publicada, así que tiene un tope de 100 al mes, y nunca más de una por hora.
-- `npm run backup`: copia la base de datos de `BACKUP_URL`, en `.env`, que es la publicada, en `backups/` y se queda con las últimas 8. Con `-- --install`, el Mac lo hace solo cada semana, y con `-- --uninstall` deja de hacerlo. Para recuperar una, `npx dexie-cloud import copia.zip` escribe en la base de datos de `dexie-cloud.json`: vuelve lo borrado y se deshace lo cambiado, sin tocar lo que sea más nuevo que la copia. Antes, desactiva el Web Hook en el panel de Dexie Cloud, o a la gente le llegará un aviso por cada gasto.
+- `npm test`: splits, balances, amounts and data. They run without a server, even if `.env` has a URL.
+- `npm run check`: types.
+- `npm run repeat`: adds the repeating expenses that are due to the database in `.env`, like the hourly job does. With a date (`npm run repeat 2027-02-01`) it acts as if it were that day.
+- `npm run rates`: stores the exchange rates in the database in `.env`, like the hourly job does. `npm run dev` already does it on start. It spends the same requests as the published app, so it's capped at 100 a month, and never more than one an hour.
+- `npm run backup`: copies the database in `BACKUP_URL`, from `.env`, which is the published one, into `backups/`, and keeps the last 8. With `-- --install` the Mac does it by itself every week, and `-- --uninstall` stops it. To restore one, `npx dexie-cloud import copy.zip` writes to the database in `dexie-cloud.json`: deleted things come back and changes are undone, leaving alone whatever is newer than the copy. Turn the Web Hook off in the Dexie Cloud panel first, or people will get a notification for every expense.
 
-## Decisiones
+## Decisions
 
-- **Dinero en enteros** (céntimos). El total de un gasto es la suma de sus partes, así que dos ediciones simultáneas no pueden descuadrarlo.
-- **Saldos calculados**, nunca guardados.
-- **Borrar es definitivo**, así que todo lo destructivo pide confirmación con `confirmAction`. Para recuperar algo, hay que ir a la copia de `npm run backup`.
-- **Compartir**: la primera invitación mueve el grupo a un realm propio. Quien creó el grupo puede nombrar admins. Los admins añaden y quitan gente, invitan y archivan; solo quien lo creó lo elimina. Un grupo archivado es de solo lectura. El resto solo puede apuntar gastos, marcar pagos y salir del grupo.
-- **Categorías**: se deducen del concepto y de lo elegido antes en el grupo (`src/lib/category.ts`). Cada grupo puede crear las suyas, y se le ofrecen las de tus otros grupos: al usar una se copia, así que lo que se haga con ella en un grupo no afecta a los demás.
-- **Gastos que se repiten**: la repetición la lleva el último de la serie. Una tarea que se lanza cada hora (`api/repeat.js`) apunta una copia y se la pasa. Al cambiar el importe, quién paga o el reparto del último, se pregunta si es para ese, para los siguientes o para los dos: lo que solo es de los siguientes va en `repeat.then`. Si ese cambio se hace sin conexión y llega cuando ya se ha apuntado alguno, la tarea se lo pasa a los que nadie haya tocado (`forNext`). Si entra alguien, se pregunta en cuáles incluirle a partir del siguiente. Si alguien deja el grupo, sigue entre los que quedan. Si era quien pagaba, espera a que se elija quién paga los siguientes, y si no queda nadie más con quien compartirlo, se queda parado. En los dos casos la app avisa en la lista. En un grupo archivado se salta las fechas. El día empieza en la zona horaria de quien puso la repetición (`repeat.zone`).
-- **Monedas**: las de curso legal, con sus países para buscarlas (`src/lib/currencies.ts`). Los nombres los pone el navegador, pero los decimales van fijos en `src/lib/money.ts` porque no todos los navegadores usan los mismos.
-- **Gastos en otra moneda**: las partes se guardan siempre en la del grupo, así que los saldos no cambian. Lo que se pagó va aparte, en `original`, con el cambio de ese día (`src/lib/rates.ts`): al editarlo no se vuelve a calcular. El cambio se puede corregir a mano. Los que se repiten solo van en la moneda del grupo.
-- **Buscar**: la lupa sale en los grupos con 10 gastos o más. Busca al escribir en el concepto, la nota, la categoría y quién pagó (`src/lib/search.ts`). La pantalla se abre con `?search`.
-- **Fotos**: si el email de alguien tiene Gravatar, se usa esa foto en vez de sus iniciales (`src/lib/gravatar.ts`). A Gravatar le llega la huella del email.
-- **Enlace de invitación**: `/join#grupo.código`. Quien lo abre elige su nombre, entra con su email y `api/invite.js` le da acceso. También se puede enseñar como QR, que se dibuja en el móvil. Se anula desde la pantalla de añadir gente, y también al quitar el acceso a alguien.
-- **Icono y color del grupo**: se deducen de su nombre (`src/lib/look.ts`) hasta que el admin elige otros.
-- **Personas y usuarios son cosas distintas**: puedes apuntar a alguien que no use la app. Al invitarla se liga su nombre a su email: cuando entra, la app ya sabe quién es y conserva sus gastos y su saldo. Al admin se le recuerda en el grupo si falta gente por invitar.
-- **Portada y login** (`Login.svelte`): el grupo de ejemplo usa los mismos componentes que uno de verdad, así que cambia con ellos. Los mensajes de Dexie Cloud llegan en inglés y se traducen ahí por su código.
-- **Tu cuenta** (`/account`: tu nombre por defecto, notificaciones, tema, idioma, instalar y cerrar sesión): en el botón de arriba a la derecha de la pantalla de grupos. Eliminarla está en `/account/delete`, y hay que escribir su email. Con un grupo compartido pasa lo mismo en `/groups/[id]/delete`, con su nombre (`TypeToConfirm.svelte`).
-- **Privacidad** (`/privacy`): qué se guarda, quién lo ve y con qué servicios. Enlazada desde «Tu cuenta» y al entrar. Si cambia en el código, hay que cambiarla.
-- **Visitas**: se cuentan en un Umami propio, sin cookies (`src/lib/visits.ts`). Solo se manda el tipo de pantalla, nunca la dirección. Hacen falta `VITE_UMAMI_URL` y `VITE_UMAMI_WEBSITE_ID` en Vercel; sin ellas no cuenta nada. Con `VITE_UMAMI_SKIP` no cuentan las de algunas cuentas (`.env.example` dice cómo).
-- **Eventos**: los pocos que ni Dexie ni las visitas pueden decir (`src/lib/events.ts`). El nombre y una opción, nada más.
-- **Fallos**: van al mismo Umami (`src/lib/failures.ts`): el tipo, las líneas de nuestro código, el tipo de pantalla y el commit. El mensaje solo si es del navegador, y limpio. Un «no» que se le explica a la gente es un `Refusal` y no se avisa. Los del servidor los manda `api/_failures.js`, con el entorno `server`.
-- `src/lib/data.ts`, con lo que hay en `src/lib/data/`, es el único sitio que habla con la base de datos; las pantallas solo usan `db.cloud` para la sesión y las invitaciones.
+- **Money as integers** (cents). An expense's total is the sum of its parts, so two simultaneous edits can't throw it off.
+- **Balances are computed**, never stored.
+- **Deleting is final**, so everything destructive asks for confirmation with `confirmAction`. Getting something back means going to the copy made by `npm run backup`.
+- **Sharing**: the first invitation moves the group to a realm of its own. Whoever created the group can name admins. Admins add and remove people, invite and archive; only the creator can delete it. An archived group is read-only. Everyone else can only add expenses, record payments and leave the group.
+- **Categories**: worked out from the title and from earlier choices in the group (`src/lib/category.ts`). Each group can create its own, and is offered the ones from your other groups: using one copies it, so whatever happens to it in one group doesn't affect the rest.
+- **Repeating expenses**: the last one in the series carries the repetition. An hourly job (`api/repeat.js`) adds a copy and hands it over. When the amount, who pays or the split of the last one changes, the app asks whether it's for that one, for the following ones or for both: what only affects the following ones goes in `repeat.then`. If that change is made offline and arrives once some have already been added, the job passes it on to the ones nobody has touched (`forNext`). When someone joins, the app asks which ones should include them from the next one on. If someone leaves the group, it goes on among those who stay. If they were the one paying, it waits until someone else is picked to pay the following ones, and if there's nobody left to share it with, it stops. In both cases the app says so in the list. In an archived group the dates are skipped. The day starts in the time zone of whoever set the repetition (`repeat.zone`).
+- **Currencies**: the legal tender ones, with their countries for searching (`src/lib/currencies.ts`). The browser provides the names, but the decimals are fixed in `src/lib/money.ts` because browsers don't all use the same ones.
+- **Expenses in another currency**: the parts are always stored in the group's, so balances don't change. What was actually paid is kept apart, in `original`, with that day's rate (`src/lib/rates.ts`): editing doesn't recompute it. The rate can be corrected by hand. Repeating ones are always in the group's currency.
+- **Searching**: the magnifier shows up in groups, and in their past years, with 10 expenses or more. It searches the title, the note, the category and who paid as you type (`src/lib/search.ts`). The screen opens with `?search`.
+- **Past years**: each has its own screen (`/groups/[id]/years/[year]`), so the group's stays short.
+- **Photos**: if someone's email has a Gravatar, that photo replaces their initials (`src/lib/gravatar.ts`). Gravatar gets a hash of the email.
+- **Invitation link**: `/join#group.code`. Whoever opens it picks their name, signs in with their email, and `api/invite.js` lets them in. It can also be shown as a QR code, drawn on the phone. It's cancelled from the screen for adding people, and also when someone's access is removed.
+- **Group icon and color**: worked out from its name (`src/lib/look.ts`) until the admin picks others.
+- **People and users are different things**: you can add someone who doesn't use the app. Inviting them ties their name to their email: when they join, the app already knows who they are and keeps their expenses and balance. The group reminds the admin if anyone is still to be invited.
+- **Welcome and sign-in** (`Login.svelte`): the sample group uses the same components as a real one, so it changes along with them. Dexie Cloud's messages come in English and are translated there by their code.
+- **Your account** (`/account`: your default name, notifications, theme, language, installing and signing out): on the button at the top right of the groups screen. Deleting it is at `/account/delete`, and takes typing its email. Deleting a shared group works the same way at `/groups/[id]/delete`, with its name (`TypeToConfirm.svelte`).
+- **Privacy** (`/privacy`): what is stored, who sees it and which services are involved. Linked from "Your account" and when signing in. If the code changes any of it, the page has to change too.
+- **Visits**: counted in our own Umami, without cookies (`src/lib/visits.ts`). Only the kind of screen is sent, never the address. They need `VITE_UMAMI_URL` and `VITE_UMAMI_WEBSITE_ID` in Vercel; without them nothing is counted. `VITE_UMAMI_SKIP` leaves some accounts out (`.env.example` explains how).
+- **Events**: the few that neither Dexie nor the visits can tell (`src/lib/events.ts`). The name and one option, nothing else.
+- **Failures**: they go to the same Umami (`src/lib/failures.ts`): the type, the lines of our code, the kind of screen and the commit. The message only if it's the browser's, and cleaned up. A "no" that is explained to people is a `Refusal` and isn't reported. The server's are sent by `api/_failures.js`, with the `server` environment.
+- `src/lib/data.ts`, with what's in `src/lib/data/`, is the only place that talks to the database; screens only use `db.cloud` for the session and the invitations.
 
-## Prueba antes de usarla en serio
+## Test it before relying on it
 
-Con dos móviles, uno de ellos iPhone, y la app instalada en ambos:
+With two phones, one of them an iPhone, and the app installed on both:
 
-1. Invitad al otro y entrad en el mismo grupo.
-2. Modo avión, y un gasto en cada uno.
-3. Cerrad la app, abridla sin conexión y comprobad que siguen ahí.
-4. Recuperad la conexión: los dos gastos deben aparecer en ambos.
+1. Invite the other one and open the same group on both.
+2. Turn on airplane mode, and add an expense on each.
+3. Close the app, open it offline and check that they're still there.
+4. Go back online: both expenses should show up on both phones.
