@@ -69,7 +69,7 @@
 				type="button"
 				class="currency"
 				aria-haspopup="dialog"
-				aria-label={m.expense_currency({ currency: currencyOf(currency).name })}
+				aria-label={m.expense_currency({ currency: `${currency}, ${currencyOf(currency).name}` })}
 				onclick={() => (choosing = true)}
 			>
 				{currency}<Icon name="chevron-right" />
@@ -107,5 +107,16 @@
 		height: 1rem;
 		stroke-width: 2.5;
 		rotate: 90deg;
+	}
+	/* Con la letra o el zoom muy grandes (app.css). */
+	@media (max-width: 19.5em) {
+		.with .amount {
+			padding-right: 0.9rem;
+		}
+		.currency {
+			position: static;
+			translate: none;
+			margin-top: 0.5rem;
+		}
 	}
 </style>
