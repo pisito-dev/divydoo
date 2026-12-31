@@ -41,7 +41,7 @@
 	"theme_light": "Light",
 	"theme_dark": "Dark",
 	"account_delete": "Delete account",
-	"account_deleting": "Deleting…",
+	"action_deleting": "Deleting…",
 	"account_deleted": "Your account has been deleted",
 	"account_delete_text": "This can't be undone.",
 	"account_delete_text_groups": "This can't be undone. In groups with other people, your expenses stay under your name, without your email.",
@@ -148,6 +148,21 @@
 			"match": {
 				"n=one": "1 expense",
 				"n=other": "{count} expenses"
+			}
+		}
+	],
+	"payments_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 payment",
+				"n=other": "{count} payments"
 			}
 		}
 	],
@@ -633,7 +648,27 @@
 	"debt_owes": "{from} owes {to} {amount}",
 	"group_delete": "Delete group",
 	"group_delete_text": "It will be deleted for everyone in the group, with all its expenses and payments. This can't be undone.",
-	"group_delete_text_debts": "It will be deleted for everyone in the group, with all its expenses and payments. This can't be undone. There are still unpaid debts.",
+	"group_delete_for": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "It will be deleted just for you. This can't be undone.",
+				"n=other": "It will be deleted for all {count} people in the group. This can't be undone."
+			}
+		}
+	],
+	"group_delete_lost": "Nobody will be able to see them again",
+	"group_delete_debts": "There are unpaid debts",
+	"group_delete_confirm": "To confirm, enter “{name}”",
+	"group_delete_mismatch": "That isn't the group's name.",
+	"group_delete_archive": "Archive it instead",
+	"group_delete_only_owner": "Only the person who created the group can delete it.",
 	"group_leave": "Leave group",
 	"group_leave_title": "Leave {group}?",
 	"group_leave_text": "You won't see it any more. Your expenses stay for the others. To come back, you'll need a new invitation.",

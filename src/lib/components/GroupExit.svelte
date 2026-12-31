@@ -16,18 +16,19 @@
 		me?: Person;
 		/** Tu saldo en el grupo. */
 		balance: number;
-		/** Si alguien debe algo. */
-		unsettled: boolean;
+		/** Si al eliminarlo pierde algo alguien más: entonces se hace en su propia pantalla. */
+		shared: boolean;
 	}
-	let { group, owner, me, balance, unsettled }: Props = $props();
+	let { group, owner, me, balance, shared }: Props = $props();
 
 	let failure = $state('');
 
 	async function remove() {
 		failure = '';
+		if (shared) return goto(resolve('/groups/[id]/delete', { id: group.id }));
 		const yes = await confirmAction({
 			title: m.delete_title({ title: group.name }),
-			text: unsettled ? m.group_delete_text_debts() : m.group_delete_text(),
+			text: m.group_delete_text(),
 			action: m.group_delete()
 		});
 		if (yes) await exit(() => deleteGroup(group.id), m.error_delete);

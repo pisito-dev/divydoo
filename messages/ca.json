@@ -41,7 +41,7 @@
 	"theme_light": "Clar",
 	"theme_dark": "Fosc",
 	"account_delete": "Elimina el compte",
-	"account_deleting": "S'està eliminant…",
+	"action_deleting": "S'està eliminant…",
 	"account_deleted": "El teu compte s'ha eliminat",
 	"account_delete_text": "No es pot desfer.",
 	"account_delete_text_groups": "No es pot desfer. Als grups amb més gent, les teves despeses es queden amb el teu nom, sense el teu correu.",
@@ -148,6 +148,21 @@
 			"match": {
 				"n=one": "1 despesa",
 				"n=other": "{count} despeses"
+			}
+		}
+	],
+	"payments_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 pagament",
+				"n=other": "{count} pagaments"
 			}
 		}
 	],
@@ -633,7 +648,27 @@
 	"debt_owes": "{from} deu {amount} a {to}",
 	"group_delete": "Elimina el grup",
 	"group_delete_text": "S'eliminarà per a totes les persones del grup, amb totes les despeses i els pagaments. No es pot desfer.",
-	"group_delete_text_debts": "S'eliminarà per a totes les persones del grup, amb totes les despeses i els pagaments. No es pot desfer. Encara hi ha deutes sense saldar.",
+	"group_delete_for": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "S'eliminarà només per a tu. No es pot desfer.",
+				"n=other": "S'eliminarà per a les {count} persones del grup. No es pot desfer."
+			}
+		}
+	],
+	"group_delete_lost": "Ningú no els podrà tornar a veure",
+	"group_delete_debts": "Hi ha deutes sense saldar",
+	"group_delete_confirm": "Per confirmar, escriu «{name}»",
+	"group_delete_mismatch": "Aquest no és el nom del grup.",
+	"group_delete_archive": "Millor arxivar-lo",
+	"group_delete_only_owner": "Només el pot eliminar qui va crear el grup.",
 	"group_leave": "Surt del grup",
 	"group_leave_title": "Vols sortir de {group}?",
 	"group_leave_text": "Deixaràs de veure'l. Les teves despeses es queden per als altres. Per tornar, t'hauran de convidar una altra vegada.",

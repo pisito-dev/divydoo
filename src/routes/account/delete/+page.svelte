@@ -5,41 +5,21 @@
 	import { deleteAccount, whatWillHappen } from '#lib/account.ts';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
-	import TextField from '#lib/components/TextField.svelte';
+	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
 	import { db } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { emailKey } from '#lib/people.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 
 	const user = db.cloud.currentUser;
-	const email = $derived($user?.email ?? '');
 
 	/** Lo que contesta el servidor sobre cada grupo. */
 	let asked = $state.raw(whatWillHappen());
 
-	let typed = $state('');
-	/** Ha salido del campo: hasta entonces no se le dice que no coincide. */
-	let left = $state(false);
-	const matches = $derived(email !== '' && emailKey(typed) === emailKey(email));
-
-	let deleting = $state(false);
-	let failure = $state('');
-
-	async function remove(event: SubmitEvent) {
-		event.preventDefault();
-		if (!matches || deleting) return;
-		deleting = true;
-		failure = '';
-		try {
-			await deleteAccount();
-			await goto(resolve('/'), { replace: true });
-			toast.show(m.account_deleted());
-		} catch (cause) {
-			failure = reasonOf(cause);
-		} finally {
-			deleting = false;
-		}
+	async function remove() {
+		await deleteAccount();
+		await goto(resolve('/'), { replace: true });
+		toast.show(m.account_deleted());
 	}
 </script>
 
@@ -61,20 +41,14 @@
 				{/each}
 			</ul>
 		{/if}
-		<form onsubmit={remove}>
-			<TextField
-				id="delete-email"
-				type="email"
-				label={m.account_delete_confirm()}
-				placeholder={email}
-				bind:value={typed}
-				disabled={deleting}
-				error={left && typed && !matches ? m.account_delete_mismatch() : ''}
-				onblur={() => (left = true)}
-			/>
-			{#if failure}<p class="error" role="alert">{failure}</p>{/if}
-			<button class="danger wide" disabled={!matches || deleting}>{deleting ? m.account_deleting() : m.account_delete()}</button>
-		</form>
+		<TypeToConfirm
+			expected={$user?.email ?? ''}
+			type="email"
+			label={m.account_delete_confirm()}
+			mismatch={m.account_delete_mismatch()}
+			action={m.account_delete()}
+			task={remove}
+		/>
 	{:catch cause}
 		<p class="error" role="alert">{reasonOf(cause)}</p>
 		<button class="wide" onclick={() => (asked = whatWillHappen())}>{m.join_retry()}</button>
@@ -87,8 +61,5 @@
 	}
 	.sub {
 		white-space: pre-line; /* aquí hay que leerlo entero */
-	}
-	form {
-		margin-top: 1.4rem;
 	}
 </style>

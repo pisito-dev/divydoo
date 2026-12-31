@@ -41,7 +41,7 @@
 	"theme_light": "Claro",
 	"theme_dark": "Oscuro",
 	"account_delete": "Eliminar cuenta",
-	"account_deleting": "Eliminando…",
+	"action_deleting": "Eliminando…",
 	"account_deleted": "Tu cuenta se ha eliminado",
 	"account_delete_text": "No se puede deshacer.",
 	"account_delete_text_groups": "No se puede deshacer. En los grupos con más gente, tus gastos se quedan con tu nombre, sin tu email.",
@@ -148,6 +148,21 @@
 			"match": {
 				"n=one": "1 gasto",
 				"n=other": "{count} gastos"
+			}
+		}
+	],
+	"payments_count": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "1 pago",
+				"n=other": "{count} pagos"
 			}
 		}
 	],
@@ -633,7 +648,27 @@
 	"debt_owes": "{from} debe {amount} a {to}",
 	"group_delete": "Eliminar grupo",
 	"group_delete_text": "Se eliminará para todas las personas del grupo, con todos sus gastos y pagos. No se puede deshacer.",
-	"group_delete_text_debts": "Se eliminará para todas las personas del grupo, con todos sus gastos y pagos. No se puede deshacer. Todavía hay deudas sin saldar.",
+	"group_delete_for": [
+		{
+			"declarations": [
+				"input count",
+				"local n = count: plural"
+			],
+			"selectors": [
+				"n"
+			],
+			"match": {
+				"n=one": "Se eliminará solo para ti. No se puede deshacer.",
+				"n=other": "Se eliminará para las {count} personas del grupo. No se puede deshacer."
+			}
+		}
+	],
+	"group_delete_lost": "Nadie podrá volver a verlos",
+	"group_delete_debts": "Hay deudas sin saldar",
+	"group_delete_confirm": "Para confirmar, escribe «{name}»",
+	"group_delete_mismatch": "Ese no es el nombre del grupo.",
+	"group_delete_archive": "Mejor archivarlo",
+	"group_delete_only_owner": "Solo puede eliminarlo quien creó el grupo.",
 	"group_leave": "Salir del grupo",
 	"group_leave_title": "¿Salir de {group}?",
 	"group_leave_text": "Dejarás de verlo. Tus gastos se quedan para los demás. Para volver, tendrán que invitarte otra vez.",

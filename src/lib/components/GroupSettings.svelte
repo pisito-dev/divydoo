@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { askArchive } from '#lib/ask-archive.ts';
 	import type { Paid } from '#lib/balances.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
 	import { currencyOf } from '#lib/currencies.ts';
-	import { setArchived, setCurrency } from '#lib/data.ts';
+	import { setCurrency } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { formatMoney } from '#lib/money.ts';
+	import { present } from '#lib/people.ts';
 	import { push } from '#lib/push.svelte.ts';
 	import { toast } from '#lib/toast.svelte.ts';
 	import { tryTo } from '#lib/try-to.ts';
@@ -23,6 +23,7 @@
 		/** Quien creó el grupo. */
 		owner: boolean;
 		me?: Person;
+		people: Person[];
 		/** Tu saldo en el grupo. */
 		balance: number;
 		expenses: Expense[];
@@ -30,13 +31,15 @@
 		debts: Paid[];
 		nameOf: (personId: string) => string;
 	}
-	let { group, admin, owner, me, balance, expenses, payments, debts, nameOf }: Props = $props();
+	let { group, admin, owner, me, people, balance, expenses, payments, debts, nameOf }: Props = $props();
 
 	let renaming = $state(false);
 	let choosingLook = $state(false);
 	let choosingCurrency = $state(false);
 	const currency = $derived(currencyOf(group.currency));
 	const empty = $derived(!expenses.length && !payments.length);
+	/** Si al eliminarlo pierde algo alguien más. */
+	const shared = $derived(!empty && (present(people).length > 1 || debts.length > 0));
 	const editable = $derived(admin && !group.archivedAt);
 
 	async function changeCurrency(code: string) {
@@ -44,21 +47,6 @@
 		await tryTo(async () => {
 			if (!(await setCurrency(group.id, code))) toast.show(m.settings_currency_late());
 		});
-	}
-
-	async function archive() {
-		const { id } = group;
-		if (debts.length) {
-			const yes = await confirmAction({
-				title: m.archive_title(),
-				text: m.archive_text(),
-				lines: debts.map((d) => m.debt_owes({ from: nameOf(d.from), amount: formatMoney(d.amount, group.currency), to: nameOf(d.to) })),
-				action: m.archive_action(),
-				danger: false
-			});
-			if (!yes) return;
-		}
-		if (await tryTo(() => setArchived(id, true))) toast.show(m.group_archived(), () => setArchived(id, false));
 	}
 </script>
 
@@ -102,7 +90,7 @@
 	{/if}
 	{#if editable}
 		<li>
-			<button class="row" onclick={archive}>
+			<button class="row" onclick={() => askArchive(group, debts, nameOf)}>
 				<span class="tile"><Icon name="archive" /></span>
 				<span class="grow">{m.settings_archive()}</span>
 			</button>
@@ -112,7 +100,7 @@
 {#if choosingCurrency}
 	<CurrencyDialog value={group.currency} onchoose={changeCurrency} onclose={() => (choosingCurrency = false)} />
 {/if}
-<GroupExit {group} {owner} {me} {balance} unsettled={debts.length > 0} />
+<GroupExit {group} {owner} {me} {balance} {shared} />
 
 <style>
 	label.row {

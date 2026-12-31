@@ -141,7 +141,7 @@
 						<CustomCategories {group} {catalog} {expenses} categories={$data?.categories ?? []} />
 					{/if}
 
-					<GroupSettings {group} {admin} {owner} {me} balance={myBalance} {expenses} {payments} {debts} {nameOf} />
+					<GroupSettings {group} {admin} {owner} {me} {people} balance={myBalance} {expenses} {payments} {debts} {nameOf} />
 				{/if}
 			</div>
 		{/key}
