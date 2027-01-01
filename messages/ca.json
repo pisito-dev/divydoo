@@ -580,6 +580,7 @@
 	"payment_left": "Quedaran {amount} per pagar.",
 	"payment_more": "Són {amount} més del que devia.",
 	"payment_all": "Paga-ho tot",
+	"person_choose_other": "Aquesta persona ja no és al grup. Tria'n una altra.",
 	"payment_alone": "Per apuntar un pagament cal una altra persona al grup.",
 	"category": "Categoria",
 	"category_manual": "Triada a mà",

@@ -16,13 +16,15 @@
 		me?: string;
 		amount: number | null;
 		currency: string;
+		payerError: string;
+		/** The split's. */
 		error: string;
 		/** Whether errors show yet. */
 		tried: boolean;
 		paidBy: string;
 		open: boolean;
 	}
-	let { split, people, me, amount, currency, error, tried, paidBy = $bindable(), open = $bindable() }: Props = $props();
+	let { split, people, me, amount, currency, payerError, error, tried, paidBy = $bindable(), open = $bindable() }: Props = $props();
 
 	const money = (value: number) => formatMoney(value, currency);
 	const modes = [
@@ -42,11 +44,12 @@
 		<div class="more">
 			<div class="field">
 				<label for="payer">{m.split_payer()}</label>
-				<select id="payer" bind:value={paidBy}>
+				<select id="payer" aria-invalid={Boolean(payerError)} aria-describedby="payer-error" bind:value={paidBy}>
 					{#each people as person (person.id)}
 						<option value={person.id}>{person.id === me ? m.person_you({ name: person.name }) : person.name}</option>
 					{/each}
 				</select>
+				<FieldError id="payer-error" text={payerError} />
 			</div>
 
 			<fieldset>

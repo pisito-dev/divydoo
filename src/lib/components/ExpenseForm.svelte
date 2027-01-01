@@ -137,6 +137,8 @@
 			? amountProblem(conversion.text ?? '', m.amount_hint_in({ currency: home, example: toInput(1250, home) }))
 			: ''
 	);
+	/** They were removed from the group while this was being written. */
+	const payerError = $derived(people.some((p) => p.id === paidBy) ? '' : m.person_choose_other());
 	const splitError = $derived(tried ? split.problem : '');
 	const repeatError = $derived(tried && !foreign && repeatDraft.on && !ruleOf(repeatDraft, 1) ? m.repeat_every_error() : '');
 
@@ -163,6 +165,10 @@
 		if (!amount) return focusField('amount');
 		if (totalError) return focusField('total');
 		if (!date) return focusField('date');
+		if (payerError) {
+			splitOpen = true;
+			return focusField('payer');
+		}
 		if (split.badPart || splitError) {
 			splitOpen = true;
 			return focusField(split.wrongField);
@@ -217,7 +223,7 @@
 	<TextField id="title" label={m.expense_title()} maxlength={MAX_TITLE} placeholder={m.expense_title_placeholder()} bind:value={title} />
 	<DateField bind:value={date} {tried} />
 	<CategoryPicker {group} {catalog} {title} bind:value={category} />
-	<SplitField {split} {people} {me} {amount} {currency} {tried} error={splitError} bind:paidBy bind:open={splitOpen} />
+	<SplitField {split} {people} {me} {amount} {currency} {tried} {payerError} error={splitError} bind:paidBy bind:open={splitOpen} />
 
 	{#if repeatsEnabled && repeating}
 		<RepeatingLink last={repeating} />

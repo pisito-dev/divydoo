@@ -9,6 +9,7 @@
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DateField from './DateField.svelte';
+	import FieldError from './FieldError.svelte';
 	import SaveButton from './SaveButton.svelte';
 	import TextField from './TextField.svelte';
 
@@ -54,12 +55,16 @@
 		from = id;
 	}
 
+	/** Someone removed from the group while this was being written. */
+	const goneError = (id: string) => (id && !people.some((p) => p.id === id) ? m.person_choose_other() : '');
 	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		failure = '';
 		tried = true;
+		if (goneError(from)) return focusField('from');
+		if (goneError(to)) return focusField('to');
 		if (!amount) return focusField('amount');
 		if (!date) return focusField('date');
 		saving = true;
@@ -76,15 +81,17 @@
 	<div class="pair">
 		<div class="field">
 			<label for="from">{m.payment_from()}</label>
-			<select id="from" bind:value={() => from, setFrom}>
+			<select id="from" aria-invalid={Boolean(goneError(from))} aria-describedby="from-error" bind:value={() => from, setFrom}>
 				{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 			</select>
+			<FieldError id="from-error" text={goneError(from)} />
 		</div>
 		<div class="field">
 			<label for="to">{m.payment_to()}</label>
-			<select id="to" bind:value={to}>
+			<select id="to" aria-invalid={Boolean(goneError(to))} aria-describedby="to-error" bind:value={to}>
 				{#each people.filter((p) => p.id !== from) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
 			</select>
+			<FieldError id="to-error" text={goneError(to)} />
 		</div>
 	</div>
 	<TextField

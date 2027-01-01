@@ -580,6 +580,7 @@
 	"payment_left": "Quedarán {amount} por pagar.",
 	"payment_more": "Son {amount} más de lo que debía.",
 	"payment_all": "Pagar todo",
+	"person_choose_other": "Esa persona ya no está en el grupo. Elige a otra.",
 	"payment_alone": "Para apuntar un pago hace falta otra persona en el grupo.",
 	"category": "Categoría",
 	"category_manual": "Elegida a mano",

@@ -580,6 +580,7 @@
 	"payment_left": "{amount} will be left to pay.",
 	"payment_more": "That's {amount} more than was owed.",
 	"payment_all": "Pay it all",
+	"person_choose_other": "That person is no longer in the group. Choose someone else.",
 	"payment_alone": "You need someone else in the group to add a payment.",
 	"category": "Category",
 	"category_manual": "Chosen by you",
