@@ -6,7 +6,7 @@
 	import { toast } from '#lib/ui/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import LoginDialog, { type Interaction } from './LoginDialog.svelte';
-	import Welcome from '../ui/Welcome.svelte';
+	import Welcome from '../welcome/Welcome.svelte';
 
 	/** There's no session: even if Dexie isn't asking for anything, the welcome screen shows. */
 	let { stranded = false }: { stranded?: boolean } = $props();

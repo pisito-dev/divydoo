@@ -1,43 +1,28 @@
-<!-- What people see before signing in: the name and a sample group. -->
+<!-- What people see before signing in: the name and a sample group and, further down, how it works. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import { computeBalances, simplifyDebts } from '#lib/money/balances.ts';
+	import { resolve } from '$app/paths';
 	import { createCatalog } from '#lib/expenses/category.ts';
-	import { today } from '#lib/common/dates.ts';
-	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import GroupHero from '../groups/GroupHero.svelte';
-	import Logo from './Logo.svelte';
 	import Movements from '../expenses/Movements.svelte';
-	import Rich from './Rich.svelte';
+	import GroupHero from '../groups/GroupHero.svelte';
+	import Logo from '../ui/Logo.svelte';
+	import Rich from '../ui/Rich.svelte';
+	import { demoGroup } from './demo.ts';
+	import WelcomeQuestions from './WelcomeQuestions.svelte';
+	import WelcomeSteps from './WelcomeSteps.svelte';
 
 	let { onstart }: { onstart: () => void } = $props();
 
+	let more = $state<HTMLElement>();
+
 	// Drawn with the same components as a real one: that way it looks like the app even as that changes.
-	const group: Group = { id: 'demo', name: m.welcome_demo_group(), currency: 'EUR', icon: 'travel', color: 'teal', createdAt: 0 };
-	const [me, other]: Person[] = [
-		{ id: '1', name: m.welcome_demo_me(), groupId: group.id, createdAt: 0 },
-		{ id: '2', name: m.welcome_demo_other(), groupId: group.id, createdAt: 1 }
-	];
-	const expense = (id: string, title: string, paidBy: string, each: number, createdAt: number): Expense => ({
-		id,
-		title,
-		paidBy,
-		createdAt,
-		groupId: group.id,
-		currency: group.currency,
-		splits: { [me.id]: each, [other.id]: each },
-		splitMode: 'equal',
-		date: today()
-	});
-	const expenses = [expense('a', m.welcome_demo_dinner(), me.id, 3200, 2), expense('b', m.welcome_demo_fuel(), other.id, 1200, 1)];
-	const balances = computeBalances([me.id, other.id], expenses, []);
-	const nameOf = (id: string) => (id === me.id ? me.name : other.name);
+	const { group, me, dinner, petrol, owed, debts, nameOf } = demoGroup();
+	const expenses = [dinner, petrol];
 
 	// What Marcos owes counts up to its value when the card appears, after the expenses.
-	const owed = balances.get(me.id) ?? 0;
 	const count = new Tween(owed, { duration: 900 });
 	const countUp = () =>
 		untrack(() => {
@@ -46,6 +31,8 @@
 			void count.set(owed, { delay: 1100 });
 		});
 </script>
+
+{#snippet start()}<button class="primary" onclick={onstart}>{m.welcome_start()}</button>{/snippet}
 
 <div class="cover">
 	<main>
@@ -64,7 +51,7 @@
 				summaryUrl=""
 				{me}
 				balance={Math.round(count.current)}
-				debts={simplifyDebts(balances)}
+				{debts}
 				spent={8800}
 				currency={group.currency}
 				{nameOf}
@@ -72,8 +59,20 @@
 			<Movements {group} {expenses} payments={[]} {me} {nameOf} catalog={createCatalog([], expenses)} />
 		</div>
 
-		<button class="primary cta" onclick={onstart}>{m.welcome_start()}</button>
+		<div class="start">
+			{@render start()}
+			<button class="link" onclick={() => more?.scrollIntoView({ behavior: prefersReducedMotion.current ? 'auto' : 'smooth' })}>{m.welcome_steps()}</button>
+		</div>
 	</main>
+
+	<section class="more" bind:this={more}>
+		<WelcomeSteps />
+		<WelcomeQuestions />
+		<div class="start">
+			{@render start()}
+			<a href={resolve('/privacy')}>{m.privacy()}</a>
+		</div>
+	</section>
 </div>
 
 <style>
@@ -151,10 +150,31 @@
 		rotate: -1.4deg;
 		animation-delay: 0.6s;
 	}
+	.start {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+	}
 	/* As wide as its text, not as the screen. */
-	.cta {
-		align-self: center;
+	.start .primary {
+		width: auto;
 		padding-inline: 2.4rem;
+	}
+	.more {
+		max-width: 34rem;
+		margin: 0 auto;
+		padding: 1rem 1rem max(2rem, env(safe-area-inset-bottom));
+	}
+	.more :global(h2) {
+		margin-bottom: 1.2rem;
+		font-size: 1.7rem;
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: -0.015em;
+	}
+	.more .start {
+		margin-top: 2.5rem;
 	}
 	/* On short phones, it should fit without scrolling. */
 	@media (max-height: 900px) {
