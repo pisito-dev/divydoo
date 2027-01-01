@@ -1,4 +1,4 @@
-import { stored } from './stored';
+import { stored } from '../device/stored';
 
 /**
  * Invite reminders you've closed, by group. It stores who was still to be invited: if you add someone else, it

@@ -22,7 +22,7 @@
 	import { openKeyboard } from '#lib/ui/focus.ts';
 	import { groupLook } from '#lib/groups/look.ts';
 	import { nameIn, notInvited } from '#lib/people/people.ts';
-	import { closeReminder, isReminderClosed } from '#lib/device/reminder.ts';
+	import { closeReminder, isReminderClosed } from '#lib/people/invite-reminder.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const tabs = [

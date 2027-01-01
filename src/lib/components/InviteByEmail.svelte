@@ -6,7 +6,7 @@
 	import { focusField } from '#lib/ui/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { emailErrors } from '#lib/people/people.ts';
-	import { closeReminder } from '#lib/device/reminder.ts';
+	import { closeReminder } from '#lib/people/invite-reminder.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 
