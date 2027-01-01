@@ -1,9 +1,9 @@
 <!-- Folded months, each with what was spent. Tapping them shows what's inside. -->
 <script lang="ts">
 	import type { Expense, Group } from '#lib/db.ts';
-	import { isOpen, toggle } from '#lib/folded-months.svelte.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { spentIn, type Movement } from '#lib/movements.ts';
+	import { isOpen, toggle } from '#lib/expenses/folded-months.svelte.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { spentIn, type Movement } from '#lib/expenses/movements.ts';
 	import Arrow from './Arrow.svelte';
 	import MonthRows from './MonthRows.svelte';
 

@@ -4,7 +4,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { fly } from 'svelte/transition';
 	import { prefersReducedMotion } from 'svelte/motion';
-	import type { Look } from '#lib/look.ts';
+	import type { Look } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 	import Icon from './Icon.svelte';

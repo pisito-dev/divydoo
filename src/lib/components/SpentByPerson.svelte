@@ -1,8 +1,8 @@
 <!-- What each person has put in and what their share is. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
-	import { present } from '#lib/people.ts';
-	import type { Spending } from '#lib/summary.ts';
+	import { present } from '#lib/people/people.ts';
+	import type { Spending } from '#lib/expenses/summary.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 

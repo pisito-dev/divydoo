@@ -1,11 +1,11 @@
 <!-- How often the expense repeats. Off, it's just a row with a switch. -->
 <script lang="ts">
-	import { today } from '#lib/dates.ts';
-	import { defaultDay, type Repeat, type Unit } from '#lib/repeat.js';
-	import type { RepeatDraft } from '#lib/repeat-draft.ts';
-	import { nextText, unitName, units, weekdays } from '#lib/repeat-text.ts';
+	import { today } from '#lib/common/dates.ts';
+	import { defaultDay, type Repeat, type Unit } from '#lib/recurring/repeat.js';
+	import type { RepeatDraft } from '#lib/recurring/repeat-draft.ts';
+	import { nextText, unitName, units, weekdays } from '#lib/recurring/repeat-text.ts';
 	import type { Person } from '#lib/db.ts';
-	import { present } from '#lib/people.ts';
+	import { present } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import Icon from './Icon.svelte';

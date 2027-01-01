@@ -1,7 +1,7 @@
 <!-- An expense's note. Hardly ever needed: without one, only the way to add it shows. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { focusField } from '#lib/focus.ts';
+	import { focusField } from '#lib/ui/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { value = $bindable() }: { value: string } = $props();

@@ -1,8 +1,8 @@
 <!-- One person's part, depending on how it's split: a checkbox, some shares or an amount. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
-	import { formatMoney, toInput } from '#lib/money.ts';
-	import type { SplitDraft } from '#lib/split-draft.svelte.ts';
+	import { formatMoney, toInput } from '#lib/money/money.ts';
+	import type { SplitDraft } from '#lib/expenses/split-draft.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import Stepper from './Stepper.svelte';

@@ -2,17 +2,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { createCatalog } from '#lib/category.ts';
+	import { createCatalog } from '#lib/expenses/category.ts';
 	import FoldedMonths from '#lib/components/FoldedMonths.svelte';
 	import GroupHero from '#lib/components/GroupHero.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import Search, { ENOUGH } from '#lib/components/Search.svelte';
 	import SearchButton from '#lib/components/SearchButton.svelte';
 	import { currentUser, isMe, watchGroup } from '#lib/data.ts';
-	import { monthLabel } from '#lib/dates.ts';
-	import { groupLook } from '#lib/look.ts';
-	import { byMonth, movementsOf, spentIn } from '#lib/movements.ts';
-	import { nameIn } from '#lib/people.ts';
+	import { monthLabel } from '#lib/common/dates.ts';
+	import { groupLook } from '#lib/groups/look.ts';
+	import { byMonth, movementsOf, spentIn } from '#lib/expenses/movements.ts';
+	import { nameIn } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');

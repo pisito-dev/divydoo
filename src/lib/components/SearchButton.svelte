@@ -1,7 +1,7 @@
 <!-- The magnifier that opens the search of a group, or of one of its past years. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { focusField, openKeyboard } from '#lib/focus.ts';
+	import { focusField, openKeyboard } from '#lib/ui/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 	import { clearSearch, SEARCH_FIELD } from './Search.svelte';

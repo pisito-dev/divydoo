@@ -1,8 +1,8 @@
 /** What only recurring expenses need. The following ones are added by api/repeat.js. */
 import type { Expense } from '../db';
-import { today } from '../dates';
-import { withPerson } from '../include';
-import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../repeat.js';
+import { today } from '../common/dates';
+import { withPerson } from '../recurring/include';
+import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../recurring/repeat.js';
 import { db, sharedTables } from './base';
 import { membersOf, withLeavers } from './members';
 

@@ -1,10 +1,10 @@
 <!-- How much the expense is and in which currency. If it isn't the group's, how much it is in that one shows below. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import type { Conversion } from '#lib/conversion.svelte.ts';
-	import { currencyOf } from '#lib/currencies.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { parseMoney, toInput } from '#lib/money.ts';
+	import type { Conversion } from '#lib/money/conversion.svelte.ts';
+	import { currencyOf } from '#lib/money/currencies.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { parseMoney, toInput } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ConvertedAmount from './ConvertedAmount.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';

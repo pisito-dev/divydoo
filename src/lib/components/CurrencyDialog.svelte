@@ -1,7 +1,7 @@
 <!-- The list of every currency, with a search field. -->
 <script lang="ts">
-	import { allCurrencies, commonCurrencies, currencyOf, findCurrencies, type Currency } from '#lib/currencies.ts';
-	import { modal } from '#lib/modal.ts';
+	import { allCurrencies, commonCurrencies, currencyOf, findCurrencies, type Currency } from '#lib/money/currencies.ts';
+	import { modal } from '#lib/ui/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CurrencyTile from './CurrencyTile.svelte';
 	import DialogTitle from './DialogTitle.svelte';

@@ -2,10 +2,10 @@
 <script lang="ts">
 	import { invite } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { emailErrors } from '#lib/people.ts';
+	import { emailErrors } from '#lib/people/people.ts';
 	import TextField from './TextField.svelte';
 
 	let { person, group, people, ondone }: { person: Person; group: Group; people: Person[]; ondone: () => void } = $props();

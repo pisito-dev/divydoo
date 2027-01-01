@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { Catalog } from '#lib/category.ts';
-	import { confirmChoice } from '#lib/confirm.svelte.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
+	import { confirmChoice } from '#lib/ui/confirm.svelte.ts';
 	import { deleteCategory } from '#lib/data.ts';
 	import type { CustomCategory, Expense, Group } from '#lib/db.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CategoryEditor from './CategoryEditor.svelte';

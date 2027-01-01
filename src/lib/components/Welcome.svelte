@@ -2,11 +2,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
-	import { createCatalog } from '#lib/category.ts';
-	import { today } from '#lib/dates.ts';
+	import { computeBalances, simplifyDebts } from '#lib/money/balances.ts';
+	import { createCatalog } from '#lib/expenses/category.ts';
+	import { today } from '#lib/common/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
-	import { groupLook } from '#lib/look.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import GroupHero from './GroupHero.svelte';
 	import Logo from './Logo.svelte';

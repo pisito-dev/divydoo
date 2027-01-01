@@ -6,16 +6,16 @@
 
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { createCatalog } from '#lib/category.ts';
+	import { createCatalog } from '#lib/expenses/category.ts';
 	import { addExpense, deleteExpense, fillSeries, watchGroup } from '#lib/data.ts';
-	import { categoryResult, track } from '#lib/events.ts';
-	import { currentScreen } from '#lib/visits.ts';
-	import { reveal } from '#lib/folded-months.svelte.ts';
-	import { listUrl } from '#lib/list-url.ts';
-	import { rememberGroup } from '#lib/last-group.ts';
-	import { present } from '#lib/people.ts';
-	import { markAdded } from '#lib/motion.ts';
-	import { toast } from '#lib/toast.svelte.ts';
+	import { categoryResult, track } from '#lib/stats/events.ts';
+	import { currentScreen } from '#lib/stats/visits.ts';
+	import { reveal } from '#lib/expenses/folded-months.svelte.ts';
+	import { listUrl } from '#lib/expenses/list-url.ts';
+	import { rememberGroup } from '#lib/groups/last-group.ts';
+	import { present } from '#lib/people/people.ts';
+	import { markAdded } from '#lib/ui/motion.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import ArchivedNotice from './ArchivedNotice.svelte';
 	import ExpenseForm from './ExpenseForm.svelte';

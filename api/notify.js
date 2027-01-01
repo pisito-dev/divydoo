@@ -8,8 +8,8 @@
  * For Dexie, replacing a row is like creating it. What the server saves again carries `resaved`.
  */
 import { sendNotification } from 'web-push';
-import { decimalsOf } from '../src/lib/decimals.js';
-import { repeatId } from '../src/lib/repeat.js';
+import { decimalsOf } from '../src/lib/money/decimals.js';
+import { repeatId } from '../src/lib/recurring/repeat.js';
 import { configOf, database, groupIdOf, normalize, realmOf } from './_dexie.js';
 import { report } from './_failures.js';
 import { attempt, digest, reply, sameSecret } from './_http.js';

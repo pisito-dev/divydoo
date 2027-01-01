@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Group } from '#lib/db.ts';
-	import { groupLook } from '#lib/look.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import BackLink from './BackLink.svelte';
 	import StickyBar from './StickyBar.svelte';
 

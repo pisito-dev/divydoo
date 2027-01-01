@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Catalog } from '#lib/category.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
 	import { currentUser, isMe, restorePerson, syncEnabled, watchMembers } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { repeatsWithout } from '#lib/include.ts';
-	import { emailKey, notInvitedText, present } from '#lib/people.ts';
-	import { roleOf } from '#lib/roles.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { repeatsWithout } from '#lib/recurring/include.ts';
+	import { emailKey, notInvitedText, present } from '#lib/people/people.ts';
+	import { roleOf } from '#lib/people/roles.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import Avatar from './Avatar.svelte';

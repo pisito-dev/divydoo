@@ -3,16 +3,16 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { askArchive } from '#lib/ask-archive.ts';
-	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
+	import { askArchive } from '#lib/groups/ask-archive.ts';
+	import { computeBalances, simplifyDebts } from '#lib/money/balances.ts';
 	import InfoRow from '#lib/components/InfoRow.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
 	import { currentUser, deleteGroup, isMe, isOwner, watchGroup } from '#lib/data.ts';
-	import { listOf } from '#lib/locale.svelte.ts';
-	import { formatMoney } from '#lib/money.ts';
+	import { listOf } from '#lib/common/locale.svelte.ts';
+	import { formatMoney } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { nameIn, present } from '#lib/people.ts';
+	import { nameIn, present } from '#lib/people/people.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));

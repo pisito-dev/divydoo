@@ -1,14 +1,14 @@
 <!-- Every repeating expense, in a row that unfolds. With none, it isn't shown. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { totalOf } from '#lib/balances.ts';
-	import type { Catalog } from '#lib/category.ts';
-	import { dayLabel, isNamedDay, today } from '#lib/dates.ts';
+	import { totalOf } from '#lib/money/balances.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
+	import { dayLabel, isNamedDay, today } from '#lib/common/dates.ts';
 	import type { Expense, Group } from '#lib/db.ts';
-	import { capitalize } from '#lib/locale.svelte.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { nextOf, stoppedBy, type Repeat } from '#lib/repeat.js';
-	import { everyText, stoppedText } from '#lib/repeat-text.ts';
+	import { capitalize } from '#lib/common/locale.svelte.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { nextOf, stoppedBy, type Repeat } from '#lib/recurring/repeat.js';
+	import { everyText, stoppedText } from '#lib/recurring/repeat-text.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CategoryTile from './CategoryTile.svelte';

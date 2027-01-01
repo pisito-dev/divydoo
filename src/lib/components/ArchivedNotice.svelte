@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { currentUser, isAdmin, setArchived } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { group, members }: { group: Group; members: Parameters<typeof isAdmin>[2] } = $props();

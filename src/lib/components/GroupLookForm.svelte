@@ -2,9 +2,9 @@
 <script lang="ts">
 	import { setGroupLook } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
-	import { groupLook } from '#lib/look.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { tryTo } from '#lib/try-to.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import LookPicker from './LookPicker.svelte';
 
 	let { group, ondone }: { group: Group; ondone: () => void } = $props();

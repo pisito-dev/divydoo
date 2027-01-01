@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { computeBalances, simplifyDebts, spentIn } from '#lib/balances.ts';
-	import { createCatalog } from '#lib/category.ts';
+	import { computeBalances, simplifyDebts, spentIn } from '#lib/money/balances.ts';
+	import { createCatalog } from '#lib/expenses/category.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import Balances from '#lib/components/Balances.svelte';
 	import BackLink from '#lib/components/BackLink.svelte';
@@ -19,10 +19,10 @@
 	import Search, { ENOUGH } from '#lib/components/Search.svelte';
 	import SearchButton from '#lib/components/SearchButton.svelte';
 	import { currentUser, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
-	import { openKeyboard } from '#lib/focus.ts';
-	import { groupLook } from '#lib/look.ts';
-	import { nameIn, notInvited } from '#lib/people.ts';
-	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
+	import { openKeyboard } from '#lib/ui/focus.ts';
+	import { groupLook } from '#lib/groups/look.ts';
+	import { nameIn, notInvited } from '#lib/people/people.ts';
+	import { closeReminder, isReminderClosed } from '#lib/device/reminder.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const tabs = [

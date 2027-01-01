@@ -2,8 +2,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Group } from '#lib/db.ts';
-	import { shareInvite } from '#lib/share-invite.ts';
-	import { shareOut } from '#lib/share-out.ts';
+	import { shareInvite } from '#lib/people/share-invite.ts';
+	import { shareOut } from '#lib/device/share-out.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { group, class: kind, children }: { group: Group; class: string; children: Snippet } = $props();

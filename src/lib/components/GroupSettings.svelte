@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { askArchive } from '#lib/ask-archive.ts';
-	import type { Paid } from '#lib/balances.ts';
-	import { currencyOf } from '#lib/currencies.ts';
+	import { askArchive } from '#lib/groups/ask-archive.ts';
+	import type { Paid } from '#lib/money/balances.ts';
+	import { currencyOf } from '#lib/money/currencies.ts';
 	import { setCurrency } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { push } from '#lib/push.svelte.ts';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { push } from '#lib/device/push.svelte.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';

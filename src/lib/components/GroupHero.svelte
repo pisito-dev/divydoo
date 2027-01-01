@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { Paid } from '#lib/balances.ts';
-	import { colorStyle, type ColorName } from '#lib/colors.ts';
-	import { countTo } from '#lib/count.svelte.ts';
+	import type { Paid } from '#lib/money/balances.ts';
+	import { colorStyle, type ColorName } from '#lib/ui/colors.ts';
+	import { countTo } from '#lib/ui/count.svelte.ts';
 	import type { Person } from '#lib/db.ts';
-	import { formatMoney } from '#lib/money.ts';
+	import { formatMoney } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 	import LogoHalves from './LogoHalves.svelte';

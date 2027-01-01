@@ -2,10 +2,10 @@
 <script lang="ts">
 	import { addContact, addPerson, currentUser, syncEnabled, watchContacts, type Contact } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { MAX_PERSON_NAME } from '#lib/limits.ts';
-	import { emailKey, nameProblem, sameName } from '#lib/people.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { MAX_PERSON_NAME } from '#lib/common/limits.ts';
+	import { emailKey, nameProblem, sameName } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import Icon from './Icon.svelte';

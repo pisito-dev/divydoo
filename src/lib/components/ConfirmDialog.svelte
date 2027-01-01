@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { confirmation } from '#lib/confirm.svelte.ts';
-	import { modal } from '#lib/modal.ts';
+	import { confirmation } from '#lib/ui/confirm.svelte.ts';
+	import { modal } from '#lib/ui/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const question = $derived(confirmation.current);

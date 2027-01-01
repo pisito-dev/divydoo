@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { renamePerson } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
-	import { saveError } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { MAX_PERSON_NAME } from '#lib/limits.ts';
+	import { saveError } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { MAX_PERSON_NAME } from '#lib/common/limits.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { nameProblem } from '#lib/people.ts';
+	import { nameProblem } from '#lib/people/people.ts';
 	import TextField from './TextField.svelte';
 
 	let { person, people, ondone }: { person: Person; people: Person[]; ondone: () => void } = $props();

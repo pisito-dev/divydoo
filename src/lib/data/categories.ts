@@ -1,5 +1,5 @@
 import type { CustomCategory, Group } from '../db';
-import { nameKey } from '../category';
+import { nameKey } from '../expenses/category';
 import { db, childOf } from './base';
 
 export type CategoryInput = Pick<CustomCategory, 'name' | 'icon' | 'color'>;

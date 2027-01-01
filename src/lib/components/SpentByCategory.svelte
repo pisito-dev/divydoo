@@ -1,8 +1,8 @@
 <!-- What's been spent on each category, with a bar to compare them. -->
 <script lang="ts">
-	import type { Category } from '#lib/category.ts';
-	import { colorStyle } from '#lib/colors.ts';
-	import { locale } from '#lib/locale.svelte.ts';
+	import type { Category } from '#lib/expenses/category.ts';
+	import { colorStyle } from '#lib/ui/colors.ts';
+	import { locale } from '#lib/common/locale.svelte.ts';
 	import CategoryTile from './CategoryTile.svelte';
 
 	interface Props {

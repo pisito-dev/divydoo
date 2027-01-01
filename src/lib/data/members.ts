@@ -1,8 +1,8 @@
 /** Who's still in each group. Anyone leaving on their own only deletes their access, and this is where it shows. */
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
-import { emailKey, hasLeft } from '../people';
-import { stored } from '../stored';
+import { emailKey, hasLeft } from '../people/people';
+import { stored } from '../device/stored';
 import { db, currentUser } from './base';
 
 /** Whether it's no longer only in your private space. */

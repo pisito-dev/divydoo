@@ -1,9 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie';
 import dexieCloud from 'dexie-cloud-addon';
-import type { Splits } from './balances';
-import type { Category } from './category';
-import type { DayRates, Original } from './rates';
-import type { ForNext, Repeat } from './repeat.js';
+import type { Splits } from './money/balances';
+import type { Category } from './expenses/category';
+import type { DayRates, Original } from './money/rates';
+import type { ForNext, Repeat } from './recurring/repeat.js';
 
 /** `realmId` and `owner` are filled in by Dexie Cloud: the realm is what gets shared. */
 interface Synced {

@@ -1,6 +1,6 @@
 <!-- Row to install the app. Where the browser can't do it by itself, it unfolds how to. -->
 <script lang="ts">
-	import { install, isIos } from '#lib/install.svelte.ts';
+	import { install, isIos } from '#lib/device/install.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 	import Rich from './Rich.svelte';

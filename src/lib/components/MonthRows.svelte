@@ -1,11 +1,11 @@
 <!-- A month's expenses and payments, inside a list. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { askDeleteExpense, askDeletePayment } from '#lib/ask-delete.ts';
+	import { askDeleteExpense, askDeletePayment } from '#lib/expenses/ask-delete.ts';
 	import type { Expense, Group } from '#lib/db.ts';
-	import { arrive, makeRoom } from '#lib/motion.ts';
-	import type { Movement } from '#lib/movements.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { arrive, makeRoom } from '#lib/ui/motion.ts';
+	import type { Movement } from '#lib/expenses/movements.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import ExpenseRow from './ExpenseRow.svelte';
 	import PaymentRow from './PaymentRow.svelte';
 	import SwipeRow from './SwipeRow.svelte';

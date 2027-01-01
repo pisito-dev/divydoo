@@ -16,15 +16,15 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { spentIn } from '#lib/balances.ts';
-	import type { Catalog } from '#lib/category.ts';
-	import { monthLabel } from '#lib/dates.ts';
+	import { spentIn } from '#lib/money/balances.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
+	import { monthLabel } from '#lib/common/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
-	import { track } from '#lib/events.ts';
-	import { locale } from '#lib/locale.svelte.ts';
-	import { groupLook } from '#lib/look.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { matches, wordsOf } from '#lib/search.ts';
+	import { track } from '#lib/stats/events.ts';
+	import { locale } from '#lib/common/locale.svelte.ts';
+	import { groupLook } from '#lib/groups/look.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { matches, wordsOf } from '#lib/expenses/search.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import BackLink from './BackLink.svelte';
 	import Icon from './Icon.svelte';

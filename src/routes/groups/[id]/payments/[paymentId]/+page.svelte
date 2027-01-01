@@ -2,17 +2,17 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { askDeletePayment } from '#lib/ask-delete.ts';
-	import { computeBalances, simplifyDebts } from '#lib/balances.ts';
+	import { askDeletePayment } from '#lib/expenses/ask-delete.ts';
+	import { computeBalances, simplifyDebts } from '#lib/money/balances.ts';
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { addPayment, currentUser, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
-	import { reveal } from '#lib/folded-months.svelte.ts';
-	import { listUrl } from '#lib/list-url.ts';
-	import { hasHistory, present } from '#lib/people.ts';
-	import { markAdded } from '#lib/motion.ts';
-	import { toast } from '#lib/toast.svelte.ts';
+	import { reveal } from '#lib/expenses/folded-months.svelte.ts';
+	import { listUrl } from '#lib/expenses/list-url.ts';
+	import { hasHistory, present } from '#lib/people/people.ts';
+	import { markAdded } from '#lib/ui/motion.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	// On payments/new one is recorded; with any other id, that one is edited.

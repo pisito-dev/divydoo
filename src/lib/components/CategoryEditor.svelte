@@ -1,11 +1,11 @@
 <script lang="ts">
-	import type { Catalog } from '#lib/category.ts';
-	import type { ColorName } from '#lib/colors.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
+	import type { ColorName } from '#lib/ui/colors.ts';
 	import { addCategory, updateCategory } from '#lib/data.ts';
 	import type { CustomCategory, Group } from '#lib/db.ts';
-	import { saveError } from '#lib/errors.ts';
-	import type { IconName } from '#lib/icons.ts';
-	import { focusField } from '#lib/focus.ts';
+	import { saveError } from '#lib/common/errors.ts';
+	import type { IconName } from '#lib/ui/icons.ts';
+	import { focusField } from '#lib/ui/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 	import LookPicker from './LookPicker.svelte';

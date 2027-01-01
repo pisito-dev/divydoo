@@ -1,8 +1,8 @@
 <!-- On the home screen, an invitation to a group awaiting an answer. -->
 <script lang="ts">
 	import type { Invite } from 'dexie-cloud-addon';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { confirmAction } from '#lib/ui/confirm.svelte.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Rich, { plain } from './Rich.svelte';
 

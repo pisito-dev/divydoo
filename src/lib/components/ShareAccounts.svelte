@@ -1,9 +1,9 @@
 <!-- Row that sends the group's accounts over a chat. It asks first whether to include the expenses. -->
 <script lang="ts">
-	import type { Paid } from '#lib/balances.ts';
+	import type { Paid } from '#lib/money/balances.ts';
 	import type { Expense, Group, Payment } from '#lib/db.ts';
-	import { groupSummary } from '#lib/group-summary.ts';
-	import { shareOut } from '#lib/share-out.ts';
+	import { groupSummary } from '#lib/groups/group-summary.ts';
+	import { shareOut } from '#lib/device/share-out.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import UnfoldRow from './UnfoldRow.svelte';

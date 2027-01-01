@@ -9,9 +9,9 @@
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
 	import { currentUser, getGroup } from '#lib/data.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { suggestInstall } from '#lib/install.svelte.ts';
-	import { acceptInvitation, guestsOf, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { suggestInstall } from '#lib/device/install.svelte.ts';
+	import { acceptInvitation, guestsOf, joining, openInvitation, type Invitation } from '#lib/people/invite-link.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const [groupId = '', code = ''] = location.hash.slice(1).split('.');

@@ -1,7 +1,7 @@
 <!-- Row with its icon that, when tapped, unfolds something below. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { AnyIcon } from '#lib/icons.ts';
+	import type { AnyIcon } from '#lib/ui/icons.ts';
 	import Arrow from './Arrow.svelte';
 	import Icon from './Icon.svelte';
 

@@ -1,9 +1,9 @@
 <!-- Who pays and how it's split. Folded, with a summary: usually you pay and it's split evenly. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import type { SplitDraft } from '#lib/split-draft.svelte.ts';
-	import { payerText, splitText } from '#lib/split-text.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import type { SplitDraft } from '#lib/expenses/split-draft.svelte.ts';
+	import { payerText, splitText } from '#lib/expenses/split-text.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import FieldError from './FieldError.svelte';

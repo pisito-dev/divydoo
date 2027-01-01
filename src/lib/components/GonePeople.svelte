@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Expense, Person } from '#lib/db.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { hasHistory } from '#lib/people.ts';
+	import { hasHistory } from '#lib/people/people.ts';
 	import Arrow from './Arrow.svelte';
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';

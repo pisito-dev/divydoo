@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Catalog } from '#lib/category.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
 	import { watchOtherCategories } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
 	import { m } from '#lib/paraglide/messages.js';

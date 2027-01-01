@@ -1,6 +1,6 @@
 import type { Expense, Group } from '../db';
-import { sameSplit } from '../repeat.js';
-import { same } from '../same.js';
+import { sameSplit } from '../recurring/repeat.js';
+import { same } from '../common/same.js';
 import { db, childOf } from './base';
 
 export type ExpenseInput = Pick<

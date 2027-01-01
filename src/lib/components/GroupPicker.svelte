@@ -1,7 +1,7 @@
 <!-- Which group the expense goes to. Unfolds with the others. -->
 <script lang="ts">
 	import type { Group } from '#lib/db.ts';
-	import { groupLook } from '#lib/look.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CategoryTile from './CategoryTile.svelte';

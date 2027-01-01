@@ -1,10 +1,10 @@
 <!-- Which group you're invited to and who's in it. In the group's color, like its card inside the app. -->
 <script lang="ts">
-	import { colorStyle } from '#lib/colors.ts';
+	import { colorStyle } from '#lib/ui/colors.ts';
 	import type { Person } from '#lib/db.ts';
-	import type { Invitation } from '#lib/invite-link.svelte.ts';
-	import { listOf } from '#lib/locale.svelte.ts';
-	import { groupLook } from '#lib/look.ts';
+	import type { Invitation } from '#lib/people/invite-link.svelte.ts';
+	import { listOf } from '#lib/common/locale.svelte.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';

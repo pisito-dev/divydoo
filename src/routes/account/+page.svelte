@@ -7,17 +7,17 @@
 	import MyFace from '#lib/components/MyFace.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { currentUser, syncEnabled } from '#lib/data.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { installed, unsupported } from '#lib/install.svelte.ts';
-	import { linksEnabled } from '#lib/invite-link.svelte.ts';
-	import { MAX_PERSON_NAME } from '#lib/limits.ts';
-	import { chooseLanguage, chosenLanguage, languages } from '#lib/locale.svelte.ts';
-	import { logout } from '#lib/logout.ts';
-	import { getMyName, setMyName } from '#lib/my-name.ts';
-	import { CONTACT } from '#lib/contact.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { installed, unsupported } from '#lib/device/install.svelte.ts';
+	import { linksEnabled } from '#lib/people/invite-link.svelte.ts';
+	import { MAX_PERSON_NAME } from '#lib/common/limits.ts';
+	import { chooseLanguage, chosenLanguage, languages } from '#lib/common/locale.svelte.ts';
+	import { logout } from '#lib/account/logout.ts';
+	import { getMyName, setMyName } from '#lib/people/my-name.ts';
+	import { CONTACT } from '#lib/common/contact.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { needsInstall, push, pushOffered } from '#lib/push.svelte.ts';
-	import { theme, themes } from '#lib/theme.svelte.ts';
+	import { needsInstall, push, pushOffered } from '#lib/device/push.svelte.ts';
+	import { theme, themes } from '#lib/device/theme.svelte.ts';
 
 	const email = $derived(syncEnabled && $currentUser?.isLoggedIn ? ($currentUser.email ?? '') : '');
 	let name = $state(getMyName());

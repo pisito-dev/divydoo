@@ -1,7 +1,7 @@
 <!-- Your photo or your initial, as wide as wherever it is. -->
 <script lang="ts">
 	import { currentUser, syncEnabled } from '#lib/data.ts';
-	import { getMyName } from '#lib/my-name.ts';
+	import { getMyName } from '#lib/people/my-name.ts';
 	import Icon from './Icon.svelte';
 	import Photo from './Photo.svelte';
 

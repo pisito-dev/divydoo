@@ -1,6 +1,6 @@
 /**
  * Warns by email if too many invitations go out in a day. The app doesn't allow that many
- * (src/lib/invite-quota.ts), but Dexie Cloud sends the emails as soon as the row is created: someone not using the
+ * (src/lib/people/invite-quota.ts), but Dexie Cloud sends the emails as soon as the row is created: someone not using the
  * app can't be stopped earlier.
  */
 import { alert, memory, ready } from './_alert.js';

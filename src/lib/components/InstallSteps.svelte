@@ -1,6 +1,6 @@
 <!-- After joining from the browser: how to keep the app at hand, and carry on. -->
 <script lang="ts">
-	import { install, isIos } from '#lib/install.svelte.ts';
+	import { install, isIos } from '#lib/device/install.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 	import Rich from './Rich.svelte';

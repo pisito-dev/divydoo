@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { makeRoom } from '#lib/motion.ts';
-	import { update } from '#lib/update.svelte.ts';
+	import { makeRoom } from '#lib/ui/motion.ts';
+	import { update } from '#lib/device/update.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 </script>
 

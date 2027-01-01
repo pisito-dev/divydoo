@@ -2,11 +2,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { confirmAction } from '#lib/ui/confirm.svelte.ts';
 	import { leaveGroup } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { formatMoney } from '#lib/money.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { formatMoney } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	interface Props {

@@ -1,6 +1,6 @@
 <!-- For things that can't be undone: the button stays off until the right thing is typed. -->
 <script lang="ts">
-	import { reasonOf } from '#lib/errors.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 

@@ -2,9 +2,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { dayLabel } from '#lib/dates.ts';
-	import type { Movement } from '#lib/movements.ts';
-	import { stoppedText } from '#lib/repeat-text.ts';
+	import { dayLabel } from '#lib/common/dates.ts';
+	import type { Movement } from '#lib/expenses/movements.ts';
+	import { stoppedText } from '#lib/recurring/repeat-text.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 	import CountedMoney from './CountedMoney.svelte';

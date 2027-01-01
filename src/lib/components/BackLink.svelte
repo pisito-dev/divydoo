@@ -1,8 +1,8 @@
 <!-- At the top of each screen: the back arrow, with the name of where it leads. -->
 <script lang="ts">
-	import { colorStyle } from '#lib/colors.ts';
+	import { colorStyle } from '#lib/ui/colors.ts';
 	import type { Group } from '#lib/db.ts';
-	import { groupLook } from '#lib/look.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 

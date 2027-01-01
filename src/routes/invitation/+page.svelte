@@ -14,11 +14,11 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import type { Person } from '#lib/db.ts';
 	import { currentUser, db, isMe, watchGroup } from '#lib/data.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { suggestInstall } from '#lib/install.svelte.ts';
-	import { guestsOf, isGone, joining, openEmailed, type Invitation } from '#lib/invite-link.svelte.ts';
-	import { logout } from '#lib/logout.ts';
-	import { emailKey, present } from '#lib/people.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { suggestInstall } from '#lib/device/install.svelte.ts';
+	import { guestsOf, isGone, joining, openEmailed, type Invitation } from '#lib/people/invite-link.svelte.ts';
+	import { logout } from '#lib/account/logout.ts';
+	import { emailKey, present } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const [realmId = '', email = ''] = readable(location.hash.slice(1)).split('/');

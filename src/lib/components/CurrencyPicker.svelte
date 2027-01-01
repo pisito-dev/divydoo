@@ -1,6 +1,6 @@
 <!-- The chosen currency; tapping it changes it. -->
 <script lang="ts">
-	import { currencyOf } from '#lib/currencies.ts';
+	import { currencyOf } from '#lib/money/currencies.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';

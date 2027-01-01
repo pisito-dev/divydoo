@@ -2,9 +2,9 @@
 <script lang="ts">
 	import { renameGroup } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
-	import { saveError } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { MAX_GROUP_NAME } from '#lib/limits.ts';
+	import { saveError } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { MAX_GROUP_NAME } from '#lib/common/limits.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 

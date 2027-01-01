@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import type { Paid } from '#lib/balances.ts';
+	import type { Paid } from '#lib/money/balances.ts';
 	import { type PaymentInput } from '#lib/data.ts';
-	import { today } from '#lib/dates.ts';
+	import { today } from '#lib/common/dates.ts';
 	import type { Group, Payment, Person } from '#lib/db.ts';
-	import { saveError } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money.ts';
+	import { saveError } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DateField from './DateField.svelte';
 	import FieldError from './FieldError.svelte';

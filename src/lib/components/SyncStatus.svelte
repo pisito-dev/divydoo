@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { db, syncEnabled, watchPending } from '#lib/data.ts';
-	import { makeRoom } from '#lib/motion.ts';
+	import { makeRoom } from '#lib/ui/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const pending = watchPending();

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { float } from '#lib/motion.ts';
-	import { toast } from '#lib/toast.svelte.ts';
+	import { float } from '#lib/ui/motion.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 </script>
 

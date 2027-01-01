@@ -1,12 +1,12 @@
 <!-- A group on the home screen: how you're doing in it and who's there. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { computeBalances, spentIn } from '#lib/balances.ts';
+	import { computeBalances, spentIn } from '#lib/money/balances.ts';
 	import { isMe } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { groupLook } from '#lib/look.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { present } from '#lib/people.ts';
+	import { groupLook } from '#lib/groups/look.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { present } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';

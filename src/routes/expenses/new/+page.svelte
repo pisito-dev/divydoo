@@ -5,7 +5,7 @@
 	import NewExpense, { type ExpenseDraft } from '#lib/components/NewExpense.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { watchGroups } from '#lib/data.ts';
-	import { suggestedGroup } from '#lib/last-group.ts';
+	import { suggestedGroup } from '#lib/groups/last-group.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();

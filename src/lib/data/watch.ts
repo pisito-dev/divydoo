@@ -1,11 +1,11 @@
 /** Live queries: they run again on their own when something changes. */
-import { locale } from '../locale.svelte';
+import { locale } from '../common/locale.svelte';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { CustomCategory, Expense, Group, Payment, Person } from '../db';
-import { nameKey } from '../category';
-import { groupBy } from '../group-by';
-import { hasHistory } from '../people';
+import { nameKey } from '../expenses/category';
+import { groupBy } from '../common/group-by';
+import { hasHistory } from '../people/people';
 import { db } from './base';
 import { historyOf, readable, withCurrency } from './entries';
 import { type Member, membersOf, withLeavers, leftGroups, setLeftGroups, leaving } from './members';

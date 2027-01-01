@@ -1,8 +1,8 @@
 <!-- Each person's balance, with a bar to one side or the other depending on whether they owe or are owed. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { present } from '#lib/people.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { present } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 

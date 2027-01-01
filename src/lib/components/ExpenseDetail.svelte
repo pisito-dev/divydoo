@@ -1,12 +1,12 @@
 <!-- An expense that can only be looked at: one in an archived group. -->
 <script lang="ts">
-	import { totalOf } from '#lib/balances.ts';
-	import type { Category } from '#lib/category.ts';
-	import { dayLabel } from '#lib/dates.ts';
+	import { totalOf } from '#lib/money/balances.ts';
+	import type { Category } from '#lib/expenses/category.ts';
+	import { dayLabel } from '#lib/common/dates.ts';
 	import type { Expense, Person } from '#lib/db.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { nameIn } from '#lib/people.ts';
-	import { originalOf, rateText } from '#lib/rates.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { nameIn } from '#lib/people/people.ts';
+	import { originalOf, rateText } from '#lib/money/rates.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import CategoryTile from './CategoryTile.svelte';

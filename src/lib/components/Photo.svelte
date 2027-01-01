@@ -1,7 +1,7 @@
 <!-- The Gravatar photo, if there is one, on top of the initials. Whatever uses it has to be relative. -->
 <script lang="ts">
-	import { gravatarUrl, withoutPhoto } from '#lib/gravatar.ts';
-	import { emailKey } from '#lib/people.ts';
+	import { gravatarUrl, withoutPhoto } from '#lib/people/gravatar.ts';
+	import { emailKey } from '#lib/people/people.ts';
 
 	let { email = '' }: { email?: string } = $props();
 

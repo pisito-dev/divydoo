@@ -9,14 +9,14 @@
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TextField from '#lib/components/TextField.svelte';
-	import { reasonOf } from '#lib/errors.ts';
-	import { firstPeople } from '#lib/first-people.ts';
-	import { focusField } from '#lib/focus.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { firstPeople } from '#lib/people/first-people.ts';
+	import { focusField } from '#lib/ui/focus.ts';
 	import { createGroup, currentUser, watchContacts } from '#lib/data.ts';
-	import { emailKey } from '#lib/people.ts';
-	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
-	import { groupLook, type Look } from '#lib/look.ts';
-	import { getMyName, setMyName } from '#lib/my-name.ts';
+	import { emailKey } from '#lib/people/people.ts';
+	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/common/limits.ts';
+	import { groupLook, type Look } from '#lib/groups/look.ts';
+	import { getMyName, setMyName } from '#lib/people/my-name.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const known = watchContacts();

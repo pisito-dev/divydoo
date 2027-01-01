@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { colors, colorStyle, type ColorName } from '#lib/colors.ts';
-	import { pickableIcons, type IconName } from '#lib/icons.ts';
+	import { colors, colorStyle, type ColorName } from '#lib/ui/colors.ts';
+	import { pickableIcons, type IconName } from '#lib/ui/icons.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 

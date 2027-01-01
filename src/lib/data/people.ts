@@ -1,14 +1,14 @@
 /** A group's people and their invitations. */
-import { Refusal } from '../errors';
-import { track } from '../events';
+import { Refusal } from '../common/errors';
+import { track } from '../stats/events';
 import { m } from '../paraglide/messages.js';
-import { locale } from '../locale.svelte';
+import { locale } from '../common/locale.svelte';
 import { liveQuery } from 'dexie';
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
-import { countInvite } from '../invite-quota';
-import { computeBalances } from '../balances';
-import { emailKey, hasHistory, sameName } from '../people';
+import { countInvite } from '../people/invite-quota';
+import { computeBalances } from '../money/balances';
+import { emailKey, hasHistory, sameName } from '../people/people';
 import { db, sharedTables, childOf, currentUser } from './base';
 import { historyOf } from './entries';
 import { isInside, isMine, isShared, memberRows, saveLeavers, leftGroups, setLeftGroups } from './members';

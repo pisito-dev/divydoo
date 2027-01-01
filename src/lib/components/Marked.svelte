@@ -1,6 +1,6 @@
 <!-- A text with the searched words highlighted. -->
 <script lang="ts">
-	import { highlight } from '#lib/search.ts';
+	import { highlight } from '#lib/expenses/search.ts';
 
 	let { text, words }: { text: string; words: string[] } = $props();
 </script>

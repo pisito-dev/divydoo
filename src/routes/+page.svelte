@@ -9,8 +9,8 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import StickyBar from '#lib/components/StickyBar.svelte';
 	import { currentUser, db, watchGroups } from '#lib/data.ts';
-	import { openKeyboard } from '#lib/focus.ts';
-	import { groupLook } from '#lib/look.ts';
+	import { openKeyboard } from '#lib/ui/focus.ts';
+	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();

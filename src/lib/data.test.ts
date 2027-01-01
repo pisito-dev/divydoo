@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
 import { expect, it, vi } from 'vitest';
-import { computeBalances, simplifyDebts, totalOf } from './balances';
-import { today } from './dates';
+import { computeBalances, simplifyDebts, totalOf } from './money/balances';
+import { today } from './common/dates';
 import type { Expense } from './db';
-import { forgetInvites } from './invite-quota';
+import { forgetInvites } from './people/invite-quota';
 import {
 	addCategory,
 	addDevice,

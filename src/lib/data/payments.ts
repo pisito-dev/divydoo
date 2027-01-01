@@ -1,4 +1,4 @@
-import type { Paid } from '../balances';
+import type { Paid } from '../money/balances';
 import type { Group, Payment } from '../db';
 import { db, childOf } from './base';
 

@@ -1,13 +1,13 @@
 <!-- What an admin can do with someone in the group: shows when their row unfolds. -->
 <script lang="ts">
-	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { confirmAction } from '#lib/ui/confirm.svelte.ts';
 	import { removePerson, revoke, setAdmin, syncEnabled } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { hasHistory } from '#lib/people.ts';
-	import type { roleOf } from '#lib/roles.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { hasHistory } from '#lib/people/people.ts';
+	import type { roleOf } from '#lib/people/roles.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from './Icon.svelte';
 	import InvitePerson from './InvitePerson.svelte';

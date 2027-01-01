@@ -6,8 +6,8 @@
  * repetition over. Vercel may skip a run or call twice: that's why everything missing gets added, and the id comes
  * from the series and the date, so as not to add it twice.
  */
-import { firstDate, isForNext, isRepeat, moneyOf, nextDate, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/repeat.js';
-import { same } from '../src/lib/same.js';
+import { firstDate, isForNext, isRepeat, moneyOf, nextDate, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../src/lib/recurring/repeat.js';
+import { same } from '../src/lib/common/same.js';
 import { database, normalize, realmOf } from './_dexie.js';
 import { report } from './_failures.js';
 import { scheduled } from './_http.js';
@@ -45,7 +45,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 	/** The series that have just been given a change: everything else waits for the next run. */
 	const busy = new Set();
 
-	/** Same as `hasLeft` in src/lib/people.ts. @param {string} id @param {Row} group */
+	/** Same as `hasLeft` in src/lib/people/people.ts. @param {string} id @param {Row} group */
 	const isIn = (id, group) => {
 		const person = people.find((p) => p.id === id && p.groupId === group.id);
 		if (!person || person.leftAt) return false;

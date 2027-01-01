@@ -1,7 +1,7 @@
 <!-- A payment in the group's list. -->
 <script lang="ts">
-	import { dayLabel } from '#lib/dates.ts';
-	import type { Movement } from '#lib/movements.ts';
+	import { dayLabel } from '#lib/common/dates.ts';
+	import type { Movement } from '#lib/expenses/movements.ts';
 	import CountedMoney from './CountedMoney.svelte';
 	import Icon from './Icon.svelte';
 

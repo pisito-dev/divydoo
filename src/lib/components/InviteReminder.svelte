@@ -1,9 +1,9 @@
 <!-- Reminds the admin that there are still people to invite. Big if the group has no expenses. -->
 <script lang="ts">
 	import type { Group, Person } from '#lib/db.ts';
-	import { makeRoom } from '#lib/motion.ts';
+	import { makeRoom } from '#lib/ui/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { notInvitedText } from '#lib/people.ts';
+	import { notInvitedText } from '#lib/people/people.ts';
 	import Avatar from './Avatar.svelte';
 
 	interface Props {

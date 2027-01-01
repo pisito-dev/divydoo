@@ -3,8 +3,8 @@
 	import type { Snippet } from 'svelte';
 	import { renderSVG } from 'uqr';
 	import type { Group } from '#lib/db.ts';
-	import { shareInvite } from '#lib/share-invite.ts';
-	import { modal } from '#lib/modal.ts';
+	import { shareInvite } from '#lib/people/share-invite.ts';
+	import { modal } from '#lib/ui/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { group, class: kind, children }: { group: Group; class: string; children: Snippet } = $props();

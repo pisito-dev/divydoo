@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Paid } from '#lib/balances.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import type { Paid } from '#lib/money/balances.ts';
+	import { confirmAction } from '#lib/ui/confirm.svelte.ts';
 	import { deletePayments, settleDebts } from '#lib/data.ts';
-	import { today } from '#lib/dates.ts';
+	import { today } from '#lib/common/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
 	import EachBalance from './EachBalance.svelte';

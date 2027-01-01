@@ -1,4 +1,4 @@
-/** Server failures, sent to the same Umami as the app's (src/lib/failures.ts). Unconfigured, only to the logs. */
+/** Server failures, sent to the same Umami as the app's (src/lib/stats/failures.ts). Unconfigured, only to the logs. */
 import { alert } from './_alert.js';
 
 /** Only our own messages are sent: the path and the status code. Others may carry data. */

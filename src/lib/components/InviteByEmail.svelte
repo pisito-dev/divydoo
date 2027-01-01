@@ -2,11 +2,11 @@
 <script lang="ts">
 	import { inviteAll } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
-	import { reasonOf } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
+	import { reasonOf } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { emailErrors } from '#lib/people.ts';
-	import { closeReminder } from '#lib/reminder.ts';
+	import { emailErrors } from '#lib/people/people.ts';
+	import { closeReminder } from '#lib/device/reminder.ts';
 	import Avatar from './Avatar.svelte';
 	import FieldError from './FieldError.svelte';
 

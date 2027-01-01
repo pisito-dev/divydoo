@@ -4,8 +4,8 @@
 	import Rich from '#lib/components/Rich.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import { currentUser, syncEnabled } from '#lib/data.ts';
-	import { locale } from '#lib/locale.svelte.ts';
-	import { CONTACT } from '#lib/contact.ts';
+	import { locale } from '#lib/common/locale.svelte.ts';
+	import { CONTACT } from '#lib/common/contact.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const UPDATED = new Date(2026, 11, 31);

@@ -8,10 +8,10 @@
 <script lang="ts">
 	import { resolveText } from 'dexie-cloud-addon';
 	import { resolve } from '$app/paths';
-	import { CONTACT } from '#lib/contact.ts';
-	import { joining } from '#lib/invite-link.svelte.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { modal } from '#lib/modal.ts';
+	import { CONTACT } from '#lib/common/contact.ts';
+	import { joining } from '#lib/people/invite-link.svelte.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { modal } from '#lib/ui/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DialogTitle from './DialogTitle.svelte';
 

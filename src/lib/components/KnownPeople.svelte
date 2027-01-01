@@ -1,7 +1,7 @@
 <!-- Picking people from your other groups for a new one. -->
 <script lang="ts">
 	import type { Contact } from '#lib/data.ts';
-	import { MAX_PERSON_NAME } from '#lib/limits.ts';
+	import { MAX_PERSON_NAME } from '#lib/common/limits.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 

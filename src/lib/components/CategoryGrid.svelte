@@ -1,6 +1,6 @@
 <!-- Categories to choose one from, in columns. -->
 <script lang="ts">
-	import type { Category } from '#lib/category.ts';
+	import type { Category } from '#lib/expenses/category.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 

@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { createCatalog } from '#lib/category.ts';
+	import { createCatalog } from '#lib/expenses/category.ts';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import SpentByCategory from '#lib/components/SpentByCategory.svelte';
 	import SpentByPerson from '#lib/components/SpentByPerson.svelte';
 	import { currentUser, isMe, watchGroup } from '#lib/data.ts';
-	import { monthLabel } from '#lib/dates.ts';
-	import { groupBy } from '#lib/group-by.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { summarize } from '#lib/summary.ts';
+	import { monthLabel } from '#lib/common/dates.ts';
+	import { groupBy } from '#lib/common/group-by.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { summarize } from '#lib/expenses/summary.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');

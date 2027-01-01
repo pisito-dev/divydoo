@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Catalog } from '#lib/category.ts';
-	import { monthLabel } from '#lib/dates.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
+	import { monthLabel } from '#lib/common/dates.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
-	import { foldMonths } from '#lib/folded-months.svelte.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { byMonth, movementsOf, spentIn } from '#lib/movements.ts';
+	import { foldMonths } from '#lib/expenses/folded-months.svelte.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { byMonth, movementsOf, spentIn } from '#lib/expenses/movements.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
 	import FoldedMonths from './FoldedMonths.svelte';

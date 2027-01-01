@@ -3,10 +3,10 @@
 	when it needs correcting, for instance with what the bank charged, or when there's no rate for that currency.
 -->
 <script lang="ts">
-	import type { Conversion } from '#lib/conversion.svelte.ts';
-	import { focusField } from '#lib/focus.ts';
-	import { formatMoney, toInput } from '#lib/money.ts';
-	import { rateText } from '#lib/rates.ts';
+	import type { Conversion } from '#lib/money/conversion.svelte.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import { formatMoney, toInput } from '#lib/money/money.ts';
+	import { rateText } from '#lib/money/rates.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from './FieldError.svelte';
 

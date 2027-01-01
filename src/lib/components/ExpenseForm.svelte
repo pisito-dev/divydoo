@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { RepeatDraft } from '#lib/repeat-draft.ts';
+	import type { RepeatDraft } from '#lib/recurring/repeat-draft.ts';
 
 	/** What holds just as well in another group. Who pays and the split don't: the people are different. */
 	export interface ExpenseDraft {
@@ -16,25 +16,25 @@
 
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { askSince } from '#lib/ask-since.ts';
-	import { totalOf } from '#lib/balances.ts';
-	import type { Catalog } from '#lib/category.ts';
-	import { Conversion } from '#lib/conversion.svelte.ts';
+	import { askSince } from '#lib/recurring/ask-since.ts';
+	import { totalOf } from '#lib/money/balances.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
+	import { Conversion } from '#lib/money/conversion.svelte.ts';
 	import { adoptCategory, currentUser, isMe, watchRates, type ExpenseInput } from '#lib/data.ts';
-	import { today } from '#lib/dates.ts';
+	import { today } from '#lib/common/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
-	import { saveError } from '#lib/errors.ts';
-	import { focusField } from '#lib/focus.ts';
-	import type { Repeating } from '#lib/include.ts';
-	import { MAX_TITLE } from '#lib/limits.ts';
-	import { amountProblem, parseMoney, toInput } from '#lib/money.ts';
-	import { originalOf } from '#lib/rates.ts';
-	import { draftOf, forNextOf, repeatChange, repeatOf, ruleOf } from '#lib/repeat-draft.ts';
-	import { changeText } from '#lib/repeat-text.ts';
-	import { missingDates, moneyOf, stoppedBy } from '#lib/repeat.js';
-	import { repeatsEnabled } from '#lib/repeats-enabled.ts';
-	import { SplitDraft } from '#lib/split-draft.svelte.ts';
-	import { stored } from '#lib/stored.ts';
+	import { saveError } from '#lib/common/errors.ts';
+	import { focusField } from '#lib/ui/focus.ts';
+	import type { Repeating } from '#lib/recurring/include.ts';
+	import { MAX_TITLE } from '#lib/common/limits.ts';
+	import { amountProblem, parseMoney, toInput } from '#lib/money/money.ts';
+	import { originalOf } from '#lib/money/rates.ts';
+	import { draftOf, forNextOf, repeatChange, repeatOf, ruleOf } from '#lib/recurring/repeat-draft.ts';
+	import { changeText } from '#lib/recurring/repeat-text.ts';
+	import { missingDates, moneyOf, stoppedBy } from '#lib/recurring/repeat.js';
+	import { repeatsEnabled } from '#lib/recurring/repeats-enabled.ts';
+	import { SplitDraft } from '#lib/expenses/split-draft.svelte.ts';
+	import { stored } from '#lib/device/stored.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import AmountField from './AmountField.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';

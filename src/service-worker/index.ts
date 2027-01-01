@@ -26,7 +26,7 @@ self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files)));
 });
 
-// The app asks for it when "Update" is pressed (src/lib/update.svelte.ts).
+// The app asks for it when "Update" is pressed (src/lib/device/update.svelte.ts).
 self.addEventListener('message', (event) => {
 	if (event.data === 'actualizar') void self.skipWaiting();
 });

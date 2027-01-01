@@ -2,8 +2,8 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { db } from '#lib/data.ts';
-	import { joining } from '#lib/invite-link.svelte.ts';
-	import { toast } from '#lib/toast.svelte.ts';
+	import { joining } from '#lib/people/invite-link.svelte.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import LoginDialog, { type Interaction } from './LoginDialog.svelte';
 	import Welcome from './Welcome.svelte';

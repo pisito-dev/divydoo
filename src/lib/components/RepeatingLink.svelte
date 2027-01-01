@@ -1,10 +1,10 @@
 <!-- On an earlier one in a series: how often it repeats, and how to get to the last one, which is where it's changed. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { theOneOf } from '#lib/dates.ts';
-	import type { Repeating } from '#lib/include.ts';
+	import { theOneOf } from '#lib/common/dates.ts';
+	import type { Repeating } from '#lib/recurring/include.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { everyText } from '#lib/repeat-text.ts';
+	import { everyText } from '#lib/recurring/repeat-text.ts';
 	import Arrow from './Arrow.svelte';
 	import Icon from './Icon.svelte';
 

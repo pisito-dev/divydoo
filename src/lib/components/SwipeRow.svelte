@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { isZoomed } from '#lib/zoom.ts';
+	import { isZoomed } from '#lib/device/zoom.ts';
 
 	/** Without `ondelete`, the row doesn't move. */
 	let { ondelete, children }: { ondelete?: () => unknown; children: Snippet } = $props();

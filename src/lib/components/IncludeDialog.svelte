@@ -1,14 +1,14 @@
 <!-- When someone joins a group with repeating expenses: unless it asks, those go on without counting that person. -->
 <script lang="ts">
-	import { totalOf } from '#lib/balances.ts';
-	import type { Catalog } from '#lib/category.ts';
+	import { totalOf } from '#lib/money/balances.ts';
+	import type { Catalog } from '#lib/expenses/category.ts';
 	import { includeInRepeats } from '#lib/data.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
-	import { repeatsWithout, withPerson } from '#lib/include.ts';
-	import { formatMoney } from '#lib/money.ts';
-	import { nextOf } from '#lib/repeat.js';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { modal } from '#lib/modal.ts';
+	import { repeatsWithout, withPerson } from '#lib/recurring/include.ts';
+	import { formatMoney } from '#lib/money/money.ts';
+	import { nextOf } from '#lib/recurring/repeat.js';
+	import { toast } from '#lib/ui/toast.svelte.ts';
+	import { modal } from '#lib/ui/modal.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import CategoryTile from './CategoryTile.svelte';
 

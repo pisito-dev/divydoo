@@ -1,7 +1,7 @@
 import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group } from '../db';
-import type { Look } from '../look';
-import { emailKey } from '../people';
+import type { Look } from '../groups/look';
+import { emailKey } from '../people/people';
 import { db, sharedTables, childTables, childOf, newRow, currentUser } from './base';
 import { addContact, type Contact } from './people';
 

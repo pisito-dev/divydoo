@@ -11,16 +11,16 @@
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import ShareLink from '#lib/components/ShareLink.svelte';
 	import ShowQr from '#lib/components/ShowQr.svelte';
-	import { createCatalog } from '#lib/category.ts';
-	import { confirmAction } from '#lib/confirm.svelte.ts';
+	import { createCatalog } from '#lib/expenses/category.ts';
+	import { confirmAction } from '#lib/ui/confirm.svelte.ts';
 	import { cancelInviteCode, currentUser, isAdmin, isMe, syncEnabled, watchGroup } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
-	import { repeatsWithout } from '#lib/include.ts';
-	import { linksEnabled } from '#lib/invite-link.svelte.ts';
-	import { notInvited, present } from '#lib/people.ts';
-	import { roleOf } from '#lib/roles.ts';
-	import { toast } from '#lib/toast.svelte.ts';
-	import { tryTo } from '#lib/try-to.ts';
+	import { repeatsWithout } from '#lib/recurring/include.ts';
+	import { linksEnabled } from '#lib/people/invite-link.svelte.ts';
+	import { notInvited, present } from '#lib/people/people.ts';
+	import { roleOf } from '#lib/people/roles.ts';
+	import { toast } from '#lib/ui/toast.svelte.ts';
+	import { tryTo } from '#lib/ui/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');

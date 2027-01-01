@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Category } from '#lib/category.ts';
-	import { colorStyle } from '#lib/colors.ts';
+	import type { Category } from '#lib/expenses/category.ts';
+	import { colorStyle } from '#lib/ui/colors.ts';
 	import Icon from './Icon.svelte';
 
 	let { category }: { category: Pick<Category, 'icon' | 'color'> } = $props();
