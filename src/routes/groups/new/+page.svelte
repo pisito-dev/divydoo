@@ -4,14 +4,16 @@
 	import Arrow from '#lib/components/Arrow.svelte';
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
+	import KnownPeople from '#lib/components/KnownPeople.svelte';
 	import LookPicker from '#lib/components/LookPicker.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TextField from '#lib/components/TextField.svelte';
 	import { reasonOf } from '#lib/errors.ts';
+	import { firstPeople } from '#lib/first-people.ts';
 	import { focusField } from '#lib/focus.ts';
 	import { createGroup, db, watchContacts } from '#lib/data.ts';
-	import { emailKey, namesIn, sameName } from '#lib/people.ts';
+	import { emailKey } from '#lib/people.ts';
 	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
 	import { getMyName, setMyName } from '#lib/my-name.ts';
@@ -29,44 +31,15 @@
 	let myName = $state(getMyName());
 	let names = $state('');
 	let chosen = $state<string[]>([]);
-	/** By email: the name of anyone called the same as someone else in the group. */
+	/** By email: another name for those called the same as someone else in the group. */
 	let aliases = $state<Record<string, string>>({});
 	let tried = $state(false);
 	let failure = $state('');
 	let saving = $state(false);
 
-	const picks = $derived(contacts.filter((c) => chosen.includes(c.email)));
-	/** Emails of those who need another name: they're called the same as you or as someone further up. */
-	const clashes = $derived(
-		picks
-			.filter((c, i) => sameName(c.name, myName) || picks.slice(0, i).some((other) => sameName(other.name, c.name)))
-			.map((c) => c.email)
-	);
-	const invited = $derived(
-		picks.map((c) => (clashes.includes(c.email) ? { ...c, name: (aliases[c.email] ?? c.name).trim() } : c))
-	);
-	const aliasErrors = $derived.by(() => {
-		const errors: Record<string, string> = {};
-		if (!tried) return errors;
-		for (const { email, name } of invited.filter((c) => clashes.includes(c.email))) {
-			if (!name) errors[email] = m.person_name_missing();
-			else if (sameName(name, myName) || invited.some((c) => c.email !== email && sameName(c.name, name)))
-				errors[email] = m.person_name_taken();
-		}
-		return errors;
-	});
-	const others = $derived.by(() => {
-		const taken = [myName, ...invited.map((c) => c.name)];
-		return namesIn(names).filter((name) => !taken.some((other) => sameName(other, name)));
-	});
+	const guests = $derived(firstPeople({ myName, picks: contacts.filter((c) => chosen.includes(c.email)), aliases, names }));
 	const nameError = $derived(tried && !name.trim() ? m.group_name_missing() : '');
 	const myNameError = $derived(tried && !myName.trim() ? m.group_my_name_missing() : '');
-	const namesError = $derived.by(() => {
-		if (!tried) return '';
-		if (!others.length && !invited.length) return m.group_others_missing();
-		// A field with several names can't be limited while typing.
-		return others.some((n) => n.length > MAX_PERSON_NAME) ? m.group_others_long({ max: MAX_PERSON_NAME }) : '';
-	});
 
 	async function create(event: SubmitEvent) {
 		event.preventDefault();
@@ -75,13 +48,13 @@
 		tried = true;
 		if (nameError) return focusField('name');
 		if (myNameError) return focusField('my-name');
-		const wrong = clashes.find((email) => aliasErrors[email]);
+		const wrong = guests.clashes.find((email) => guests.aliasErrors[email]);
 		if (wrong) return focusField(`alias-${wrong}`);
-		if (namesError) return focusField('names');
+		if (guests.namesError) return focusField('names');
 		const me = myName.trim();
 		saving = true;
 		try {
-			const id = await createGroup(name.trim(), currency, me, others, invited, { ...picked });
+			const id = await createGroup(name.trim(), currency, me, guests.others, guests.invited, { ...picked });
 			// The first one you type becomes the default; a particular group's doesn't change it.
 			if (!getMyName()) setMyName(me);
 			await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
@@ -121,37 +94,13 @@
 			bind:value={myName}
 		/>
 		{#if contacts.length}
-			<fieldset>
-				<legend>{m.group_known()}</legend>
-				<p class="small muted">{m.group_known_text()}</p>
-				<ul class="list">
-					{#each contacts as contact (contact.email)}
-						<li>
-							<label class="row">
-								<input type="checkbox" value={contact.email} bind:group={chosen} />
-								<span class="grow">{contact.name}<br /><span class="small muted email">{contact.email}</span></span>
-							</label>
-							{#if clashes.includes(contact.email)}
-								<div class="alias">
-									<TextField
-										id="alias-{contact.email}"
-										label={m.person_repeated()}
-										maxlength={MAX_PERSON_NAME}
-										error={aliasErrors[contact.email]}
-										bind:value={() => aliases[contact.email] ?? contact.name, (value) => (aliases[contact.email] = value)}
-									/>
-								</div>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-			</fieldset>
+			<KnownPeople {contacts} bind:chosen clashes={guests.clashes} bind:aliases errors={tried ? guests.aliasErrors : {}} />
 		{/if}
 		<TextField
 			id="names"
 			label={contacts.length ? m.group_others_more() : m.group_others()}
 			placeholder={m.group_others_placeholder()}
-			error={namesError}
+			error={tried ? guests.namesError : ''}
 			bind:value={names}
 		/>
 		<CurrencyPicker bind:value={currency} />
@@ -164,11 +113,5 @@
 		display: grid;
 		gap: 1rem;
 		border-top: 1px solid var(--line);
-	}
-	.alias {
-		padding: 0 0.82rem 0.82rem;
-	}
-	.email {
-		font-weight: 400;
 	}
 </style>
