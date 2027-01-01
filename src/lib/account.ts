@@ -2,7 +2,7 @@
 import { Refusal } from './errors';
 import { m } from './paraglide/messages.js';
 import { computeBalances } from './balances';
-import { db, isMe } from './data';
+import { db, getGroup, meIn } from './data';
 import { historyOf, withCurrency } from './data/entries';
 import { groupLook, type Look } from './look';
 import { wipe } from './logout';
@@ -36,8 +36,7 @@ async function ask<T>(body: object): Promise<T> {
 
 /** What you're owed or owe in that group, if you aren't settled. */
 async function pendingIn(groupId: string) {
-	const group = await db.groups.get(groupId);
-	const me = await db.people.where({ groupId }).filter((p) => isMe(p, db.cloud.currentUser.value.email)).first();
+	const [group, me] = await Promise.all([getGroup(groupId), meIn(groupId)]);
 	if (!group || !me) return '';
 	const history = await historyOf(groupId);
 	const balance = computeBalances([me.id], history.expenses, history.payments).get(me.id) ?? 0;
@@ -61,7 +60,7 @@ export async function whatWillHappen(): Promise<{ look: Look; name: string; text
 	groups.sort((a, b) => order.indexOf(a.fate) - order.indexOf(b.fate) || a.name.localeCompare(b.name));
 	return Promise.all(
 		groups.map(async (group) => ({
-			look: groupLook((await db.groups.get(group.id)) ?? group),
+			look: groupLook((await getGroup(group.id)) ?? group),
 			name: group.name,
 			text: what(group) + (group.fate === 'delete' ? '' : await pendingIn(group.id))
 		}))

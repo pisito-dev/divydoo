@@ -8,7 +8,7 @@
 	import Brand from '#lib/components/Brand.svelte';
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
-	import { db } from '#lib/data.ts';
+	import { db, getGroup } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { suggestInstall } from '#lib/install.svelte.ts';
 	import { acceptInvitation, guestsOf, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
@@ -48,7 +48,7 @@
 	// Whoever is already in goes straight to the group.
 	$effect(() => {
 		if (!$user.isLoggedIn || entering) return;
-		void db.groups.get(groupId).then((found) => found && openGroup());
+		void getGroup(groupId).then((found) => found && openGroup());
 	});
 
 	function choose(person: Invitation['people'][number]) {

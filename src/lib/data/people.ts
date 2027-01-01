@@ -155,3 +155,9 @@ export const leaveGroup = (group: Group, me?: Person) =>
 		setLeftGroups([...new Set([...leftGroups(), group.id])]);
 		await db.members.where({ realmId: getTiedRealmId(group.id) }).filter(isMine).delete();
 	});
+
+/** Who you are in that group. */
+export const meIn = (groupId: string) => {
+	const { email } = db.cloud.currentUser.value;
+	return db.people.where({ groupId }).filter((person) => isMe(person, email)).first();
+};

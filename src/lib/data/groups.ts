@@ -5,6 +5,8 @@ import { emailKey } from '../people';
 import { db, sharedTables, childTables, childOf, newRow } from './base';
 import { addContact, type Contact } from './people';
 
+export const getGroup = (id: string) => db.groups.get(id);
+
 /**
  * Whoever creates the group is linked to their name from the start. Contacts are invited in the same operation:
  * either everything is created, or nothing.
