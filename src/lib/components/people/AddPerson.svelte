@@ -26,6 +26,7 @@
 	let name = $state('');
 	let tried = $state(false);
 	let failure = $state('');
+	let saving = false;
 	const nameError = $derived(tried ? nameProblem(name, people) : '');
 
 	/** Someone with the same name as someone in the group, while another name is found for them. */
@@ -36,18 +37,21 @@
 
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
+		if (saving) return; // on a double tap, the name is already gone and it would ask for one
 		failure = '';
 		tried = true;
 		if (nameError) return focus();
 		const trimmed = name.trim();
 		name = '';
 		tried = false;
+		saving = true;
 		try {
 			onadd({ id: await addPerson(group, trimmed), name: trimmed });
 		} catch (cause) {
 			name = trimmed;
 			failure = m.person_add_failed({ reason: reasonOf(cause) });
 		}
+		saving = false;
 	}
 
 	async function addKnown(contact: Contact) {
