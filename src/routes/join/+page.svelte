@@ -80,6 +80,9 @@
 	}
 </script>
 
+<!-- Another link opened in this same tab only changes what goes after the #, and the page stays. -->
+<svelte:window onhashchange={() => location.reload()} />
+
 <main>
 	<Brand />
 	{#if invitation}
