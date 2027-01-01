@@ -11,30 +11,17 @@ export type ExpenseInput = Pick<
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
 	db.expenses.add({ ...input, ...childOf(group), id, currency: group.currency });
 
-const DETAILS = ['title', 'category', 'note', 'paidBy', 'date', 'series', 'repeat', 'forNext'] as const;
-const MONEY = ['splits', 'splitMode', 'shares', 'original'] as const;
-
 /**
- * Saves only what you have changed. `before` is how the expense was when you opened it.
- *
- * If you change the title while Mati changes the date, both changes stay. Saving everything would undo Mati's.
+ * Saves only what has changed compared to `before`, which is how it was when opened: if someone else has touched
+ * something different in the meantime, both changes stay. The amount and its split always go together.
  */
 export function updateExpense(id: string, input: ExpenseInput, before: Expense) {
-	const changes: Partial<ExpenseInput> = { ...input };
-
-	for (const field of DETAILS) {
-		if (isSame(input[field], before[field])) delete changes[field];
-	}
-	// The money is saved all together or not at all: your amount with Mati's split wouldn't add up.
-	if (isSameMoney(input, before)) {
-		for (const field of MONEY) delete changes[field];
-	}
+	const { splits, splitMode, shares, original, ...rest } = input;
+	const fields = Object.entries(rest) as [keyof typeof rest, unknown][];
+	const changes: Partial<ExpenseInput> = Object.fromEntries(fields.filter(([key, value]) => !same(value || '', before[key] || '')));
+	const sameAmount = sameSplit(input, before) && same(original ?? null, before.original ?? null);
+	if (!sameAmount) Object.assign(changes, { splits, splitMode, shares, ...('original' in input ? { original } : {}) });
 	return db.expenses.update(id, changes);
 }
-
-/** An empty note is the same as no note. */
-const isSame = (one: unknown, other: unknown) => same(one || '', other || '');
-
-const isSameMoney = (input: ExpenseInput, before: Expense) => sameSplit(input, before) && isSame(input.original, before.original);
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
