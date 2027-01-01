@@ -1,4 +1,5 @@
 import { fadeOut } from './leaving-dialog';
+import { dragToClose } from './sheet';
 
 /** On closing, the keyboard carries on from whatever opened it, if nobody has moved the focus elsewhere. */
 function giveBack(opener: Element | null) {
@@ -25,10 +26,11 @@ export function modal(dialog: HTMLDialogElement) {
 	// It has to start and end outside: when selecting text it's easy to let go past the edge.
 	let started = false;
 	const down = (event: PointerEvent) => (started = isOutside(event));
+	const ask = () => dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
 	const click = (event: MouseEvent) => {
-		if (!started || !isOutside(event)) return;
-		dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+		if (started && isOutside(event)) ask();
 	};
+	dragToClose(dialog, ask);
 	/**
 	 * The browser isn't allowed to close it: it removes it at once and tells afterwards, so it would be seen
 	 * leaving, coming back and fading. It's told now, and whoever opened it removes it while it's still in sight.

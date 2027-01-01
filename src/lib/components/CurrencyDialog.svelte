@@ -32,7 +32,7 @@
 	</li>
 {/snippet}
 
-<dialog aria-labelledby="currency-title" {@attach modal} {onclose}>
+<dialog class="sheet" aria-labelledby="currency-title" {@attach modal} {onclose}>
 	<div class="top"><DialogTitle id="currency-title" text={m.currency()} list {onclose} /></div>
 	<form
 		role="search"
@@ -82,6 +82,11 @@
 	dialog[open] {
 		display: flex;
 		flex-direction: column;
+	}
+	@media (max-width: 34rem) {
+		dialog {
+			height: calc(100dvh - 4.5rem - env(safe-area-inset-top));
+		}
 	}
 	.top {
 		padding-inline: 1rem;

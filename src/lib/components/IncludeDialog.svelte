@@ -58,7 +58,7 @@
 	}
 </script>
 
-<dialog aria-labelledby="include-title" {@attach modal} oncancel={(event) => { event.preventDefault(); onclose(); }}>
+<dialog class="sheet" aria-labelledby="include-title" {@attach modal} oncancel={(event) => { event.preventDefault(); onclose(); }}>
 	<h2 id="include-title">{m.include_title({ name: person.name })}</h2>
 	<p class="muted">{m.include_text()}</p>
 	<ul class="list">

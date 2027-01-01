@@ -22,7 +22,7 @@
 <button type="button" class={kind} onclick={show}>{@render children()}</button>
 
 {#if qr}
-	<dialog aria-labelledby="qr-title" {@attach modal} onclose={() => (qr = '')}>
+	<dialog class="sheet" aria-labelledby="qr-title" {@attach modal} onclose={() => (qr = '')}>
 		<h2 id="qr-title">{group.name}</h2>
 		<p class="muted">{m.qr_text()}</p>
 		<div class="code" role="img" aria-label={m.qr_label()}>{@html qr}</div>

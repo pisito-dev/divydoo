@@ -12,6 +12,7 @@
 
 {#if question}
 	<dialog
+		class="sheet"
 		aria-labelledby="confirm-title"
 		aria-describedby="confirm-text"
 		{@attach modal}

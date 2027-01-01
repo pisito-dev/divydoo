@@ -1,3 +1,5 @@
+import { isSheet } from './sheet';
+
 /**
  * A dialog's farewell. The real one goes away at once, so that what's below can be tapped right then; what fades
  * out is a copy that can't be tapped and that screen readers skip.
@@ -9,6 +11,7 @@ export function fadeOut(dialog: HTMLDialogElement, scrolled: Map<Element, number
 	const copies = [copy, ...copy.querySelectorAll('*')];
 	const veil = document.createElement('div');
 	veil.className = 'leaving-veil';
+	veil.classList.toggle('clear', dialog.matches('.sheet'));
 	copy.classList.add('leaving');
 	copy.setAttribute('open', '');
 	for (const element of [veil, copy]) {
@@ -28,9 +31,14 @@ export function fadeOut(dialog: HTMLDialogElement, scrolled: Map<Element, number
 		const top = scrolled.get(original);
 		if (top) copies[i].scrollTop = top;
 	});
-	const options = { duration: 130, easing: 'ease-in', fill: 'forwards' } as const;
+	const sheet = isSheet(dialog);
+	const options = { duration: sheet ? 180 : 130, easing: 'ease-in', fill: 'forwards' } as const;
+	// A sheet goes on down from wherever it was dragged to.
+	const farewell = sheet
+		? { transform: [dialog.style.transform || 'none', 'translateY(calc(100% + 4rem))'] }
+		: { opacity: [1, 0], transform: ['none', 'translateY(0.5rem)'] };
 	veil.animate({ opacity: [1, 0] }, options);
-	copy.animate({ opacity: [1, 0], transform: ['none', 'translateY(0.5rem)'] }, options).onfinish = () => {
+	copy.animate(farewell, options).onfinish = () => {
 		veil.remove();
 		copy.remove();
 	};

@@ -545,6 +545,37 @@ dialog.leaving[open] {
 	margin: auto;
 	animation: none;
 }
+dialog.sheet::backdrop,
+.leaving-veil.clear {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+/* On a phone, they come up from the bottom, near the thumb (sheet.ts). The ones for typing don't: the keyboard would cover them. */
+@media (max-width: 34rem) {
+	dialog.sheet[open] {
+		inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+		width: auto;
+		max-width: none;
+		margin: 0;
+		border-radius: 32px;
+	}
+	dialog.sheet::before {
+		content: '';
+		display: block;
+		flex: none;
+		width: 2.3rem;
+		height: 5px;
+		margin: -0.5rem auto 0.8rem;
+		border-radius: 5px;
+		background: var(--line);
+	}
+	/* The iPhone's bar is thin and fits over the edge. Android's buttons don't. */
+	@supports (-webkit-touch-callout: none) {
+		dialog.sheet[open] {
+			bottom: 0.5rem;
+		}
+	}
+}
 dialog h2 {
 	margin: 0;
 	overflow-wrap: anywhere;
@@ -580,6 +611,11 @@ dialog > .actions button {
 @keyframes slide-out {
 	to {
 		transform: translateX(2.5rem);
+	}
+}
+@keyframes slide-up {
+	from {
+		transform: translateY(calc(100% + 4rem));
 	}
 }
 @keyframes rise {
@@ -618,6 +654,11 @@ dialog > .actions button {
 	}
 	dialog::backdrop {
 		animation: fade 0.15s var(--snap);
+	}
+	@media (max-width: 34rem) {
+		dialog.sheet[open]:not(.leaving) {
+			animation: slide-up 0.28s var(--snap);
+		}
 	}
 	/* Buttons give a little under the finger. Rows don't: they run from side to side and the gap would show. */
 	:is(button, .button, .card):not(.row) {
