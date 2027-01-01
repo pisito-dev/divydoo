@@ -143,6 +143,8 @@
 		background: var(--surface);
 		border: 1px solid var(--line);
 		border-radius: 18px;
+		/* The row inside has its own background: unclipped, it covers the rounded corners. */
+		overflow: hidden;
 		rotate: 1.8deg;
 		animation-delay: 0.2s;
 	}
