@@ -19,7 +19,8 @@
 	let explaining = $state(false);
 	const tip = $derived.by((): Tip | undefined => {
 		void looked;
-		if (suggestInstall()) return isTipClosed('install') ? undefined : 'install';
+		// On a computer, only where it's a single click: following steps isn't worth it there.
+		if (suggestInstall() || (!installed && install.available)) return isTipClosed('install') ? undefined : 'install';
 		if (installed && pushOffered && email && shared && push.available && !isTipClosed('push')) return 'push';
 	});
 
