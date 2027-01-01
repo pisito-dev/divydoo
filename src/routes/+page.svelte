@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import AccountLink from '#lib/components/account/AccountLink.svelte';
+	import DeviceTip from '#lib/components/device/DeviceTip.svelte';
 	import Arrow from '#lib/components/ui/Arrow.svelte';
 	import CategoryTile from '#lib/components/categories/CategoryTile.svelte';
 	import GroupCard from '#lib/components/groups/GroupCard.svelte';
@@ -8,7 +9,7 @@
 	import InviteNotice from '#lib/components/people/InviteNotice.svelte';
 	import Logo from '#lib/components/ui/Logo.svelte';
 	import StickyBar from '#lib/components/ui/StickyBar.svelte';
-	import { currentUser, db, watchGroups } from '#lib/data.ts';
+	import { currentUser, db, isShared, watchGroups } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/ui/focus.ts';
 	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -17,6 +18,8 @@
 	const invites = db.cloud.invites;
 
 	const active = $derived(($groups ?? []).filter((g) => !g.group.archivedAt));
+	/** The tips wait until the app has been of some use. */
+	const started = $derived(($groups ?? []).some((g) => g.expenses.length));
 	const archived = $derived(($groups ?? []).filter((g) => g.group.archivedAt));
 </script>
 
@@ -33,6 +36,10 @@
 	{#each ($invites ?? []).filter((i) => i.invite && !i.accepted && !i.rejected) as invite (invite.id)}
 		<InviteNotice {invite} />
 	{/each}
+
+	{#if started}
+		<div class="tip"><DeviceTip email={$currentUser.email} shared={active.some(({ group }) => isShared(group))} /></div>
+	{/if}
 
 	{#if $groups}
 		{#each active as entry (entry.group.id)}
@@ -87,6 +94,9 @@
 </main>
 
 <style>
+	.tip > :global(section) {
+		margin: 0 0 1rem;
+	}
 	.archived {
 		margin-top: 1.2rem;
 	}

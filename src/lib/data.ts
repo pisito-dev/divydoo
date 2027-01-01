@@ -4,7 +4,7 @@
  */
 export { currentUser, db, syncEnabled } from './data/base';
 export { guestPermissions, isAdmin, isNamedAdmin, isOwner } from './data/access';
-export type { Member } from './data/members';
+export { isShared, type Member } from './data/members';
 export * from './data/watch';
 export * from './data/groups';
 export * from './data/people';

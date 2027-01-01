@@ -18,6 +18,8 @@ export const pushOffered = syncEnabled && Boolean(publicKey) && (supported || ne
 let device = $state.raw<Device>();
 let muted = $state.raw<string[]>([]);
 let busy = $state(false);
+/** Whether it's known if they're on: before that, offering them would be premature. */
+let known = $state(false);
 
 /** This device's id while notifications are on, to turn them back on if the phone loses them by itself, as the iPhone sometimes does. */
 const DEVICE = 'push-device';
@@ -73,6 +75,10 @@ export const push = {
 	get busy() {
 		return busy;
 	},
+	/** They're off, and turning them on is just a tap away. */
+	get available() {
+		return known && !device && supported && Notification.permission !== 'denied';
+	},
 	hears: (groupId: string) => !muted.includes(groupId),
 	async hear(groupId: string, yes: boolean) {
 		await muteGroup(groupId, !yes);
@@ -81,7 +87,7 @@ export const push = {
 
 	/** How it is now. It also brings the language up to date: it's the notifications' one. */
 	refresh() {
-		const mine = looking.then(look);
+		const mine = looking.then(look).then(() => void (known = true));
 		looking = mine.catch(() => {});
 		return mine;
 	},
