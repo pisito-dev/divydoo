@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
 import type { Expense, Group, Payment } from '../db';
-import { groupSummary } from './group-summary';
+import { accountsText } from './accounts-text';
 
 const group: Group = { id: 'g', name: 'Cenas', currency: 'EUR', createdAt: 0 };
 const expense = (title: string, date: string, createdAt: number) =>
@@ -14,7 +14,7 @@ const debts = [{ from: 'b', to: 'a', amount: 700 }];
 const all = { group, expenses, payments, debts, nameOf, detailed: true };
 
 it('puts debts first, and expenses and payments newest first', () => {
-	const text = groupSummary(all).replace(/\u00a0/g, ' ');
+	const text = accountsText(all).replace(/\u00a0/g, ' ');
 	const [name, date, ...rest] = text.split('\n');
 	expect(name).toBe('Cenas');
 	expect(date).toMatch(/^Cuentas a \d{2}\/\d{2}\/\d{4}$/);
@@ -28,7 +28,7 @@ it('puts debts first, and expenses and payments newest first', () => {
 		'01/12/2026 · Mati pagó 3,00 € a Alba',
 		'28/11/2026 · Taxi, 10,00 € (pagó Alba)'
 	]);
-	expect(groupSummary({ ...all, debts: [] })).toContain('Estáis en paz');
+	expect(accountsText({ ...all, debts: [] })).toContain('Estáis en paz');
 	// Without details, it ends at the total.
-	expect(groupSummary({ ...all, detailed: false }).split('\n').at(-1)).toMatch(/^Gastado: 20,00/);
+	expect(accountsText({ ...all, detailed: false }).split('\n').at(-1)).toMatch(/^Gastado: 20,00/);
 });

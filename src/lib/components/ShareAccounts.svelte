@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Paid } from '#lib/money/balances.ts';
 	import type { Expense, Group, Payment } from '#lib/db.ts';
-	import { groupSummary } from '#lib/groups/group-summary.ts';
+	import { accountsText } from '#lib/groups/accounts-text.ts';
 	import { shareOut } from '#lib/device/share-out.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from './Arrow.svelte';
@@ -21,7 +21,7 @@
 
 	function share(detailed: boolean) {
 		open = false;
-		const text = groupSummary({ group, expenses, payments, debts, nameOf, detailed });
+		const text = accountsText({ group, expenses, payments, debts, nameOf, detailed });
 		return shareOut({ title: group.name, text }, m.share_copied());
 	}
 </script>

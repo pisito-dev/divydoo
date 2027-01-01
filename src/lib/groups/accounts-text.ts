@@ -19,7 +19,7 @@ interface Accounts {
 }
 
 /** The group's accounts as text, to send them over a chat. First of all, who pays whom. */
-export function groupSummary({ group, expenses, payments, debts, nameOf, detailed }: Accounts): string {
+export function accountsText({ group, expenses, payments, debts, nameOf, detailed }: Accounts): string {
 	const money = (amount: number) => formatMoney(amount, group.currency);
 	const spent = spentIn(expenses);
 	// Newest first, as in the app.
