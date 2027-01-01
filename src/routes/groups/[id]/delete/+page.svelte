@@ -12,7 +12,7 @@
 	import { listOf } from '#lib/common/locale.svelte.ts';
 	import { formatMoney } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { nameIn, present } from '#lib/people/people.ts';
+	import { present } from '#lib/people/people.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
@@ -37,7 +37,6 @@
 	const mine = $derived((me && balances.get(me.id)) ?? 0);
 	const amount = $derived(formatMoney(Math.abs(mine), group?.currency ?? 'EUR'));
 	const mineText = $derived(mine > 0 ? m.account_owed({ amount }) : mine < 0 ? m.account_owes({ amount }) : '');
-	const nameOf = (personId: string) => nameIn(people, personId);
 
 	async function remove() {
 		await deleteGroup(id);
@@ -45,7 +44,7 @@
 	}
 
 	async function archive() {
-		if (group && (await askArchive(group, debts, nameOf))) await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
+		if (group && (await askArchive(group, debts, people, me))) await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
 	}
 </script>
 

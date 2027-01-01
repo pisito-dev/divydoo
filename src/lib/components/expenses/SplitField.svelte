@@ -3,6 +3,7 @@
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money/money.ts';
 	import type { SplitDraft } from '#lib/expenses/split-draft.svelte.ts';
+	import { nameForYou } from '#lib/people/people.ts';
 	import { payerText, splitText } from '#lib/expenses/split-text.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Arrow from '../ui/Arrow.svelte';
@@ -46,7 +47,7 @@
 				<label for="payer">{m.split_payer()}</label>
 				<select id="payer" aria-invalid={Boolean(payerError)} aria-describedby="payer-error" bind:value={paidBy}>
 					{#each people as person (person.id)}
-						<option value={person.id}>{person.id === me ? m.person_you({ name: person.name }) : person.name}</option>
+						<option value={person.id}>{nameForYou(person, me)}</option>
 					{/each}
 				</select>
 				<FieldError id="payer-error" text={payerError} />
@@ -63,7 +64,7 @@
 				</div>
 				<ul class="list">
 					{#each people as person (person.id)}
-						<li><SplitPart {split} {person} {amount} {currency} {tried} invalid={Boolean(error)} /></li>
+						<li><SplitPart {split} {person} {me} {amount} {currency} {tried} invalid={Boolean(error)} /></li>
 					{/each}
 				</ul>
 				{#if split.mode === 'shares'}

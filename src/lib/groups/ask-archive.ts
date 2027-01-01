@@ -1,14 +1,16 @@
 import type { Paid } from '../money/balances';
 import { confirmAction } from '../ui/confirm.svelte';
 import { setArchived } from '../data';
-import type { Group } from '../db';
+import type { Group, Person } from '../db';
 import { formatMoney } from '../money/money';
+import { nameForYou, nameIn } from '../people/people';
 import { m } from '../paraglide/messages.js';
 import { toast } from '../ui/toast.svelte';
 import { tryTo } from '../ui/try-to';
 
 /** Archives the group. If there are debts left, it asks first. Returns whether it was archived. */
-export async function askArchive({ id, currency }: Group, debts: Paid[], nameOf: (personId: string) => string): Promise<boolean> {
+export async function askArchive({ id, currency }: Group, debts: Paid[], people: Person[], me?: Person): Promise<boolean> {
+	const nameOf = (id: string) => (id === me?.id ? nameForYou(me, id) : nameIn(people, id));
 	if (debts.length) {
 		const yes = await confirmAction({
 			title: m.archive_title(),

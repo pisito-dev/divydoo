@@ -3,6 +3,7 @@
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney, toInput } from '#lib/money/money.ts';
 	import type { SplitDraft } from '#lib/expenses/split-draft.svelte.ts';
+	import { nameForYou } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from '../ui/FieldError.svelte';
 	import Stepper from '../ui/Stepper.svelte';
@@ -10,6 +11,8 @@
 	interface Props {
 		split: SplitDraft;
 		person: Person;
+		/** Your id in the group. */
+		me?: string;
 		amount: number | null;
 		currency: string;
 		/** Whether errors show yet. */
@@ -17,9 +20,10 @@
 		/** The whole split doesn't add up. */
 		invalid: boolean;
 	}
-	let { split, person, amount, currency, tried, invalid }: Props = $props();
+	let { split, person, me, amount, currency, tried, invalid }: Props = $props();
 
 	const { id, name } = $derived(person);
+	const shown = $derived(nameForYou(person, me));
 	const bad = $derived(tried && split.badPart === id);
 	const money = (value = 0) => formatMoney(value, currency);
 </script>
@@ -32,13 +36,13 @@
 			aria-describedby="split-error"
 			bind:checked={() => split.included[id], (value) => split.include(id, value)}
 		/>
-		<span class="grow">{name}</span>
+		<span class="grow">{shown}</span>
 		{#if amount}<span class="num muted">{money(split.equalSplits[id])}</span>{/if}
 	</label>
 {:else if split.mode === 'shares'}
 	<div class="row">
 		<span class="grow">
-			{name}
+			{shown}
 			{#if amount}<br /><span class="num small muted">{money(split.shareSplits[id])}</span>{/if}
 		</span>
 		<Stepper
@@ -53,7 +57,7 @@
 	</div>
 {:else}
 	<div class="row">
-		<label class="grow" for="part-{id}">{name}</label>
+		<label class="grow" for="part-{id}">{shown}</label>
 		<input
 			id="part-{id}"
 			class="part num"

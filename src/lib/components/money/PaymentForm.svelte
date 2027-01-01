@@ -7,6 +7,7 @@
 	import { saveError } from '#lib/common/errors.ts';
 	import { focusField } from '#lib/ui/focus.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money/money.ts';
+	import { nameForYou } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import DateField from '../ui/DateField.svelte';
 	import FieldError from '../ui/FieldError.svelte';
@@ -82,14 +83,14 @@
 		<div class="field">
 			<label for="from">{m.payment_from()}</label>
 			<select id="from" aria-invalid={Boolean(goneError(from))} aria-describedby="from-error" bind:value={() => from, setFrom}>
-				{#each people as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
+				{#each people as person (person.id)}<option value={person.id}>{nameForYou(person, me?.id)}</option>{/each}
 			</select>
 			<FieldError id="from-error" text={goneError(from)} />
 		</div>
 		<div class="field">
 			<label for="to">{m.payment_to()}</label>
 			<select id="to" aria-invalid={Boolean(goneError(to))} aria-describedby="to-error" bind:value={to}>
-				{#each people.filter((p) => p.id !== from) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
+				{#each people.filter((p) => p.id !== from) as person (person.id)}<option value={person.id}>{nameForYou(person, me?.id)}</option>{/each}
 			</select>
 			<FieldError id="to-error" text={goneError(to)} />
 		</div>

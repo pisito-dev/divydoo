@@ -2,8 +2,7 @@
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money/money.ts';
-	import { present } from '#lib/people/people.ts';
-	import { m } from '#lib/paraglide/messages.js';
+	import { nameForYou, present } from '#lib/people/people.ts';
 	import Avatar from '../people/Avatar.svelte';
 
 	let { people, balances, me, currency }: { people: Person[]; balances: Map<string, number>; me?: Person; currency: string } = $props();
@@ -16,7 +15,7 @@
 		{const value = $derived(balances.get(person.id) ?? 0)}
 		<li class="line">
 			<Avatar {person} {people} />
-			<span class="grow cut">{person.id === me?.id ? m.person_you({ name: person.name }) : person.name}</span>
+			<span class="grow cut">{nameForYou(person, me?.id)}</span>
 			<strong class={['num', { plus: value > 0, minus: value < 0 }]}>
 				{value > 0 ? '+' : ''}{formatMoney(value, currency)}
 			</strong>

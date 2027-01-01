@@ -1,7 +1,7 @@
 <!-- What each person has put in and what their share is. -->
 <script lang="ts">
 	import type { Person } from '#lib/db.ts';
-	import { present } from '#lib/people/people.ts';
+	import { nameForYou, present } from '#lib/people/people.ts';
 	import type { Spending } from '#lib/expenses/summary.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from '../people/Avatar.svelte';
@@ -22,7 +22,7 @@
 		{const you = $derived(person.id === me?.id)}
 		<li class="row">
 			<Avatar {person} {people} />
-			<span class="grow cut">{you ? m.person_you({ name: person.name }) : person.name}</span>
+			<span class="grow cut">{nameForYou(person, me?.id)}</span>
 			<span class="amounts num">
 				<span class="small muted">{you ? m.summary_you_paid() : m.summary_paid()}</span><strong>{money(paid)}</strong>
 				<span class="small muted">{you ? m.expense_your_share() : m.summary_share()}</span><span>{money(share)}</span>

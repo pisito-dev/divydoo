@@ -5,7 +5,7 @@
 	import type { RepeatDraft } from '#lib/recurring/repeat-draft.ts';
 	import { nextText, unitName, units, weekdays } from '#lib/recurring/repeat-text.ts';
 	import type { Person } from '#lib/db.ts';
-	import { present } from '#lib/people/people.ts';
+	import { nameForYou, present } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import FieldError from '../ui/FieldError.svelte';
 	import Icon from '../ui/Icon.svelte';
@@ -23,12 +23,14 @@
 		/** Whoever paid this one, if they're gone: someone has to be picked to pay the following ones. */
 		gone?: Person;
 		people: Person[];
+		/** Your id in the group. */
+		me?: string;
 		/** How the following ones will differ. */
 		change: string;
 		/** Everyone else in the split has left. */
 		alone: boolean;
 	}
-	let { draft = $bindable(), date, repeat, error, missing, gone, people, change, alone }: Props = $props();
+	let { draft = $bindable(), date, repeat, error, missing, gone, people, me, change, alone }: Props = $props();
 
 	const day = $derived(draft.day ?? defaultDay(date || today(), draft.unit));
 	const setDay = (value: number) => (draft.day = value);
@@ -84,7 +86,7 @@
 					<label for="repeat-payer">{m.repeat_who()}</label>
 					<select id="repeat-payer" bind:value={() => payer, (value) => (draft.then = { ...draft.then, paidBy: value })}>
 						{#if !payer}<option value="">{m.repeat_choose()}</option>{/if}
-						{#each present(people) as person (person.id)}<option value={person.id}>{person.name}</option>{/each}
+						{#each present(people) as person (person.id)}<option value={person.id}>{nameForYou(person, me)}</option>{/each}
 					</select>
 				</div>
 			{/if}

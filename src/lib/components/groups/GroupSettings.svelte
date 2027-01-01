@@ -28,9 +28,8 @@
 		expenses: Expense[];
 		payments: Payment[];
 		debts: Paid[];
-		nameOf: (personId: string) => string;
 	}
-	let { group, admin, owner, me, people, balance, expenses, payments, debts, nameOf }: Props = $props();
+	let { group, admin, owner, me, people, balance, expenses, payments, debts }: Props = $props();
 
 	let renaming = $state(false);
 	let choosingLook = $state(false);
@@ -87,7 +86,7 @@
 	{/if}
 	{#if editable}
 		<li>
-			<button class="row" onclick={() => askArchive(group, debts, nameOf)}>
+			<button class="row" onclick={() => askArchive(group, debts, people, me)}>
 				<span class="tile"><Icon name="archive" /></span>
 				<span class="grow">{m.settings_archive()}</span>
 			</button>

@@ -5,16 +5,16 @@
 	import { dayLabel } from '#lib/common/dates.ts';
 	import type { Expense, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money/money.ts';
-	import { nameIn } from '#lib/people/people.ts';
+	import { nameForYou, nameIn } from '#lib/people/people.ts';
 	import { originalOf, rateText } from '#lib/money/rates.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from '../people/Avatar.svelte';
 	import CategoryTile from '../categories/CategoryTile.svelte';
 
-	let { expense, people, category }: { expense: Expense; people: Person[]; category: Category } = $props();
+	let { expense, people, me, category }: { expense: Expense; people: Person[]; me?: Person; category: Category } = $props();
 	const money = (amount: number) => formatMoney(amount, expense.currency);
 	const original = $derived(originalOf(expense, totalOf(expense.splits)));
-	const payer = $derived(nameIn(people, expense.paidBy));
+	const payer = $derived(expense.paidBy === me?.id ? m.paid_by_you() : m.paid_by({ name: nameIn(people, expense.paidBy) }));
 </script>
 
 <p class="total num" style:--length={money(totalOf(expense.splits)).length}>{money(totalOf(expense.splits))}</p>
@@ -22,7 +22,7 @@
 <ul class="list">
 	<li class="row">
 		<CategoryTile {category} />
-		<span class="grow">{m.paid_by({ name: payer })}<span class="sub">{category.name} · {dayLabel(expense.date)}</span></span>
+		<span class="grow">{payer}<span class="sub">{category.name} · {dayLabel(expense.date)}</span></span>
 	</li>
 </ul>
 {#if expense.note}<p class="note">{expense.note}</p>{/if}
@@ -32,7 +32,7 @@
 	{#each people.filter((p) => expense.splits[p.id]) as person (person.id)}
 		<li class="row">
 			<Avatar {person} {people} />
-			<span class="grow">{person.name}</span>
+			<span class="grow">{nameForYou(person, me?.id)}</span>
 			<strong class="num">{money(expense.splits[person.id])}</strong>
 		</li>
 	{/each}

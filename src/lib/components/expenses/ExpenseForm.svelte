@@ -229,7 +229,7 @@
 	{#if repeatsEnabled && repeating}
 		<RepeatingLink last={repeating} />
 	{:else if repeatsEnabled && !foreign}
-		<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {alone} {change} />
+		<RepeatField bind:draft={repeatDraft} {date} {repeat} error={repeatError} {missing} {gone} {people} {me} {alone} {change} />
 	{/if}
 
 	<NoteField bind:value={note} />

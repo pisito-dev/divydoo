@@ -10,7 +10,7 @@
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import Rich from '#lib/components/ui/Rich.svelte';
 	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
-	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
+	import { currentUser, fillSeries, isMe, updateExpense, watchGroup } from '#lib/data.ts';
 	import { dayLabel, isNamedDay } from '#lib/common/dates.ts';
 	import { listUrl } from '#lib/expenses/list-url.ts';
 	import { hasHistory, present } from '#lib/people/people.ts';
@@ -47,7 +47,7 @@
 		</div>
 	{/if}
 	{#if $data?.group?.archivedAt && expense}
-		<ExpenseDetail {expense} people={$data.people} category={createCatalog($data.categories, $data.expenses).of(expense)} />
+		<ExpenseDetail {expense} people={$data.people} me={$data.people.find((p) => isMe(p, $currentUser.email))} category={createCatalog($data.categories, $data.expenses).of(expense)} />
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && expense}
 		<!-- From one in the series you jump to the last: it's another form. -->
