@@ -33,5 +33,6 @@ export const confirmAction = async (question: Question) => (await confirmChoice(
 export const confirmation = {
 	get current() {
 		return current;
-	}
+	},
+	cancel: () => current?.answer()
 };

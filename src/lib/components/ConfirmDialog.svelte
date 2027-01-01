@@ -6,8 +6,6 @@
 	const question = $derived(confirmation.current);
 	/** Goes back to the first option with each question. */
 	let chosen = $derived(question?.choice?.options[0].value ?? '');
-
-	const cancel = () => question?.answer();
 </script>
 
 {#if question}
@@ -18,7 +16,7 @@
 		{@attach modal}
 		oncancel={(event) => {
 			event.preventDefault();
-			cancel();
+			confirmation.cancel();
 		}}
 	>
 		<h2 id="confirm-title">{question.title}</h2>
@@ -38,7 +36,7 @@
 		{/if}
 		<div class="actions">
 			<!-- Placed before the one that deletes: pressing Enter without looking deletes nothing. -->
-			<button onclick={cancel}>{m.action_cancel()}</button>
+			<button onclick={confirmation.cancel}>{m.action_cancel()}</button>
 			<button class={question.danger === false ? 'primary' : 'danger'} onclick={() => question.answer(chosen)}>{question.action}</button>
 		</div>
 	</dialog>

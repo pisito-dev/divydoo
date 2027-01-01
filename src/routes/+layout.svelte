@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { leaveIfDeleted } from '#lib/account.ts';
+	import { confirmation } from '#lib/confirm.svelte.ts';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import Login from '#lib/components/Login.svelte';
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
@@ -48,6 +49,8 @@
 	onNavigate(changeScreen);
 	afterNavigate(({ to }) => {
 		forgetTyping();
+		// Going back with the phone's gesture leaves it asking about something that's no longer on screen.
+		confirmation.cancel();
 		countVisit(to?.route.id);
 	});
 
