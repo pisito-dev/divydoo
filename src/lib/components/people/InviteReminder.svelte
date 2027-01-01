@@ -4,6 +4,7 @@
 	import { makeRoom } from '#lib/ui/motion.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { notInvitedText } from '#lib/people/people.ts';
+	import Strip from '../ui/Strip.svelte';
 	import Avatar from './Avatar.svelte';
 
 	interface Props {
@@ -23,23 +24,20 @@
 		{#each missing.slice(0, compact ? 3 : 6) as person (person.id)}<Avatar {person} {people} small={compact} />{/each}
 	</span>
 {/snippet}
-{#snippet close()}
-	<button class="link close" aria-label={m.reminder_close()} onclick={onclose}>×</button>
-{/snippet}
 
-<section class={{ compact }} aria-label={m.reminder_label({ group: group.name })} transition:makeRoom>
-	{#if compact}
-		{@render faces()}
-		<span class="who">{notInvitedText(missing)}</span>
-		<a class="go" {href}>{m.action_invite()}</a>
-	{:else}
+{#if compact}
+	<Strip label={m.reminder_label({ group: group.name })} text={notInvitedText(missing)} mark={faces} closeLabel={m.reminder_close()} {onclose}>
+		{#snippet action()}<a class="go" {href}>{m.action_invite()}</a>{/snippet}
+	</Strip>
+{:else}
+	<section aria-label={m.reminder_label({ group: group.name })} transition:makeRoom>
 		{@render faces()}
 		<h2>{m.reminder_title()}</h2>
 		<p class="muted">{m.reminder_text()}</p>
 		<a class="button primary" {href}>{m.action_invite()}</a>
-	{/if}
-	{@render close()}
-</section>
+		<button class="link close" aria-label={m.reminder_close()} onclick={onclose}>×</button>
+	</section>
+{/if}
 
 <style>
 	section {
@@ -50,15 +48,6 @@
 		padding: 1.1rem;
 		border-radius: 22px;
 		background: var(--tint);
-	}
-	.compact {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		margin: 1rem 0 0;
-		padding: 0.2rem 0.2rem 0.2rem 0.82rem;
-		border-radius: var(--radius);
-		font-size: 0.95rem;
 	}
 	h2 {
 		margin: 0.3rem 0 0;
@@ -73,27 +62,14 @@
 	.faces > :global(* + *) {
 		margin-left: -0.45rem;
 	}
-	.who {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.go {
-		padding: 0.6rem 0.2rem;
-		text-decoration: none;
-	}
 	.close {
+		position: absolute;
+		top: 0.3rem;
+		right: 0.3rem;
 		min-width: 2.75rem;
 		min-height: 2.75rem;
 		color: var(--muted);
 		font-size: 1.5rem;
 		line-height: 1;
-	}
-	section:not(.compact) .close {
-		position: absolute;
-		top: 0.3rem;
-		right: 0.3rem;
 	}
 </style>
