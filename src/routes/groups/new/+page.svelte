@@ -17,13 +17,16 @@
 	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/common/limits.ts';
 	import { groupLook, type Look } from '#lib/groups/look.ts';
 	import { getMyName, setMyName } from '#lib/people/my-name.ts';
+	import { stored } from '#lib/device/stored.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const known = watchContacts();
 	const contacts = $derived(($known ?? []).filter((c) => c.email !== emailKey($currentUser.email)));
 
 	let name = $state('');
-	let currency = $state('EUR');
+	/** The currency of the last group created from this phone: most people always use the same. */
+	const LAST_CURRENCY = 'group-currency';
+	let currency = $state(stored.get(LAST_CURRENCY) || 'EUR');
 	/** Only what's picked by hand: the rest keeps changing with the name. */
 	let picked = $state<Partial<Look>>({});
 	const look = $derived(groupLook({ name, ...picked }));
@@ -56,6 +59,7 @@
 			const id = await createGroup(name.trim(), currency, me, guests.others, guests.invited, { ...picked });
 			// The first one you type becomes the default; a particular group's doesn't change it.
 			if (!getMyName()) setMyName(me);
+			stored.set(LAST_CURRENCY, currency);
 			await goto(resolve('/groups/[id]/[[tab=tab]]', { id }), { replace: true });
 		} catch (cause) {
 			failure = m.group_create_failed({ reason: reasonOf(cause) });
