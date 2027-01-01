@@ -20,46 +20,44 @@
 	}
 	let { entry, groupId, currency, words }: Props = $props();
 
+	/** In letters. Longer ones get cut before your share goes down to another line. */
+	const SHORT_NAME = 8;
+
 	/** Going back returns to the search: the group's or the year's. */
 	const back = $derived(!page.url.searchParams.has('search') ? '' : page.params.year ? `?search=${page.params.year}` : '?search');
 </script>
-
-<!-- When searching it shows whole: what was found could be in the part that gets cut. -->
-{#snippet title()}
-	<span class="title">
-		<strong class={{ cut: !words.length }}><Marked text={entry.title} {words} /></strong>
-		{#if entry.repeats}<span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span>{/if}
-	</span>
-{/snippet}
 
 {#snippet amount()}
 	<strong class="num"><CountedMoney id={entry.id} value={entry.amount} {currency} /></strong>
 {/snippet}
 
-<!-- Only the name shows, to fit on one line. Screen readers get the whole sentence. -->
-{#snippet payer()}
-	<span class={{ payer: true, long: entry.payer.length > 8 }}
-		><span class="hidden">{entry.detail}</span><span class="cut" aria-hidden="true">{entry.payer}</span><span class="date">· {dayLabel(entry.date, true)}</span></span
-	>
-{/snippet}
-
 <a class="row" href="{resolve('/groups/[id]/expenses/[expenseId]', { id: groupId, expenseId: entry.id })}{back}">
 	<CategoryTile category={entry.category} />
 	<span class="grow">
-		{#if entry.share}
-			<span class="line">{@render title()}{@render amount()}</span>
-			<span class="line details small muted">
-				{@render payer()}
-				<span class="share num">{m.expense_your_share()} <CountedMoney id="{entry.id}:share" value={entry.share} {currency} /></span>
+		<span class="line">
+			<span class="title">
+				<!-- When searching it shows whole: what was found could be in the part that gets cut. -->
+				<strong class={{ cut: !words.length }}><Marked text={entry.title} {words} /></strong>
+				{#if entry.repeats}<span class="repeats" role="img" aria-label={m.expense_repeats()}><Icon name="repeat" /></span>{/if}
 			</span>
-		{:else}
-			<span class="line">{@render title()}</span>
-			<span class="line small muted">{@render payer()}</span>
-		{/if}
+			{#if entry.share}{@render amount()}{/if}
+		</span>
+		<span class="line details small muted">
+			<!-- Only the name shows, to fit on one line. Screen readers get the whole sentence. -->
+			<span class={{ payer: true, long: entry.payer.length > SHORT_NAME }}>
+				<span class="hidden">{entry.detail}</span>
+				<span class="cut" aria-hidden="true">{entry.payer}</span>
+				<span class="date">· {dayLabel(entry.date, true)}</span>
+			</span>
+			{#if entry.share}
+				<span class="share num">{m.expense_your_share()} <CountedMoney id="{entry.id}:share" value={entry.share} {currency} /></span>
+			{/if}
+		</span>
 		{#if entry.share === 0}<span class="hidden">{m.expense_not_in()}</span>{/if}
 		{#if entry.stopped}<span class="stopped small">{stoppedText[entry.stopped]()}</span>{/if}
 		{#if entry.note}<span class="note small muted"><Marked text={entry.note} {words} /></span>{/if}
 	</span>
+	<!-- With nothing below it, it's centered, as in payments. -->
 	{#if !entry.share}{@render amount()}{/if}
 </a>
 
