@@ -233,6 +233,16 @@ it('changes made offline for the following ones go to the one carrying the repet
 	expect(rows[1].repeat).toBeNull();
 });
 
+it('if how often is changed offline once the next one was added, only one goes on repeating', () => {
+	const weekly = { every: 1, unit: 'week', day: 5 };
+	const old = netflix({ repeat: { ...weekly, next: '2027-01-08' } });
+	const heir = netflix({ id: 's-2027-01-01', date: '2027-01-01', repeat: { ...netflix().repeat, next: '2027-02-01' } });
+	const { data, added, all } = night(world([old, heir]), '2027-01-03');
+	expect(added).toBe(0);
+	expect(all.filter((e) => e.repeat).map((e) => [e.id, e.repeat])).toEqual([[heir.id, { ...weekly, next: '2027-01-08' }]]);
+	expect(night(data, '2027-01-08').added).toBe(1);
+});
+
 describe('a change for the following ones that arrives once some were added', () => {
 	const money = (part: number, extra: object = {}) => ({ paidBy: 'a', splitMode: 'equal' as const, splits: { a: part, b: part }, ...extra });
 	const first = netflix(money(400));

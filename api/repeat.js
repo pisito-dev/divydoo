@@ -119,6 +119,28 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		return sameMoney(following, changed) ? kept : { ...kept, then: following };
 	}
 
+	/**
+	 * How often was changed offline on an expense that had already handed the repetition over: on arrival there are
+	 * two repeating, and everything would be added twice. Only the last one goes on, with what was changed.
+	 * @param {Row} expense
+	 */
+	function onlyOne(expense) {
+		const { repeat, series } = expense;
+		if (!isRepeat(repeat) || !series || busy.has(series)) return;
+		const group = groupOf.get(expense.groupId);
+		if (!group || group.archivedAt || group.realmId !== expense.realmId) return;
+		const heir = expenses
+			.filter((e) => e.series === series && e.groupId === expense.groupId && isRepeat(e.repeat))
+			.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
+		if (heir.id === expense.id) return;
+		busy.add(series);
+		const moved = ['every', 'unit', 'day'].some((key) => /** @type {any} */ (repeat)[key] !== heir.repeat[key]);
+		const then = repeat.then ?? heir.repeat.then;
+		const rule = moved ? passOn(repeat, firstDate(repeat, heir.date, todayIn(repeat.zone))) : heir.repeat;
+		const changed = { ...heir, repeat: { ...rule, ...(then ? { then } : {}) } };
+		changes.push({ before: [heir, expense], rows: [...(same(changed, heir) ? [] : [changed]), settled(expense)], added: 0 });
+	}
+
 	/** No longer carries the repetition. @param {Row} expense @returns {Row} */
 	function settled({ forNext: _, ...expense }) {
 		return /** @type {Row} */ ({ ...expense, repeat: null });
@@ -179,7 +201,7 @@ export function plan({ groups, people, members, expenses }, todayIn, onBad = () 
 		changes.push({ before: [expense], rows: chain, added: chain.length - 1 });
 	}
 
-	for (const step of [catchUp, advance]) {
+	for (const step of [catchUp, onlyOne, advance]) {
 		for (const expense of expenses) {
 			try {
 				step(expense);
