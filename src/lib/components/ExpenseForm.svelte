@@ -155,7 +155,8 @@
 	/** So that the next expense starts with the same. */
 	function remember() {
 		stored.set(`payer:${group.id}`, paidBy);
-		if (!start.expense) stored.set(`currency:${group.id}`, currency);
+		// The group's isn't remembered: it can still be changed while there's nothing recorded.
+		if (!start.expense) stored.set(`currency:${group.id}`, currency === home ? '' : currency);
 	}
 
 	async function submit(event: SubmitEvent) {
