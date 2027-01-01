@@ -6,12 +6,11 @@
 	import CategoryTile from '#lib/components/CategoryTile.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
-	import { db } from '#lib/data.ts';
+	import { currentUser } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { toast } from '#lib/toast.svelte.ts';
 
-	const user = db.cloud.currentUser;
 
 	/** What the server answers about each group. */
 	let asked = $state.raw(whatWillHappen());
@@ -43,7 +42,7 @@
 		<TypeToConfirm
 			action={m.account_delete()}
 			task={remove}
-			typing={{ expected: $user?.email ?? '', type: 'email', label: m.account_delete_confirm(), mismatch: m.account_delete_mismatch() }}
+			typing={{ expected: $currentUser?.email ?? '', type: 'email', label: m.account_delete_confirm(), mismatch: m.account_delete_mismatch() }}
 		/>
 	{:catch cause}
 		<p class="error" role="alert">{reasonOf(cause)}</p>

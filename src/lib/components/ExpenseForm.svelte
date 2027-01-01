@@ -20,7 +20,7 @@
 	import { totalOf } from '#lib/balances.ts';
 	import type { Catalog } from '#lib/category.ts';
 	import { Conversion } from '#lib/conversion.svelte.ts';
-	import { adoptCategory, db, isMe, watchRates, type ExpenseInput } from '#lib/data.ts';
+	import { adoptCategory, currentUser, isMe, watchRates, type ExpenseInput } from '#lib/data.ts';
 	import { today } from '#lib/dates.ts';
 	import type { Expense, Group, Person } from '#lib/db.ts';
 	import { saveError } from '#lib/errors.ts';
@@ -75,7 +75,7 @@
 			expense,
 			original: expense && !fixedCurrency ? originalOf(expense, totalOf(expense.splits)) : undefined,
 			// Whoever adds it is usually the one paying. If we don't know who that is, the last one who paid.
-			me: people.find((p) => isMe(p, db.cloud.currentUser.value.email))?.id,
+			me: people.find((p) => isMe(p, currentUser.value.email))?.id,
 			lastPayer: people.find((p) => p.id === stored.get(`payer:${group.id}`))?.id,
 			lastCurrency: stored.get(`currency:${group.id}`) || undefined,
 			// The usual stays folded: you pay, split evenly among everyone.

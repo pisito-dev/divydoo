@@ -3,13 +3,13 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group } from '../db';
 import { getLocale } from '../paraglide/runtime.js';
 import { isOwner } from './access';
-import { db, sharedTables, childTables } from './base';
+import { db, sharedTables, childTables, currentUser } from './base';
 
 /** Moves the group from your private space to a shared realm, if it isn't there already. */
 export async function share(group: Group) {
 	const groupId = group.id;
 	const realmId = getTiedRealmId(groupId);
-	const me = db.cloud.currentUser.value;
+	const me = currentUser.value;
 	const current = await db.groups.get(groupId);
 	if (current?.realmId === realmId) return;
 	await db.realms.put({ realmId, name: group.name, represents: 'a group of expenses' });
@@ -30,7 +30,7 @@ export async function share(group: Group) {
  */
 export async function shareLanguage(group: Group) {
 	const realmId = getTiedRealmId(group.id);
-	const { userId } = db.cloud.currentUser.value;
+	const { userId } = currentUser.value;
 	const mine = await db.members.where({ realmId }).filter((member) => member.userId === userId).first();
 	// Without permission, the server would reject the whole invitation: better in another language than lost.
 	const update = mine?.permissions?.update;

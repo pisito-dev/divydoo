@@ -8,7 +8,7 @@
 	import InfoRow from '#lib/components/InfoRow.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
-	import { db, deleteGroup, isMe, isOwner, watchGroup } from '#lib/data.ts';
+	import { currentUser, deleteGroup, isMe, isOwner, watchGroup } from '#lib/data.ts';
 	import { listOf } from '#lib/locale.svelte.ts';
 	import { formatMoney } from '#lib/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,7 +16,6 @@
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
-	const user = db.cloud.currentUser;
 	const settings = $derived(resolve('/groups/[id]/[[tab=tab]]', { id, tab: 'settings' }));
 
 	const group = $derived($data?.group);
@@ -34,7 +33,7 @@
 	const debts = $derived(simplifyDebts(balances));
 	/** Whether someone else loses something. */
 	const shared = $derived(Boolean(lost) && (present(people).length > 1 || debts.length > 0));
-	const me = $derived(people.find((p) => isMe(p, $user.email)));
+	const me = $derived(people.find((p) => isMe(p, $currentUser.email)));
 	const mine = $derived((me && balances.get(me.id)) ?? 0);
 	const amount = $derived(formatMoney(Math.abs(mine), group?.currency ?? 'EUR'));
 	const mineText = $derived(mine > 0 ? m.account_owed({ amount }) : mine < 0 ? m.account_owes({ amount }) : '');
@@ -52,7 +51,7 @@
 
 <main>
 	<ScreenTitle title={m.group_delete()} href={settings} {group} />
-	{#if group && !isOwner(group, $user.userId)}
+	{#if group && !isOwner(group, $currentUser.userId)}
 		<p>{m.group_delete_only_owner()}</p>
 	{:else if group}
 		<p>{present(people).length > 1 ? m.group_delete_for({ count: present(people).length }) : m.group_delete_alone()}</p>

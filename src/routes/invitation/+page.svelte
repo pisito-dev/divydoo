@@ -13,7 +13,7 @@
 	import InviteCard from '#lib/components/InviteCard.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import type { Person } from '#lib/db.ts';
-	import { db, isMe, watchGroup } from '#lib/data.ts';
+	import { currentUser, db, isMe, watchGroup } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { suggestInstall } from '#lib/install.svelte.ts';
 	import { guestsOf, isGone, joining, openEmailed, type Invitation } from '#lib/invite-link.svelte.ts';
@@ -23,7 +23,6 @@
 
 	const [realmId = '', email = ''] = readable(location.hash.slice(1)).split('/');
 	const groupId = realmId.replace(/^rlm~/, '');
-	const user = db.cloud.currentUser;
 	const asking = db.cloud.userInteraction;
 	const invites = db.cloud.invites;
 	const found = watchGroup(groupId);
@@ -48,7 +47,7 @@
 		$found?.group ? present($found.people) : guestsOf(preview, groupId)
 	);
 	const heading = $derived(preview?.inviter ? m.join_invites({ name: preview.inviter }) : m.join_were_invited());
-	const stranger = $derived(Boolean($user.isLoggedIn && email && emailKey(email) !== emailKey($user.email)));
+	const stranger = $derived(Boolean($currentUser.isLoggedIn && email && emailKey(email) !== emailKey($currentUser.email)));
 
 	function readable(text: string) {
 		try {
@@ -70,7 +69,7 @@
 				.catch((cause) => (gone = isGone(cause)))
 				.finally(() => (opening = false));
 		const enough = setTimeout(() => (opening = false), 4000);
-		void db.open().catch(() => {}).then(() => (signedOut ||= !$user.isLoggedIn));
+		void db.open().catch(() => {}).then(() => (signedOut ||= !$currentUser.isLoggedIn));
 		return () => {
 			clearTimeout(enough);
 			joining.active = false;
@@ -79,7 +78,7 @@
 	});
 
 	$effect(() => {
-		if ($user.isLoggedIn) signedOut = false;
+		if ($currentUser.isLoggedIn) signedOut = false;
 		else if ($asking?.type === 'email') signedOut = true;
 	});
 	$effect(() => {
@@ -88,10 +87,10 @@
 		invite.accept().catch((cause) => (failure = reasonOf(cause)));
 	});
 	$effect(() => {
-		if ($user.isLoggedIn && $found?.group && !(accepted && suggestInstall())) void openGroup();
+		if ($currentUser.isLoggedIn && $found?.group && !(accepted && suggestInstall())) void openGroup();
 	});
 	$effect(() => {
-		if (!$user.isLoggedIn) return;
+		if (!$currentUser.isLoggedIn) return;
 		late = false;
 		const timer = setTimeout(() => (late = true), PATIENCE);
 		return () => clearTimeout(timer);
@@ -103,9 +102,9 @@
 
 <main>
 	<Brand />
-	{#if $user.isLoggedIn && $found?.group}
-		<InviteCard group={$found.group} {people} heading={m.join_in()} me={people.find((p) => isMe(p, $user.email))?.id} />
-		<InstallSteps group={$found.group.name} email={$user.email} onnext={openGroup} />
+	{#if $currentUser.isLoggedIn && $found?.group}
+		<InviteCard group={$found.group} {people} heading={m.join_in()} me={people.find((p) => isMe(p, $currentUser.email))?.id} />
+		<InstallSteps group={$found.group.name} email={$currentUser.email} onnext={openGroup} />
 	{:else if gone || failure || (late && !stranger)}
 		<div class="empty">
 			<div class="mark"><Logo /></div>
@@ -119,7 +118,7 @@
 				<h1>{m.invited_gone()}</h1>
 				<p role="alert">{m.invited_gone_text()}</p>
 			{/if}
-			<a class="button" href={resolve('/')}>{$user.isLoggedIn ? m.go_groups() : m.go_app()}</a>
+			<a class="button" href={resolve('/')}>{$currentUser.isLoggedIn ? m.go_groups() : m.go_app()}</a>
 		</div>
 	{:else if opening}
 		<p class="center muted" role="status">{m.join_opening()}</p>
@@ -142,7 +141,7 @@
 			<h2>{m.invited_other()}</h2>
 			<ul class="list">
 				<InfoRow icon="mail" text={m.invited_for_this()}>{email}</InfoRow>
-				<InfoRow icon="user" text={m.invited_your_account()}>{$user.email}</InfoRow>
+				<InfoRow icon="user" text={m.invited_your_account()}>{$currentUser.email}</InfoRow>
 			</ul>
 			<button class="primary wide" onclick={changeAccount}>{m.invited_change()}</button>
 			<a class="button wide" href={resolve('/')}>{m.invited_keep()}</a>

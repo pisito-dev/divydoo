@@ -3,7 +3,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group, Person } from '../db';
 import { emailKey, hasLeft } from '../people';
 import { stored } from '../stored';
-import { db } from './base';
+import { db, currentUser } from './base';
 
 /** Whether it's no longer only in your private space. */
 export const isShared = (group: Pick<Group, 'id' | 'realmId'>) => group.realmId === getTiedRealmId(group.id);
@@ -18,7 +18,7 @@ export const memberRows = (groupId: string, email?: string) =>
 	db.members.where({ realmId: getTiedRealmId(groupId) }).filter((member) => emailKey(member.email) === emailKey(email));
 
 export const isMine = (member: Member) => {
-	const { userId, email } = db.cloud.currentUser.value;
+	const { userId, email } = currentUser.value;
 	return member.userId === userId || (Boolean(email) && emailKey(member.email) === emailKey(email));
 };
 

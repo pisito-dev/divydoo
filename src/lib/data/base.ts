@@ -5,6 +5,8 @@ import { DivydooDB, type Group } from '../db';
 const databaseUrl: string | undefined = import.meta.env.VITE_DEXIE_CLOUD_URL || undefined;
 export const syncEnabled = Boolean(databaseUrl);
 export const db = new DivydooDB(databaseUrl);
+/** Who is signed in. Without signing in there's also one, without an email. */
+export const currentUser = db.cloud.currentUser;
 
 /** What's inside a group. */
 export const childTables = (): EntityTable<{ id: string; groupId: string; realmId?: string }, 'id'>[] => [

@@ -13,7 +13,7 @@
 	import ShowQr from '#lib/components/ShowQr.svelte';
 	import { createCatalog } from '#lib/category.ts';
 	import { confirmAction } from '#lib/confirm.svelte.ts';
-	import { cancelInviteCode, db, isAdmin, isMe, syncEnabled, watchGroup } from '#lib/data.ts';
+	import { cancelInviteCode, currentUser, isAdmin, isMe, syncEnabled, watchGroup } from '#lib/data.ts';
 	import type { Person } from '#lib/db.ts';
 	import { repeatsWithout } from '#lib/include.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
@@ -25,14 +25,13 @@
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
-	const user = db.cloud.currentUser;
 	/** Reached from Settings or from the reminder in the expenses, and it goes back to where you were. */
 	const back = $derived(resolve('/groups/[id]/[[tab=tab]]', { id, tab: page.url.searchParams.has('settings') ? 'settings' : undefined }));
 	const group = $derived($data?.group);
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(notInvited(people));
 	/** Whether anyone is still to join. With everyone in, the link would be useless. */
-	const waiting = $derived(present(people).some((person) => !isMe(person, $user.email) && !roleOf(person, $data?.members).entered));
+	const waiting = $derived(present(people).some((person) => !isMe(person, $currentUser.email) && !roleOf(person, $data?.members).entered));
 
 	/** Whoever has just been added, while asking whether they go in the repeating expenses. */
 	let joining = $state<Pick<Person, 'id' | 'name'>>();
@@ -60,7 +59,7 @@
 	<ScreenTitle title={m.people_add()} href={back} {group} />
 	{#if group?.archivedAt}
 		<ArchivedNotice {group} members={$data?.members} />
-	{:else if group && !isAdmin(group, $user.userId, $data?.members)}
+	{:else if group && !isAdmin(group, $currentUser.userId, $data?.members)}
 		<p>{m.people_only_admin()}</p>
 	{:else if group}
 		<AddPerson {group} {people} onadd={added} />

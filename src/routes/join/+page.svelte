@@ -8,13 +8,12 @@
 	import Brand from '#lib/components/Brand.svelte';
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
-	import { db, getGroup } from '#lib/data.ts';
+	import { currentUser, getGroup } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { suggestInstall } from '#lib/install.svelte.ts';
 	import { acceptInvitation, guestsOf, joining, openInvitation, type Invitation } from '#lib/invite-link.svelte.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
-	const user = db.cloud.currentUser;
 	const [groupId = '', code = ''] = location.hash.slice(1).split('.');
 	const group = $derived(resolve('/groups/[id]/[[tab=tab]]', { id: groupId }));
 
@@ -47,20 +46,20 @@
 
 	// Whoever is already in goes straight to the group.
 	$effect(() => {
-		if (!$user.isLoggedIn || entering) return;
+		if (!$currentUser.isLoggedIn || entering) return;
 		void getGroup(groupId).then((found) => found && openGroup());
 	});
 
 	function choose(person: Invitation['people'][number]) {
 		failure = '';
 		chosen = person;
-		if ($user.isLoggedIn) void enter();
+		if ($currentUser.isLoggedIn) void enter();
 		else joining.name = person.name; // opens the email dialog
 	}
 
 	// After signing in with the code, it carries on by itself.
 	$effect(() => {
-		if ($user.isLoggedIn && joining.name && chosen) void enter();
+		if ($currentUser.isLoggedIn && joining.name && chosen) void enter();
 	});
 
 	async function enter() {
@@ -93,7 +92,7 @@
 			me={joined ? chosen?.id : undefined}
 		/>
 		{#if joined}
-			<InstallSteps group={invitation.group.name} email={$user.email} onnext={openGroup} />
+			<InstallSteps group={invitation.group.name} email={$currentUser.email} onnext={openGroup} />
 		{:else if entering}
 			<p class="center" role="status">{m.join_entering_as({ name: chosen?.name ?? '' })}</p>
 		{:else}
@@ -111,7 +110,7 @@
 				{/each}
 			</ul>
 			<p class="small muted center">{invitation.inviter ? m.join_not_listed({ name: invitation.inviter }) : m.join_not_listed_someone()}</p>
-			{#if $user.isLoggedIn}<p class="small muted center">{m.join_as({ email: $user.email ?? '' })}</p>{/if}
+			{#if $currentUser.isLoggedIn}<p class="small muted center">{m.join_as({ email: $currentUser.email ?? '' })}</p>{/if}
 		{/if}
 	{:else if failure}
 		<div class="group">

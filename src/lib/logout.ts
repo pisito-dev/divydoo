@@ -1,4 +1,4 @@
-import { db } from './data';
+import { currentUser, db } from './data';
 import { forgetInvites } from './invite-quota';
 import { push } from './push.svelte';
 import { stored } from './stored';
@@ -14,7 +14,7 @@ export async function logout(): Promise<boolean> {
 		// Dexie counts it as a failure.
 		if (!/cancel/i.test(String(cause))) throw cause;
 	}
-	if (db.cloud.currentUser.value.isLoggedIn) return false;
+	if (currentUser.value.isLoggedIn) return false;
 	await push.forget().catch(() => {});
 	forgetInvites();
 	return true;

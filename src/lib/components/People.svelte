@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { Catalog } from '#lib/category.ts';
-	import { db, isMe, restorePerson, syncEnabled, watchMembers } from '#lib/data.ts';
+	import { currentUser, isMe, restorePerson, syncEnabled, watchMembers } from '#lib/data.ts';
 	import type { Expense, Group, Payment, Person } from '#lib/db.ts';
 	import { repeatsWithout } from '#lib/include.ts';
 	import { emailKey, notInvitedText, present } from '#lib/people.ts';
@@ -30,7 +30,6 @@
 	}
 	let { group, people, admin, owner, missing, balances, expenses, payments, catalog }: Props = $props();
 
-	const user = db.cloud.currentUser;
 	const members = $derived(watchMembers(group.id));
 	const gone = $derived(people.filter((p) => p.leftAt));
 
@@ -57,7 +56,7 @@
 {#snippet who(person: Person)}
 	<Avatar {person} {people} />
 	<span class="grow">
-		{#if isMe(person, $user.email)}<strong>{m.person_you({ name: person.name })}</strong>{:else}{person.name}{/if}
+		{#if isMe(person, $currentUser.email)}<strong>{m.person_you({ name: person.name })}</strong>{:else}{person.name}{/if}
 		{#if syncEnabled}<span class="sub">{status(person)}</span>{/if}
 	</span>
 {/snippet}
@@ -75,7 +74,7 @@
 					<PersonOptions
 						{person}
 						role={roleOf(person, $members)}
-						isMe={isMe(person, $user.email)}
+						isMe={isMe(person, $currentUser.email)}
 						{group}
 						{people}
 						{owner}

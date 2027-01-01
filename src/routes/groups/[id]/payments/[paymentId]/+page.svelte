@@ -7,7 +7,7 @@
 	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
 	import PaymentForm from '#lib/components/PaymentForm.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import { addPayment, db, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
+	import { addPayment, currentUser, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { reveal } from '#lib/folded-months.svelte.ts';
 	import { listUrl } from '#lib/list-url.ts';
 	import { hasHistory, present } from '#lib/people.ts';
@@ -18,7 +18,6 @@
 	// On payments/new one is recorded; with any other id, that one is edited.
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
-	const user = db.cloud.currentUser;
 	const editing = $derived(page.params.paymentId === 'new' ? '' : page.params.paymentId);
 	const payment = $derived($data?.payments.find((p) => p.id === editing));
 	const debts = $derived.by(() => {
@@ -44,7 +43,7 @@
 				people={present($data.people, (id) => hasHistory(id, [], payment ? [payment] : debts))}
 				{payment}
 				{debts}
-				me={$data.people.find((p) => isMe(p, $user.email))}
+				me={$data.people.find((p) => isMe(p, $currentUser.email))}
 				onsave={async (input, before = payment) => {
 					if (before) await updatePayment(before.id, input, before);
 					else {

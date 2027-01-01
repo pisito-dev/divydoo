@@ -1,6 +1,6 @@
 <!-- Adding people to a group: by name, or from the people you already know from others. -->
 <script lang="ts">
-	import { addContact, addPerson, db, syncEnabled, watchContacts, type Contact } from '#lib/data.ts';
+	import { addContact, addPerson, currentUser, syncEnabled, watchContacts, type Contact } from '#lib/data.ts';
 	import type { Group, Person } from '#lib/db.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { focusField } from '#lib/focus.ts';
@@ -18,10 +18,9 @@
 	}
 	let { group, people, onadd }: Props = $props();
 
-	const user = db.cloud.currentUser;
 	const known = watchContacts();
 	const suggestions = $derived(
-		($known ?? []).filter((c) => c.email !== emailKey($user.email) && !people.some((p) => p.email === c.email))
+		($known ?? []).filter((c) => c.email !== emailKey($currentUser.email) && !people.some((p) => p.email === c.email))
 	);
 
 	let name = $state('');

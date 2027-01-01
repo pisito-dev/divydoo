@@ -3,15 +3,14 @@
 	import { resolve } from '$app/paths';
 	import Rich from '#lib/components/Rich.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import { db, syncEnabled } from '#lib/data.ts';
+	import { currentUser, syncEnabled } from '#lib/data.ts';
 	import { locale } from '#lib/locale.svelte.ts';
 	import { CONTACT } from '#lib/contact.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const UPDATED = new Date(2026, 11, 31);
 
-	const user = db.cloud.currentUser;
-	const inside = $derived(!syncEnabled || Boolean($user.isLoggedIn));
+	const inside = $derived(!syncEnabled || Boolean($currentUser.isLoggedIn));
 	const sections = $derived([
 		{ title: m.privacy_saved(), items: [m.privacy_saved_account(), m.privacy_saved_groups(), m.privacy_saved_invited(), m.privacy_saved_devices(), m.privacy_saved_visits(), m.privacy_saved_failures()] },
 		{ title: m.privacy_why(), items: [m.privacy_why_contract(), m.privacy_why_consent(), m.privacy_why_interest(), m.privacy_why_nothing()] },

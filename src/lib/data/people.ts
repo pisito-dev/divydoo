@@ -9,7 +9,7 @@ import type { Group, Person } from '../db';
 import { countInvite } from '../invite-quota';
 import { computeBalances } from '../balances';
 import { emailKey, hasHistory, sameName } from '../people';
-import { db, sharedTables, childOf } from './base';
+import { db, sharedTables, childOf, currentUser } from './base';
 import { historyOf } from './entries';
 import { isInside, isMine, isShared, memberRows, saveLeavers, leftGroups, setLeftGroups } from './members';
 import { isOwner, guestPermissions, adminPermissions } from './access';
@@ -67,7 +67,7 @@ export async function invite(group: Group, person: Person, address: string) {
 	const email = emailKey(address);
 	const realmId = getTiedRealmId(group.id);
 	const groupId = group.id;
-	const me = db.cloud.currentUser.value;
+	const me = currentUser.value;
 	let sent = false;
 	await db.transaction(
 		'rw',
@@ -158,6 +158,6 @@ export const leaveGroup = (group: Group, me?: Person) =>
 
 /** Who you are in that group. */
 export const meIn = (groupId: string) => {
-	const { email } = db.cloud.currentUser.value;
+	const { email } = currentUser.value;
 	return db.people.where({ groupId }).filter((person) => isMe(person, email)).first();
 };

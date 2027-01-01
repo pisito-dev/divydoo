@@ -8,7 +8,7 @@
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import Search, { ENOUGH } from '#lib/components/Search.svelte';
 	import SearchButton from '#lib/components/SearchButton.svelte';
-	import { db, isMe, watchGroup } from '#lib/data.ts';
+	import { currentUser, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/dates.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { byMonth, movementsOf, spentIn } from '#lib/movements.ts';
@@ -19,14 +19,13 @@
 	const year = $derived(page.params.year ?? '');
 	const data = $derived(watchGroup(id));
 	const searching = $derived(page.url.searchParams.has('search'));
-	const user = db.cloud.currentUser;
 
 	const group = $derived($data?.group);
 	const people = $derived($data?.people ?? []);
 	const expenses = $derived($data?.expenses ?? []);
 	const nameOf = (personId: string) => nameIn(people, personId);
 	const inYear = ({ date }: { date: string }) => date.startsWith(`${year}-`);
-	const me = $derived(people.find((p) => isMe(p, $user.email)));
+	const me = $derived(people.find((p) => isMe(p, $currentUser.email)));
 	const catalog = $derived(createCatalog($data?.categories, expenses));
 	const gone = $derived(new Set(people.filter((p) => p.leftAt).map((p) => p.id)));
 	const inside = $derived(expenses.filter(inYear));

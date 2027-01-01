@@ -2,7 +2,7 @@ import { getTiedRealmId } from 'dexie-cloud-addon';
 import type { Group } from '../db';
 import type { Look } from '../look';
 import { emailKey } from '../people';
-import { db, sharedTables, childTables, childOf, newRow } from './base';
+import { db, sharedTables, childTables, childOf, newRow, currentUser } from './base';
 import { addContact, type Contact } from './people';
 
 export const getGroup = (id: string) => db.groups.get(id);
@@ -19,7 +19,7 @@ export async function createGroup(
 	contacts: Contact[] = [],
 	look: Partial<Look> = {}
 ) {
-	const me = db.cloud.currentUser.value;
+	const me = currentUser.value;
 	const group: Group = { ...newRow(), name, currency, ...look };
 	await db.transaction('rw', sharedTables(), async () => {
 		await db.groups.add(group);

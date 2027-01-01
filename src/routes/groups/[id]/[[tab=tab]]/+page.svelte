@@ -18,7 +18,7 @@
 	import StickyBar from '#lib/components/StickyBar.svelte';
 	import Search, { ENOUGH } from '#lib/components/Search.svelte';
 	import SearchButton from '#lib/components/SearchButton.svelte';
-	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
+	import { currentUser, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { nameIn, notInvited } from '#lib/people.ts';
@@ -33,20 +33,19 @@
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
-	const user = db.cloud.currentUser;
 	const tab = $derived(page.params.tab ?? '');
 
 	const group = $derived($data?.group);
 	const look = $derived(groupLook(group ?? { name: '' }));
-	const owner = $derived(group ? isOwner(group, $user.userId) : false);
-	const admin = $derived(group ? isAdmin(group, $user.userId, $data?.members) : false);
+	const owner = $derived(group ? isOwner(group, $currentUser.userId) : false);
+	const admin = $derived(group ? isAdmin(group, $currentUser.userId, $data?.members) : false);
 	const people = $derived($data?.people ?? []);
 	const missing = $derived(syncEnabled && admin && !group?.archivedAt ? notInvited(people) : []);
 	const missingIds = $derived(missing.map((p) => p.id));
 	/** Changes on closing, to look again at what's saved. */
 	let closed = $state(0);
 	const remind = $derived(missing.length > 0 && closed >= 0 && !isReminderClosed(id, missingIds));
-	const me = $derived(people.find((p) => isMe(p, $user.email)));
+	const me = $derived(people.find((p) => isMe(p, $currentUser.email)));
 	const expenses = $derived($data?.expenses ?? []);
 	const payments = $derived($data?.payments ?? []);
 	const balances = $derived(computeBalances(people.map((p) => p.id), expenses, payments));

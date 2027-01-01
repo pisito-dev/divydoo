@@ -12,7 +12,7 @@
 	import { reasonOf } from '#lib/errors.ts';
 	import { firstPeople } from '#lib/first-people.ts';
 	import { focusField } from '#lib/focus.ts';
-	import { createGroup, db, watchContacts } from '#lib/data.ts';
+	import { createGroup, currentUser, watchContacts } from '#lib/data.ts';
 	import { emailKey } from '#lib/people.ts';
 	import { MAX_GROUP_NAME, MAX_PERSON_NAME } from '#lib/limits.ts';
 	import { groupLook, type Look } from '#lib/look.ts';
@@ -20,8 +20,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	const known = watchContacts();
-	const user = db.cloud.currentUser;
-	const contacts = $derived(($known ?? []).filter((c) => c.email !== emailKey($user.email)));
+	const contacts = $derived(($known ?? []).filter((c) => c.email !== emailKey($currentUser.email)));
 
 	let name = $state('');
 	let currency = $state('EUR');

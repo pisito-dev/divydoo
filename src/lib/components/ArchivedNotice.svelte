@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { db, isAdmin, setArchived } from '#lib/data.ts';
+	import { currentUser, isAdmin, setArchived } from '#lib/data.ts';
 	import type { Group } from '#lib/db.ts';
 	import { tryTo } from '#lib/try-to.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	let { group, members }: { group: Group; members: Parameters<typeof isAdmin>[2] } = $props();
-	const user = db.cloud.currentUser;
-	const admin = $derived(isAdmin(group, $user.userId, members));
+	const admin = $derived(isAdmin(group, $currentUser.userId, members));
 </script>
 
 <div class="notice">

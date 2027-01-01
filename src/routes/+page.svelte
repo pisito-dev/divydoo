@@ -8,14 +8,13 @@
 	import InviteNotice from '#lib/components/InviteNotice.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import StickyBar from '#lib/components/StickyBar.svelte';
-	import { db, watchGroups } from '#lib/data.ts';
+	import { currentUser, db, watchGroups } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const groups = watchGroups();
 	const invites = db.cloud.invites;
-	const user = db.cloud.currentUser;
 
 	const active = $derived(($groups ?? []).filter((g) => !g.group.archivedAt));
 	const archived = $derived(($groups ?? []).filter((g) => g.group.archivedAt));
@@ -37,7 +36,7 @@
 
 	{#if $groups}
 		{#each active as entry (entry.group.id)}
-			<GroupCard {...entry} email={$user.email} />
+			<GroupCard {...entry} email={$currentUser.email} />
 		{:else}
 			<div class="empty">
 				<div class="mark"><Logo /></div>

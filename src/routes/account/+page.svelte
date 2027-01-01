@@ -6,7 +6,7 @@
 	import InstallRow from '#lib/components/InstallRow.svelte';
 	import MyFace from '#lib/components/MyFace.svelte';
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import { db, syncEnabled } from '#lib/data.ts';
+	import { currentUser, syncEnabled } from '#lib/data.ts';
 	import { reasonOf } from '#lib/errors.ts';
 	import { installed, unsupported } from '#lib/install.svelte.ts';
 	import { linksEnabled } from '#lib/invite-link.svelte.ts';
@@ -19,8 +19,7 @@
 	import { needsInstall, push, pushOffered } from '#lib/push.svelte.ts';
 	import { theme, themes } from '#lib/theme.svelte.ts';
 
-	const user = db.cloud.currentUser;
-	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
+	const email = $derived(syncEnabled && $currentUser?.isLoggedIn ? ($currentUser.email ?? '') : '');
 	let name = $state(getMyName());
 
 	let pushFailure = $state('');

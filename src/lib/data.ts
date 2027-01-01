@@ -1,8 +1,8 @@
 /**
- * The single point of access to the data. Screens don't touch Dexie directly, so switching sync providers only
- * affects db.ts and the data/ folder.
+ * The single point of access to the data: screens don't read or write the tables directly. Signing in, syncing and
+ * invitations do use `db.cloud`, because they are Dexie Cloud's own.
  */
-export { db, syncEnabled } from './data/base';
+export { currentUser, db, syncEnabled } from './data/base';
 export { guestPermissions, isAdmin, isNamedAdmin, isOwner } from './data/access';
 export type { Member } from './data/members';
 export * from './data/watch';

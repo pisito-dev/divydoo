@@ -11,7 +11,7 @@
 	import SyncStatus from '#lib/components/SyncStatus.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
-	import { db, syncEnabled, watchEmpty } from '#lib/data.ts';
+	import { currentUser, db, syncEnabled, watchEmpty } from '#lib/data.ts';
 	import { track } from '#lib/events.ts';
 	import { watchFailures } from '#lib/failures.ts';
 	// From the start, to hear the install prompt even if it arrives before Settings is opened.
@@ -35,8 +35,7 @@
 	// and the home screen would be seen for an instant before signing in.
 	let ready = $state(false);
 	// Opening also "finishes" when signing in is cancelled or fails: the app needs a session to show.
-	const user = db.cloud.currentUser;
-	const allowed = $derived(!syncEnabled || Boolean($user.isLoggedIn));
+	const allowed = $derived(!syncEnabled || Boolean($currentUser.isLoggedIn));
 
 	const asking = db.cloud.userInteraction;
 	// The logo in app.html goes away once there's something to show.
@@ -55,7 +54,7 @@
 	});
 
 	$effect(() => {
-		if ($user.isLoggedIn && $user.email) void skipAccount($user.email).catch(() => {});
+		if ($currentUser.isLoggedIn && $currentUser.email) void skipAccount($currentUser.email).catch(() => {});
 	});
 
 	// On arrival and when the language changes.
@@ -66,7 +65,7 @@
 	// It only asks with no groups: that's how it's left if the account was deleted from another device.
 	const empty = watchEmpty();
 	$effect(() => {
-		if (!linksEnabled || !ready || !$user.isLoggedIn || !$empty || page.route.id?.startsWith('/account')) return;
+		if (!linksEnabled || !ready || !$currentUser.isLoggedIn || !$empty || page.route.id?.startsWith('/account')) return;
 		const timer = setTimeout(async () => {
 			// Offline or with no answer, it'll be checked next time.
 			if (!(await leaveIfDeleted().catch(() => false))) return;

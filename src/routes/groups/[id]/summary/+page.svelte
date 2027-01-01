@@ -5,7 +5,7 @@
 	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
 	import SpentByCategory from '#lib/components/SpentByCategory.svelte';
 	import SpentByPerson from '#lib/components/SpentByPerson.svelte';
-	import { db, isMe, watchGroup } from '#lib/data.ts';
+	import { currentUser, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/dates.ts';
 	import { groupBy } from '#lib/group-by.ts';
 	import { formatMoney } from '#lib/money.ts';
@@ -14,7 +14,6 @@
 
 	const id = $derived(page.params.id ?? '');
 	const data = $derived(watchGroup(id));
-	const user = db.cloud.currentUser;
 	/** From a year's screen it opens with that year, and goes back to it. */
 	const year = $derived(page.url.searchParams.get('year') ?? '');
 	const back = $derived(year ? resolve('/groups/[id]/years/[year]', { id, year }) : resolve('/groups/[id]/[[tab=tab]]', { id }));
@@ -63,7 +62,7 @@
 		<h2>{m.summary_what()}</h2>
 		<SpentByCategory categories={summary.categories} total={summary.total} {money} />
 		<h2>{m.summary_who()}</h2>
-		<SpentByPerson {people} spending={summary.people} me={people.find((p) => isMe(p, $user.email))} {money} />
+		<SpentByPerson {people} spending={summary.people} me={people.find((p) => isMe(p, $currentUser.email))} {money} />
 		<p class="small muted">{m.summary_note()}</p>
 	{/if}
 </main>
