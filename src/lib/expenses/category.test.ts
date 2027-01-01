@@ -28,6 +28,8 @@ it.each([
 	['Birthday present', 'gift'],
 	['Clothes shopping', 'shopping'],
 	['Cerveses', 'drinks'],
+	['Cañas', 'drinks'],
+	['Canyes', 'drinks'],
 	['Lloguer del cotxe', 'transport'],
 	['Entrades del teatre', 'ticket'],
 	['Assegurança', 'plug'],
