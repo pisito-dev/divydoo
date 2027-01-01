@@ -30,7 +30,6 @@ export function modal(dialog: HTMLDialogElement) {
 	const click = (event: MouseEvent) => {
 		if (started && isOutside(event)) ask();
 	};
-	dragToClose(dialog, ask);
 	/**
 	 * The browser isn't allowed to close it: it removes it at once and tells afterwards, so it would be seen
 	 * leaving, coming back and fading. It's told now, and whoever opened it removes it while it's still in sight.
@@ -46,11 +45,9 @@ export function modal(dialog: HTMLDialogElement) {
 	dialog.addEventListener('pointerdown', down);
 	dialog.addEventListener('click', click);
 	dialog.addEventListener('cancel', cancel);
+	dragToClose(dialog, ask);
 	return () => {
 		fadeOut(dialog, scrolled);
 		giveBack(opener);
-		dialog.removeEventListener('pointerdown', down);
-		dialog.removeEventListener('click', click);
-		dialog.removeEventListener('cancel', cancel);
 	};
 }
