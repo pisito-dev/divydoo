@@ -25,8 +25,9 @@ const sum = (parts: (number | null)[]) => parts.reduce<number>((total, part) => 
 /** Who an expense is for and what each one's part is, while it's being written. */
 export class SplitDraft {
 	mode = $state<Mode>('equal');
-	included = $state<Record<string, boolean>>({});
-	shares = $state<Splits>({});
+	/** What's been chosen for each person. The ones added to the group meanwhile aren't here. */
+	#included = $state<Record<string, boolean>>({});
+	#shares = $state<Splits>({});
 	/** What's typed by hand under "Exact". Whoever isn't here gets what's left. */
 	exact = $state<Record<string, string>>({});
 	/** The last chosen one other than "Exact": those not typed start from it. */
@@ -43,9 +44,9 @@ export class SplitDraft {
 		if (expense && parts) this.#saved = { splitMode: expense.splitMode, splits: parts, shares: expense.shares };
 		const { people, currency } = now();
 		const forEach = <T>(value: (personId: string) => T) => Object.fromEntries(people.map((p) => [p.id, value(p.id)]));
-		this.included = forEach((personId) => !expense || personId in expense.splits);
+		this.#included = forEach((personId) => !expense || personId in expense.splits);
 		const saved = expense?.splitMode === 'shares' ? expense.shares : undefined;
-		this.shares = forEach((personId) => (saved ? (saved[personId] ?? 0) : (lastShares?.[personId] ?? 1)));
+		this.#shares = forEach((personId) => (saved ? (saved[personId] ?? 0) : (lastShares?.[personId] ?? 1)));
 		if (!expense) return;
 		this.choose(expense.splitMode);
 		if (expense.splitMode === 'exact' && parts)
@@ -56,9 +57,24 @@ export class SplitDraft {
 		this.mode = mode;
 		if (mode !== 'exact') this.#base = mode;
 	}
-	include = (personId: string, included: boolean) => (this.included[personId] = included);
-	addShares = (personId: string, count: number) => (this.shares[personId] += count);
+	include = (personId: string, included: boolean) => (this.#included[personId] = included);
+	addShares = (personId: string, count: number) => (this.#shares[personId] = this.shares[personId] + count);
 	write = (personId: string, text: string) => (this.exact[personId] = text);
+
+	/** Someone added to the group while a new expense is being written goes in it, unless it's only for a few. */
+	#newcomer(chosen: (boolean | number)[]) {
+		return !this.#saved && chosen.every(Boolean);
+	}
+	/** Whether each one goes in the even split. */
+	readonly included: Record<string, boolean> = $derived.by(() => {
+		const other = this.#newcomer(Object.values(this.#included));
+		return Object.fromEntries(this.#now().people.map(({ id }) => [id, this.#included[id] ?? other]));
+	});
+	/** How many shares each one counts as. */
+	readonly shares: Splits = $derived.by(() => {
+		const other = Number(this.#newcomer(Object.values(this.#shares)));
+		return Object.fromEntries(this.#now().people.map(({ id }) => [id, this.#shares[id] ?? other]));
+	});
 
 	/** If nothing has changed, just as it was: on a repeating one, the leftover cent goes by turns and not by its id. */
 	#keep(split: Omit<Money, 'paidBy'>): Splits {
@@ -76,10 +92,9 @@ export class SplitDraft {
 
 	/** What's typed, in cents. Null if it makes no sense. */
 	readonly #written = $derived.by(() => {
-		const { currency } = this.#now();
-		return Object.fromEntries(
-			Object.entries(this.exact).map(([id, text]) => [id, text.trim() ? parseMoney(text, currency) : 0])
-		);
+		const { people, currency } = this.#now();
+		const typed = people.filter(({ id }) => id in this.exact).map(({ id }) => [id, this.exact[id]]);
+		return Object.fromEntries(typed.map(([id, text]) => [id, text.trim() ? parseMoney(text, currency) : 0]));
 	});
 	/** What's left of the total, among those not typed. */
 	readonly rest = $derived.by(() => {
