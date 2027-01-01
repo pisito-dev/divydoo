@@ -1,22 +1,24 @@
-<!-- For things that can't be undone: the button stays off until the right thing is typed. With `easy`, there's nothing to type. -->
+<!-- For things that can't be undone: the button stays off until the right thing is typed. -->
 <script lang="ts">
 	import { reasonOf } from '#lib/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import TextField from './TextField.svelte';
 
 	interface Props {
-		/** What has to be typed. Case and surrounding spaces don't matter. */
-		expected: string;
-		type?: 'text' | 'email';
-		label: string;
-		/** If something else is typed. */
-		mismatch: string;
 		/** What the button says. */
 		action: string;
 		task: () => Promise<unknown>;
-		easy?: boolean;
+		/** Without it, there's nothing to type and the button is always on. */
+		typing?: {
+			/** Case and surrounding spaces don't matter. */
+			expected: string;
+			type?: 'text' | 'email';
+			label: string;
+			/** If something else is typed. */
+			mismatch: string;
+		};
 	}
-	let { expected, type = 'text', label, mismatch, action, task, easy = false }: Props = $props();
+	let { action, task, typing }: Props = $props();
 
 	let typed = $state('');
 	/** They've left the field: until then they aren't told it doesn't match. */
@@ -25,7 +27,7 @@
 	let failure = $state('');
 
 	const key = (text: string) => text.trim().toLowerCase();
-	const matches = $derived(easy || (key(expected) !== '' && key(typed) === key(expected)));
+	const matches = $derived(!typing || (key(typing.expected) !== '' && key(typed) === key(typing.expected)));
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -43,15 +45,15 @@
 </script>
 
 <form onsubmit={submit}>
-	{#if !easy}
+	{#if typing}
 		<TextField
 			id="confirm-typed"
-			{type}
-			{label}
-			placeholder={expected}
+			type={typing.type ?? 'text'}
+			label={typing.label}
+			placeholder={typing.expected}
 			bind:value={typed}
 			disabled={running}
-			error={left && typed && !matches ? mismatch : ''}
+			error={left && typed && !matches ? typing.mismatch : ''}
 			onblur={() => (left = true)}
 		/>
 	{/if}

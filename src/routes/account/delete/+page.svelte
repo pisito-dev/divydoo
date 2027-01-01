@@ -41,12 +41,9 @@
 			</ul>
 		{/if}
 		<TypeToConfirm
-			expected={$user?.email ?? ''}
-			type="email"
-			label={m.account_delete_confirm()}
-			mismatch={m.account_delete_mismatch()}
 			action={m.account_delete()}
 			task={remove}
+			typing={{ expected: $user?.email ?? '', type: 'email', label: m.account_delete_confirm(), mismatch: m.account_delete_mismatch() }}
 		/>
 	{:catch cause}
 		<p class="error" role="alert">{reasonOf(cause)}</p>

@@ -8,7 +8,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Brand from '#lib/components/Brand.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import InfoRow from '#lib/components/InfoRow.svelte';
 	import InstallSteps from '#lib/components/InstallSteps.svelte';
 	import InviteCard from '#lib/components/InviteCard.svelte';
 	import Logo from '#lib/components/Logo.svelte';
@@ -122,12 +122,9 @@
 		{#if signedOut}
 			<h2>{m.invited_enter()}</h2>
 			{#if email}
-				<div class="list">
-					<div class="row">
-						<span class="tile"><Icon name="mail" /></span>
-						<span class="grow">{email}<span class="sub">{m.invited_code_here()}</span></span>
-					</div>
-				</div>
+				<ul class="list">
+					<InfoRow icon="mail" text={m.invited_code_here()}>{email}</InfoRow>
+				</ul>
 			{/if}
 			<button class="primary wide" disabled={joining.sending} onclick={() => (joining.email = email)}>
 				{joining.sending ? m.invited_sending() : email ? m.invited_send() : m.invited_enter_email()}
@@ -138,14 +135,8 @@
 		{:else if stranger && !accepted}
 			<h2>{m.invited_other()}</h2>
 			<ul class="list">
-				<li class="row">
-					<span class="tile"><Icon name="mail" /></span>
-					<span class="grow">{email}<span class="sub">{m.invited_for_this()}</span></span>
-				</li>
-				<li class="row">
-					<span class="tile"><Icon name="user" /></span>
-					<span class="grow">{$user.email}<span class="sub">{m.invited_your_account()}</span></span>
-				</li>
+				<InfoRow icon="mail" text={m.invited_for_this()}>{email}</InfoRow>
+				<InfoRow icon="user" text={m.invited_your_account()}>{$user.email}</InfoRow>
 			</ul>
 			<button class="primary wide" onclick={changeAccount}>{m.invited_change()}</button>
 			<a class="button wide" href={resolve('/')}>{m.invited_keep()}</a>
@@ -156,10 +147,6 @@
 </main>
 
 <style>
-	.sub,
-	.row .grow {
-		overflow-wrap: anywhere;
-	}
 	.wide {
 		margin-top: 0.8rem;
 	}
