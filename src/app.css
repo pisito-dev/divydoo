@@ -42,6 +42,7 @@
 html {
 	scrollbar-gutter: stable;
 	overflow-x: clip; /* screens come in from outside */
+	overscroll-behavior-y: contain; /* on Android, pulling down would reload the page and lose a half-written expense */
 	-webkit-tap-highlight-color: transparent; /* the iPhone's grey on tap: here every button already responds */
 }
 body {
