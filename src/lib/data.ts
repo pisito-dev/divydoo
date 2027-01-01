@@ -10,6 +10,7 @@ export * from './data/groups';
 export * from './data/people';
 export * from './data/share';
 export * from './data/expenses';
+export * from './data/recurring-expenses';
 export * from './data/payments';
 export * from './data/categories';
 export * from './data/devices';
