@@ -11,29 +11,30 @@ export type ExpenseInput = Pick<
 export const addExpense = (group: Group, id: string, input: ExpenseInput) =>
 	db.expenses.add({ ...input, ...childOf(group), id, currency: group.currency });
 
+const DETAILS = ['title', 'category', 'note', 'paidBy', 'date', 'series', 'repeat', 'forNext'] as const;
+const MONEY = ['splits', 'splitMode', 'shares', 'original'] as const;
+
 /**
  * Saves only what you have changed. `before` is how the expense was when you opened it.
  *
  * If you change the title while Mati changes the date, both changes stay. Saving everything would undo Mati's.
  */
 export function updateExpense(id: string, input: ExpenseInput, before: Expense) {
-	const { splits, splitMode, shares, original = null, ...details } = input;
-	const changes: Partial<ExpenseInput> = changedFields(details, before);
-	// Everything about the money goes together: your amount with Mati's split wouldn't add up.
-	if (moneyChanged(input, before)) Object.assign(changes, { splits, splitMode, shares, original });
+	const changes: Partial<ExpenseInput> = { ...input };
+
+	for (const field of DETAILS) {
+		if (isSame(input[field], before[field])) delete changes[field];
+	}
+	// The money is saved all together or not at all: your amount with Mati's split wouldn't add up.
+	if (isSameMoney(input, before)) {
+		for (const field of MONEY) delete changes[field];
+	}
 	return db.expenses.update(id, changes);
 }
 
-/** The fields that are different. An empty one is the same as one that isn't there. */
-function changedFields<T extends object>(input: T, before: Partial<T>) {
-	const changes: Partial<T> = {};
-	for (const field of Object.keys(input) as (keyof T)[]) {
-		if (!same(input[field] || '', before[field] || '')) changes[field] = input[field];
-	}
-	return changes;
-}
+/** An empty note is the same as no note. */
+const isSame = (one: unknown, other: unknown) => same(one || '', other || '');
 
-const moneyChanged = (input: ExpenseInput, before: Expense) =>
-	!sameSplit(input, before) || !same(input.original ?? null, before.original ?? null);
+const isSameMoney = (input: ExpenseInput, before: Expense) => sameSplit(input, before) && isSame(input.original, before.original);
 
 export const deleteExpense = (id: string) => db.expenses.delete(id);
