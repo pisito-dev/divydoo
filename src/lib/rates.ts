@@ -3,7 +3,7 @@ import { decimalsOf } from './money';
 
 /** A day's rates, relative to the dollar. Stored by api/rates.js. */
 export interface DayRates {
-	/** AAAA-MM-DD */
+	/** YYYY-MM-DD */
 	id: string;
 	realmId?: string;
 	owner?: string;

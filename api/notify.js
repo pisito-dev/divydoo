@@ -168,7 +168,7 @@ export async function notify(db, changes, send) {
 /** @param {Record<string, string | undefined>} env */
 const sender = (env) => async (/** @type {Row} */ device, /** @type {Notice} */ notice) => {
 	// To follow a notification in the logs without showing whose it is or what it says.
-	const trace = `aviso ${mark(notice.tag)}, dispositivo ${mark(device.endpoint)} (${new URL(device.endpoint).hostname})`;
+	const trace = `notice ${mark(notice.tag)}, device ${mark(device.endpoint)} (${new URL(device.endpoint).hostname})`;
 	try {
 		await sendNotification({ endpoint: device.endpoint, keys: device.keys }, JSON.stringify(notice), {
 			vapidDetails: { subject: 'https://divydoo.com', publicKey: env.VITE_VAPID_PUBLIC_KEY ?? '', privateKey: env.VAPID_PRIVATE_KEY ?? '' },

@@ -83,7 +83,7 @@
 		if (installed) track('app-opened');
 		watchUpdates();
 		db.open()
-			.catch((cause) => console.warn('No se ha podido abrir la base de datos', cause))
+			.catch((cause) => console.warn('Could not open the database', cause))
 			.finally(() => (ready = true));
 		// Asks the browser not to delete the data when short of space. It may refuse.
 		void navigator.storage?.persist?.();
