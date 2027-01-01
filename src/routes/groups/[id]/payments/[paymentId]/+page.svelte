@@ -37,23 +37,26 @@
 		<ArchivedNotice group={$data.group} members={$data.members} />
 	{:else if $data?.group && (!editing || payment)}
 		{const group = $derived($data.group)}
-		<PaymentForm
-			{group}
-			people={present($data.people, (id) => hasHistory(id, [], payment ? [payment] : debts))}
-			{payment}
-			{debts}
-			me={$data.people.find((p) => isMe(p, $user.email))}
-			onsave={async (input, before = payment) => {
-				if (before) await updatePayment(before.id, input, before);
-				else {
-					const paymentId = await addPayment(group, input);
-					reveal(group.id, input.date);
-					markAdded(paymentId);
-					toast.show(m.payment_added(), () => deletePayment(paymentId));
-				}
-				await leave(input.date);
-			}}
-		/>
+		<!-- A tapped notification can go from one payment to another: it is another form. -->
+		{#key editing}
+			<PaymentForm
+				{group}
+				people={present($data.people, (id) => hasHistory(id, [], payment ? [payment] : debts))}
+				{payment}
+				{debts}
+				me={$data.people.find((p) => isMe(p, $user.email))}
+				onsave={async (input, before = payment) => {
+					if (before) await updatePayment(before.id, input, before);
+					else {
+						const paymentId = await addPayment(group, input);
+						reveal(group.id, input.date);
+						markAdded(paymentId);
+						toast.show(m.payment_added(), () => deletePayment(paymentId));
+					}
+					await leave(input.date);
+				}}
+			/>
+		{/key}
 		{#if payment}
 			<button
 				class="link error wide"
