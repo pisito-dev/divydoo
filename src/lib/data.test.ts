@@ -14,7 +14,6 @@ import {
 	addContact,
 	addExpense,
 	addPayment,
-	addPayments,
 	addPerson,
 	createGroup,
 	db,
@@ -210,7 +209,7 @@ it('settling them all leaves the group even, and can be undone as a whole', asyn
 		simplifyDebts(computeBalances(people, spent, await db.payments.where({ groupId: id }).toArray()));
 	const before = await debts();
 	expect(before).toHaveLength(2);
-	const ids = await addPayments(group, before.map((d) => ({ ...d, date: '2027-01-01' })));
+	const ids = await settleDebts(group, before, '2027-01-01');
 	expect(await debts()).toEqual([]);
 	await deletePayments(ids);
 	expect(await debts()).toEqual(before);
