@@ -57,7 +57,8 @@ export function changeScreen(navigation: OnNavigate) {
 	return new Promise<void>((resolve) => {
 		const transition = document.startViewTransition(async () => {
 			resolve();
-			await navigation.complete;
+			// Going somewhere else before it arrives isn't a failure either.
+			await navigation.complete.catch(() => {});
 			await settled();
 		});
 		// It's cut short if the screen changes again before it ends: that's not a failure.
