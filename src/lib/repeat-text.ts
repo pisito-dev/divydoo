@@ -3,6 +3,7 @@ import type { Person } from './db';
 import { locale, perLanguage } from './locale.svelte';
 import { formatMoney } from './money';
 import { m } from './paraglide/messages.js';
+import { nameIn } from './people';
 import { nextOf, sameMoney, weekday, type Money, type Repeat, type Rule, type Unit } from './repeat.js';
 
 const every = { day: m.every_day, week: m.every_week, month: m.every_month, year: m.every_year };
@@ -38,7 +39,7 @@ export function changeText(now: Money, repeat: Repeat | undefined, currency: str
 	const payerLeft = people.some((p) => p.id === now.paidBy && p.leftAt);
 	const said = [
 		total !== totalOf(now.splits) && formatMoney(total, currency),
-		next.paidBy !== now.paidBy && !payerLeft && m.repeat_change_payer({ name: people.find((p) => p.id === next.paidBy)?.name ?? m.person_unknown() })
+		next.paidBy !== now.paidBy && !payerLeft && m.repeat_change_payer({ name: nameIn(people, next.paidBy) })
 	].filter(Boolean);
 	if (!said.length && !payerLeft) said.push(m.repeat_change_split());
 	return said.join(', ');

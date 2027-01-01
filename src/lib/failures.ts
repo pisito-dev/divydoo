@@ -35,7 +35,7 @@ export function describe(cause: unknown) {
 	return { name, message: code || (error && TECHNICAL.includes(name) ? scrub(error.message).slice(0, 300) : ''), stack: framesOf(error?.stack) };
 }
 
-export const isOffline = (cause: unknown) => !navigator.onLine || (cause instanceof Error && OFFLINE.test(`${cause.name} ${cause.message}`));
+const isOffline = (cause: unknown) => !navigator.onLine || (cause instanceof Error && OFFLINE.test(`${cause.name} ${cause.message}`));
 
 /** Reports a failure: what type it is, where in the code and on what kind of screen. Nothing about who or which group. */
 export function report(cause: unknown, handled: boolean) {

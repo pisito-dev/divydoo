@@ -25,6 +25,10 @@ export function hasLeft(person: Pick<Person, 'email'>, memberEmails: string[]): 
 	return Boolean(email) && memberEmails.length > 0 && !memberEmails.includes(email);
 }
 
+/** Someone's name, knowing only their id. */
+export const nameIn = (people: Pick<Person, 'id' | 'name'>[], personId: string) =>
+	people.find(({ id }) => id === personId)?.name ?? m.person_unknown();
+
 /** Those still in the group with neither access nor an invitation. */
 export const notInvited = (people: Person[]) => people.filter((p) => !p.email && !p.leftAt);
 

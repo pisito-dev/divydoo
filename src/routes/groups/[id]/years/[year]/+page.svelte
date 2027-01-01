@@ -12,6 +12,7 @@
 	import { monthLabel } from '#lib/dates.ts';
 	import { groupLook } from '#lib/look.ts';
 	import { byMonth, movementsOf, spentIn } from '#lib/movements.ts';
+	import { nameIn } from '#lib/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $derived(page.params.id ?? '');
@@ -23,7 +24,7 @@
 	const group = $derived($data?.group);
 	const people = $derived($data?.people ?? []);
 	const expenses = $derived($data?.expenses ?? []);
-	const nameOf = (personId: string) => people.find((p) => p.id === personId)?.name ?? m.person_unknown();
+	const nameOf = (personId: string) => nameIn(people, personId);
 	const inYear = ({ date }: { date: string }) => date.startsWith(`${year}-`);
 	const me = $derived(people.find((p) => isMe(p, $user.email)));
 	const catalog = $derived(createCatalog($data?.categories, expenses));

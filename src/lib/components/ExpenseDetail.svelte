@@ -5,6 +5,7 @@
 	import { dayLabel } from '#lib/dates.ts';
 	import type { Expense, Person } from '#lib/db.ts';
 	import { formatMoney } from '#lib/money.ts';
+	import { nameIn } from '#lib/people.ts';
 	import { originalOf, rateText } from '#lib/rates.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Avatar from './Avatar.svelte';
@@ -13,7 +14,7 @@
 	let { expense, people, category }: { expense: Expense; people: Person[]; category: Category } = $props();
 	const money = (amount: number) => formatMoney(amount, expense.currency);
 	const original = $derived(originalOf(expense, totalOf(expense.splits)));
-	const payer = $derived(people.find((p) => p.id === expense.paidBy)?.name ?? m.person_unknown());
+	const payer = $derived(nameIn(people, expense.paidBy));
 </script>
 
 <p class="total num" style:--length={money(totalOf(expense.splits)).length}>{money(totalOf(expense.splits))}</p>

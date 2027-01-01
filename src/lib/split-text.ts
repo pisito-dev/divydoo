@@ -1,11 +1,12 @@
 import type { Person } from './db';
 import { listOf } from './locale.svelte';
 import { m } from './paraglide/messages.js';
+import { nameIn } from './people';
 import type { SplitDraft } from './split-draft.svelte';
 
 /** "You pay" or "Leo pays". */
 export const payerText = (paidBy: string, people: Person[], me?: string) =>
-	paidBy === me ? m.split_you_pay() : m.split_pays({ name: people.find((p) => p.id === paidBy)?.name ?? m.person_unknown() });
+	paidBy === me ? m.split_you_pay() : m.split_pays({ name: nameIn(people, paidBy) });
 
 /** The split in a few words: "Evenly", "Among all 4", "Only Leo"… */
 export function splitText(split: SplitDraft, people: Person[], me?: string) {

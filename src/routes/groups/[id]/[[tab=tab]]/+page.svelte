@@ -21,7 +21,7 @@
 	import { db, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/focus.ts';
 	import { groupLook } from '#lib/look.ts';
-	import { notInvited } from '#lib/people.ts';
+	import { nameIn, notInvited } from '#lib/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/reminder.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -56,8 +56,7 @@
 	const spent = $derived(spentIn(expenses));
 	const currency = $derived(group?.currency ?? 'EUR');
 	const gone = $derived(new Set(people.filter((p) => p.leftAt).map((p) => p.id)));
-	const names = $derived(new Map(people.map((p) => [p.id, p.name])));
-	const nameOf = (personId: string) => names.get(personId) ?? m.person_unknown();
+	const nameOf = (personId: string) => nameIn(people, personId);
 
 	const groupUrl = $derived(resolve('/groups/[id]/[[tab=tab]]', { id }));
 	const searching = $derived(page.url.searchParams.has('search'));
