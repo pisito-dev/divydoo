@@ -128,8 +128,9 @@ describe('limit on amounts', () => {
 		expect(parseMoney('1.000.000.000', 'JPY')).toBeNull();
 	});
 	it('says whether it is too big or not understood', () => {
-		expect(amountProblem('1.000.000.000,50')).toContain('demasiado grande');
-		expect(amountProblem('999.999.999,99')).not.toContain('demasiado grande');
-		for (const text of ['', '0', 'x', '12,5,']) expect(amountProblem(text)).toContain('Escribe un importe');
+		expect(amountProblem('1.000.000.000,50', 'EUR')).toContain('demasiado grande');
+		expect(amountProblem('999.999.999,99', 'EUR')).not.toContain('demasiado grande');
+		for (const text of ['', '0', 'x', '12,5,']) expect(amountProblem(text, 'EUR')).toContain('Escribe un importe');
+		expect(amountProblem('12,50', 'JPY')).toContain('1250.');
 	});
 });

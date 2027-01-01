@@ -48,6 +48,6 @@ export function parseMoney(text: string, currency: string): number | null {
 	return Number.isSafeInteger(value) ? value : null;
 }
 
-/** What to say about an invalid amount. `hint` is what's asked for when it isn't for being too big. */
-export const amountProblem = (text: string, hint = m.amount_hint({ example: toInput(1250, 'EUR') })) =>
+/** What to say about an invalid amount in that currency. `hint` is what's asked for when it isn't for being too big. */
+export const amountProblem = (text: string, currency: string, hint = m.amount_hint({ example: toInput(1250, currency) })) =>
 	text.replace(/^0+|[.,]\d{0,2}$|\D/g, '').length > MAX_DIGITS ? m.amount_too_big({ digits: MAX_DIGITS }) : hint;

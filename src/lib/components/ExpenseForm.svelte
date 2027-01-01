@@ -131,10 +131,10 @@
 		changeText({ paidBy, splitMode: split.mode, splits: split.splits, shares: split.shares }, repeat, currency, people)
 	);
 
-	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
+	const amountError = $derived(tried && !amount ? amountProblem(amountText, currency) : '');
 	const totalError = $derived(
 		tried && amount && foreign && !total
-			? amountProblem(conversion.text ?? '', m.amount_hint_in({ currency: home, example: toInput(1250, home) }))
+			? amountProblem(conversion.text ?? '', home, m.amount_hint_in({ currency: home, example: toInput(1250, home) }))
 			: ''
 	);
 	/** They were removed from the group while this was being written. */

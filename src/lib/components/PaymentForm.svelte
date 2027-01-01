@@ -57,7 +57,7 @@
 
 	/** Someone removed from the group while this was being written. */
 	const goneError = (id: string) => (id && !people.some((p) => p.id === id) ? m.person_choose_other() : '');
-	const amountError = $derived(tried && !amount ? amountProblem(amountText) : '');
+	const amountError = $derived(tried && !amount ? amountProblem(amountText, currency) : '');
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
