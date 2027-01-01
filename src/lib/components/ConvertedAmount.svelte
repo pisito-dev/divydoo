@@ -31,7 +31,8 @@
 	}
 </script>
 
-{#if conversion.typing}
+<!-- Also when it's so little that it comes to zero: otherwise saving would do nothing without saying why. -->
+{#if conversion.typing || error}
 	<div class="field">
 		<label for="total">{m.rate_in({ currency: home })}</label>
 		<input
