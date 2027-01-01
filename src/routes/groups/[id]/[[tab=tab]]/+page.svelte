@@ -95,8 +95,8 @@
 			{/each}
 		</nav>
 
-		<!-- Switching tabs creates it again: `changeScreen` animates it. -->
-		{#key tab}
+		<!-- Switching tabs creates it again: `changeScreen` animates it. So does another group, from a notification: nothing half-written carries over. -->
+		{#key `${id}/${tab}`}
 			<div class="appear">
 				{#if !tab}
 					{#if spent}
