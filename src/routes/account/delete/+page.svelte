@@ -3,9 +3,9 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { deleteAccount, whatWillHappen } from '#lib/account/account.ts';
-	import CategoryTile from '#lib/components/CategoryTile.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
+	import CategoryTile from '#lib/components/categories/CategoryTile.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
+	import TypeToConfirm from '#lib/components/ui/TypeToConfirm.svelte';
 	import { currentUser } from '#lib/data.ts';
 	import { reasonOf } from '#lib/common/errors.ts';
 	import { m } from '#lib/paraglide/messages.js';

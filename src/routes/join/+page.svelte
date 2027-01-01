@@ -3,11 +3,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import Arrow from '#lib/components/Arrow.svelte';
-	import Avatar from '#lib/components/Avatar.svelte';
-	import Brand from '#lib/components/Brand.svelte';
-	import InstallSteps from '#lib/components/InstallSteps.svelte';
-	import InviteCard from '#lib/components/InviteCard.svelte';
+	import Arrow from '#lib/components/ui/Arrow.svelte';
+	import Avatar from '#lib/components/people/Avatar.svelte';
+	import Brand from '#lib/components/ui/Brand.svelte';
+	import InstallSteps from '#lib/components/device/InstallSteps.svelte';
+	import InviteCard from '#lib/components/people/InviteCard.svelte';
 	import { currentUser, getGroup } from '#lib/data.ts';
 	import { reasonOf } from '#lib/common/errors.ts';
 	import { suggestInstall } from '#lib/device/install.svelte.ts';

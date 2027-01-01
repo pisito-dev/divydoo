@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import Arrow from '#lib/components/Arrow.svelte';
-	import CategoryTile from '#lib/components/CategoryTile.svelte';
-	import CurrencyPicker from '#lib/components/CurrencyPicker.svelte';
-	import KnownPeople from '#lib/components/KnownPeople.svelte';
-	import LookPicker from '#lib/components/LookPicker.svelte';
-	import SaveButton from '#lib/components/SaveButton.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import TextField from '#lib/components/TextField.svelte';
+	import Arrow from '#lib/components/ui/Arrow.svelte';
+	import CategoryTile from '#lib/components/categories/CategoryTile.svelte';
+	import CurrencyPicker from '#lib/components/money/CurrencyPicker.svelte';
+	import KnownPeople from '#lib/components/people/KnownPeople.svelte';
+	import LookPicker from '#lib/components/groups/LookPicker.svelte';
+	import SaveButton from '#lib/components/ui/SaveButton.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
+	import TextField from '#lib/components/ui/TextField.svelte';
 	import { reasonOf } from '#lib/common/errors.ts';
 	import { firstPeople } from '#lib/people/first-people.ts';
 	import { focusField } from '#lib/ui/focus.ts';

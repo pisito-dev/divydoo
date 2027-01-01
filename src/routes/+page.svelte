@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import AccountLink from '#lib/components/AccountLink.svelte';
-	import Arrow from '#lib/components/Arrow.svelte';
-	import CategoryTile from '#lib/components/CategoryTile.svelte';
-	import GroupCard from '#lib/components/GroupCard.svelte';
-	import Icon from '#lib/components/Icon.svelte';
-	import InviteNotice from '#lib/components/InviteNotice.svelte';
-	import Logo from '#lib/components/Logo.svelte';
-	import StickyBar from '#lib/components/StickyBar.svelte';
+	import AccountLink from '#lib/components/account/AccountLink.svelte';
+	import Arrow from '#lib/components/ui/Arrow.svelte';
+	import CategoryTile from '#lib/components/categories/CategoryTile.svelte';
+	import GroupCard from '#lib/components/groups/GroupCard.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import InviteNotice from '#lib/components/people/InviteNotice.svelte';
+	import Logo from '#lib/components/ui/Logo.svelte';
+	import StickyBar from '#lib/components/ui/StickyBar.svelte';
 	import { currentUser, db, watchGroups } from '#lib/data.ts';
 	import { openKeyboard } from '#lib/ui/focus.ts';
 	import { groupLook } from '#lib/groups/look.ts';

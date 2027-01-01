@@ -112,7 +112,7 @@ After a deploy, open apps download the new version and show **Update**.
 - **Events**: the few that neither Dexie nor the visits can tell (`src/lib/stats/events.ts`). The name and one option, nothing else.
 - **Failures**: they go to the same Umami (`src/lib/stats/failures.ts`): the type, the lines of our code, the kind of screen and the commit. The message only if it's the browser's, and cleaned up. A "no" that is explained to people is a `Refusal` and isn't reported. The server's are sent by `api/_failures.js`, with the `server` environment.
 - `src/lib/data.ts`, with what's in `src/lib/data/`, is the only place that talks to the database; screens only use `db.cloud` for the session and the invitations.
-- The rest of `src/lib/` is one folder per topic: `money`, `expenses`, `recurring`, `people`, `groups`, `account`, `device` (notifications, installing, what's stored on the phone), `ui` (dialogs, animations, icons), `stats` and `common`.
+- The rest of `src/lib/` is one folder per topic: `money`, `expenses`, `recurring`, `people`, `groups`, `account`, `device` (notifications, installing, what's stored on the phone), `ui` (dialogs, animations, icons), `stats` and `common`. The pieces of each screen are in `components/`, by the same topics.
 
 ## Test it before relying on it
 

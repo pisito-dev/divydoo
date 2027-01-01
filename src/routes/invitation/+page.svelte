@@ -7,11 +7,11 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import Brand from '#lib/components/Brand.svelte';
-	import InfoRow from '#lib/components/InfoRow.svelte';
-	import InstallSteps from '#lib/components/InstallSteps.svelte';
-	import InviteCard from '#lib/components/InviteCard.svelte';
-	import Logo from '#lib/components/Logo.svelte';
+	import Brand from '#lib/components/ui/Brand.svelte';
+	import InfoRow from '#lib/components/ui/InfoRow.svelte';
+	import InstallSteps from '#lib/components/device/InstallSteps.svelte';
+	import InviteCard from '#lib/components/people/InviteCard.svelte';
+	import Logo from '#lib/components/ui/Logo.svelte';
 	import type { Person } from '#lib/db.ts';
 	import { currentUser, db, isMe, watchGroup } from '#lib/data.ts';
 	import { reasonOf } from '#lib/common/errors.ts';

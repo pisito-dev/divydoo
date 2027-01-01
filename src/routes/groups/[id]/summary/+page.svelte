@@ -2,9 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/expenses/category.ts';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import SpentByCategory from '#lib/components/SpentByCategory.svelte';
-	import SpentByPerson from '#lib/components/SpentByPerson.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
+	import SpentByCategory from '#lib/components/expenses/SpentByCategory.svelte';
+	import SpentByPerson from '#lib/components/expenses/SpentByPerson.svelte';
 	import { currentUser, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/common/dates.ts';
 	import { groupBy } from '#lib/common/group-by.ts';

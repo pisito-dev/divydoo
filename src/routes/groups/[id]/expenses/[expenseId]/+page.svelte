@@ -4,12 +4,12 @@
 	import { page } from '$app/state';
 	import { askDeleteExpense } from '#lib/expenses/ask-delete.ts';
 	import { createCatalog } from '#lib/expenses/category.ts';
-	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
-	import ExpenseDetail from '#lib/components/ExpenseDetail.svelte';
-	import ExpenseForm from '#lib/components/ExpenseForm.svelte';
-	import Icon from '#lib/components/Icon.svelte';
-	import Rich from '#lib/components/Rich.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
+	import ArchivedNotice from '#lib/components/groups/ArchivedNotice.svelte';
+	import ExpenseDetail from '#lib/components/expenses/ExpenseDetail.svelte';
+	import ExpenseForm from '#lib/components/expenses/ExpenseForm.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import Rich from '#lib/components/ui/Rich.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { fillSeries, updateExpense, watchGroup } from '#lib/data.ts';
 	import { dayLabel, isNamedDay } from '#lib/common/dates.ts';
 	import { listUrl } from '#lib/expenses/list-url.ts';

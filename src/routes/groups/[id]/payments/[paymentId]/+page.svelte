@@ -4,9 +4,9 @@
 	import { page } from '$app/state';
 	import { askDeletePayment } from '#lib/expenses/ask-delete.ts';
 	import { computeBalances, simplifyDebts } from '#lib/money/balances.ts';
-	import ArchivedNotice from '#lib/components/ArchivedNotice.svelte';
-	import PaymentForm from '#lib/components/PaymentForm.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
+	import ArchivedNotice from '#lib/components/groups/ArchivedNotice.svelte';
+	import PaymentForm from '#lib/components/money/PaymentForm.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { addPayment, currentUser, deletePayment, isMe, updatePayment, watchGroup } from '#lib/data.ts';
 	import { reveal } from '#lib/expenses/folded-months.svelte.ts';
 	import { listUrl } from '#lib/expenses/list-url.ts';

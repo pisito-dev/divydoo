@@ -1,8 +1,8 @@
 <!-- What's stored and who sees it. It can be read without a session too. If any of this changes in the code, it has to be changed here. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Rich from '#lib/components/Rich.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
+	import Rich from '#lib/components/ui/Rich.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { currentUser, syncEnabled } from '#lib/data.ts';
 	import { locale } from '#lib/common/locale.svelte.ts';
 	import { CONTACT } from '#lib/common/contact.ts';

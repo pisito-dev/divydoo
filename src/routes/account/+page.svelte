@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import Arrow from '#lib/components/Arrow.svelte';
-	import Icon from '#lib/components/Icon.svelte';
-	import InstallRow from '#lib/components/InstallRow.svelte';
-	import MyFace from '#lib/components/MyFace.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
+	import Arrow from '#lib/components/ui/Arrow.svelte';
+	import Icon from '#lib/components/ui/Icon.svelte';
+	import InstallRow from '#lib/components/device/InstallRow.svelte';
+	import MyFace from '#lib/components/account/MyFace.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { currentUser, syncEnabled } from '#lib/data.ts';
 	import { reasonOf } from '#lib/common/errors.ts';
 	import { installed, unsupported } from '#lib/device/install.svelte.ts';

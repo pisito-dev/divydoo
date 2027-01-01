@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import NewExpense from '#lib/components/NewExpense.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
+	import NewExpense from '#lib/components/expenses/NewExpense.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { watchGroup } from '#lib/data.ts';
 	import { m } from '#lib/paraglide/messages.js';
 

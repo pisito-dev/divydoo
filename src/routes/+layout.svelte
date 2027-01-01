@@ -6,11 +6,11 @@
 	import { page } from '$app/state';
 	import { leaveIfDeleted } from '#lib/account/account.ts';
 	import { confirmation } from '#lib/ui/confirm.svelte.ts';
-	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
-	import Login from '#lib/components/Login.svelte';
-	import SyncStatus from '#lib/components/SyncStatus.svelte';
-	import Toast from '#lib/components/Toast.svelte';
-	import UpdateNotice from '#lib/components/UpdateNotice.svelte';
+	import ConfirmDialog from '#lib/components/ui/ConfirmDialog.svelte';
+	import Login from '#lib/components/account/Login.svelte';
+	import SyncStatus from '#lib/components/device/SyncStatus.svelte';
+	import Toast from '#lib/components/ui/Toast.svelte';
+	import UpdateNotice from '#lib/components/device/UpdateNotice.svelte';
 	import { currentUser, db, syncEnabled, watchEmpty } from '#lib/data.ts';
 	import { track } from '#lib/stats/events.ts';
 	import { watchFailures } from '#lib/stats/failures.ts';

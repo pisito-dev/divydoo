@@ -1,9 +1,9 @@
 <!-- Adding an expense from the home screen: like each group's, but choosing which one. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import GroupPicker from '#lib/components/GroupPicker.svelte';
-	import NewExpense, { type ExpenseDraft } from '#lib/components/NewExpense.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
+	import GroupPicker from '#lib/components/groups/GroupPicker.svelte';
+	import NewExpense, { type ExpenseDraft } from '#lib/components/expenses/NewExpense.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { watchGroups } from '#lib/data.ts';
 	import { suggestedGroup } from '#lib/groups/last-group.ts';
 	import { m } from '#lib/paraglide/messages.js';

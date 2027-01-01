@@ -5,9 +5,9 @@
 	import { page } from '$app/state';
 	import { askArchive } from '#lib/groups/ask-archive.ts';
 	import { computeBalances, simplifyDebts } from '#lib/money/balances.ts';
-	import InfoRow from '#lib/components/InfoRow.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import TypeToConfirm from '#lib/components/TypeToConfirm.svelte';
+	import InfoRow from '#lib/components/ui/InfoRow.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
+	import TypeToConfirm from '#lib/components/ui/TypeToConfirm.svelte';
 	import { currentUser, deleteGroup, isMe, isOwner, watchGroup } from '#lib/data.ts';
 	import { listOf } from '#lib/common/locale.svelte.ts';
 	import { formatMoney } from '#lib/money/money.ts';

@@ -3,11 +3,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { createCatalog } from '#lib/expenses/category.ts';
-	import FoldedMonths from '#lib/components/FoldedMonths.svelte';
-	import GroupHero from '#lib/components/GroupHero.svelte';
-	import ScreenTitle from '#lib/components/ScreenTitle.svelte';
-	import Search, { ENOUGH } from '#lib/components/Search.svelte';
-	import SearchButton from '#lib/components/SearchButton.svelte';
+	import FoldedMonths from '#lib/components/expenses/FoldedMonths.svelte';
+	import GroupHero from '#lib/components/groups/GroupHero.svelte';
+	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
+	import Search, { ENOUGH } from '#lib/components/expenses/Search.svelte';
+	import SearchButton from '#lib/components/expenses/SearchButton.svelte';
 	import { currentUser, isMe, watchGroup } from '#lib/data.ts';
 	import { monthLabel } from '#lib/common/dates.ts';
 	import { groupLook } from '#lib/groups/look.ts';
