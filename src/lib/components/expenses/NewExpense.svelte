@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { createCatalog } from '#lib/expenses/category.ts';
-	import { addExpense, deleteExpense, fillSeries, watchGroup } from '#lib/data.ts';
+	import { addExpense, addSeries, deleteExpense, watchGroup } from '#lib/data.ts';
 	import { categoryResult, track } from '#lib/stats/events.ts';
 	import { currentScreen } from '#lib/stats/visits.ts';
 	import { reveal } from '#lib/expenses/folded-months.svelte.ts';
@@ -50,13 +50,13 @@
 		onsave={async (input, fill) => {
 			// Before saving: once it's added, the app learns from it.
 			const result = categoryResult(catalog, input.title, input.category ?? '');
-			await addExpense(group, expenseId, input);
+			const filled = fill ? await addSeries(group, expenseId, input) : undefined;
+			if (!fill) await addExpense(group, expenseId, input);
 			track('expense-added', { from: currentScreen() === '/expenses/new' ? 'home' : 'group' });
 			track('category', { result });
 			rememberGroup(group.id);
 			reveal(group.id, input.date);
 			markAdded(expenseId);
-			const filled = fill ? await fillSeries(expenseId) : undefined;
 			toast.show(filled?.count ? m.expenses_added({ count: filled.count + 1 }) : m.expense_added(), async () => {
 				await filled?.undo();
 				await deleteExpense(expenseId);

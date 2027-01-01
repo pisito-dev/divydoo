@@ -15,6 +15,7 @@ import {
 	addExpense,
 	addPayment,
 	addPerson,
+	addSeries,
 	createGroup,
 	db,
 	deleteCategory,
@@ -475,6 +476,22 @@ it('adds the ones missing up to today, and can be undone', async () => {
 
 	await undo();
 	expect((await rows()).map((e) => [e.id, e.repeat])).toEqual([['f', repeat]]);
+});
+
+it('if filling in fails nothing is saved, and it can be tried again', async () => {
+	const id = await createGroup('A medias', 'EUR', 'Ana', ['Bea']);
+	const group = (await db.groups.get(id))!;
+	const [ana] = await db.people.where({ groupId: id }).toArray();
+	const day = (n: number) => new Date(Date.parse(`${today()}T12:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+	const input = { title: 'Pan', paidBy: ana.id, splits: { [ana.id]: 50 }, splitMode: 'equal' as const, date: day(-2), series: 'h', repeat: { every: 1, unit: 'day' as const, day: 1, next: day(1) } };
+	const count = () => db.expenses.where({ groupId: id }).count();
+
+	const fail = vi.spyOn(db.expenses, 'bulkAdd').mockRejectedValueOnce(new Error('full'));
+	await expect(addSeries(group, 'h', input)).rejects.toThrow('full');
+	expect(await count()).toBe(0);
+	fail.mockRestore();
+	expect((await addSeries(group, 'h', input)).count).toBe(2);
+	expect(await count()).toBe(3);
 });
 
 it('fills in even if the server added the last one and its date was moved back', async () => {

@@ -1,9 +1,10 @@
 /** What only recurring expenses need. The following ones are added by api/repeat.js. */
-import type { Expense } from '../db';
+import type { Expense, Group } from '../db';
 import { today } from '../common/dates';
 import { withPerson } from '../recurring/include';
 import { firstDate, missingDates, nextOf, passOn, repeatId, sameMoney, splitAmong, splitsOfNext, stoppedBy } from '../recurring/repeat.js';
 import { db, sharedTables } from './base';
+import { addExpense, type ExpenseInput } from './expenses';
 import { membersOf, withLeavers } from './members';
 
 /**
@@ -47,6 +48,13 @@ export const fillSeries = (id: string) =>
 				await db.expenses.update(id, { repeat, forNext });
 			});
 		return { count: added.length, undo };
+	});
+
+/** A new one together with the ones missing: if anything fails, nothing is added and saving can be tried again. */
+export const addSeries = (group: Group, id: string, input: ExpenseInput) =>
+	db.transaction('rw', sharedTables(), async () => {
+		await addExpense(group, id, input);
+		return fillSeries(id);
 	});
 
 /** Puts someone in each one's following expenses. The ones already added don't change. Returns how to undo it. */
