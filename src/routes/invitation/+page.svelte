@@ -98,6 +98,9 @@
 	});
 </script>
 
+<!-- Another invitation opened in this same tab only changes what goes after the #, and the page stays. -->
+<svelte:window onhashchange={() => location.reload()} />
+
 <main>
 	<Brand />
 	{#if $user.isLoggedIn && $found?.group}
@@ -109,6 +112,9 @@
 			{#if accepted}
 				<h1>{m.invited_almost()}</h1>
 				<p role="alert">{failure || m.invited_slow()}</p>
+			{:else if !gone && !navigator.onLine}
+				<h1>{m.join_failed()}</h1>
+				<p role="alert">{m.error_offline()}</p>
 			{:else}
 				<h1>{m.invited_gone()}</h1>
 				<p role="alert">{m.invited_gone_text()}</p>
