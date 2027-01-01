@@ -35,7 +35,10 @@ const expenseRow = (e: Expense, { me, catalog, nameOf, gone, words }: Context) =
 });
 
 /** Both names have to fit in the title: cutting it at the end would leave out who gets paid. Without line breaks inside. */
-const short = (name: string) => (name.length > 14 ? `${name.slice(0, 12).trim()}…` : name).replaceAll(' ', '\u00a0');
+function short(name: string) {
+	const letters = [...name]; // an emoji counts as one: otherwise it could be split in half
+	return (letters.length > 14 ? `${letters.slice(0, 12).join('').trim()}…` : name).replaceAll(' ', '\u00a0');
+}
 
 function paymentTitle({ from, to }: Payment, { me, nameOf }: Context) {
 	if (from === me?.id) return m.payment_you_paid({ name: short(nameOf(to)) });

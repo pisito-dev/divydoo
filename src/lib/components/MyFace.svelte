@@ -8,7 +8,7 @@
 	let { name = getMyName() }: { name?: string } = $props();
 	const user = db.cloud.currentUser;
 	const email = $derived(syncEnabled && $user?.isLoggedIn ? ($user.email ?? '') : '');
-	const initial = $derived((name.trim() || email)[0]?.toUpperCase());
+	const initial = $derived([...(name.trim() || email)][0]?.toUpperCase());
 </script>
 
 <span aria-hidden="true">

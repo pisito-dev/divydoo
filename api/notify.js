@@ -30,7 +30,7 @@ const SERVERS = /^https:\/\/(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.moz
 /** @param {string} text */
 const mark = (text) => digest(text).toString('hex').slice(0, 6);
 /** @param {unknown} text @param {number} max */
-const cut = (text, max) => (typeof text === 'string' ? text.trim().slice(0, max) : '');
+const cut = (text, max) => (typeof text === 'string' ? [...text.trim()].slice(0, max).join('') : '');
 
 /** @param {number} amount @param {unknown} currency @param {string} locale */
 function money(amount, currency, locale) {

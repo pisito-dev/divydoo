@@ -28,6 +28,13 @@ it('each payment is told from your side', () => {
 	expect(titles).toEqual(['Pagaste a Bea', 'Bea te pagó', 'Bea pagó a Leo']);
 });
 
+it('a long name gives way without splitting an emoji', () => {
+	const nameOf = () => 'Maria Jo 👩🏽‍🍳🎉🎉🎉🎉';
+	const [{ title }] = movementsOf([], [payment('1', 'ana', 'bea')], { ...context, nameOf });
+	expect(title).toContain('…');
+	expect(title.isWellFormed()).toBe(true);
+});
+
 it('the note only shows if it is what was being searched for', () => {
 	const noted = [expense('1', '2026-12-01', { note: 'La del puerto' })];
 	const noteWith = (words: string[]) => (movementsOf(noted, [], { ...context, words })[0] as { note?: string }).note;
