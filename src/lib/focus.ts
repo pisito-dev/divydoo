@@ -1,4 +1,5 @@
 import { tick } from 'svelte';
+import { m } from './paraglide/messages.js';
 
 /** Moves the cursor to the first field with an error, once the screen has drawn it. */
 export async function focusField(id: string) {
@@ -10,7 +11,7 @@ export async function focusField(id: string) {
  * To go to a screen that starts with typing. The iPhone only brings up the keyboard during the tap, and the field
  * doesn't exist yet: a fake one opens it, and it stays open when the real one takes the cursor.
  */
-export function openKeyboard(event: MouseEvent, inputMode = 'decimal', label = 'Importe') {
+export function openKeyboard(event: MouseEvent, inputMode = 'decimal', label = m.amount_label()) {
 	// These open it in another tab.
 	if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 	const input = document.createElement('input');
