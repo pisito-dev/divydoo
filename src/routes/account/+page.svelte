@@ -8,7 +8,7 @@
 	import ScreenTitle from '#lib/components/ui/ScreenTitle.svelte';
 	import { currentUser, syncEnabled } from '#lib/data.ts';
 	import { reasonOf } from '#lib/common/errors.ts';
-	import { installed, unsupported } from '#lib/device/install.svelte.ts';
+	import { install, installed, way } from '#lib/device/install.svelte.ts';
 	import { linksEnabled } from '#lib/people/invite-link.svelte.ts';
 	import { MAX_PERSON_NAME } from '#lib/common/limits.ts';
 	import { chooseLanguage, chosenLanguage, languages } from '#lib/common/locale.svelte.ts';
@@ -81,7 +81,7 @@
 				</select>
 			</label>
 		</li>
-		{#if !installed && !unsupported}<li><InstallRow /></li>{/if}
+		{#if !installed && (way || install.available)}<li><InstallRow way={way ?? 'menu'} /></li>{/if}
 	</ul>
 
 	<ul class="list more">

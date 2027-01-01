@@ -1,7 +1,7 @@
 <!-- On the home screen, one tip at a time: installing the app and, once installed, turning on the notifications. -->
 <script lang="ts">
 	import { reasonOf } from '#lib/common/errors.ts';
-	import { install, installed, isIos, suggestInstall } from '#lib/device/install.svelte.ts';
+	import { install, installed, suggestInstall, way } from '#lib/device/install.svelte.ts';
 	import { push, pushOffered } from '#lib/device/push.svelte.ts';
 	import { closeTip, isTipClosed, type Tip } from '#lib/device/tips.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -9,7 +9,7 @@
 	import { toast } from '#lib/ui/toast.svelte.ts';
 	import Icon from '../ui/Icon.svelte';
 	import Strip from '../ui/Strip.svelte';
-	import IosSteps from './IosSteps.svelte';
+	import InstallGuide from './InstallGuide.svelte';
 
 	/** `shared`: whether anyone else adds expenses. Alone, there's nothing to be notified about. */
 	let { email, shared }: { email?: string; shared: boolean } = $props();
@@ -42,7 +42,7 @@
 	<Strip label={m.tip_install()} text={m.tip_install()} closeLabel={m.tip_close()} onclose={() => close('install')}>
 		{#snippet mark()}<span class="icon"><Icon name="download" /></span>{/snippet}
 		{#snippet action()}
-			<button class="link go" onclick={() => (isIos ? (explaining = true) : void install.ask())}>{m.tip_install_action()}</button>
+			<button class="link go" onclick={() => (install.available ? void install.ask() : (explaining = true))}>{m.tip_install_action()}</button>
 		{/snippet}
 	</Strip>
 {:else if tip === 'push'}
@@ -52,11 +52,11 @@
 	</Strip>
 {/if}
 
-{#if explaining}
+{#if explaining && way}
 	<dialog class="sheet" aria-labelledby="install-title" {@attach modal} onclose={() => (explaining = false)}>
 		<h2 id="install-title">{m.home_screen_title()}</h2>
 		<p class="muted">{m.home_screen_text()}</p>
-		<IosSteps {email} />
+		<InstallGuide {way} {email} />
 		<button class="wide" onclick={() => (explaining = false)}>{m.action_close()}</button>
 	</dialog>
 {/if}
