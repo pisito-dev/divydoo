@@ -132,7 +132,7 @@
 			<!-- They go after a number: until there's one, they'd do nothing. -->
 			{#if /\d/.test(text)}
 				{#each frequent as operation (operation)}
-					<button type="button" class="num" onclick={() => apply(operation)}>{operation.replace('.', decimalMark())}</button>
+					<button type="button" class="num pill" onclick={() => apply(operation)}>{operation.replace('.', decimalMark())}</button>
 				{/each}
 			{/if}
 			<button type="button" class="done" onclick={done}>{m.keypad_done()}</button>
@@ -168,7 +168,6 @@
 		--tray: light-dark(#dcd6ec, #1b1438);
 		--key: light-dark(#ffffff, #4a4080);
 		--key-sign: light-dark(#c3b9df, #30276a);
-		--divider: light-dark(rgb(35 22 83 / 0.3), rgb(255 255 255 / 0.25));
 		--key-edge: light-dark(rgb(35 22 83 / 0.32), rgb(0 0 0 / 0.5));
 		position: fixed;
 		z-index: 4;
@@ -205,8 +204,9 @@
 	.bar {
 		display: flex;
 		align-items: center;
-		min-height: 2.9rem;
-		padding: 0 0.35rem;
+		gap: 0.45rem;
+		min-height: 3.1rem;
+		padding: 0 0.36rem;
 	}
 	.bar button {
 		min-height: 2.9rem;
@@ -217,9 +217,13 @@
 	.bar button:active {
 		opacity: 0.45;
 	}
-	/* A thin line between suggestions, as in the keyboards that complete words. */
-	.bar button + button:not(.done) {
-		background: linear-gradient(var(--divider), var(--divider)) left / 1px 1.3rem no-repeat;
+	.bar .pill {
+		min-height: 2.2rem;
+		padding: 0 0.85rem;
+		border-radius: 2rem;
+		background: var(--key);
+		box-shadow: 0 1px 0 var(--key-edge);
+		color: light-dark(#5b36d6, #f1edff); /* the brand's in dark mode can hardly be read on a key */
 	}
 	.bar .done {
 		margin-left: auto;
