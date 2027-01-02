@@ -132,7 +132,7 @@
 			<!-- They go after a number: until there's one, they'd do nothing. -->
 			{#if /\d/.test(text)}
 				{#each frequent as operation (operation)}
-					<button type="button" class="num pill" onclick={() => apply(operation)}>{operation.replace('.', decimalMark())}</button>
+					<button type="button" class="frequent" onclick={() => apply(operation)}><span class="num badge">{operation.replace('.', decimalMark())}</span></button>
 				{/each}
 			{/if}
 			<button type="button" class="done" onclick={done}>{m.keypad_done()}</button>
@@ -203,9 +203,8 @@
 	.bar {
 		display: flex;
 		align-items: center;
-		gap: 0.45rem;
 		min-height: 3.1rem;
-		padding: 0 0.36rem;
+		padding: 0 0.14rem;
 	}
 	.bar button {
 		min-height: 2.9rem;
@@ -216,12 +215,16 @@
 	.bar button:active {
 		opacity: 0.45;
 	}
-	.bar .pill {
-		min-height: 2.2rem;
-		padding: 0 0.85rem;
+	/* The badge is small, but the whole height of the bar can be tapped. */
+	.bar .frequent {
+		padding: 0 0.22rem;
+	}
+	.badge {
+		padding: 0.15rem 0.6rem;
 		border-radius: 2rem;
-		background: var(--key);
-		color: light-dark(#5b36d6, #f1edff); /* the brand's in dark mode can hardly be read on a key */
+		background: var(--brand);
+		color: var(--on-brand);
+		font-size: 0.95rem;
 	}
 	.bar .done {
 		margin-left: auto;
