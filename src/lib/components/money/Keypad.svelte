@@ -115,21 +115,25 @@
 {#if room}<span class="room" hidden></span>{/if}
 {#if open}
 	<div class="keypad" role="group" aria-label={m.keypad()} bind:this={pad} {@attach keepCursor}>
-		{#each keys as key (key)}
-			<button
-				type="button"
-				class={{ sign: key in signs }}
-				aria-label={key === 'delete' ? m.keypad_delete() : signs[key]?.()}
-				onclick={() => press(key)}
-				onpointerdown={() => hold(key)}
-				onpointerup={release}
-				onpointercancel={release}
-				onpointerleave={release}
-			>
-				{#if key === 'delete'}<Icon name="backspace" />{:else}{key}{/if}
-			</button>
-		{/each}
-		<button type="button" class="done" onclick={done}>{m.keypad_done()}</button>
+		<div class="bar">
+			<button type="button" class="done" onclick={done}>{m.keypad_done()}</button>
+		</div>
+		<div class="keys">
+			{#each keys as key (key)}
+				<button
+					type="button"
+					class={{ sign: key in signs || key === 'delete' }}
+					aria-label={key === 'delete' ? m.keypad_delete() : signs[key]?.()}
+					onclick={() => press(key)}
+					onpointerdown={() => hold(key)}
+					onpointerup={release}
+					onpointercancel={release}
+					onpointerleave={release}
+				>
+					{#if key === 'delete'}<Icon name="backspace" />{:else}{key}{/if}
+				</button>
+			{/each}
+		</div>
 	</div>
 {/if}
 
@@ -140,18 +144,21 @@
 	.sum:empty {
 		display: none;
 	}
+	/* Like the phone's own: edge to edge, flat, with keys that stand out from the background and not with a border. */
 	.keypad {
+		--tray: light-dark(#dcd6ec, #1b1438);
+		--key: light-dark(#ffffff, #4a4080);
+		--key-sign: light-dark(#c3b9df, #30276a);
+		--key-edge: light-dark(rgb(35 22 83 / 0.32), rgb(0 0 0 / 0.5));
 		position: fixed;
 		z-index: 4;
 		inset: auto 0 0;
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 0.45rem;
-		padding: 0.7rem max(0.8rem, calc(50vw - 16rem)) max(0.8rem, env(safe-area-inset-bottom));
-		background: var(--bg);
-		border-top: 1px solid var(--line);
-		box-shadow: 0 -12px 30px -18px rgb(35 22 83 / 0.4);
-		animation: up 0.18s ease-out;
+		padding-bottom: env(safe-area-inset-bottom);
+		background: var(--tray);
+		animation: up 0.22s var(--snap);
+		touch-action: none; /* dragging over the keys doesn't move the screen */
+		user-select: none;
+		-webkit-user-select: none;
 	}
 	@keyframes up {
 		from {
@@ -165,32 +172,64 @@
 	}
 	.keypad button {
 		justify-content: center;
-		min-height: 2.9rem;
-		padding: 0;
-		border: 1px solid var(--line);
-		border-radius: 11px;
-		background: var(--surface);
+		border: 0;
+		background: none;
 		color: var(--ink);
-		font-size: 1.4rem;
-		font-weight: 500;
-		touch-action: manipulation; /* two quick taps are two keys, not zoom */
+		transition: none;
 	}
-	.keypad button:active {
-		background: var(--line);
+	.bar,
+	.keys {
+		max-width: 32rem;
+		margin: 0 auto;
 	}
-	.keypad .sign,
-	.keypad .done {
-		border-color: transparent;
-		background: var(--tint);
+	.bar {
+		display: flex;
+		align-items: center;
+		min-height: 2.9rem;
+		padding: 0 0.35rem;
+	}
+	.bar button {
+		min-height: 2.9rem;
+		padding: 0 0.9rem;
+		font-size: 1.1rem;
+		font-weight: 600;
+	}
+	.bar button:active {
+		opacity: 0.45;
+	}
+	.bar .done {
+		margin-left: auto;
 		color: var(--brand);
 		font-weight: 700;
 	}
-	.keypad .done {
-		grid-column: 1 / -1;
-		font-size: 1rem;
+	.keys {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 0.42rem 0.36rem;
+		padding: 0 0.36rem 0.5rem;
+	}
+	.keys button {
+		min-height: 2.95rem;
+		padding: 0;
+		border-radius: 0.5rem;
+		background: var(--key);
+		box-shadow: 0 1px 0 var(--key-edge);
+		font-size: 1.55rem;
+		font-weight: 450;
+		line-height: 1;
+	}
+	.keys .sign {
+		background: var(--key-sign);
+	}
+	/* Pressed, the two kinds of key swap colors. */
+	.keys button:active {
+		background: var(--key-sign);
+	}
+	.keys .sign:active {
+		background: var(--key);
 	}
 	/* Room to reach what's below it. */
 	:global(main:has(.room)) {
-		padding-bottom: 22rem;
+		padding-bottom: 20rem;
 	}
 </style>
