@@ -9,6 +9,7 @@
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money/money.ts';
 	import { nameForYou } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Keypad, { amountKeyboard } from './Keypad.svelte';
 	import DateField from '../ui/DateField.svelte';
 	import FieldError from '../ui/FieldError.svelte';
 	import SaveButton from '../ui/SaveButton.svelte';
@@ -99,12 +100,13 @@
 		id="amount"
 		class="amount num"
 		label={m.amount_label_in({ currency })}
-		inputmode="decimal"
+		inputmode={amountKeyboard}
 		placeholder={toInput(0, currency)}
 		error={amountError}
 		aria-describedby="amount-error hint"
 		bind:value={amountText}
 	>
+		<Keypad for="amount" text={amountText} {currency} />
 		<p class="small muted under">
 			<span id="hint" aria-live="polite">{hint}</span>
 			{#if debt && amount !== debt.amount}

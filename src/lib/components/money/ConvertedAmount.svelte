@@ -8,6 +8,7 @@
 	import { formatMoney, toInput } from '#lib/money/money.ts';
 	import { rateText } from '#lib/money/rates.ts';
 	import { m } from '#lib/paraglide/messages.js';
+	import Keypad, { amountKeyboard } from './Keypad.svelte';
 	import FieldError from '../ui/FieldError.svelte';
 
 	interface Props {
@@ -38,7 +39,7 @@
 		<input
 			id="total"
 			class="num"
-			inputmode="decimal"
+			inputmode={amountKeyboard}
 			autocomplete="off"
 			placeholder={toInput(automatic, home)}
 			aria-invalid={Boolean(error)}
@@ -47,6 +48,7 @@
 			bind:value={() => conversion.text ?? '', conversion.write}
 		/>
 		<FieldError id="total-error" text={error} />
+		<Keypad for="total" text={conversion.text ?? ''} currency={home} />
 		<div id="total-help" class="line small muted under">
 			{#if !conversion.known}
 				<span>{m.rate_unknown({ currency })}</span>

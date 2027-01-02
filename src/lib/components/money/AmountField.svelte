@@ -8,6 +8,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import ConvertedAmount from './ConvertedAmount.svelte';
 	import CurrencyDialog from './CurrencyDialog.svelte';
+	import Keypad, { amountKeyboard } from './Keypad.svelte';
 	import FieldError from '../ui/FieldError.svelte';
 	import Icon from '../ui/Icon.svelte';
 
@@ -57,7 +58,7 @@
 			id="amount"
 			class="amount num"
 			bind:this={input}
-			inputmode="decimal"
+			inputmode={amountKeyboard}
 			autocomplete="off"
 			placeholder={toInput(0, currency)}
 			aria-invalid={Boolean(error)}
@@ -77,6 +78,7 @@
 		{/if}
 	</div>
 	<FieldError id="amount-error" text={error} />
+	<Keypad for="amount" {text} {currency} />
 	{#if conversion.foreign && amount}<ConvertedAmount {conversion} {currency} {home} error={totalError} />{/if}
 </div>
 {#if choosing}

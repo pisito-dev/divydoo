@@ -10,7 +10,6 @@
 	import Logo from '#lib/components/ui/Logo.svelte';
 	import StickyBar from '#lib/components/ui/StickyBar.svelte';
 	import { currentUser, db, isShared, watchGroups } from '#lib/data.ts';
-	import { openKeyboard } from '#lib/ui/focus.ts';
 	import { groupLook } from '#lib/groups/look.ts';
 	import { m } from '#lib/paraglide/messages.js';
 
@@ -86,7 +85,7 @@
 	<!-- The everyday thing is adding an expense; creating a group, now and then. -->
 	<div class="dock">
 		{#if active.length}
-			<a class="button primary" href={resolve('/expenses/new')} onclick={openKeyboard}>{m.expense_add()}</a>
+			<a class="button primary" href={resolve('/expenses/new')}>{m.expense_add()}</a>
 		{:else}
 			<a class="button primary" href={resolve('/groups/new')}>{m.group_create()}</a>
 		{/if}

@@ -1,0 +1,196 @@
+<!--
+	What the sum in an amount comes to and, on touch screens, the keys to write it: the phone's own number keyboard has
+	no signs. The field is still a normal one, with its cursor, pasting and, on a computer, the real keyboard.
+-->
+<script lang="ts" module>
+	const touch = matchMedia('(pointer: coarse)').matches;
+	/** The `inputmode` of the fields with a keypad, so that the phone's doesn't open too. */
+	export const amountKeyboard = touch ? 'none' : 'decimal';
+</script>
+
+<script lang="ts">
+	import { tick } from 'svelte';
+	import { on } from 'svelte/events';
+	import { decimalMark } from '#lib/common/locale.svelte.ts';
+	import { formatMoney, isSum, parseMoney } from '#lib/money/money.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import Icon from '../ui/Icon.svelte';
+
+	interface Props {
+		/** The field's id. */
+		for: string;
+		/** What's been typed in it. */
+		text: string;
+		currency: string;
+	}
+	let { for: id, text, currency }: Props = $props();
+
+	const total = $derived(isSum(text) ? parseMoney(text, currency) : null);
+	const signs: Record<string, () => string> = { '÷': m.keypad_divide, '×': m.keypad_times, '−': m.keypad_minus, '+': m.keypad_plus };
+	const keys = $derived(['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', decimalMark(), '0', 'delete', '+']);
+
+	let open = $state(false);
+	let pad = $state<HTMLElement>();
+	/**
+	 * The room below the form goes a bit later than the keys. Otherwise, tapping Save with the keypad open would move
+	 * the button from under the finger, and nothing would be saved.
+	 */
+	let room = $state(false);
+	$effect(() => {
+		if (open) room = true;
+		else {
+			const later = setTimeout(() => (room = false), 400);
+			return () => clearTimeout(later);
+		}
+	});
+	const field = () => document.getElementById(id) as HTMLInputElement;
+
+	$effect(() => {
+		if (!touch) return;
+		const input = field();
+		const stop = [
+			on(input, 'focus', show),
+			// Going to a key, with a screen reader for instance, isn't leaving.
+			on(input, 'blur', ({ relatedTarget }) => (open = pad?.contains(relatedTarget as Node) ?? false))
+		];
+		if (document.activeElement === input) void show();
+		return () => stop.forEach((off) => off());
+	});
+
+	/** If it would cover the field, the screen moves up. */
+	async function show() {
+		open = true;
+		await tick();
+		if (!pad) return;
+		const hidden = field().getBoundingClientRect().bottom + 48 - (innerHeight - pad.offsetHeight);
+		if (hidden > 0) scrollBy({ top: hidden });
+	}
+
+	function press(key: string) {
+		const input = field();
+		let start = input.selectionStart ?? input.value.length;
+		const end = input.selectionEnd ?? start;
+		const before = input.value.slice(0, start);
+		if (key === 'delete') {
+			if (start === end) start = Math.max(0, start - 1);
+			key = '';
+		} else if (key in signs) {
+			if (!before) return;
+			if (before.slice(-1) in signs) start--; // another sign replaces the one there was
+		}
+		input.setRangeText(key, start, end, 'end');
+		input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+		if (input.selectionEnd === input.value.length) input.scrollLeft = input.scrollWidth;
+	}
+
+	/** Holding the delete key keeps deleting. */
+	let holding: ReturnType<typeof setTimeout> | undefined;
+	function hold(key: string) {
+		if (key !== 'delete') return;
+		const again = () => {
+			press(key);
+			holding = setTimeout(again, 80);
+		};
+		holding = setTimeout(again, 450);
+	}
+	const release = () => clearTimeout(holding);
+
+	/** Without this, the field would lose its cursor with each key. */
+	function keepCursor(pad: HTMLElement) {
+		const off = on(pad, 'mousedown', (event) => event.preventDefault());
+		return () => {
+			off();
+			release();
+		};
+	}
+
+	function done() {
+		open = false;
+		field().blur();
+	}
+</script>
+
+<p class="sum" aria-live="polite">{#if total !== null}<span class="muted">=</span> <strong class="num">{formatMoney(total, currency)}</strong>{/if}</p>
+
+{#if room}<span class="room" hidden></span>{/if}
+{#if open}
+	<div class="keypad" role="group" aria-label={m.keypad()} bind:this={pad} {@attach keepCursor}>
+		{#each keys as key (key)}
+			<button
+				type="button"
+				class={{ sign: key in signs }}
+				aria-label={key === 'delete' ? m.keypad_delete() : signs[key]?.()}
+				onclick={() => press(key)}
+				onpointerdown={() => hold(key)}
+				onpointerup={release}
+				onpointercancel={release}
+				onpointerleave={release}
+			>
+				{#if key === 'delete'}<Icon name="backspace" />{:else}{key}{/if}
+			</button>
+		{/each}
+		<button type="button" class="done" onclick={done}>{m.keypad_done()}</button>
+	</div>
+{/if}
+
+<style>
+	.sum {
+		margin: 0.45rem 0 0;
+	}
+	.sum:empty {
+		display: none;
+	}
+	.keypad {
+		position: fixed;
+		z-index: 4;
+		inset: auto 0 0;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 0.45rem;
+		padding: 0.7rem max(0.8rem, calc(50vw - 16rem)) max(0.8rem, env(safe-area-inset-bottom));
+		background: var(--bg);
+		border-top: 1px solid var(--line);
+		box-shadow: 0 -12px 30px -18px rgb(35 22 83 / 0.4);
+		animation: up 0.18s ease-out;
+	}
+	@keyframes up {
+		from {
+			translate: 0 100%;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.keypad {
+			animation: none;
+		}
+	}
+	.keypad button {
+		justify-content: center;
+		min-height: 2.9rem;
+		padding: 0;
+		border: 1px solid var(--line);
+		border-radius: 11px;
+		background: var(--surface);
+		color: var(--ink);
+		font-size: 1.4rem;
+		font-weight: 500;
+		touch-action: manipulation; /* two quick taps are two keys, not zoom */
+	}
+	.keypad button:active {
+		background: var(--line);
+	}
+	.keypad .sign,
+	.keypad .done {
+		border-color: transparent;
+		background: var(--tint);
+		color: var(--brand);
+		font-weight: 700;
+	}
+	.keypad .done {
+		grid-column: 1 / -1;
+		font-size: 1rem;
+	}
+	/* Room to reach what's below it. */
+	:global(main:has(.room)) {
+		padding-bottom: 22rem;
+	}
+</style>

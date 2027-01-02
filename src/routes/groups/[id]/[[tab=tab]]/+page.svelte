@@ -19,7 +19,6 @@
 	import Search, { ENOUGH } from '#lib/components/expenses/Search.svelte';
 	import SearchButton from '#lib/components/expenses/SearchButton.svelte';
 	import { currentUser, isAdmin, isMe, isOwner, syncEnabled, watchGroup } from '#lib/data.ts';
-	import { openKeyboard } from '#lib/ui/focus.ts';
 	import { groupLook } from '#lib/groups/look.ts';
 	import { nameIn, notInvited } from '#lib/people/people.ts';
 	import { closeReminder, isReminderClosed } from '#lib/people/invite-reminder.ts';
@@ -141,7 +140,7 @@
 		{/key}
 
 		{#if tab !== 'settings' && !group.archivedAt}
-			<div class="dock"><a class="button primary" href={resolve('/groups/[id]/expenses/new', { id })} onclick={openKeyboard}>{m.expense_add()}</a></div>
+			<div class="dock"><a class="button primary" href={resolve('/groups/[id]/expenses/new', { id })}>{m.expense_add()}</a></div>
 		{/if}
 	{/if}
 </main>
