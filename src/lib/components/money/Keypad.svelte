@@ -163,12 +163,11 @@
 	.sum:empty {
 		display: none;
 	}
-	/* Like the phone's own: edge to edge, flat, with keys that stand out from the background and not with a border. */
+	/* Like the phone's own: edge to edge, with the keys set apart by their color and not with a border. */
 	.keypad {
 		--tray: light-dark(#dcd6ec, #1b1438);
 		--key: light-dark(#ffffff, #4a4080);
 		--key-sign: light-dark(#c3b9df, #30276a);
-		--key-edge: light-dark(rgb(35 22 83 / 0.32), rgb(0 0 0 / 0.5));
 		position: fixed;
 		z-index: 4;
 		inset: auto 0 0;
@@ -222,7 +221,6 @@
 		padding: 0 0.85rem;
 		border-radius: 2rem;
 		background: var(--key);
-		box-shadow: 0 1px 0 var(--key-edge);
 		color: light-dark(#5b36d6, #f1edff); /* the brand's in dark mode can hardly be read on a key */
 	}
 	.bar .done {
@@ -241,7 +239,6 @@
 		padding: 0;
 		border-radius: 0.5rem;
 		background: var(--key);
-		box-shadow: 0 1px 0 var(--key-edge);
 		font-size: 1.55rem;
 		font-weight: 450;
 		line-height: 1;
