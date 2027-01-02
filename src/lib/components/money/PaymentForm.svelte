@@ -6,6 +6,7 @@
 	import type { Group, Payment, Person } from '#lib/db.ts';
 	import { saveError } from '#lib/common/errors.ts';
 	import { focusField } from '#lib/ui/focus.ts';
+	import { rememberSums } from '#lib/money/frequent-sums.ts';
 	import { amountProblem, formatMoney, parseMoney, toInput } from '#lib/money/money.ts';
 	import { nameForYou } from '#lib/people/people.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -72,6 +73,7 @@
 		saving = true;
 		try {
 			await onsave({ from, to, amount, date }, before);
+			rememberSums(amountText);
 		} catch (cause) {
 			failure = saveError(cause);
 			saving = false;

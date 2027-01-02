@@ -27,6 +27,7 @@
 	import { focusField } from '#lib/ui/focus.ts';
 	import type { Repeating } from '#lib/recurring/include.ts';
 	import { MAX_TITLE } from '#lib/common/limits.ts';
+	import { rememberSums } from '#lib/money/frequent-sums.ts';
 	import { amountProblem, parseMoney, toInput } from '#lib/money/money.ts';
 	import { originalOf } from '#lib/money/rates.ts';
 	import { draftOf, forNextOf, repeatChange, repeatOf, ruleOf } from '#lib/recurring/repeat-draft.ts';
@@ -202,6 +203,7 @@
 				Boolean(repeats && missing && repeatDraft.fill),
 				start.expense
 			);
+			rememberSums(amountText);
 		} catch (cause) {
 			failure = saveError(cause);
 			saving = false;

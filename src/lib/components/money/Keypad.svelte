@@ -12,7 +12,8 @@
 	import { tick } from 'svelte';
 	import { on } from 'svelte/events';
 	import { decimalMark } from '#lib/common/locale.svelte.ts';
-	import { formatMoney, isSum, parseMoney } from '#lib/money/money.ts';
+	import { frequentSums } from '#lib/money/frequent-sums.ts';
+	import { formatMoney, isSum, parseMoney, toInput } from '#lib/money/money.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import Icon from '../ui/Icon.svelte';
 
@@ -28,6 +29,9 @@
 	const total = $derived(isSum(text) ? parseMoney(text, currency) : null);
 	const signs: Record<string, () => string> = { '÷': m.keypad_divide, '×': m.keypad_times, '−': m.keypad_minus, '+': m.keypad_plus };
 	const keys = $derived(['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', decimalMark(), '0', 'delete', '+']);
+
+	/** What's used most, as it was when opening. */
+	const frequent = frequentSums();
 
 	let open = $state(false);
 	let pad = $state<HTMLElement>();
@@ -74,13 +78,22 @@
 		if (key === 'delete') {
 			if (start === end) start = Math.max(0, start - 1);
 			key = '';
-		} else if (key in signs) {
+		} else if (key[0] in signs) {
 			if (!before) return;
 			if (before.slice(-1) in signs) start--; // another sign replaces the one there was
 		}
 		input.setRangeText(key, start, end, 'end');
 		input.dispatchEvent(new InputEvent('input', { bubbles: true }));
 		if (input.selectionEnd === input.value.length) input.scrollLeft = input.scrollWidth;
+	}
+
+	/** «÷2» is half of everything: after "38+12", it's half of 50 and not of the 12. */
+	function apply(operation: string) {
+		const input = field();
+		const all = /[×÷]/.test(operation) && /\d[+\-−]/.test(text) ? parseMoney(text, currency) : null;
+		if (all !== null) input.value = toInput(all, currency);
+		input.setSelectionRange(input.value.length, input.value.length);
+		press(operation.replace('.', decimalMark()));
 	}
 
 	/** Holding the delete key keeps deleting. */
@@ -116,6 +129,12 @@
 {#if open}
 	<div class="keypad" role="group" aria-label={m.keypad()} bind:this={pad} {@attach keepCursor}>
 		<div class="bar">
+			<!-- They go after a number: until there's one, they'd do nothing. -->
+			{#if /\d/.test(text)}
+				{#each frequent as operation (operation)}
+					<button type="button" class="num" onclick={() => apply(operation)}>{operation.replace('.', decimalMark())}</button>
+				{/each}
+			{/if}
 			<button type="button" class="done" onclick={done}>{m.keypad_done()}</button>
 		</div>
 		<div class="keys">
@@ -149,6 +168,7 @@
 		--tray: light-dark(#dcd6ec, #1b1438);
 		--key: light-dark(#ffffff, #4a4080);
 		--key-sign: light-dark(#c3b9df, #30276a);
+		--divider: light-dark(rgb(35 22 83 / 0.3), rgb(255 255 255 / 0.25));
 		--key-edge: light-dark(rgb(35 22 83 / 0.32), rgb(0 0 0 / 0.5));
 		position: fixed;
 		z-index: 4;
@@ -196,6 +216,10 @@
 	}
 	.bar button:active {
 		opacity: 0.45;
+	}
+	/* A thin line between suggestions, as in the keyboards that complete words. */
+	.bar button + button:not(.done) {
+		background: linear-gradient(var(--divider), var(--divider)) left / 1px 1.3rem no-repeat;
 	}
 	.bar .done {
 		margin-left: auto;
